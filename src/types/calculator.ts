@@ -1,4 +1,4 @@
-export type CalculatorId = 'hourly' | 'weekly-allowance' | 'overtime';
+export type CalculatorId = 'hourly' | 'weekly-allowance' | 'overtime' | 'severance';
 
 export type CompanySizeOption = '5_or_more' | 'under_5' | 'unknown';
 
@@ -71,3 +71,48 @@ export interface OvertimeResult {
   steps: CalculationStep[];
   notes: string[];
 }
+
+export interface SeveranceInput {
+  startDate: string;
+  endDate: string;
+  recentThreeMonthsSalary: number;
+  bonusAndLeaveAllowance: number;
+  dailyHours: number;
+  customDailyOrdinaryWage: number | null;
+}
+
+export interface SeveranceServiceDuration {
+  years: number;
+  months: number;
+  days: number;
+  totalDays: number;
+  formattedLabel: string;
+}
+
+export interface SeveranceResult {
+  startDate: string;
+  endDate: string;
+  serviceDuration: SeveranceServiceDuration;
+  isEligible: boolean;
+  threeMonthsStartDate: string;
+  threeMonthsEndDisplayDate: string;
+  threeMonthsDays: number;
+  recentThreeMonthsSalary: number;
+  bonusAndLeaveAllowance: number;
+  threeMonthsTotalWage: number;
+  dailyHours: number;
+  exactDailyAverageWage: number;
+  dailyAverageWage: number;
+  exactDailyOrdinaryWage: number;
+  dailyOrdinaryWage: number;
+  ordinaryWageSource: 'custom' | 'estimated';
+  referenceMonthlyHours: number;
+  appliedBasis: 'average' | 'ordinary';
+  exactAppliedDailyWage: number;
+  appliedDailyWage: number;
+  estimatedSeverancePay: number;
+  referenceSeverancePay: number;
+  steps: CalculationStep[];
+  notes: string[];
+}
+

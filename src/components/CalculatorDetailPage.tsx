@@ -7,6 +7,7 @@ import type {CalculatorId} from '../types/calculator';
 import {HourlyCalculator} from './HourlyCalculator';
 import {WeeklyAllowanceCalculator} from './WeeklyAllowanceCalculator';
 import {OvertimeCalculator} from './OvertimeCalculator';
+import {SeveranceCalculator} from './SeveranceCalculator';
 
 interface CalculatorDetailPageProps {
   calculatorId: CalculatorId;
@@ -87,6 +88,7 @@ export function CalculatorDetailPage({
         {calc.id === 'overtime' && (
           <OvertimeCalculator prefilledHourlyWage={prefilledHourlyWage} />
         )}
+        {calc.id === 'severance' && <SeveranceCalculator />}
       </section>
 
       {/* 3. 계산 방법과 적용 공식 */}
@@ -244,7 +246,7 @@ export function CalculatorDetailPage({
         <h2 id="detail-related-heading" className="text-lg font-bold text-slate-900">
           함께 확인하면 좋은 계산기 및 안내
         </h2>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {relatedCalculators.map((item) => (
             <a
               key={item.id}

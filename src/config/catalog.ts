@@ -49,10 +49,10 @@ export const CATEGORIES: CategoryDefinition[] = [
     path: '/category/salary-labor',
     label: '급여·노동',
     description:
-      '시급 환산, 주휴수당, 연장근로수당 등 직장인과 근로자를 위한 급여·노무 계산 도구입니다.',
-    seoTitle: '급여·노동 계산기 모음 – 시급·주휴수당·연장근로수당 | infokit',
+      '시급 환산, 주휴수당, 연장근로수당, 퇴직금 등 직장인과 근로자를 위한 급여·노무 계산 도구입니다.',
+    seoTitle: '급여·노동 계산기 모음 – 시급·주휴수당·연장근로수당·퇴직금 | infokit',
     seoDescription:
-      '월급 시급 환산, 주휴수당, 연장근로수당 계산기와 향후 추가될 퇴직금·연차수당·실업급여 계산 도구를 확인하세요.',
+      '월급 시급 환산, 주휴수당, 연장근로수당, 퇴직금 계산기와 향후 추가될 연차수당·실업급여 계산 도구를 확인하세요.',
   },
   {
     id: 'tax-insurance',
@@ -144,11 +144,25 @@ export const TOOLS_CATALOG: ToolItem[] = [
     categoryId: 'salary-labor',
     name: '퇴직금 계산기',
     description:
-      '재직 기간과 퇴직 전 3개월 임금 총액을 기준으로 예상 법정 퇴직금을 산정하는 도구입니다.',
-    status: 'coming_soon',
+      '입사일·퇴사일과 최근 3개월 급여·상여금을 입력해 계속근로기간과 평균임금·통상임금 비교 기준 퇴직금을 계산합니다.',
+    status: 'available',
+    calculatorId: 'severance',
+    path: '/severance-pay',
+    isPopular: true,
     isRecent: true,
-    addedDateLabel: '준비 중',
-    keywords: ['퇴직금', '평균임금', '근속연수', '퇴직'],
+    addedDateLabel: '운영 중',
+    keywords: [
+      '퇴직금',
+      '퇴직금 계산기',
+      '평균임금',
+      '통상임금',
+      '계속근로기간',
+      '근속연수',
+      '근속기간',
+      '퇴사',
+      '상여금',
+      '연차수당',
+    ],
   },
   {
     id: 'tool-annual-leave',
