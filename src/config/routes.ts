@@ -66,7 +66,7 @@ export const INFO_PAGES: InfoPageMeta[] = [
 export const SITE_ORIGIN = 'https://infokit.site';
 
 export const HOME_SEO = {
-  title: 'infokit – 필요한 도구를 한곳에서 | 급여·생활 계산기 플랫폼',
+  title: '생활에 필요한 다양한 계산기와 실용적인 정보를 한곳에서 제공하는 온라인 도구 플랫폼',
   description:
     '계산부터 생활정보까지, 일상에 필요한 도구를 쉽고 빠르게 찾아보세요. 월급 시급 환산, 주휴수당, 연장근로수당, 퇴직금 계산기와 생활정보를 무료로 제공합니다.',
 };
