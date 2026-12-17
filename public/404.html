@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <title>infokit – 페이지 이동 중</title>
+    <script>
+      (function () {
+        var l = window.location;
+        var pathSegmentsToKeep = 0;
+        l.replace(
+          l.protocol +
+            '//' +
+            l.hostname +
+            (l.port ? ':' + l.port : '') +
+            l.pathname
+              .split('/')
+              .slice(0, 1 + pathSegmentsToKeep)
+              .join('/') +
+            '/?/' +
+            l.pathname
+              .slice(1)
+              .split('/')
+              .slice(pathSegmentsToKeep)
+              .join('/')
+              .replace(/&/g, '~and~') +
+            (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
+            l.hash
+        );
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <p>
+        페이지를 불러오는 중입니다. 이동하지 않으면
+        <a href="/">infokit 메인 페이지</a>로 이동해 주세요.
+      </p>
+    </noscript>
+  </body>
+</html>
