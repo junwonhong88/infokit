@@ -80,7 +80,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-slate-900">3. 현재 제공 기능 및 확장 계획</h2>
               <p>
-                현재 월급 시급 환산 계산기(209시간 기준), 주휴수당 계산기(주 15시간 요건), 연장근로수당 계산기(5인 이상·미만 사업장 구분)가 운영 중이며, 향후 퇴직금·연차수당·4대보험·금융·생활 계산기를 순차적으로 추가할 예정입니다.
+                현재 월급 시급 환산 계산기(209시간 기준), 주휴수당 계산기(주 15시간 요건), 연장근로수당 계산기(5인 이상·미만 사업장 구분), 퇴직금 계산기(1일 평균임금·통상임금 비교)가 운영 중이며, 향후 연차수당·4대보험·금융·생활 계산기를 순차적으로 추가할 예정입니다.
               </p>
             </section>
           </>
@@ -175,7 +175,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-slate-900">2. 서비스의 내용 및 무료 이용</h2>
               <p>
-                infokit은 시급 환산, 주휴수당, 연장근로수당 계산 도구 및 관련 안내 정보를 별도의 회원가입 없이 무료로 제공합니다. 준비 중인 도구는 구현이 완료되는 대로 순차적으로 제공되며, 운영상 필요에 따라 일부 내용이 변경되거나 중단될 수 있습니다.
+                infokit은 시급 환산, 주휴수당, 연장근로수당, 퇴직금 계산 도구 및 관련 안내 정보를 별도의 회원가입 없이 무료로 제공합니다. 준비 중인 도구는 구현이 완료되는 대로 순차적으로 제공되며, 운영상 필요에 따라 일부 내용이 변경되거나 중단될 수 있습니다.
               </p>
             </section>
 
@@ -215,6 +215,9 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
                 </li>
                 <li>
                   <strong>연장근로수당 계산기:</strong> 상시근로자 5인 이상 사업장(50% 가산, 1.5배)과 5인 미만 사업장(가산 미적용, 1.0배)을 구분하여 계산하며, 야간·휴일 중복 가산은 별도 확인이 필요합니다.
+                </li>
+                <li>
+                  <strong>퇴직금 계산기:</strong> 계속근로기간 1년(365일) 이상 및 주 15시간 이상 근로 요건을 전제로, 퇴직 전 3개월 임금 기준 1일 평균임금과 1일 통상임금을 비교해 더 큰 금액으로 세전 예상 퇴직금을 산정합니다.
                 </li>
               </ul>
             </section>

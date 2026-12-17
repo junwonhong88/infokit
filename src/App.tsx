@@ -24,10 +24,12 @@ import {
   resolveRoute,
   type AppRoute,
 } from './config/routes';
+import {buildStructuredDataForRoute} from './config/structuredData';
 import {SiteHeader} from './components/SiteHeader';
 import {CategoryDirectoryPage} from './components/CategoryDirectoryPage';
 import {CalculatorDetailPage} from './components/CalculatorDetailPage';
 import {InfoPolicyPage} from './components/InfoPolicyPage';
+import {NotFoundPage} from './components/NotFoundPage';
 import {ToolCard} from './components/ToolCard';
 
 const CATEGORY_ICONS: Record<Exclude<CategoryId, 'all'>, ReactNode> = {
@@ -60,14 +62,28 @@ const USEFUL_LIFE_GUIDES = [
       '근로기준법 제56조 가산수당(50%) 적용 조건과 상시근로자 수에 따른 계산 기준, 예외 사항을 확인해 보세요.',
     path: '/overtime-pay',
   },
+  {
+    kicker: '퇴직금 기준',
+    title: '퇴직금 계산 시 1일 평균임금과 통상임금을 비교하는 이유',
+    summary:
+      '근로기준법 제2조에 따라 평균임금이 통상임금보다 적으면 통상임금을 적용하는 기준과 1년·주 15시간 요건을 확인하세요.',
+    path: '/severance-pay',
+  },
 ];
 
-export default function App() {
-  const [currentRoute, setCurrentRoute] = useState<AppRoute>(() =>
-    typeof window !== 'undefined'
+interface AppProps {
+  initialPath?: string;
+}
+
+export default function App({initialPath}: AppProps) {
+  const [currentRoute, setCurrentRoute] = useState<AppRoute>(() => {
+    if (initialPath !== undefined) {
+      return resolveRoute(initialPath);
+    }
+    return typeof window !== 'undefined'
       ? resolveRoute(window.location.pathname)
-      : {type: 'home', path: '/'}
-  );
+      : {type: 'home', path: '/'};
+  });
   const [transferredHourlyWage, setTransferredHourlyWage] = useState<number | null>(
     null
   );
@@ -93,19 +109,33 @@ export default function App() {
     };
 
     setMetaContent('meta[name="description"]', seo.description);
+    setMetaContent('meta[name="robots"]', seo.robots);
     setMetaContent('meta[property="og:title"]', seo.title);
     setMetaContent('meta[property="og:description"]', seo.description);
-    setMetaContent('meta[property="og:url"]', seo.canonicalUrl);
+    setMetaContent('meta[property="og:url"]', seo.canonicalUrl ?? '');
     setMetaContent('meta[name="twitter:title"]', seo.title);
     setMetaContent('meta[name="twitter:description"]', seo.description);
 
-    let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement('link');
-      canonical.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonical);
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (seo.canonicalUrl) {
+      if (canonical) {
+        canonical.setAttribute('href', seo.canonicalUrl);
+      } else {
+        const createdCanonical = document.createElement('link');
+        createdCanonical.setAttribute('rel', 'canonical');
+        createdCanonical.setAttribute('href', seo.canonicalUrl);
+        document.head.appendChild(createdCanonical);
+      }
+    } else if (canonical) {
+      canonical.remove();
     }
-    canonical.setAttribute('href', seo.canonicalUrl);
+
+    const structuredDataScript = document.getElementById('structured-data');
+    if (structuredDataScript) {
+      structuredDataScript.textContent = JSON.stringify(
+        buildStructuredDataForRoute(currentRoute)
+      );
+    }
   }, [currentRoute]);
 
   const handleNavigate = (targetPath: string) => {
@@ -171,6 +201,13 @@ export default function App() {
         {currentRoute.type === 'info' && (
           <InfoPolicyPage
             pageId={currentRoute.pageId}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {currentRoute.type === 'not-found' && (
+          <NotFoundPage
+            requestedPath={currentRoute.path}
             onNavigate={handleNavigate}
           />
         )}
@@ -460,7 +497,7 @@ export default function App() {
                 </a>
               </div>
 
-              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {USEFUL_LIFE_GUIDES.map((guide) => (
                   <article
                     key={guide.title}

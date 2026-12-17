@@ -7,6 +7,7 @@
     <meta name="format-detection" content="telephone=no" />
     <meta name="robots" content="index, follow" />
     <meta name="google-site-verification" content="kob7CEj87bDM-HrlYtfhbdpAcn5jHdxG6jFd0qvk_SU" />
+    <meta name="google-site-verification" content="QKrFapILX5hpg7f3SsF8Li1OvBuxOu2SZHJ0MCmlUso" />
     <meta name="google-adsense-account" content="ca-pub-5105545605708726">
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -15,11 +16,11 @@
     <title>infokit – 필요한 도구를 한곳에서 | 급여·생활 계산기 플랫폼</title>
     <meta
       name="description"
-      content="계산부터 생활정보까지, 일상에 필요한 도구를 쉽고 빠르게 찾아보세요. 월급 시급 환산, 주휴수당, 연장근로수당 계산기와 생활정보를 무료로 제공합니다."
+      content="계산부터 생활정보까지, 일상에 필요한 도구를 쉽고 빠르게 찾아보세요. 월급 시급 환산, 주휴수당, 연장근로수당, 퇴직금 계산기와 생활정보를 무료로 제공합니다."
     />
     <meta
       name="keywords"
-      content="infokit, 인포킷, 생활 계산기, 급여 계산기, 월급 시급 환산, 주휴수당 계산기, 연장근로수당 계산기, 생활정보"
+      content="infokit, 인포킷, 생활 계산기, 급여 계산기, 월급 시급 환산, 주휴수당 계산기, 연장근로수당 계산기, 퇴직금 계산기, 생활정보"
     />
     <link rel="canonical" href="https://infokit.site/" />
     <meta property="og:type" content="website" />
@@ -32,9 +33,13 @@
     />
     <meta
       property="og:description"
-      content="계산부터 생활정보까지, 일상에 필요한 도구를 쉽고 빠르게 찾아보세요. 월급 시급 환산, 주휴수당, 연장근로수당 계산기와 생활정보를 제공합니다."
+      content="계산부터 생활정보까지, 일상에 필요한 도구를 쉽고 빠르게 찾아보세요. 월급 시급 환산, 주휴수당, 연장근로수당, 퇴직금 계산기와 생활정보를 제공합니다."
     />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://infokit.site/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="infokit – 급여·생활 계산기 플랫폼" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
       content="infokit – 필요한 도구를 한곳에서 | 급여·생활 계산기 플랫폼"
@@ -43,13 +48,14 @@
       name="twitter:description"
       content="계산부터 생활정보까지, 일상에 필요한 도구를 쉽고 빠르게 찾아보세요."
     />
+    <meta name="twitter:image" content="https://infokit.site/og-image.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <script type="application/ld+json">
+    <script id="structured-data" type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@graph": [
@@ -66,56 +72,9 @@
               "price": "0",
               "priceCurrency": "KRW"
             }
-          },
-          {
-            "@type": "FAQPage",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "월급 시급 환산 시 왜 기본값이 209시간인가요?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "주 40시간 근무 시 유급 주휴시간(주 8시간)을 합한 주 48시간에 월 평균 주수(약 4.345주)를 곱하면 약 208.57시간이 되며, 실무에서는 반올림한 209시간을 통상 기준으로 사용합니다."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "주휴수당은 어떤 조건에서 발생하나요?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "근로기준법상 1주 소정근로시간이 15시간 이상이고 정해진 소정근로일을 개근한 경우에 발생합니다."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "연장근로수당 가산(1.5배)은 모든 사업장에 적용되나요?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "상시근로자 5인 이상 사업장에는 통상시급의 50% 가산수당(1.5배)이 적용되며, 5인 미만 사업장은 법정 가산수당 의무가 제외되어 기본 시급(1.0배) 기준으로 계산됩니다."
-                }
-              }
-            ]
           }
         ]
       }
-    </script>
-    <script>
-      (function (l) {
-        if (l.search[1] === '/') {
-          var decoded = l.search
-            .slice(1)
-            .split('&')
-            .map(function (s) {
-              return s.replace(/~and~/g, '&');
-            })
-            .join('?');
-          window.history.replaceState(
-            null,
-            null,
-            l.pathname.slice(0, -1) + decoded + l.hash
-          );
-        }
-      })(window.location);
     </script>
   </head>
   <body class="bg-white text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-950">

@@ -1,5 +1,5 @@
 import type {CategoryId} from './catalog';
-import {CATEGORIES, getCategoryById} from './catalog';
+import {CATEGORIES, getCategoryById, getToolsByCategory} from './catalog';
 import {CALCULATOR_DEFINITIONS, getCalculatorById} from './calculatorMeta';
 import type {CalculatorId} from '../types/calculator';
 
@@ -9,7 +9,8 @@ export type AppRoute =
   | {type: 'home'; path: '/'}
   | {type: 'category'; path: string; categoryId: CategoryId}
   | {type: 'calculator'; path: string; calculatorId: CalculatorId}
-  | {type: 'info'; path: string; pageId: InfoPageId};
+  | {type: 'info'; path: string; pageId: InfoPageId}
+  | {type: 'not-found'; path: string};
 
 export interface InfoPageMeta {
   id: InfoPageId;
@@ -67,12 +68,17 @@ export const SITE_ORIGIN = 'https://infokit.site';
 export const HOME_SEO = {
   title: 'infokit – 필요한 도구를 한곳에서 | 급여·생활 계산기 플랫폼',
   description:
-    '계산부터 생활정보까지, 일상에 필요한 도구를 쉽고 빠르게 찾아보세요. 급여·노동, 세금·보험, 금융·대출, 생활·계산, 정보·서류 도구를 제공합니다.',
+    '계산부터 생활정보까지, 일상에 필요한 도구를 쉽고 빠르게 찾아보세요. 월급 시급 환산, 주휴수당, 연장근로수당, 퇴직금 계산기와 생활정보를 무료로 제공합니다.',
 };
 
 export function normalizePathname(rawPathname: string): string {
   if (!rawPathname || rawPathname === '/') return '/';
   return rawPathname.replace(/\/+$/, '') || '/';
+}
+
+export function isCategoryIndexable(categoryId: CategoryId): boolean {
+  if (categoryId === 'all') return true;
+  return getToolsByCategory(categoryId).some((tool) => tool.status === 'available');
 }
 
 export function resolveRoute(rawPathname: string): AppRoute {
@@ -109,13 +115,14 @@ export function resolveRoute(rawPathname: string): AppRoute {
     };
   }
 
-  return {type: 'home', path: '/'};
+  return {type: 'not-found', path: pathname};
 }
 
 export function getSeoForRoute(route: AppRoute): {
   title: string;
   description: string;
-  canonicalUrl: string;
+  canonicalUrl: string | null;
+  robots: string;
 } {
   if (route.type === 'calculator') {
     const calc = getCalculatorById(route.calculatorId);
@@ -123,6 +130,7 @@ export function getSeoForRoute(route: AppRoute): {
       title: calc.seoTitle,
       description: calc.seoDescription,
       canonicalUrl: `${SITE_ORIGIN}${calc.path}`,
+      robots: 'index, follow',
     };
   }
 
@@ -132,6 +140,7 @@ export function getSeoForRoute(route: AppRoute): {
       title: cat.seoTitle,
       description: cat.seoDescription,
       canonicalUrl: `${SITE_ORIGIN}${cat.path}`,
+      robots: isCategoryIndexable(route.categoryId) ? 'index, follow' : 'noindex, follow',
     };
   }
 
@@ -141,6 +150,17 @@ export function getSeoForRoute(route: AppRoute): {
       title: page.seoTitle,
       description: page.seoDescription,
       canonicalUrl: `${SITE_ORIGIN}${page.path}`,
+      robots: 'index, follow',
+    };
+  }
+
+  if (route.type === 'not-found') {
+    return {
+      title: '페이지를 찾을 수 없습니다 (404) | infokit',
+      description:
+        '요청하신 페이지를 찾을 수 없습니다. infokit 메인 페이지 또는 전체 도구 목록에서 원하시는 계산기를 찾아보세요.',
+      canonicalUrl: null,
+      robots: 'noindex, nofollow',
     };
   }
 
@@ -148,5 +168,7 @@ export function getSeoForRoute(route: AppRoute): {
     title: HOME_SEO.title,
     description: HOME_SEO.description,
     canonicalUrl: `${SITE_ORIGIN}/`,
+    robots: 'index, follow',
   };
 }
+
