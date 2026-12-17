@@ -1,4 +1,4 @@
-import {useEffect, useState, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {
   ArrowRight,
   Briefcase,
@@ -71,6 +71,13 @@ const USEFUL_LIFE_GUIDES = [
   },
 ];
 
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
 interface AppProps {
   initialPath?: string;
 }
@@ -88,6 +95,7 @@ export default function App({initialPath}: AppProps) {
     null
   );
   const [homeSearchQuery, setHomeSearchQuery] = useState<string>('');
+  const lastTrackedPathRef = useRef<string | null>(null);
 
   // 브라우저 뒤로가기/앞으로가기 동기화
   useEffect(() => {
@@ -135,6 +143,19 @@ export default function App({initialPath}: AppProps) {
       structuredDataScript.textContent = JSON.stringify(
         buildStructuredDataForRoute(currentRoute)
       );
+    }
+
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.gtag === 'function' &&
+      lastTrackedPathRef.current !== currentRoute.path
+    ) {
+      lastTrackedPathRef.current = currentRoute.path;
+      window.gtag('event', 'page_view', {
+        page_path: currentRoute.path,
+        page_location: `${window.location.origin}${currentRoute.path}`,
+        page_title: seo.title,
+      });
     }
   }, [currentRoute]);
 

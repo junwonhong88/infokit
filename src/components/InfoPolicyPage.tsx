@@ -133,13 +133,18 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-xl font-bold text-slate-900">2. 쿠키(Cookie) 및 광고 서비스 안내</h2>
+              <h2 className="text-xl font-bold text-slate-900">
+                2. 쿠키(Cookie), 웹 분석(Google Analytics) 및 광고 서비스 안내
+              </h2>
               <p>
-                본 사이트는 서비스 운영 및 개선, 그리고 향후 Google AdSense 등 제3자 광고 게재 시 이용자의 관심사에 기반한 광고 제공 또는 기본 접속 통계 확인을 위해 쿠키가 사용될 수 있습니다.
+                본 사이트는 방문 통계 파악 및 서비스 품질 개선을 위해 Google LLC가 제공하는 웹 분석 도구인 Google Analytics 4(GA4)를 사용하며, 향후 Google AdSense 등 제3자 광고 게재 시에도 쿠키가 사용될 수 있습니다.
               </p>
               <ul className="list-disc space-y-2 pl-5">
                 <li>
-                  이용자는 웹 브라우저의 설정을 통해 쿠키 저장을 거부하거나 삭제할 수 있습니다.
+                  Google Analytics는 쿠키 등을 통해 방문 페이지 경로와 페이지 제목 등 익명화된 이용 통계를 수집하며, 이용자의 이름·이메일·전화번호나 계산기에 입력한 급여·근무시간 등의 입력값은 수집하거나 전송하지 않습니다.
+                </li>
+                <li>
+                  이용자는 웹 브라우저의 설정을 통해 쿠키 저장을 거부하거나 삭제할 수 있으며, Google이 제공하는 Google Analytics 차단 브라우저 부가기능을 설치해 통계 수집을 거부할 수 있습니다.
                 </li>
                 <li>
                   Google의 광고 쿠키 사용을 원하지 않는 경우 Google 광고 설정 페이지에서 맞춤 광고를 비활성화할 수 있습니다.
