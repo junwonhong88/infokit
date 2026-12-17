@@ -1,0 +1,6 @@
+{
+  "name": "월급도우미",
+  "description": "직장인이 월급과 근무시간을 입력해 시급, 주휴수당, 연장근로수당을 쉽고 정확하게 계산할 수 있는 한국형 급여 계산 웹사이트입니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,298 @@
+import React, {useEffect, useState} from 'react';
+import {Calculator, RotateCcw} from 'lucide-react';
+import type {CompanySizeOption, OvertimeResult} from '../types/calculator';
+import {formatNumber, formatWon, parseNumberInput} from '../utils/formatters';
+import {calculateOvertimePay} from '../utils/salaryCalculations';
+import {NumberInputField} from './NumberInputField';
+import {CalculationResultSection} from './CalculationResultSection';
+
+interface OvertimeCalculatorProps {
+  prefilledHourlyWage?: number | null;
+}
+
+interface OvertimeErrors {
+  hourlyWage?: string;
+  overtimeHours?: string;
+  form?: string;
+}
+
+const COMPANY_SIZE_OPTIONS: {
+  id: CompanySizeOption;
+  label: string;
+  description: string;
+}[] = [
+  {
+    id: '5_or_more',
+    label: '5인 이상 사업장',
+    description: '법정 가산수당 50% 적용 (시급의 1.5배)',
+  },
+  {
+    id: 'under_5',
+    label: '5인 미만 사업장',
+    description: '법정 가산수당 미적용 (기본 시급 1.0배)',
+  },
+  {
+    id: 'unknown',
+    label: '잘 모르겠음 (확인 필요)',
+    description: '1.0배 ~ 1.5배 예상 범위와 확인 사항 안내',
+  },
+];
+
+export function OvertimeCalculator({prefilledHourlyWage}: OvertimeCalculatorProps) {
+  const [hourlyWageStr, setHourlyWageStr] = useState<string>('');
+  const [overtimeHoursStr, setOvertimeHoursStr] = useState<string>('');
+  const [companySize, setCompanySize] = useState<CompanySizeOption>('5_or_more');
+
+  const [errors, setErrors] = useState<OvertimeErrors>({});
+  const [result, setResult] = useState<OvertimeResult | null>(null);
+  const [isStale, setIsStale] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (prefilledHourlyWage && prefilledHourlyWage > 0) {
+      setHourlyWageStr(formatNumber(prefilledHourlyWage));
+      setErrors((prev) => ({...prev, hourlyWage: undefined, form: undefined}));
+      if (result) setIsStale(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefilledHourlyWage]);
+
+  const markDirty = () => {
+    if (result) setIsStale(true);
+  };
+
+  const handleCalculate = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const hourlyWage = parseNumberInput(hourlyWageStr);
+    const overtimeHours = parseNumberInput(overtimeHoursStr);
+
+    const nextErrors: OvertimeErrors = {};
+
+    if (!Number.isFinite(hourlyWage) || hourlyWage <= 0) {
+      nextErrors.hourlyWage = '시급을 1원 이상 숫자로 입력해 주세요.';
+    }
+    if (!Number.isFinite(overtimeHours) || overtimeHours <= 0 || overtimeHours > 300) {
+      nextErrors.overtimeHours = '연장근로시간은 0 초과 ~ 300시간 이하로 입력해 주세요.';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      nextErrors.form = '입력값을 확인한 뒤 다시 계산하기 버튼을 눌러 주세요.';
+      setErrors(nextErrors);
+      return;
+    }
+
+    setErrors({});
+    const computed = calculateOvertimePay({
+      hourlyWage,
+      overtimeHours,
+      companySize,
+    });
+    setResult(computed);
+    setIsStale(false);
+  };
+
+  const handleReset = () => {
+    setHourlyWageStr('');
+    setOvertimeHoursStr('');
+    setCompanySize('5_or_more');
+    setErrors({});
+    setResult(null);
+    setIsStale(false);
+  };
+
+  return (
+    <div>
+      <form
+        onSubmit={handleCalculate}
+        noValidate
+        className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8"
+      >
+        <div className="border-b border-slate-100 pb-4">
+          <h2 className="text-xl font-bold text-slate-900">연장근로수당 계산기</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            시급과 연장근로시간, 사업장 상시근로자 수를 선택하면 법정 가산수당 적용 여부에 따른 예상 금액을 계산합니다.
+          </p>
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <NumberInputField
+            id="overtime-hourly-wage"
+            label="시급 (통상시급)"
+            value={hourlyWageStr}
+            onChange={(val) => {
+              setHourlyWageStr(val);
+              setErrors((prev) => ({...prev, hourlyWage: undefined, form: undefined}));
+              markDirty();
+            }}
+            unit="원"
+            placeholder="예: 12,000"
+            error={errors.hourlyWage}
+            helperText="연장근로수당 계산의 기준이 되는 시간당 통상임금을 입력하세요."
+            presets={[
+              {label: '10,030원', value: '10,030'},
+              {label: '12,000원', value: '12,000'},
+              {label: '15,000원', value: '15,000'},
+            ]}
+          />
+
+          <NumberInputField
+            id="overtime-hours"
+            label="연장근로시간"
+            value={overtimeHoursStr}
+            onChange={(val) => {
+              setOvertimeHoursStr(val);
+              setErrors((prev) => ({...prev, overtimeHours: undefined, form: undefined}));
+              markDirty();
+            }}
+            unit="시간"
+            allowDecimal
+            placeholder="예: 10"
+            error={errors.overtimeHours}
+            helperText="소정근로시간 또는 법정근로시간을 초과해 근무한 시간을 입력하세요."
+            presets={[
+              {label: '4시간', value: '4'},
+              {label: '10시간', value: '10'},
+              {label: '20시간', value: '20'},
+            ]}
+          />
+        </div>
+
+        {/* 사업장 상시근로자 수 선택 */}
+        <fieldset className="mt-6">
+          <legend className="text-sm font-semibold text-slate-900">
+            사업장 상시근로자 수
+          </legend>
+          <p className="mt-1 text-xs text-slate-500">
+            5인 이상 여부에 따라 연장근로 가산수당(50%) 법적 적용이 달라집니다.
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+            {COMPANY_SIZE_OPTIONS.map((option) => {
+              const isSelected = companySize === option.id;
+              return (
+                <label
+                  key={option.id}
+                  className={`flex cursor-pointer flex-col justify-between rounded-lg border p-4 transition-colors ${
+                    isSelected
+                      ? 'border-blue-700 bg-blue-50/70 ring-1 ring-blue-700'
+                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <input
+                      type="radio"
+                      name="company-size"
+                      value={option.id}
+                      checked={isSelected}
+                      onChange={() => {
+                        setCompanySize(option.id);
+                        markDirty();
+                      }}
+                      className="h-4 w-4 border-slate-300 text-blue-800 focus:ring-blue-700"
+                    />
+                    <span className="text-sm font-bold text-slate-900">
+                      {option.label}
+                    </span>
+                  </div>
+                  <p className="mt-2 pl-6 text-xs leading-relaxed text-slate-600">
+                    {option.description}
+                  </p>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        {errors.form && (
+          <div
+            role="alert"
+            className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+          >
+            {errors.form}
+          </div>
+        )}
+
+        <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <button
+            type="submit"
+            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-lg bg-blue-900 px-6 py-3.5 text-base font-bold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 whitespace-nowrap"
+          >
+            <Calculator className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span>계산하기</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 whitespace-nowrap shrink-0"
+          >
+            <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>초기화</span>
+          </button>
+        </div>
+      </form>
+
+      {result && (
+        <CalculationResultSection
+          title="연장근로수당 계산 결과"
+          primaryLabel={`예상 연장근로수당 (${result.multiplierLabel})`}
+          primaryValue={
+            result.appliedPay !== null
+              ? formatWon(result.appliedPay)
+              : `${formatWon(result.basePay)} ~ ${formatWon(result.premiumPay)}`
+          }
+          primarySubText={result.statusSummary}
+          isStale={isStale}
+          notice={
+            result.needsConfirmation
+              ? {
+                  tone: 'warning',
+                  title: '가산수당 적용 여부 확인이 필요합니다',
+                  description:
+                    '상시근로자 수가 5인 이상인지 불확실하여 5인 미만 기준(1.0배)과 5인 이상 기준(1.5배)을 함께 안내합니다. 정확한 수당 확인을 위해 사업장 상시근로자 수와 근로계약서를 확인해 주세요.',
+                }
+              : result.companySize === '5_or_more'
+                ? {
+                    tone: 'success',
+                    title: '5인 이상 사업장 · 법정 가산수당(50%) 적용',
+                    description:
+                      '통상시급 1.0배에 연장근로 가산 0.5배를 더한 총 1.5배 기준으로 계산되었습니다.',
+                  }
+                : {
+                    tone: 'info',
+                    title: '5인 미만 사업장 · 법정 가산수당 미적용',
+                    description:
+                      '근로기준법 제56조에 따라 5인 미만 사업장은 50% 가산 의무가 적용되지 않으므로 기본 시급(1.0배) 기준으로 계산되었습니다. 별도 가산 약정이 있는 경우 확인이 필요합니다.',
+                  }
+          }
+          metrics={[
+            {
+              label: '기본 연장근로 임금 (1.0배)',
+              value: formatWon(result.basePay),
+              subText: `${formatWon(result.hourlyWage)} × ${formatNumber(result.overtimeHours, 2)}시간`,
+            },
+            {
+              label: '가산수당 (0.5배 추가분)',
+              value:
+                result.companySize === 'under_5'
+                  ? '0원 (미적용)'
+                  : formatWon(result.addedPay),
+              subText:
+                result.companySize === 'unknown'
+                  ? '5인 이상 사업장 해당 시'
+                  : result.companySize === '5_or_more'
+                    ? '50% 법정 가산분'
+                    : '5인 미만 법정 제외',
+            },
+            {
+              label: '5인 이상 기준 총액 (1.5배)',
+              value: formatWon(result.premiumPay),
+              subText: '기본 임금 + 50% 가산',
+            },
+          ]}
+          steps={result.steps}
+          notes={result.notes}
+        />
+      )}
+    </div>
+  );
+}

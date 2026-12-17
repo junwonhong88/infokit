@@ -1,0 +1,289 @@
+import type {CalculatorId} from '../types/calculator';
+
+export type CategoryId =
+  | 'all'
+  | 'salary-labor'
+  | 'tax-insurance'
+  | 'finance-loan'
+  | 'life-calc'
+  | 'info-docs';
+
+export interface CategoryDefinition {
+  id: CategoryId;
+  path: string;
+  label: string;
+  description: string;
+  seoTitle: string;
+  seoDescription: string;
+}
+
+export type ToolStatus = 'available' | 'coming_soon';
+
+export interface ToolItem {
+  id: string;
+  categoryId: Exclude<CategoryId, 'all'>;
+  name: string;
+  description: string;
+  status: ToolStatus;
+  calculatorId?: CalculatorId;
+  path?: string;
+  isPopular?: boolean;
+  isRecent?: boolean;
+  addedDateLabel: string;
+  keywords: string[];
+}
+
+export const CATEGORIES: CategoryDefinition[] = [
+  {
+    id: 'all',
+    path: '/tools',
+    label: '전체 도구',
+    description:
+      'infokit에서 제공하는 급여·노동, 세금·보험, 금융·대출, 생활·계산, 정보·서류 도구를 한눈에 확인하세요.',
+    seoTitle: '전체 도구 목록 – 급여·세금·금융·생활 계산기 | infokit',
+    seoDescription:
+      '월급 시급 환산, 주휴수당, 연장근로수당 계산기를 비롯해 infokit의 전체 계산기 및 생활정보 도구를 카테고리별로 둘러보세요.',
+  },
+  {
+    id: 'salary-labor',
+    path: '/category/salary-labor',
+    label: '급여·노동',
+    description:
+      '시급 환산, 주휴수당, 연장근로수당 등 직장인과 근로자를 위한 급여·노무 계산 도구입니다.',
+    seoTitle: '급여·노동 계산기 모음 – 시급·주휴수당·연장근로수당 | infokit',
+    seoDescription:
+      '월급 시급 환산, 주휴수당, 연장근로수당 계산기와 향후 추가될 퇴직금·연차수당·실업급여 계산 도구를 확인하세요.',
+  },
+  {
+    id: 'tax-insurance',
+    path: '/category/tax-insurance',
+    label: '세금·보험',
+    description:
+      '4대보험과 근로소득세 등 급여에서 공제되는 세금과 사회보험 계산을 준비 중인 카테고리입니다.',
+    seoTitle: '세금·보험 계산기 – 4대보험·소득세 안내 | infokit',
+    seoDescription:
+      '4대보험 계산기, 소득세 계산기 등 급여 공제와 세금 계산 도구가 순차적으로 제공될 예정입니다.',
+  },
+  {
+    id: 'finance-loan',
+    path: '/category/finance-loan',
+    label: '금융·대출',
+    description:
+      '대출이자와 원리금 상환 계획 등 가계 금융 계산을 위해 준비 중인 카테고리입니다.',
+    seoTitle: '금융·대출 계산기 – 대출이자·원리금 상환 안내 | infokit',
+    seoDescription:
+      '대출이자 계산기와 원리금 상환 계산기 등 일상 금융 계획을 돕는 도구를 준비하고 있습니다.',
+  },
+  {
+    id: 'life-calc',
+    path: '/category/life-calc',
+    label: '생활·계산',
+    description:
+      '자동차 유지비, 기름값, 날짜·기간 등 실생활에 밀접한 계산 도구를 준비 중인 카테고리입니다.',
+    seoTitle: '생활·계산 도구 – 자동차 유지비·기름값·날짜 계산 | infokit',
+    seoDescription:
+      '자동차 유지비 계산기, 기름값 계산기, 날짜·기간 계산기 등 생활 편의 도구가 추가될 예정입니다.',
+  },
+  {
+    id: 'info-docs',
+    path: '/category/info-docs',
+    label: '정보·서류',
+    description:
+      '근로계약서와 급여명세서 등 직장 생활에서 자주 확인해야 하는 문서와 기준 정보를 정리합니다.',
+    seoTitle: '정보·서류 안내 – 근로계약서·급여명세서·기준 안내 | infokit',
+    seoDescription:
+      '근로계약서 필수 확인 항목과 급여명세서 확인법, 계산 기준 및 면책 안내를 확인하실 수 있습니다.',
+  },
+];
+
+export const TOOLS_CATALOG: ToolItem[] = [
+  {
+    id: 'tool-hourly',
+    categoryId: 'salary-labor',
+    name: '월급 시급 환산 계산기',
+    description:
+      '세전 월급과 주 근무시간, 월 환산 근로시간(기본 209시간)을 입력해 시급과 일급·주급을 계산합니다.',
+    status: 'available',
+    calculatorId: 'hourly',
+    path: '/hourly-wage',
+    isPopular: true,
+    isRecent: true,
+    addedDateLabel: '운영 중',
+    keywords: ['월급', '시급', '209시간', '일급', '주급', '통상시급', '급여'],
+  },
+  {
+    id: 'tool-weekly-allowance',
+    categoryId: 'salary-labor',
+    name: '주휴수당 계산기',
+    description:
+      '시급과 주 소정근로시간, 근무일수를 입력해 주 15시간 이상 요건에 따른 주휴수당을 계산합니다.',
+    status: 'available',
+    calculatorId: 'weekly-allowance',
+    path: '/weekly-allowance',
+    isPopular: true,
+    isRecent: true,
+    addedDateLabel: '운영 중',
+    keywords: ['주휴수당', '주 15시간', '시급', '알바', '단시간', '주휴시간'],
+  },
+  {
+    id: 'tool-overtime',
+    categoryId: 'salary-labor',
+    name: '연장근로수당 계산기',
+    description:
+      '시급과 연장근로시간, 사업장 상시근로자 수(5인 이상·미만)를 선택해 예상 수당을 계산합니다.',
+    status: 'available',
+    calculatorId: 'overtime',
+    path: '/overtime-pay',
+    isPopular: true,
+    isRecent: true,
+    addedDateLabel: '운영 중',
+    keywords: ['연장근로', '야근수당', '초과근무', '5인 이상', '가산수당', '1.5배'],
+  },
+  {
+    id: 'tool-severance',
+    categoryId: 'salary-labor',
+    name: '퇴직금 계산기',
+    description:
+      '재직 기간과 퇴직 전 3개월 임금 총액을 기준으로 예상 법정 퇴직금을 산정하는 도구입니다.',
+    status: 'coming_soon',
+    isRecent: true,
+    addedDateLabel: '준비 중',
+    keywords: ['퇴직금', '평균임금', '근속연수', '퇴직'],
+  },
+  {
+    id: 'tool-annual-leave',
+    categoryId: 'salary-labor',
+    name: '연차수당 계산기',
+    description:
+      '미사용 연차 일수와 통상시급을 바탕으로 예상 연차미사용수당을 계산하는 도구입니다.',
+    status: 'coming_soon',
+    addedDateLabel: '준비 중',
+    keywords: ['연차', '연차수당', '미사용연차', '휴가'],
+  },
+  {
+    id: 'tool-unemployment',
+    categoryId: 'salary-labor',
+    name: '실업급여 계산기',
+    description:
+      '고용보험 가입 기간과 연령, 퇴직 전 평균임금을 기준으로 예상 구직급여를 확인하는 도구입니다.',
+    status: 'coming_soon',
+    isRecent: true,
+    addedDateLabel: '준비 중',
+    keywords: ['실업급여', '구직급여', '고용보험', '퇴사'],
+  },
+  {
+    id: 'tool-unpaid-wage',
+    categoryId: 'salary-labor',
+    name: '임금체불 계산기',
+    description:
+      '미지급 급여·수당과 지연 일수를 바탕으로 체불 원금 및 지연이자 참고 금액을 확인하는 도구입니다.',
+    status: 'coming_soon',
+    addedDateLabel: '준비 중',
+    keywords: ['임금체불', '체불임금', '지연이자', '미지급'],
+  },
+  {
+    id: 'tool-4insurances',
+    categoryId: 'tax-insurance',
+    name: '4대보험 계산기',
+    description:
+      '국민연금, 건강보험, 장기요양보험, 고용보험의 근로자·사업주 부담분을 확인하는 도구입니다.',
+    status: 'coming_soon',
+    isRecent: true,
+    addedDateLabel: '준비 중',
+    keywords: ['4대보험', '국민연금', '건강보험', '고용보험', '공제'],
+  },
+  {
+    id: 'tool-income-tax',
+    categoryId: 'tax-insurance',
+    name: '소득세 계산기',
+    description:
+      '월 급여와 비과세액, 부양가족 수에 따른 근로소득세 및 지방소득세 참고 금액을 계산합니다.',
+    status: 'coming_soon',
+    addedDateLabel: '준비 중',
+    keywords: ['소득세', '근로소득세', '지방소득세', '원천징수', '세금'],
+  },
+  {
+    id: 'tool-loan-interest',
+    categoryId: 'finance-loan',
+    name: '대출이자 계산기',
+    description:
+      '대출 원금과 연 이자율, 대출 기간을 입력해 월별 이자와 총 이자 부담을 계산하는 도구입니다.',
+    status: 'coming_soon',
+    isRecent: true,
+    addedDateLabel: '준비 중',
+    keywords: ['대출이자', '대출', '금리', '이자율', '금융'],
+  },
+  {
+    id: 'tool-amortization',
+    categoryId: 'finance-loan',
+    name: '원리금 상환 계산기',
+    description:
+      '원리금균등·원금균등·만기일시상환 방식별 월 상환 스케줄과 총 상환액을 비교합니다.',
+    status: 'coming_soon',
+    addedDateLabel: '준비 중',
+    keywords: ['원리금 상환', '원리금균등', '원금균등', '상환스케줄'],
+  },
+  {
+    id: 'tool-car-cost',
+    categoryId: 'life-calc',
+    name: '자동차 유지비 계산기',
+    description:
+      '주행거리, 연비, 보험료, 자동차세 등 연간·월간 차량 유지 비용을 합산해 확인하는 도구입니다.',
+    status: 'coming_soon',
+    addedDateLabel: '준비 중',
+    keywords: ['자동차 유지비', '차량유지비', '자동차세', '보험료'],
+  },
+  {
+    id: 'tool-fuel-cost',
+    categoryId: 'life-calc',
+    name: '기름값 계산기',
+    description:
+      '이동 거리와 차량 연비, 유가(휘발유·경유)를 입력해 예상 주유 비용을 계산하는 도구입니다.',
+    status: 'coming_soon',
+    addedDateLabel: '준비 중',
+    keywords: ['기름값', '주유비', '연비', '유류비'],
+  },
+  {
+    id: 'tool-date-period',
+    categoryId: 'life-calc',
+    name: '날짜·기간 계산기',
+    description:
+      '시작일과 종료일 사이의 일수, 근속 기간, 특정 기준일로부터의 D-day를 계산합니다.',
+    status: 'coming_soon',
+    addedDateLabel: '준비 중',
+    keywords: ['날짜', '기간', '디데이', '근속일수'],
+  },
+  {
+    id: 'tool-contract-checklist',
+    categoryId: 'info-docs',
+    name: '근로계약서 필수 확인 안내',
+    description:
+      '임금 구성 항목, 소정근로시간, 휴일·연차 등 계약 전 확인해야 할 핵심 항목을 정리합니다.',
+    status: 'coming_soon',
+    addedDateLabel: '준비 중',
+    keywords: ['근로계약서', '서류', '체크리스트', '노동법'],
+  },
+  {
+    id: 'tool-payslip-guide',
+    categoryId: 'info-docs',
+    name: '급여명세서 항목 읽는 법',
+    description:
+      '기본급, 식대, 각종 수당과 공제 내역 등 매달 받는 급여명세서 용어를 알기 쉽게 안내합니다.',
+    status: 'coming_soon',
+    addedDateLabel: '준비 중',
+    keywords: ['급여명세서', '월급명세서', '공제', '수당'],
+  },
+];
+
+export function getCategoryById(id: CategoryId): CategoryDefinition {
+  return CATEGORIES.find((cat) => cat.id === id) ?? CATEGORIES[0];
+}
+
+export function getToolsByCategory(categoryId: CategoryId): ToolItem[] {
+  if (categoryId === 'all') return TOOLS_CATALOG;
+  return TOOLS_CATALOG.filter((tool) => tool.categoryId === categoryId);
+}
+
+export function getCategoryLabel(categoryId: Exclude<CategoryId, 'all'>): string {
+  return getCategoryById(categoryId).label;
+}
