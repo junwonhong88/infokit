@@ -1,5 +1,5 @@
 import type {CategoryId} from './catalog';
-import {CATEGORIES, getCategoryById, getToolsByCategory} from './catalog';
+import {ALL_CATEGORIES, getCategoryById, getToolsByCategory} from './catalog';
 import {CALCULATOR_DEFINITIONS, getCalculatorById} from './calculatorMeta';
 import type {CalculatorId} from '../types/calculator';
 
@@ -27,15 +27,15 @@ export const INFO_PAGES: InfoPageMeta[] = [
     label: '사이트 소개',
     seoTitle: '사이트 소개 – 인포킷(infokit) 생활 도구 플랫폼 | 인포킷',
     seoDescription:
-      '인포킷(infokit)의 운영 목적, 급여·생활 계산기 및 실용 정보 제공 원칙, 브라우저 내 즉시 계산 처리 구조와 업데이트 기준을 소개합니다.',
+      '인포킷(infokit)의 운영 목적, 급여·세금·금융·부동산·자동차 계산기 제공 원칙, 브라우저 내 즉시 계산 처리 구조와 업데이트 기준을 소개합니다.',
   },
   {
     id: 'contact',
     path: '/contact',
     label: '문의하기',
-    seoTitle: '문의하기 – 오류 제보 및 기능 제안 | 인포킷',
+    seoTitle: '문의하기 | 인포킷',
     seoDescription:
-      '인포킷(infokit) 계산 결과 오류 제보, 법령 기준 문의, 신규 계산기 제안 시 확인 사항 및 문의 안내를 확인하세요.',
+      '인포킷(infokit) 계산 오류 신고, 기능 개선 및 신규 도구 제안, 사이트 이용 문의를 접수하고 공식 이메일 안내를 확인할 수 있습니다.',
   },
   {
     id: 'privacy',
@@ -59,14 +59,14 @@ export const INFO_PAGES: InfoPageMeta[] = [
     label: '계산 기준 및 면책 안내',
     seoTitle: '계산 기준 및 면책 안내 | 인포킷',
     seoDescription:
-      '인포킷(infokit) 내 급여·노동·생활 계산기에 적용된 법령 기준과 계산 결과의 참고용 성격 및 법적 책임 한계를 안내합니다.',
+      '인포킷(infokit) 내 급여·세금·금융·부동산·자동차 계산기에 적용된 법령 기준과 계산 결과의 참고용 성격 및 법적 책임 한계를 안내합니다.',
   },
 ];
 
 export const SITE_ORIGIN = 'https://infokit.site';
 
 export const HOME_SEO = {
-  title: '인포킷 | 무료 생활 계산기·급여·세금·금융 도구',
+  title: '인포킷 | 무료 생활 계산기·급여·세금·금융·부동산·자동차',
   description:
     '인포킷은 월급·시급·주휴수당·퇴직금·세금 등 생활에 필요한 무료 계산기와 실용 정보를 제공합니다.',
 };
@@ -97,7 +97,7 @@ export function resolveRoute(rawPathname: string): AppRoute {
     };
   }
 
-  const matchedCategory = CATEGORIES.find((c) => c.path === pathname);
+  const matchedCategory = ALL_CATEGORIES.find((c) => c.path === pathname);
   if (matchedCategory) {
     return {
       type: 'category',

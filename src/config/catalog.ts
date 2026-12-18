@@ -5,6 +5,8 @@ export type CategoryId =
   | 'salary-labor'
   | 'tax-insurance'
   | 'finance-loan'
+  | 'real-estate'
+  | 'automotive'
   | 'life-calc'
   | 'info-docs';
 
@@ -39,20 +41,20 @@ export const CATEGORIES: CategoryDefinition[] = [
     path: '/tools',
     label: '전체 도구',
     description:
-      '인포킷(infokit)에서 운영 중인 급여·노동 계산기 8종, 세금·보험 계산기 5종과 순차 오픈 예정인 금융·대출, 생활·계산, 정보·서류 도구를 한눈에 확인하세요.',
-    seoTitle: '전체 도구 목록 – 급여·세금·금융·생활 계산기 | 인포킷',
+      '인포킷(infokit)에서 운영 중인 급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종) 분야의 29종 무료 계산기를 한눈에 확인하세요.',
+    seoTitle: '전체 도구 목록 – 급여·세금·금융·부동산·자동차 계산기 | 인포킷',
     seoDescription:
-      '인포킷(infokit)의 월급·시급·주휴수당·퇴직금·연차수당·4대보험·프리랜서 3.3%·세전 세후 급여·부가가치세·종합소득세 계산기를 무료로 이용해 보세요.',
+      '인포킷(infokit)의 급여·노동, 세금·보험, 금융·대출, 부동산, 자동차 29종 생활 계산기를 회원가입 없이 무료로 이용해 보세요.',
   },
   {
     id: 'salary-labor',
     path: '/category/salary-labor',
     label: '급여·노동',
     description:
-      '월급 시급 환산, 주휴수당, 연장근로수당, 퇴직금, 연차수당, 최저임금, 통상임금, 해고예고수당 등 바로 이용 가능한 급여·노무 계산 도구입니다.',
+      '월급 시급 환산, 주휴수당, 연장근로수당, 퇴직금, 연차수당, 2026년 최저임금, 통상임금, 해고예고수당 계산기를 바로 이용할 수 있습니다.',
     seoTitle: '급여·노동 계산기 모음 – 월급·시급·주휴수당·연차수당·퇴직금 | 인포킷',
     seoDescription:
-      '인포킷의 월급 계산기, 시급 계산기, 주휴수당 계산기, 연장근로수당, 퇴직금 계산기, 연차수당 계산기, 2026년 최저임금, 통상임금, 해고예고수당 계산기를 무료로 이용해 보세요.',
+      '인포킷의 월급·시급, 주휴수당, 연장근로수당, 퇴직금, 연차수당, 2026년 최저임금, 통상임금, 해고예고수당 계산기를 무료로 이용해 보세요.',
   },
   {
     id: 'tax-insurance',
@@ -69,34 +71,58 @@ export const CATEGORIES: CategoryDefinition[] = [
     path: '/category/finance-loan',
     label: '금융·대출',
     description:
-      '대출이자 계산기와 예금 이자 계산기, 원리금 상환 계획 등 가계 금융 계산 도구를 순차 오픈 예정으로 준비 중인 카테고리입니다.',
-    seoTitle: '금융·대출 계산기 – 대출이자·예금 이자·원리금 상환 오픈 예정 | 인포킷',
+      '대출이자, 원리금 상환방식 3종 비교, 예적금 단리·월복리 이자, 2026년 스트레스 DSR, 신용카드 할부이자 계산기를 바로 이용할 수 있습니다.',
+    seoTitle: '금융·대출 계산기 모음 – 대출이자·상환비교·예적금·DSR·카드할부 | 인포킷',
     seoDescription:
-      '인포킷(infokit)의 대출이자 계산기, 예금 이자 계산기, 원리금 상환 계산기 등 일상 금융 계획을 돕는 도구를 순차적으로 준비하고 있습니다.',
+      '대출이자 계산기, 원리금 상환 비교, 예적금 세후 이자, 2026년 3단계 스트레스 DSR 계산기, 신용카드 할부이자 계산기를 무료로 이용하세요.',
   },
+  {
+    id: 'real-estate',
+    path: '/category/real-estate',
+    label: '부동산',
+    description:
+      '주택담보대출(LTV·한도), 전세자금대출, 전세 vs 월세 기회비용 비교, 부동산 중개보수(복비), 부동산 취득세, 평수·제곱미터 변환기를 제공합니다.',
+    seoTitle: '부동산 계산기 모음 – 주담대·전세대출·전월세비교·중개보수·취득세·평수 | 인포킷',
+    seoDescription:
+      '주택담보대출 LTV 계산기, 전세자금대출, 전세 vs 월세 비교, 부동산 중개보수, 2026년 부동산 취득세, 평수·제곱미터 변환기를 무료로 이용하세요.',
+  },
+  {
+    id: 'automotive',
+    path: '/category/automotive',
+    label: '자동차',
+    description:
+      '자동차 할부, 2026년 자동차 취득세(다자녀·전기차·경차 감면), 자동차세·연납 할인, 자동차 유지비, 현금·할부·리스·장기렌트 구매 비교를 제공합니다.',
+    seoTitle: '자동차 계산기 모음 – 오토할부·취득세·자동차세·유지비·구매비교 | 인포킷',
+    seoDescription:
+      '자동차 할부 계산기, 2026년 자동차 취득세 감면, 자동차세 연납 할인, 월 자동차 유지비, 현금·할부·리스·장기렌트 구매방식 비교를 이용하세요.',
+  },
+];
+
+export const LEGACY_CATEGORIES: CategoryDefinition[] = [
   {
     id: 'life-calc',
     path: '/category/life-calc',
     label: '생활·계산',
     description:
-      '날짜 계산기, 생활비 계산기, 자동차 유지비, 기름값 등 실생활에 밀접한 계산 도구를 순차 오픈 예정으로 준비 중인 카테고리입니다.',
-    seoTitle: '생활·계산 도구 – 날짜·생활비·자동차 유지비 오픈 예정 | 인포킷',
-    seoDescription:
-      '인포킷(infokit)에서 날짜 계산기, 생활비 계산기, 자동차 유지비, 기름값 계산기 등 생활 편의 도구를 순차적으로 추가할 예정입니다.',
+      '날짜 계산기 등 실생활 계산 도구를 준비 중인 카테고리입니다. 자동차 관련 계산기는 자동차 카테고리로 확장 오픈되었습니다.',
+    seoTitle: '생활·계산 도구 안내 | 인포킷',
+    seoDescription: '인포킷(infokit) 생활·계산 카테고리 안내 페이지입니다.',
   },
   {
     id: 'info-docs',
     path: '/category/info-docs',
     label: '정보·서류',
     description:
-      '근로계약서와 급여명세서 등 직장 생활에서 자주 확인해야 하는 문서 체크리스트와 계산 기준 정보를 준비·정리하는 카테고리입니다.',
-    seoTitle: '정보·서류 안내 – 근로계약서·급여명세서·계산 기준 | 인포킷',
-    seoDescription:
-      '인포킷(infokit)에서 근로계약서 필수 확인 항목과 급여명세서 읽는 법, 계산 기준 및 면책 안내를 확인하실 수 있습니다.',
+      '근로계약서와 급여명세서 등 직장 생활 필수 문서 체크리스트를 준비·정리하는 카테고리입니다.',
+    seoTitle: '정보·서류 안내 | 인포킷',
+    seoDescription: '인포킷(infokit) 정보·서류 안내 페이지입니다.',
   },
 ];
 
+export const ALL_CATEGORIES: CategoryDefinition[] = [...CATEGORIES, ...LEGACY_CATEGORIES];
+
 export const TOOLS_CATALOG: ToolItem[] = [
+  // 1. 급여·노동 (8종 운영 + 2종 준비 중)
   {
     id: 'tool-hourly',
     categoryId: 'salary-labor',
@@ -107,7 +133,6 @@ export const TOOLS_CATALOG: ToolItem[] = [
     calculatorId: 'hourly',
     path: '/hourly-wage',
     isPopular: true,
-    isRecent: true,
     addedDateLabel: '운영 중',
     keywords: ['월급', '시급', '209시간', '일급', '주급', '통상시급', '급여'],
   },
@@ -120,8 +145,6 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'weekly-allowance',
     path: '/weekly-allowance',
-    isPopular: true,
-    isRecent: true,
     addedDateLabel: '운영 중',
     keywords: ['주휴수당', '주 15시간', '시급', '알바', '단시간', '주휴시간'],
   },
@@ -134,8 +157,6 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'overtime',
     path: '/overtime-pay',
-    isPopular: true,
-    isRecent: true,
     addedDateLabel: '운영 중',
     keywords: ['연장근로', '야근수당', '초과근무', '5인 이상', '가산수당', '1.5배'],
   },
@@ -149,7 +170,6 @@ export const TOOLS_CATALOG: ToolItem[] = [
     calculatorId: 'severance',
     path: '/severance-pay',
     isPopular: true,
-    isRecent: true,
     addedDateLabel: '운영 중',
     keywords: [
       '퇴직금',
@@ -158,10 +178,7 @@ export const TOOLS_CATALOG: ToolItem[] = [
       '통상임금',
       '계속근로기간',
       '근속연수',
-      '근속기간',
       '퇴사',
-      '상여금',
-      '연차수당',
     ],
   },
   {
@@ -173,7 +190,6 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'annual-leave',
     path: '/annual-leave',
-    isRecent: true,
     addedDateLabel: '운영 중',
     keywords: ['연차', '연차수당', '미사용연차', '휴가', '가산연차', '사용촉진'],
   },
@@ -186,7 +202,6 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'minimum-wage',
     path: '/minimum-wage',
-    isRecent: true,
     addedDateLabel: '운영 중',
     keywords: ['최저임금', '최저시급', '2026년 최저임금', '10320원', '209시간', '산입범위', '주휴수당'],
   },
@@ -199,7 +214,6 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'ordinary-wage',
     path: '/ordinary-wage',
-    isRecent: true,
     addedDateLabel: '운영 중',
     keywords: ['통상임금', '통상시급', '1일 통상임금', '정기상여금', '재직조건', '대법원 전원합의체'],
   },
@@ -212,7 +226,6 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'dismissal-allowance',
     path: '/dismissal-allowance',
-    isRecent: true,
     addedDateLabel: '운영 중',
     keywords: ['해고예고수당', '해고예고', '30일분 통상임금', '권고사직', '부당해고', '근로기준법 제26조'],
   },
@@ -223,7 +236,6 @@ export const TOOLS_CATALOG: ToolItem[] = [
     description:
       '고용보험 가입 기간과 연령, 퇴직 전 평균임금을 기준으로 예상 구직급여를 확인하는 도구입니다.',
     status: 'coming_soon',
-    isRecent: true,
     addedDateLabel: '준비 중',
     keywords: ['실업급여', '구직급여', '고용보험', '퇴사'],
   },
@@ -237,6 +249,8 @@ export const TOOLS_CATALOG: ToolItem[] = [
     addedDateLabel: '준비 중',
     keywords: ['임금체불', '체불임금', '지연이자', '미지급'],
   },
+
+  // 2. 세금·보험 (5종)
   {
     id: 'tool-4insurances',
     categoryId: 'tax-insurance',
@@ -246,7 +260,7 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'social-insurance',
     path: '/social-insurance',
-    isRecent: true,
+    isPopular: true,
     addedDateLabel: '운영 중',
     keywords: ['4대보험', '국민연금', '건강보험', '장기요양보험', '고용보험', '비과세', '실수령액', '사업주 부담'],
   },
@@ -259,7 +273,6 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'freelancer-tax',
     path: '/freelancer-tax',
-    isRecent: true,
     addedDateLabel: '운영 중',
     keywords: ['프리랜서', '3.3%', '원천징수', '사업소득세', '지방소득세', '실수령액', '인적용역'],
   },
@@ -272,7 +285,7 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'salary-after-tax',
     path: '/salary-after-tax',
-    isRecent: true,
+    isPopular: true,
     addedDateLabel: '운영 중',
     keywords: ['세전 세후', '실수령액', '연봉 실수령액', '월급 실수령액', '간이세액표', '부양가족', '역산', '근로소득세'],
   },
@@ -285,9 +298,8 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'vat',
     path: '/vat-calculator',
-    isRecent: true,
     addedDateLabel: '운영 중',
-    keywords: ['부가가치세', '부가세', 'VAT', '공급가액', '합계금액', '세금계산서', '10%', '부가세 별도', '부가세 포함'],
+    keywords: ['부가가치세', '부가세', 'VAT', '공급가액', '합계금액', '세금계산서', '10%'],
   },
   {
     id: 'tool-income-tax',
@@ -298,85 +310,231 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'income-tax',
     path: '/income-tax',
-    isRecent: true,
     addedDateLabel: '운영 중',
-    keywords: ['종합소득세', '소득세', '지방소득세', '사업소득', '근로소득', '기타소득', '필요경비', '과세표준'],
+    keywords: ['종합소득세', '소득세', '지방소득세', '사업소득', '근로소득', '기타소득', '과세표준'],
   },
+
+  // 3. 금융·대출 (5종 신규 운영)
   {
     id: 'tool-loan-interest',
     categoryId: 'finance-loan',
     name: '대출이자 계산기',
     description:
-      '대출 원금과 연 이자율, 대출 기간을 입력해 월별 이자와 총 이자 부담을 계산하는 도구입니다.',
-    status: 'coming_soon',
+      '원리금균등·원금균등·만기일시상환과 거치기간을 반영해 매월 납입액, 총 이자, 회차별 상환 스케줄을 계산합니다.',
+    status: 'available',
+    calculatorId: 'loan-interest',
+    path: '/loan-interest',
+    isPopular: true,
     isRecent: true,
-    addedDateLabel: '준비 중',
-    keywords: ['대출이자', '대출', '금리', '이자율', '금융'],
+    addedDateLabel: '신규',
+    keywords: ['대출이자', '대출', '원리금균등', '원금균등', '만기일시', '거치기간', '상환표'],
   },
   {
-    id: 'tool-amortization',
+    id: 'tool-loan-comparison',
     categoryId: 'finance-loan',
-    name: '원리금 상환 계산기',
+    name: '원리금 상환 비교 계산기',
     description:
-      '원리금균등·원금균등·만기일시상환 방식별 월 상환 스케줄과 총 상환액을 비교합니다.',
-    status: 'coming_soon',
-    addedDateLabel: '준비 중',
-    keywords: ['원리금 상환', '원리금균등', '원금균등', '상환스케줄'],
+      '동일한 원금·금리 조건에서 원리금균등·원금균등·만기일시상환 3가지 방식의 월 납입액과 총 이자 차이를 한눈에 비교합니다.',
+    status: 'available',
+    calculatorId: 'loan-comparison',
+    path: '/loan-comparison',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['원리금 상환', '상환방식 비교', '원리금균등', '원금균등', '만기일시', '이자 절감'],
+  },
+  {
+    id: 'tool-deposit-interest',
+    categoryId: 'finance-loan',
+    name: '예적금 이자 계산기',
+    description:
+      '정기예금·정기적금의 단리·월복리 세전 이자와 일반과세(15.4%)·상호금융 저율과세(1.4%·5%)·비과세 적용 세후 수령액을 계산합니다.',
+    status: 'available',
+    calculatorId: 'deposit-interest',
+    path: '/deposit-interest',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['예금 이자', '적금 이자', '예적금', '월복리', '단리', '15.4%', '상호금융 세금우대'],
+  },
+  {
+    id: 'tool-dsr-calculator',
+    categoryId: 'finance-loan',
+    name: 'DSR (총부채원리금상환비율) 계산기',
+    description:
+      '연 소득과 보유 대출, 신규 대출 조건에 2026년 3단계 스트레스 DSR 금리를 반영해 1·2금융권 한도(40%·50%)를 점검합니다.',
+    status: 'available',
+    calculatorId: 'dsr-calculator',
+    path: '/dsr-calculator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['DSR', '스트레스 DSR', '대출한도', '원리금상환비율', '1금융권 40%', '2금융권 50%'],
+  },
+  {
+    id: 'tool-card-installment',
+    categoryId: 'finance-loan',
+    name: '신용카드 할부이자 계산기',
+    description:
+      '유이자·무이자·부분무이자 조건과 할부 수수료율에 따른 매달 청구 원금·수수료와 총 수수료를 회차별로 계산합니다.',
+    status: 'available',
+    calculatorId: 'card-installment',
+    path: '/card-installment',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['카드 할부', '할부이자', '부분무이자', '할부 수수료', '신용카드'],
+  },
+
+  // 4. 부동산 (6종 신규 운영)
+  {
+    id: 'tool-mortgage',
+    categoryId: 'real-estate',
+    name: '주택담보대출 계산기',
+    description:
+      '주택가격·지역·보유주택 수 기반 LTV 상한과 주담대 한도, 월 상환액, 총 이자 및 인지세 참고 비용을 계산합니다.',
+    status: 'available',
+    calculatorId: 'mortgage-calculator',
+    path: '/mortgage-calculator',
+    isPopular: true,
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['주택담보대출', '주담대', 'LTV', '아파트 대출', '생애최초', '규제지역 한도'],
+  },
+  {
+    id: 'tool-jeonse-loan',
+    categoryId: 'real-estate',
+    name: '전세자금대출 계산기',
+    description:
+      '전세보증금과 보유 현금, 보증기관별 전세대출 금리·기간을 입력해 월 이자, 만기 총 이자, 추가 필요 자금을 계산합니다.',
+    status: 'available',
+    calculatorId: 'jeonse-loan',
+    path: '/jeonse-loan',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['전세자금대출', '전세대출', '전세 이자', 'HUG', '버팀목', '전세보증금'],
+  },
+  {
+    id: 'tool-jeonse-vs-rent',
+    categoryId: 'real-estate',
+    name: '전세 vs 월세 비교 계산기',
+    description:
+      '대출 이자와 자기자본 기회비용(예금 금리), 관리비 차이를 함께 반영해 전세와 월세·반전세 중 실제 유리한 조건을 비교합니다.',
+    status: 'available',
+    calculatorId: 'jeonse-vs-rent',
+    path: '/jeonse-vs-rent',
+    isPopular: true,
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['전세 월세 비교', '전월세 전환율', '반전세', '기회비용', '손익분기 금리'],
+  },
+  {
+    id: 'tool-real-estate-fee',
+    categoryId: 'real-estate',
+    name: '부동산 중개보수 (복비) 계산기',
+    description:
+      '주택·오피스텔·상가 매매·전세·월세(5천만 미만 70배 특례 포함) 법정 상한 요율과 협의 요율·부가가치세를 계산합니다.',
+    status: 'available',
+    calculatorId: 'real-estate-fee',
+    path: '/real-estate-fee',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['중개보수', '복비', '부동산 수수료', '오피스텔 중개보수', '월세 복비'],
+  },
+  {
+    id: 'tool-acquisition-tax',
+    categoryId: 'real-estate',
+    name: '부동산 취득세 계산기',
+    description:
+      '주택(1~3% 비례세율·생애최초 감면·다주택 중과), 오피스텔·상가(4.6%) 취득세와 지방교육세·농특세를 계산합니다.',
+    status: 'available',
+    calculatorId: 'acquisition-tax',
+    path: '/acquisition-tax',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['부동산 취득세', '아파트 취득세', '생애최초 감면', '다주택 중과', '지방교육세', '농특세'],
+  },
+  {
+    id: 'tool-area-converter',
+    categoryId: 'real-estate',
+    name: '평수·제곱미터 (㎡↔평) 변환기',
+    description:
+      '제곱미터(㎡), 평, 제곱피트(ft²)를 정확한 법정 계수(1평=400/121㎡)로 변환하고 국민평형 비교표를 제공합니다.',
+    status: 'available',
+    calculatorId: 'area-converter',
+    path: '/area-converter',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['평수 계산기', '제곱미터 평', '84㎡', '59㎡', '면적 변환', 'sq.ft'],
+  },
+
+  // 5. 자동차 (5종 신규 운영)
+  {
+    id: 'tool-car-loan',
+    categoryId: 'automotive',
+    name: '자동차 할부 계산기',
+    description:
+      '차량가격과 선수금, 할부 금리·개월 수를 입력해 월 할부금, 총 이자, 취등록세 포함 초기 현금 지출을 계산합니다.',
+    status: 'available',
+    calculatorId: 'car-loan',
+    path: '/car-loan',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['자동차 할부', '오토할부', '신차 할부', '월 납입금', '선수금'],
+  },
+  {
+    id: 'tool-car-acquisition-tax',
+    categoryId: 'automotive',
+    name: '자동차 취득세 계산기',
+    description:
+      '신차·중고차 세율(7%·4%·5%)과 경차(75만)·전기차(140만)·다자녀(2자녀 최대 70만·3자녀) 단일 감면 혜택을 계산합니다.',
+    status: 'available',
+    calculatorId: 'car-acquisition-tax',
+    path: '/car-acquisition-tax',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['자동차 취득세', '취등록세', '전기차 감면', '다자녀 취득세', '경차 감면'],
+  },
+  {
+    id: 'tool-car-tax',
+    categoryId: 'automotive',
+    name: '자동차세 계산기',
+    description:
+      '차종·배기량·등록연도별 차령 경감(최대 50%)과 지방교육세(30%), 2026년 연납 할인(5% 공제) 세액을 계산합니다.',
+    status: 'available',
+    calculatorId: 'car-tax',
+    path: '/car-tax',
+    isPopular: true,
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['자동차세', '연납 할인', '배기량 세금', '전기차 자동차세', '차령 경감'],
   },
   {
     id: 'tool-car-cost',
-    categoryId: 'life-calc',
+    categoryId: 'automotive',
     name: '자동차 유지비 계산기',
     description:
-      '주행거리, 연비, 보험료, 자동차세 등 연간·월간 차량 유지 비용을 합산해 확인하는 도구입니다.',
-    status: 'coming_soon',
-    addedDateLabel: '준비 중',
-    keywords: ['자동차 유지비', '차량유지비', '자동차세', '보험료'],
+      '월 주행거리, 연비·유가(전기 충전 포함), 보험료, 자동차세, 주차·정비비를 합산해 월·연간 총 유지비와 1km당 비용을 계산합니다.',
+    status: 'available',
+    calculatorId: 'car-maintenance',
+    path: '/car-maintenance',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['자동차 유지비', '차량유지비', '기름값', '전기차 충전비', '연비'],
   },
   {
-    id: 'tool-fuel-cost',
-    categoryId: 'life-calc',
-    name: '기름값 계산기',
+    id: 'tool-car-purchase-comparison',
+    categoryId: 'automotive',
+    name: '신차·중고차 구매방식 비교',
     description:
-      '이동 거리와 차량 연비, 유가(휘발유·경유)를 입력해 예상 주유 비용을 계산하는 도구입니다.',
-    status: 'coming_soon',
-    addedDateLabel: '준비 중',
-    keywords: ['기름값', '주유비', '연비', '유류비'],
-  },
-  {
-    id: 'tool-date-period',
-    categoryId: 'life-calc',
-    name: '날짜·기간 계산기',
-    description:
-      '시작일과 종료일 사이의 일수, 근속 기간, 특정 기준일로부터의 D-day를 계산합니다.',
-    status: 'coming_soon',
-    addedDateLabel: '준비 중',
-    keywords: ['날짜', '기간', '디데이', '근속일수'],
-  },
-  {
-    id: 'tool-contract-checklist',
-    categoryId: 'info-docs',
-    name: '근로계약서 필수 확인 안내',
-    description:
-      '임금 구성 항목, 소정근로시간, 휴일·연차 등 계약 전 확인해야 할 핵심 항목을 정리합니다.',
-    status: 'coming_soon',
-    addedDateLabel: '준비 중',
-    keywords: ['근로계약서', '서류', '체크리스트', '노동법'],
-  },
-  {
-    id: 'tool-payslip-guide',
-    categoryId: 'info-docs',
-    name: '급여명세서 항목 읽는 법',
-    description:
-      '기본급, 식대, 각종 수당과 공제 내역 등 매달 받는 급여명세서 용어를 알기 쉽게 안내합니다.',
-    status: 'coming_soon',
-    addedDateLabel: '준비 중',
-    keywords: ['급여명세서', '월급명세서', '공제', '수당'],
+      '동일 보유 기간 동안 현금 일시불, 할부, 리스, 장기렌트의 총 지출과 예상 매각가 차감 순비용을 투명하게 비교합니다.',
+    status: 'available',
+    calculatorId: 'car-purchase-comparison',
+    path: '/car-purchase-comparison',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['현금 할부 리스 장기렌트', '차량 구매 비교', '장기렌트 비교', '리스 비교'],
   },
 ];
 
 export function getCategoryById(id: CategoryId): CategoryDefinition {
-  return CATEGORIES.find((cat) => cat.id === id) ?? CATEGORIES[0];
+  return ALL_CATEGORIES.find((cat) => cat.id === id) ?? CATEGORIES[0];
 }
 
 export function getToolsByCategory(categoryId: CategoryId): ToolItem[] {

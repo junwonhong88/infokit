@@ -1,6 +1,7 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {AlertTriangle, Check, CheckCircle2, Copy, Info, Printer} from 'lucide-react';
 import type {CalculationStep} from '../types/calculator';
+import {recordCalculationHistory} from '../utils/calculationHistory';
 
 interface SummaryMetric {
   label: string;
@@ -51,6 +52,16 @@ export function CalculationResultSection({
   isStale = false,
 }: CalculationResultSectionProps) {
   const [copiedState, setCopiedState] = useState<'idle' | 'copied' | 'error'>('idle');
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || isStale || !primaryValue) return;
+    recordCalculationHistory({
+      path: window.location.pathname || '/',
+      title,
+      primaryLabel,
+      primaryValue,
+    });
+  }, [title, primaryLabel, primaryValue, isStale]);
 
   const handlePrintPdf = () => {
     if (typeof window !== 'undefined' && typeof window.print === 'function') {

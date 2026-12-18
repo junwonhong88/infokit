@@ -39,38 +39,49 @@ import {
   type RecentToolEntry,
 } from './utils/toolPreferences';
 
-const USEFUL_LIFE_GUIDES = [
+const USEFUL_LIFE_GUIDES: Array<{
+  toolId: string;
+  categoryId: Exclude<CategoryId, 'all'>;
+  kicker: string;
+  title: string;
+  summary: string;
+  path: string;
+}> = [
   {
-    toolId: 'tool-payslip-guide',
-    kicker: '급여·노동 기준',
-    title: '월급을 시급으로 계산할 때 왜 209시간을 기준으로 하나요?',
+    toolId: 'tool-dsr-calculator',
+    categoryId: 'finance-loan',
+    kicker: '금융·대출 기준',
+    title: '2026년 3단계 스트레스 DSR이 대출 한도에 미치는 영향',
     summary:
-      '주 40시간 근무와 유급 주휴 8시간을 합한 주 48시간에 월 평균 주수(약 4.345주)를 곱한 표준 환산 기준을 확인하세요.',
-    path: '/hourly-wage',
+      '금리 유형(변동·혼합·주기·고정)과 지역에 따라 스트레스 가산금리 반영 비율이 달라져 실제 DSR 대출 한도가 크게 차이 납니다.',
+    path: '/dsr-calculator',
   },
   {
-    toolId: 'tool-contract-checklist',
-    kicker: '단시간 근로 안내',
-    title: '아르바이트도 주 15시간 이상이면 주휴수당 대상이 됩니다',
+    toolId: 'tool-jeonse-vs-rent',
+    categoryId: 'real-estate',
+    kicker: '부동산 비교 기준',
+    title: '전세 vs 월세, 내 현금 기회비용까지 넣어야 정확합니다',
     summary:
-      '주 15시간 이상 40시간 미만 근로자의 비례 주휴시간 산정 방법과 소정근로일 개근 요건의 핵심 내용을 정리했습니다.',
-    path: '/weekly-allowance',
+      '전세대출 이자와 월세 단순 비교를 넘어 보증금에 묶이는 자기자본의 예금 이자 기회비용까지 합산해 손익분기 금리를 확인하세요.',
+    path: '/jeonse-vs-rent',
   },
   {
-    toolId: 'tool-overtime',
-    kicker: '가산수당 기준',
-    title: '5인 이상과 5인 미만 사업장의 연장근로수당 차이',
+    toolId: 'tool-car-acquisition-tax',
+    categoryId: 'automotive',
+    kicker: '자동차 세금 기준',
+    title: '2026년 전기차·다자녀(2자녀·3자녀) 자동차 취득세 감면 정리',
     summary:
-      '근로기준법 제56조 가산수당(50%) 적용 조건과 상시근로자 수에 따른 계산 기준, 예외 사항을 확인해 보세요.',
-    path: '/overtime-pay',
+      '경차(75만)·전기차(140만)·2자녀(50% 최대 70만)·3자녀 감면은 중복 적용이 불가하므로 가장 유리한 1개를 선택해야 합니다.',
+    path: '/car-acquisition-tax',
   },
   {
-    toolId: 'tool-severance',
-    kicker: '퇴직금 기준',
-    title: '퇴직금 계산 시 1일 평균임금과 통상임금을 비교하는 이유',
+    toolId: 'tool-salary-after-tax',
+    categoryId: 'tax-insurance',
+    kicker: '급여·세금 기준',
+    title: '비과세 식대 20만 원과 간이세액표 구간별 실수령액 차이',
     summary:
-      '근로기준법 제2조에 따라 평균임금이 통상임금보다 적으면 통상임금을 적용하는 기준과 1년·주 15시간 요건을 확인하세요.',
-    path: '/severance-pay',
+      '비과세 수당이 제외된 과세급여 기준으로 4대보험과 근로소득세가 산정되므로 연봉 계약 시 과세·비과세 구성을 함께 확인하세요.',
+    path: '/salary-after-tax',
   },
 ];
 
@@ -263,7 +274,7 @@ export default function App({initialPath}: AppProps) {
       ? getAvailableToolByCalculatorId(currentRoute.calculatorId)
       : undefined;
 
-const QUICK_SEARCH_TERMS = ['4대보험', '프리랜서 3.3%', '세후 실수령액', '부가가치세', '종합소득세', '시급', '퇴직금'];
+const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세 vs 월세', '취득세', '자동차세', '4대보험', '세전·세후 급여'];
 
   return (
     <div className="min-h-screen bg-[#F4F6F8] text-[#273444] flex flex-col">
@@ -334,7 +345,7 @@ const QUICK_SEARCH_TERMS = ['4대보험', '프리랜서 3.3%', '세후 실수령
                     필요한 도구를 한곳에서
                   </h1>
                   <p className="mt-3 text-base leading-relaxed text-[#718096] sm:text-lg">
-                    인포킷(infokit)에서 월급·시급·주휴수당·퇴직금·연차수당 등 급여·노동 계산기 8종과 4대보험·프리랜서 3.3%·세전 세후 급여·부가가치세·종합소득세 계산기 5종을 바로 이용해 보세요.
+                    인포킷(infokit)에서 급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종) 분야의 29종 무료 계산기를 회원가입 없이 바로 이용해 보세요.
                   </p>
                 </div>
 
@@ -368,7 +379,7 @@ const QUICK_SEARCH_TERMS = ['4대보험', '프리랜서 3.3%', '세후 실수령
                     type="search"
                     value={homeSearchQuery}
                     onChange={(e) => setHomeSearchQuery(e.target.value)}
-                    placeholder="4대보험, 프리랜서 3.3%, 세전 세후, 부가가치세, 종합소득세, 시급, 퇴직금 등을 검색하세요"
+                    placeholder="대출이자, DSR, 주택담보대출, 전세 vs 월세, 취득세, 자동차세, 4대보험 등을 검색하세요"
                     className="w-full rounded-2xl border border-[#CBD5E1] bg-white py-4 pl-12 pr-12 text-base text-[#273444] shadow-[0_4px_20px_-6px_rgba(38,59,83,0.12)] transition-all placeholder:text-[#718096]/80 focus:border-[#263B53] focus:outline-none focus:ring-4 focus:ring-[#E8EFF5]"
                   />
                   {homeSearchQuery && (
@@ -539,18 +550,18 @@ const QUICK_SEARCH_TERMS = ['4대보험', '프리랜서 3.3%', '세후 실수령
                     인기 도구
                   </h2>
                   <p className="mt-1 text-sm text-[#718096]">
-                    가장 많이 찾는 infokit의 핵심 급여 계산기입니다.
+                    가장 많이 찾는 infokit의 핵심 생활 계산기입니다.
                   </p>
                 </div>
                 <a
-                  href="/category/salary-labor"
+                  href="/tools"
                   onClick={(e) => {
                     e.preventDefault();
-                    handleNavigate('/category/salary-labor');
+                    handleNavigate('/tools');
                   }}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[#263B53] hover:underline whitespace-nowrap shrink-0"
                 >
-                  <span>급여·노동 전체 보기</span>
+                  <span>전체 {availableToolsCount}종 보기</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
@@ -644,10 +655,10 @@ const QUICK_SEARCH_TERMS = ['4대보험', '프리랜서 3.3%', '세후 실수령
                     id="home-recent-heading"
                     className="text-xl font-bold text-[#273444] sm:text-2xl"
                   >
-                    전체 및 새로 추가된 도구
+                    새로 추가된 금융·부동산·자동차 계산기
                   </h2>
                   <p className="mt-1 text-sm text-[#718096]">
-                    4대보험·프리랜서 3.3%·세전 세후 급여·부가가치세·종합소득세와 급여·노동 도구를 확인하세요.
+                    대출이자·예적금·DSR·카드할부, 주담대·전월세·중개보수·취득세·평수, 자동차 할부·취득세·자동차세·유지비·구매비교 16종을 새로 추가했습니다.
                   </p>
                 </div>
                 <a
@@ -663,7 +674,7 @@ const QUICK_SEARCH_TERMS = ['4대보험', '프리랜서 3.3%', '세후 실수령
                 </a>
               </div>
 
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {recentTools.map((tool) => (
                   <ToolCard
                     key={tool.id}
@@ -704,23 +715,25 @@ const QUICK_SEARCH_TERMS = ['4대보험', '프리랜서 3.3%', '세후 실수령
               </div>
 
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {USEFUL_LIFE_GUIDES.map((guide) => (
-                  <article
-                    key={guide.title}
-                    className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_4px_rgba(38,59,83,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_12px_28px_-10px_rgba(38,59,83,0.10)]"
-                  >
-                    <div>
-                      <div className="flex items-center gap-3">
-                        <ToolIconBadge
-                          toolId={guide.toolId}
-                          categoryId="info-docs"
-                          size="sm"
-                          className="group-hover:scale-105"
-                        />
-                        <p className="text-xs font-semibold text-[#438B96]">
-                          {guide.kicker}
-                        </p>
-                      </div>
+                {USEFUL_LIFE_GUIDES.map((guide) => {
+                  const guideTheme = CATEGORY_COLOR_THEME[guide.categoryId];
+                  return (
+                    <article
+                      key={guide.title}
+                      className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_4px_rgba(38,59,83,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_12px_28px_-10px_rgba(38,59,83,0.10)]"
+                    >
+                      <div>
+                        <div className="flex items-center gap-3">
+                          <ToolIconBadge
+                            toolId={guide.toolId}
+                            categoryId={guide.categoryId}
+                            size="sm"
+                            className="group-hover:scale-105"
+                          />
+                          <p className={`text-xs font-semibold ${guideTheme.textClass}`}>
+                            {guide.kicker}
+                          </p>
+                        </div>
                       <h3 className="mt-3.5 text-base font-bold leading-snug text-[#273444] group-hover:text-[#263B53]">
                         {guide.title}
                       </h3>
@@ -742,7 +755,8 @@ const QUICK_SEARCH_TERMS = ['4대보험', '프리랜서 3.3%', '세후 실수령
                       </a>
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             </section>
           </div>

@@ -18,6 +18,22 @@ import {FreelancerTaxCalculator} from './FreelancerTaxCalculator';
 import {SalaryAfterTaxCalculator} from './SalaryAfterTaxCalculator';
 import {VatCalculator} from './VatCalculator';
 import {ComprehensiveIncomeTaxCalculator} from './ComprehensiveIncomeTaxCalculator';
+import {LoanInterestCalculator} from './LoanInterestCalculator';
+import {LoanComparisonCalculator} from './LoanComparisonCalculator';
+import {DepositInterestCalculator} from './DepositInterestCalculator';
+import {DsrCalculator} from './DsrCalculator';
+import {CardInstallmentCalculator} from './CardInstallmentCalculator';
+import {MortgageCalculator} from './MortgageCalculator';
+import {JeonseLoanCalculator} from './JeonseLoanCalculator';
+import {JeonseVsRentCalculator} from './JeonseVsRentCalculator';
+import {RealEstateFeeCalculator} from './RealEstateFeeCalculator';
+import {AcquisitionTaxCalculator} from './AcquisitionTaxCalculator';
+import {AreaConverterCalculator} from './AreaConverterCalculator';
+import {CarLoanCalculator} from './CarLoanCalculator';
+import {CarAcquisitionTaxCalculator} from './CarAcquisitionTaxCalculator';
+import {CarTaxCalculator} from './CarTaxCalculator';
+import {CarMaintenanceCalculator} from './CarMaintenanceCalculator';
+import {CarPurchaseComparisonCalculator} from './CarPurchaseComparisonCalculator';
 
 interface CalculatorDetailPageProps {
   calculatorId: CalculatorId;
@@ -149,6 +165,22 @@ export function CalculatorDetailPage({
         {calc.id === 'salary-after-tax' && <SalaryAfterTaxCalculator />}
         {calc.id === 'vat' && <VatCalculator />}
         {calc.id === 'income-tax' && <ComprehensiveIncomeTaxCalculator />}
+        {calc.id === 'loan-interest' && <LoanInterestCalculator />}
+        {calc.id === 'loan-comparison' && <LoanComparisonCalculator />}
+        {calc.id === 'deposit-interest' && <DepositInterestCalculator />}
+        {calc.id === 'dsr-calculator' && <DsrCalculator />}
+        {calc.id === 'card-installment' && <CardInstallmentCalculator />}
+        {calc.id === 'mortgage-calculator' && <MortgageCalculator />}
+        {calc.id === 'jeonse-loan' && <JeonseLoanCalculator />}
+        {calc.id === 'jeonse-vs-rent' && <JeonseVsRentCalculator />}
+        {calc.id === 'real-estate-fee' && <RealEstateFeeCalculator />}
+        {calc.id === 'acquisition-tax' && <AcquisitionTaxCalculator />}
+        {calc.id === 'area-converter' && <AreaConverterCalculator />}
+        {calc.id === 'car-loan' && <CarLoanCalculator />}
+        {calc.id === 'car-acquisition-tax' && <CarAcquisitionTaxCalculator />}
+        {calc.id === 'car-tax' && <CarTaxCalculator />}
+        {calc.id === 'car-maintenance' && <CarMaintenanceCalculator />}
+        {calc.id === 'car-purchase-comparison' && <CarPurchaseComparisonCalculator />}
       </section>
 
       {/* 3. 계산 방법과 적용 공식 */}

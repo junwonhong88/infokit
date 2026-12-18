@@ -11,7 +11,25 @@ export type CalculatorId =
   | 'freelancer-tax'
   | 'salary-after-tax'
   | 'vat'
-  | 'income-tax';
+  | 'income-tax'
+  | 'loan-interest'
+  | 'loan-comparison'
+  | 'deposit-interest'
+  | 'dsr-calculator'
+  | 'card-installment'
+  | 'mortgage-calculator'
+  | 'jeonse-loan'
+  | 'jeonse-vs-rent'
+  | 'real-estate-fee'
+  | 'acquisition-tax'
+  | 'area-converter'
+  | 'car-loan'
+  | 'car-acquisition-tax'
+  | 'car-tax'
+  | 'car-maintenance'
+  | 'car-purchase-comparison';
+
+export * from './expandedCalculators';
 
 export type CompanySizeOption = '5_or_more' | 'under_5' | 'unknown';
 

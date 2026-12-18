@@ -1,4 +1,7 @@
 import type {CalculatorId} from '../types/calculator';
+import {AUTOMOTIVE_CALCULATOR_DEFINITIONS} from './metaAutomotive';
+import {FINANCE_CALCULATOR_DEFINITIONS} from './metaFinance';
+import {REAL_ESTATE_CALCULATOR_DEFINITIONS} from './metaRealEstate';
 
 export interface CalculatorReference {
   institution: string;
@@ -31,7 +34,7 @@ export interface CalculatorDefinition {
   id: CalculatorId;
   slug: string;
   path: string;
-  categoryId: 'salary-labor' | 'tax-insurance';
+  categoryId: 'salary-labor' | 'tax-insurance' | 'finance-loan' | 'real-estate' | 'automotive';
   categoryLabel: string;
   navLabel: string;
   tabTitle: string;
@@ -1142,8 +1145,8 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
         {
           title: '사례 1 · 2026년 하반기, 연봉 4,800만 원 (퇴직금 별도 · 비과세 20만 원 · 본인 1인)',
           inputSummary: '월 세전 4,000,000원 / 과세 3,800,000원 / 공제가족 1명 / 원천징수 100%',
-          processSummary: '4대보험 369,260원 + 근로소득세·지방소득세 183,150원 공제',
-          expectedOutput: '월 예상 실수령액 3,447,590원 (연 41,371,080원)',
+          processSummary: '4대보험 369,260원 + 근로소득세·지방소득세 184,610원 공제',
+          expectedOutput: '월 예상 실수령액 3,446,130원 (연 41,353,560원)',
           interpretation:
             '비과세 식대 20만 원이 제외된 380만 원을 기준으로 4대보험과 소득세가 산정되며, 총 실효 공제율은 약 13.8% 수준입니다.',
         },
@@ -1151,9 +1154,9 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
           title: '사례 2 · 세후 월 실수령 300만 원 목표 역산 (2026년 하반기 · 1인 · 식대 20만)',
           inputSummary: '목표 월 실수령 3,000,000원 / 비과세 200,000원 / 공제가족 1명',
           processSummary: '목표 세후 300만 원에 수렴하는 세전 월급 및 공제 항목 역산 탐색',
-          expectedOutput: '필요 세전 월급 약 3,405,870원 (연봉 환산 약 4,087만 원)',
+          expectedOutput: '필요 세전 월급 약 3,406,520원 (연봉 환산 약 4,088만 원)',
           interpretation:
-            '실수령 월 300만 원을 받기 위해서는 4대보험과 소득세·지방소득세를 고려해 세전 약 341만 원(연봉 약 4,087만 원) 수준의 계약이 필요합니다.',
+            '실수령 월 300만 원을 받기 위해서는 4대보험과 소득세·지방소득세를 고려해 세전 약 341만 원(연봉 약 4,088만 원) 수준의 계약이 필요합니다.',
         },
       ],
       cautions: [
@@ -1403,6 +1406,9 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
       ],
     },
   },
+  ...FINANCE_CALCULATOR_DEFINITIONS,
+  ...REAL_ESTATE_CALCULATOR_DEFINITIONS,
+  ...AUTOMOTIVE_CALCULATOR_DEFINITIONS,
 ];
 
 export function getCalculatorById(id: CalculatorId): CalculatorDefinition {

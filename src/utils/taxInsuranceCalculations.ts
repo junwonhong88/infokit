@@ -551,7 +551,58 @@ export function calculateFreelancerTax(input: FreelancerTaxInput): FreelancerTax
   };
 }
 
-/** 8. 근로소득 간이세액표 산출 엔진 (월 과세급여 기반) */
+function computeSimplifiedMonthlyBaseBeforeChildren(
+  monthlySalaryForTable: number,
+  dependentsCount: number,
+  config: SocialInsurancePeriodConfig
+): number {
+  if (!Number.isFinite(monthlySalaryForTable) || monthlySalaryForTable <= 0) return 0;
+
+  const annualTaxable = monthlySalaryForTable * 12;
+  const earnedDeduction = calculateEarnedIncomeDeduction(annualTaxable);
+  const earnedIncome = Math.max(0, annualTaxable - earnedDeduction);
+  const basicDeduction =
+    dependentsCount * INCOME_TAX_ANNUAL_CONSTANTS.basicPersonalDeductionPerPerson;
+
+  const flooredMonthForPension = floorToThousandWon(monthlySalaryForTable);
+  const clampedPensionMonthly = Math.min(
+    config.nationalPension.maxBase,
+    Math.max(config.nationalPension.minBase, flooredMonthForPension)
+  );
+  const annualPensionDeduction =
+    clampedPensionMonthly * config.nationalPension.employeeRate * 12;
+
+  const specialDeduction = calculateSimplifiedTableSpecialDeduction(
+    annualTaxable,
+    dependentsCount
+  );
+
+  const taxBase = Math.max(
+    0,
+    earnedIncome - basicDeduction - annualPensionDeduction - specialDeduction
+  );
+  const {calculatedTax} = calculateBasicIncomeTax(taxBase);
+  const earnedTaxCredit = calculateEarnedIncomeTaxCredit(calculatedTax, annualTaxable);
+  const annualDeterminedTax = Math.max(0, calculatedTax - earnedTaxCredit);
+
+  return floorToTenWon(annualDeterminedTax / 12);
+}
+
+function getSimplifiedTableBracketSalary(taxableMonthly: number): number {
+  if (taxableMonthly < 1_060_000) return 0;
+  if (taxableMonthly < 1_500_000) {
+    return Math.floor(taxableMonthly / 5_000) * 5_000 + 2_500;
+  }
+  if (taxableMonthly < 3_000_000) {
+    return Math.floor(taxableMonthly / 10_000) * 10_000 + 5_000;
+  }
+  if (taxableMonthly < 10_000_000) {
+    return Math.floor(taxableMonthly / 20_000) * 20_000 + 10_000;
+  }
+  return 10_000_000;
+}
+
+/** 8. 근로소득 간이세액표 산출 엔진 (월 과세급여 기반 · 시행령 별표 2 구간 중간값 및 1,000만 원 초과 산식 반영) */
 export function calculateSimplifiedMonthlyIncomeTax(params: {
   taxableMonthly: number;
   dependentsCount: number;
@@ -567,7 +618,7 @@ export function calculateSimplifiedMonthlyIncomeTax(params: {
   const {taxableMonthly, dependentsCount, childrenUnder20Count, yearPeriod, withholdingRatio} = params;
   const config = SOCIAL_INSURANCE_CONFIGS[yearPeriod];
 
-  if (!Number.isFinite(taxableMonthly) || taxableMonthly <= 0) {
+  if (!Number.isFinite(taxableMonthly) || taxableMonthly < 1_060_000) {
     return {
       baseIncomeTax: 0,
       childTaxCreditMonthly: 0,
@@ -578,44 +629,39 @@ export function calculateSimplifiedMonthlyIncomeTax(params: {
 
   const normalizedDependents = Math.max(1, Math.min(11, Math.round(dependentsCount)));
   const normalizedChildren = Math.max(0, Math.min(normalizedDependents - 1, Math.round(childrenUnder20Count)));
-  const annualTaxable = taxableMonthly * 12;
 
-  // 1) 근로소득공제 & 근로소득금액
-  const earnedDeduction = calculateEarnedIncomeDeduction(annualTaxable);
-  const earnedIncome = Math.max(0, annualTaxable - earnedDeduction);
+  let baseMonthlyTax = 0;
+  if (taxableMonthly <= 10_000_000) {
+    const bracketMidSalary = getSimplifiedTableBracketSalary(taxableMonthly);
+    baseMonthlyTax = computeSimplifiedMonthlyBaseBeforeChildren(
+      bracketMidSalary,
+      normalizedDependents,
+      config
+    );
+  } else {
+    const baseAt10M = computeSimplifiedMonthlyBaseBeforeChildren(
+      10_000_000,
+      normalizedDependents,
+      config
+    );
+    let rawHighTax = baseAt10M;
+    if (taxableMonthly <= 14_000_000) {
+      rawHighTax = baseAt10M + (taxableMonthly - 10_000_000) * 0.98 * 0.35;
+    } else if (taxableMonthly <= 28_000_000) {
+      rawHighTax = baseAt10M + 1_372_000 + (taxableMonthly - 14_000_000) * 0.98 * 0.38;
+    } else if (taxableMonthly <= 30_000_000) {
+      rawHighTax = baseAt10M + 6_585_600 + (taxableMonthly - 28_000_000) * 0.98 * 0.4;
+    } else if (taxableMonthly <= 45_000_000) {
+      rawHighTax = baseAt10M + 7_369_600 + (taxableMonthly - 30_000_000) * 0.98 * 0.4;
+    } else if (taxableMonthly <= 87_000_000) {
+      rawHighTax = baseAt10M + 13_249_600 + (taxableMonthly - 45_000_000) * 0.98 * 0.42;
+    } else {
+      rawHighTax = baseAt10M + 30_536_800 + (taxableMonthly - 87_000_000) * 0.98 * 0.45;
+    }
+    baseMonthlyTax = floorToTenWon(rawHighTax);
+  }
 
-  // 2) 인적공제 (기본공제 1인당 150만 원)
-  const basicDeduction =
-    normalizedDependents * INCOME_TAX_ANNUAL_CONSTANTS.basicPersonalDeductionPerPerson;
-
-  // 3) 연금보험료공제 (상·하한 반영 연환산)
-  const flooredMonthForPension = floorToThousandWon(taxableMonthly);
-  const clampedPensionMonthly = Math.min(
-    config.nationalPension.maxBase,
-    Math.max(config.nationalPension.minBase, flooredMonthForPension)
-  );
-  const annualPensionDeduction =
-    clampedPensionMonthly * config.nationalPension.employeeRate * 12;
-
-  // 4) 특별소득공제 및 특별세액공제 중 일부 (시행령 별표 2 산식)
-  const specialDeduction = calculateSimplifiedTableSpecialDeduction(
-    annualTaxable,
-    normalizedDependents
-  );
-
-  // 5) 과세표준 & 산출세액 & 근로소득세액공제
-  const taxBase = Math.max(
-    0,
-    earnedIncome - basicDeduction - annualPensionDeduction - specialDeduction
-  );
-  const {calculatedTax} = calculateBasicIncomeTax(taxBase);
-  const earnedTaxCredit = calculateEarnedIncomeTaxCredit(calculatedTax, annualTaxable);
-  const annualDeterminedTax = Math.max(0, calculatedTax - earnedTaxCredit);
-
-  // 월 환산 (10원 미만 절사)
-  let baseMonthlyTax = floorToTenWon(annualDeterminedTax / 12);
-
-  // 6) 8세 이상 20세 이하 자녀 세액공제 차감
+  // 8세 이상 20세 이하 자녀 세액공제 차감
   let childCredit = 0;
   if (normalizedChildren === 1) {
     childCredit = config.childTaxCreditMonthly.oneChild;
@@ -760,11 +806,12 @@ export function calculateSalaryAfterTax(input: SalaryAfterTaxInput): SalaryAfter
     targetDiffMonthly = evalRes.monthlyNet - targetGoalMonthly;
   }
 
+  const annualMultiplier = input.payType === 'annual' ? divisor : 12;
   const annualGross =
     input.direction === 'pre_to_post' && input.payType === 'annual'
       ? cleanAmount
-      : evalRes.monthlyGross * divisor;
-  const annualNet = evalRes.monthlyNet * divisor;
+      : evalRes.monthlyGross * annualMultiplier;
+  const annualNet = evalRes.monthlyNet * annualMultiplier;
   const effectiveDeductionRatePercent =
     evalRes.monthlyGross > 0
       ? Number(((evalRes.totalDeductions / evalRes.monthlyGross) * 100).toFixed(2))
@@ -819,7 +866,7 @@ export function calculateSalaryAfterTax(input: SalaryAfterTaxInput): SalaryAfter
     input.payType === 'annual' && input.annualDivisorMode === '13'
       ? '연봉에 퇴직금이 포함된 1/13 기준으로 월 급여를 산정했습니다(일반적인 퇴직금 별도 연봉은 1/12 선택).'
       : '월 예상 실수령액에는 상여금·성과급·학자금 지원이나 연말정산 실제 공제 항목에 따라 차이가 발생할 수 있습니다.',
-    '실제 급여명세서의 원천징수 세액은 국세청 근로소득 간이세액표 2만 원 단위 급여 구간 중간값 적용으로 수백 원 내외의 근소한 차이가 있을 수 있습니다.',
+    '월 급여 1,000만 원 이하 구간은 소득세법 시행령 [별표 2] 구간(5천 원·1만 원·2만 원) 중간값 기준이며, 1,000만 원 초과는 법정 초과 누진 산식을 적용했습니다.',
   ];
 
   if (input.nonTaxableMonthly > evalRes.monthlyGross) {
