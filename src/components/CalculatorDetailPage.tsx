@@ -4,7 +4,7 @@ import {
   getCalculatorById,
 } from '../config/calculatorMeta';
 import type {CalculatorId} from '../types/calculator';
-import {ToolIconBadge} from './CategoryIcon';
+import {CATEGORY_COLOR_THEME, ToolIconBadge} from './CategoryIcon';
 import {HourlyCalculator} from './HourlyCalculator';
 import {WeeklyAllowanceCalculator} from './WeeklyAllowanceCalculator';
 import {OvertimeCalculator} from './OvertimeCalculator';
@@ -13,6 +13,11 @@ import {AnnualLeaveCalculator} from './AnnualLeaveCalculator';
 import {MinimumWageCalculator} from './MinimumWageCalculator';
 import {OrdinaryWageCalculator} from './OrdinaryWageCalculator';
 import {DismissalAllowanceCalculator} from './DismissalAllowanceCalculator';
+import {SocialInsuranceCalculator} from './SocialInsuranceCalculator';
+import {FreelancerTaxCalculator} from './FreelancerTaxCalculator';
+import {SalaryAfterTaxCalculator} from './SalaryAfterTaxCalculator';
+import {VatCalculator} from './VatCalculator';
+import {ComprehensiveIncomeTaxCalculator} from './ComprehensiveIncomeTaxCalculator';
 
 interface CalculatorDetailPageProps {
   calculatorId: CalculatorId;
@@ -36,9 +41,16 @@ export function CalculatorDetailPage({
 }: CalculatorDetailPageProps) {
   const calc = getCalculatorById(calculatorId);
   const {guide} = calc;
+  const categoryPath = `/category/${calc.categoryId}`;
   const relatedCalculators = CALCULATOR_DEFINITIONS.filter(
     (item) => item.id !== calc.id
-  );
+  )
+    .sort((a, b) => {
+      const aSame = a.categoryId === calc.categoryId ? 0 : 1;
+      const bSame = b.categoryId === calc.categoryId ? 0 : 1;
+      return aSame - bSame;
+    })
+    .slice(0, 7);
 
   return (
     <article className="space-y-8 sm:space-y-10 print:space-y-0">
@@ -57,10 +69,10 @@ export function CalculatorDetailPage({
           </a>
           <span aria-hidden="true">/</span>
           <a
-            href="/category/salary-labor"
+            href={categoryPath}
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('/category/salary-labor');
+              onNavigate(categoryPath);
             }}
             className="hover:text-[#263B53] hover:underline"
           >
@@ -74,7 +86,7 @@ export function CalculatorDetailPage({
           <div className="flex items-center gap-3.5">
             <ToolIconBadge
               calculatorId={calc.id}
-              categoryId="salary-labor"
+              categoryId={calc.categoryId}
               size="lg"
             />
             <h1 className="text-2xl font-bold tracking-tight text-[#273444] sm:text-4xl">
@@ -132,6 +144,11 @@ export function CalculatorDetailPage({
         {calc.id === 'minimum-wage' && <MinimumWageCalculator />}
         {calc.id === 'ordinary-wage' && <OrdinaryWageCalculator />}
         {calc.id === 'dismissal-allowance' && <DismissalAllowanceCalculator />}
+        {calc.id === 'social-insurance' && <SocialInsuranceCalculator />}
+        {calc.id === 'freelancer-tax' && <FreelancerTaxCalculator />}
+        {calc.id === 'salary-after-tax' && <SalaryAfterTaxCalculator />}
+        {calc.id === 'vat' && <VatCalculator />}
+        {calc.id === 'income-tax' && <ComprehensiveIncomeTaxCalculator />}
       </section>
 
       {/* 3. 계산 방법과 적용 공식 */}
@@ -299,31 +316,36 @@ export function CalculatorDetailPage({
           함께 확인하면 좋은 계산기 및 안내
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {relatedCalculators.map((item) => (
-            <a
-              key={item.id}
-              href={item.path}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(item.path);
-              }}
-              className="group rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_3px_rgba(38,59,83,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_10px_20px_-8px_rgba(38,59,83,0.10)]"
-            >
-              <div className="flex items-center gap-2.5">
-                <ToolIconBadge
-                  calculatorId={item.id}
-                  categoryId="salary-labor"
-                  size="sm"
-                  className="group-hover:scale-105"
-                />
-                <p className="text-xs font-semibold text-[#3975C6]">{item.categoryLabel}</p>
-              </div>
-              <p className="mt-3 text-sm font-bold text-[#273444] group-hover:text-[#263B53]">
-                {item.tabTitle}
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#718096]">{item.shortDesc}</p>
-            </a>
-          ))}
+          {relatedCalculators.map((item) => {
+            const itemTheme = CATEGORY_COLOR_THEME[item.categoryId];
+            return (
+              <a
+                key={item.id}
+                href={item.path}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(item.path);
+                }}
+                className="group rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_3px_rgba(38,59,83,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_10px_20px_-8px_rgba(38,59,83,0.10)]"
+              >
+                <div className="flex items-center gap-2.5">
+                  <ToolIconBadge
+                    calculatorId={item.id}
+                    categoryId={item.categoryId}
+                    size="sm"
+                    className="group-hover:scale-105"
+                  />
+                  <p className={`text-xs font-semibold ${itemTheme.textClass}`}>
+                    {item.categoryLabel}
+                  </p>
+                </div>
+                <p className="mt-3 text-sm font-bold text-[#273444] group-hover:text-[#263B53]">
+                  {item.tabTitle}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#718096]">{item.shortDesc}</p>
+              </a>
+            );
+          })}
           <a
             href="/disclaimer"
             onClick={(e) => {

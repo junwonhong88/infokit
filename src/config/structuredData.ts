@@ -33,7 +33,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
             '@type': 'ListItem',
             position: 2,
             name: calc.categoryLabel,
-            item: `${SITE_ORIGIN}/category/salary-labor`,
+            item: `${SITE_ORIGIN}/category/${calc.categoryId}`,
           },
           {
             '@type': 'ListItem',

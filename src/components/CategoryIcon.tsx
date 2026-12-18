@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   TrendingUp,
   UserCheck,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import type {CategoryId} from '../config/catalog';
@@ -102,6 +103,9 @@ const TOOL_ICON_MAP: Record<string, LucideIcon> = {
   'tool-unemployment': UserCheck,
   'tool-unpaid-wage': AlertTriangle,
   'tool-4insurances': ShieldCheck,
+  'tool-freelancer-tax': UserCheck,
+  'tool-salary-after-tax': Wallet,
+  'tool-vat': BadgePercent,
   'tool-income-tax': Receipt,
   'tool-loan-interest': BadgePercent,
   'tool-amortization': TrendingUp,
@@ -121,6 +125,11 @@ const CALCULATOR_ICON_MAP: Record<CalculatorId, LucideIcon> = {
   'minimum-wage': Scale,
   'ordinary-wage': FileSpreadsheet,
   'dismissal-allowance': Gavel,
+  'social-insurance': ShieldCheck,
+  'freelancer-tax': UserCheck,
+  'salary-after-tax': Wallet,
+  vat: BadgePercent,
+  'income-tax': Receipt,
 };
 
 interface CategoryIconBadgeProps {

@@ -254,6 +254,7 @@ export default function App({initialPath}: AppProps) {
     : [];
 
   const shortcutCategories = CATEGORIES.filter((cat) => cat.id !== 'all');
+  const availableToolsCount = TOOLS_CATALOG.filter((tool) => tool.status === 'available').length;
   const popularTools = TOOLS_CATALOG.filter((tool) => tool.isPopular);
   const recentTools = TOOLS_CATALOG.filter((tool) => tool.isRecent);
 
@@ -262,7 +263,7 @@ export default function App({initialPath}: AppProps) {
       ? getAvailableToolByCalculatorId(currentRoute.calculatorId)
       : undefined;
 
-const QUICK_SEARCH_TERMS = ['시급', '주휴수당', '연차수당', '최저임금', '통상임금', '퇴직금'];
+const QUICK_SEARCH_TERMS = ['4대보험', '프리랜서 3.3%', '세후 실수령액', '부가가치세', '종합소득세', '시급', '퇴직금'];
 
   return (
     <div className="min-h-screen bg-[#F4F6F8] text-[#273444] flex flex-col">
@@ -333,14 +334,14 @@ const QUICK_SEARCH_TERMS = ['시급', '주휴수당', '연차수당', '최저임
                     필요한 도구를 한곳에서
                   </h1>
                   <p className="mt-3 text-base leading-relaxed text-[#718096] sm:text-lg">
-                    인포킷(infokit)에서 월급·시급 계산기, 주휴수당, 연장근로수당, 연차수당, 최저임금, 통상임금, 퇴직금 계산기를 바로 이용해 보세요. 4대보험·세금·금융·생활 계산기도 순차 오픈 예정입니다.
+                    인포킷(infokit)에서 월급·시급·주휴수당·퇴직금·연차수당 등 급여·노동 계산기 8종과 4대보험·프리랜서 3.3%·세전 세후 급여·부가가치세·종합소득세 계산기 5종을 바로 이용해 보세요.
                   </p>
                 </div>
 
                 <div className="hidden lg:grid grid-cols-2 gap-3 rounded-xl border border-[#E2E8F0] bg-[#E8EFF5]/55 px-5 py-4 text-left shrink-0">
                   <div>
                     <p className="text-xs font-medium text-[#718096]">바로 이용 가능</p>
-                    <p className="mt-0.5 font-mono-num text-xl font-bold text-[#263B53]">8종 계산기</p>
+                    <p className="mt-0.5 font-mono-num text-xl font-bold text-[#263B53]">{availableToolsCount}종 계산기</p>
                   </div>
                   <div className="border-l border-[#CBD5E1] pl-4">
                     <p className="text-xs font-medium text-[#718096]">계산 처리 방식</p>
@@ -367,7 +368,7 @@ const QUICK_SEARCH_TERMS = ['시급', '주휴수당', '연차수당', '최저임
                     type="search"
                     value={homeSearchQuery}
                     onChange={(e) => setHomeSearchQuery(e.target.value)}
-                    placeholder="시급, 주휴수당, 연차수당, 2026 최저임금, 통상임금, 해고예고수당 등을 검색하세요"
+                    placeholder="4대보험, 프리랜서 3.3%, 세전 세후, 부가가치세, 종합소득세, 시급, 퇴직금 등을 검색하세요"
                     className="w-full rounded-2xl border border-[#CBD5E1] bg-white py-4 pl-12 pr-12 text-base text-[#273444] shadow-[0_4px_20px_-6px_rgba(38,59,83,0.12)] transition-all placeholder:text-[#718096]/80 focus:border-[#263B53] focus:outline-none focus:ring-4 focus:ring-[#E8EFF5]"
                   />
                   {homeSearchQuery && (
@@ -646,7 +647,7 @@ const QUICK_SEARCH_TERMS = ['시급', '주휴수당', '연차수당', '최저임
                     전체 및 새로 추가된 도구
                   </h2>
                   <p className="mt-1 text-sm text-[#718096]">
-                    연차수당·최저임금·통상임금·해고예고수당을 포함한 이용 가능 도구와 순차 오픈 예정 목록입니다.
+                    4대보험·프리랜서 3.3%·세전 세후 급여·부가가치세·종합소득세와 급여·노동 도구를 확인하세요.
                   </p>
                 </div>
                 <a

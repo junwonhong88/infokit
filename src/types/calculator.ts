@@ -6,7 +6,12 @@ export type CalculatorId =
   | 'annual-leave'
   | 'minimum-wage'
   | 'ordinary-wage'
-  | 'dismissal-allowance';
+  | 'dismissal-allowance'
+  | 'social-insurance'
+  | 'freelancer-tax'
+  | 'salary-after-tax'
+  | 'vat'
+  | 'income-tax';
 
 export type CompanySizeOption = '5_or_more' | 'under_5' | 'unknown';
 
@@ -317,6 +322,210 @@ export interface DismissalAllowanceResult {
     | 'under_3_months';
   statusTitle: string;
   statusSummary: string;
+  steps: CalculationStep[];
+  notes: string[];
+}
+
+/* 9. 4대보험 계산기 */
+export type InsuranceYearPeriod = '2026_H2' | '2026_H1' | '2025_H2' | '2025_H1';
+export type InsuranceUserRole = 'employee' | 'employer';
+export type EmploymentScaleOption =
+  | 'under_150'
+  | '150_priority'
+  | '150_to_1000'
+  | 'over_1000';
+
+export interface SocialInsuranceInput {
+  monthlySalary: number;
+  userRole: InsuranceUserRole;
+  yearPeriod: InsuranceYearPeriod;
+  hasNonTaxable: boolean;
+  nonTaxableAmount: number;
+  companyScale: EmploymentScaleOption;
+}
+
+export interface InsuranceLineItem {
+  id: 'national-pension' | 'health' | 'long-term-care' | 'employment';
+  name: string;
+  rateLabel: string;
+  employeeAmount: number;
+  employerAmount: number;
+  totalAmount: number;
+  appliedBaseLabel: string;
+  note?: string;
+}
+
+export interface SocialInsuranceResult {
+  monthlySalary: number;
+  hasNonTaxable: boolean;
+  nonTaxableAmount: number;
+  taxableMonthlySalary: number;
+  yearPeriod: InsuranceYearPeriod;
+  periodLabel: string;
+  userRole: InsuranceUserRole;
+  companyScale: EmploymentScaleOption;
+  companyScaleLabel: string;
+  items: InsuranceLineItem[];
+  employeeTotal: number;
+  employerTotal: number;
+  combinedTotal: number;
+  estimatedNetSalary: number;
+  industrialAccidentNotice: string;
+  steps: CalculationStep[];
+  notes: string[];
+}
+
+/* 10. 프리랜서 3.3% 계산기 */
+export interface FreelancerTaxInput {
+  paymentAmount: number;
+  applyWithholding: boolean;
+  truncateBelow10Won: boolean;
+}
+
+export interface FreelancerTaxResult {
+  paymentAmount: number;
+  applyWithholding: boolean;
+  truncateBelow10Won: boolean;
+  incomeTax: number;
+  localIncomeTax: number;
+  totalWithholdingTax: number;
+  netPaymentAmount: number;
+  effectiveWithholdingRatePercent: number;
+  below1000Notice: boolean;
+  steps: CalculationStep[];
+  notes: string[];
+}
+
+/* 11. 세전·세후 급여 계산기 */
+export type SalaryPeriodType = 'monthly' | 'annual';
+export type SalaryDirectionMode = 'pre_to_post' | 'post_to_pre';
+export type WithholdingRatioOption = 80 | 100 | 120;
+export type AnnualDivisorMode = '12' | '13';
+
+export interface SalaryAfterTaxInput {
+  direction: SalaryDirectionMode;
+  payType: SalaryPeriodType;
+  amount: number;
+  dependentsCount: number;
+  childrenUnder20Count: number;
+  nonTaxableMonthly: number;
+  yearPeriod: InsuranceYearPeriod;
+  withholdingRatio: WithholdingRatioOption;
+  annualDivisorMode: AnnualDivisorMode;
+}
+
+export interface SalaryAfterTaxResult {
+  direction: SalaryDirectionMode;
+  payType: SalaryPeriodType;
+  yearPeriod: InsuranceYearPeriod;
+  periodLabel: string;
+  annualDivisorMode: AnnualDivisorMode;
+  dependentsCount: number;
+  childrenUnder20Count: number;
+  withholdingRatio: WithholdingRatioOption;
+  monthlyGross: number;
+  annualGross: number;
+  nonTaxableMonthly: number;
+  taxableMonthly: number;
+  nationalPension: number;
+  healthInsurance: number;
+  longTermCare: number;
+  employmentInsurance: number;
+  totalInsurance: number;
+  baseIncomeTax: number;
+  incomeTax: number;
+  localIncomeTax: number;
+  totalTax: number;
+  totalDeductions: number;
+  monthlyNet: number;
+  annualNet: number;
+  effectiveDeductionRatePercent: number;
+  childTaxCreditMonthly: number;
+  targetGoalAmount?: number;
+  targetDiffMonthly?: number;
+  steps: CalculationStep[];
+  notes: string[];
+}
+
+/* 12. 부가가치세 계산기 */
+export type VatCalcMode = 'supply_to_total' | 'total_to_supply';
+export type VatRoundingMode = 'round' | 'floor';
+
+export interface VatInput {
+  mode: VatCalcMode;
+  amount: number;
+  vatRatePercent: number;
+  roundingMode: VatRoundingMode;
+}
+
+export interface VatResult {
+  mode: VatCalcMode;
+  inputAmount: number;
+  vatRatePercent: number;
+  roundingMode: VatRoundingMode;
+  supplyAmount: number;
+  vatAmount: number;
+  totalAmount: number;
+  steps: CalculationStep[];
+  notes: string[];
+}
+
+/* 13. 종합소득세 예상 계산기 */
+export type IncomeTaxYear = '2025' | '2026';
+
+export interface ComprehensiveIncomeTaxInput {
+  taxYear: IncomeTaxYear;
+  businessRevenue: number;
+  businessExpenses: number;
+  wageGross: number;
+  otherRevenue: number;
+  otherExpenses: number;
+  personalDeductionCount: number;
+  additionalIncomeDeductions: number;
+  childrenUnder20Count: number;
+  additionalTaxCredits: number;
+  prepaidTax: number;
+}
+
+export interface TaxBracketBreakdownItem {
+  label: string;
+  taxableSlice: number;
+  ratePercent: number;
+  taxAmount: number;
+}
+
+export interface ComprehensiveIncomeTaxResult {
+  taxYear: IncomeTaxYear;
+  businessRevenue: number;
+  businessExpenses: number;
+  businessNetIncome: number;
+  wageGross: number;
+  wageDeduction: number;
+  wageNetIncome: number;
+  otherRevenue: number;
+  otherExpenses: number;
+  otherNetIncome: number;
+  comprehensiveIncomeAmount: number;
+  personalDeductionCount: number;
+  personalDeductionAmount: number;
+  additionalIncomeDeductions: number;
+  totalIncomeDeductions: number;
+  taxBase: number;
+  bracketLabel: string;
+  marginalRatePercent: number;
+  progressiveDeductionAmount: number;
+  calculatedTax: number;
+  bracketBreakdown: TaxBracketBreakdownItem[];
+  earnedIncomeTaxCredit: number;
+  childTaxCredit: number;
+  standardTaxCredit: number;
+  additionalTaxCredits: number;
+  totalTaxCredits: number;
+  determinedIncomeTax: number;
+  localIncomeTax: number;
+  totalDeterminedTax: number;
+  prepaidTax: number;
+  estimatedBalanceDue: number;
   steps: CalculationStep[];
   notes: string[];
 }
