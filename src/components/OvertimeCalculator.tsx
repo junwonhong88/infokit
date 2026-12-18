@@ -105,11 +105,11 @@ export function OvertimeCalculator({prefilledHourlyWage}: OvertimeCalculatorProp
       <form
         onSubmit={handleCalculate}
         noValidate
-        className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 print:hidden"
+        className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_4px_rgba(38,59,83,0.04)] sm:p-8 print:hidden"
       >
-        <div className="border-b border-slate-100 pb-4">
-          <h2 className="text-xl font-bold text-slate-900">연장근로수당 계산기</h2>
-          <p className="mt-1 text-sm text-slate-600">
+        <div className="border-b border-[#E2E8F0] pb-4">
+          <h2 className="text-xl font-bold text-[#273444]">연장근로수당 계산기</h2>
+          <p className="mt-1 text-sm text-[#718096]">
             시급과 연장근로시간, 사업장 상시근로자 수를 선택하면 법정 가산수당 적용 여부에 따른 예상 금액을 계산합니다.
           </p>
         </div>
@@ -159,10 +159,10 @@ export function OvertimeCalculator({prefilledHourlyWage}: OvertimeCalculatorProp
 
         {/* 사업장 상시근로자 수 선택 */}
         <fieldset className="mt-6">
-          <legend className="text-sm font-semibold text-slate-900">
+          <legend className="text-sm font-semibold text-[#273444]">
             사업장 상시근로자 수
           </legend>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[#718096]">
             5인 이상 여부에 따라 연장근로 가산수당(50%) 법적 적용이 달라집니다.
           </p>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -171,10 +171,10 @@ export function OvertimeCalculator({prefilledHourlyWage}: OvertimeCalculatorProp
               return (
                 <label
                   key={option.id}
-                  className={`flex cursor-pointer flex-col justify-between rounded-lg border p-4 transition-colors ${
+                  className={`flex cursor-pointer flex-col justify-between rounded-xl border p-4 transition-colors ${
                     isSelected
-                      ? 'border-blue-700 bg-blue-50/70 ring-1 ring-blue-700'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                      ? 'border-[#263B53] bg-[#E8EFF5]/70 ring-1 ring-[#263B53]'
+                      : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1] hover:bg-[#F4F6F8]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -187,13 +187,13 @@ export function OvertimeCalculator({prefilledHourlyWage}: OvertimeCalculatorProp
                         setCompanySize(option.id);
                         markDirty();
                       }}
-                      className="h-4 w-4 border-slate-300 text-blue-800 focus:ring-blue-700"
+                      className="h-4 w-4 border-[#CBD5E1] text-[#263B53] focus:ring-[#263B53]"
                     />
-                    <span className="text-sm font-bold text-slate-900">
+                    <span className="text-sm font-bold text-[#273444]">
                       {option.label}
                     </span>
                   </div>
-                  <p className="mt-2 pl-6 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-2 pl-6 text-xs leading-relaxed text-[#718096]">
                     {option.description}
                   </p>
                 </label>
@@ -214,7 +214,7 @@ export function OvertimeCalculator({prefilledHourlyWage}: OvertimeCalculatorProp
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
           <button
             type="submit"
-            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-lg bg-blue-900 px-6 py-3.5 text-base font-bold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 whitespace-nowrap"
+            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#263B53] px-6 py-3.5 text-base font-bold text-white shadow-[0_2px_8px_rgba(38,59,83,0.16)] transition-colors hover:bg-[#1D2E42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/50 focus-visible:ring-offset-2 whitespace-nowrap"
           >
             <Calculator className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>계산하기</span>
@@ -223,9 +223,9 @@ export function OvertimeCalculator({prefilledHourlyWage}: OvertimeCalculatorProp
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-5 py-3.5 text-sm font-semibold text-[#273444] transition-colors hover:bg-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
           >
-            <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <RotateCcw className="h-4 w-4 shrink-0 text-[#718096]" aria-hidden="true" />
             <span>초기화</span>
           </button>
         </div>

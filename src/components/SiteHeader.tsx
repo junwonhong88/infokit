@@ -3,6 +3,11 @@ import {ArrowRight, Menu, Search, X} from 'lucide-react';
 import {CATEGORIES, getCategoryLabel, type CategoryId} from '../config/catalog';
 import type {AppRoute} from '../config/routes';
 import {searchAvailableTools} from '../utils/toolPreferences';
+import {
+  CATEGORY_COLOR_THEME,
+  CATEGORY_ICON_MAP,
+  ToolIconBadge,
+} from './CategoryIcon';
 
 interface SiteHeaderProps {
   currentRoute: AppRoute;
@@ -56,9 +61,12 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
   };
 
   return (
-    <header ref={headerRef} className="border-b border-slate-200 bg-white print:hidden">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:gap-6 sm:px-6">
-        {/* 왼쪽: infokit 로고 심볼 + 서비스명 (클릭 시 메인 페이지 이동) */}
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md shadow-[0_1px_8px_rgba(38,59,83,0.04)] print:hidden"
+    >
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:gap-8 sm:px-6">
+        {/* 좌측: 브랜드 로고 */}
         <a
           href="/"
           onClick={(e) => {
@@ -66,22 +74,22 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
             handleNavClick('/');
           }}
           aria-label="infokit 메인 페이지로 이동"
-          className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 sm:text-xl"
+          className="flex items-center gap-2.5 rounded-lg py-0.5 text-lg font-bold tracking-tight text-[#263B53] whitespace-nowrap shrink-0 transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 sm:text-xl"
         >
           <img
             src="/favicon.svg"
             alt="infokit 로고"
             width={32}
             height={32}
-            className="h-8 w-8 shrink-0 rounded-lg"
+            className="h-8 w-8 shrink-0 rounded-lg shadow-[0_1px_3px_rgba(38,59,83,0.12)]"
           />
           <span>infokit</span>
         </a>
 
-        {/* PC 가로형 카테고리 메뉴 */}
+        {/* 중앙: PC 가로형 카테고리 메뉴 */}
         <nav
           aria-label="카테고리 메뉴"
-          className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600"
+          className="hidden lg:flex items-center gap-1.5 text-sm font-medium text-[#718096]"
         >
           {CATEGORIES.map((category) => {
             const isActive =
@@ -96,10 +104,10 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                   handleNavClick(category.path);
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`transition-colors whitespace-nowrap shrink-0 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
+                className={`rounded-lg px-3 py-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 ${
                   isActive
-                    ? 'font-semibold text-blue-900 underline decoration-2 underline-offset-8'
-                    : ''
+                    ? 'bg-[#E8EFF5] font-semibold text-[#263B53]'
+                    : 'text-[#273444]/80 hover:bg-[#F4F6F8] hover:text-[#263B53]'
                 }`}
               >
                 {category.label}
@@ -108,7 +116,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
           })}
         </nav>
 
-        {/* 우측 액션: 전체 도구 검색, 도구 찾아보기, 모바일 메뉴 */}
+        {/* 우측: 검색 · 전체 도구 CTA · 모바일 메뉴 */}
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
@@ -119,13 +127,13 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
             aria-expanded={searchOpen}
             aria-controls="header-global-search"
             aria-label={searchOpen ? '전체 도구 검색 닫기' : '전체 도구 검색 열기'}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 whitespace-nowrap ${
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap ${
               searchOpen
-                ? 'border-blue-700 bg-blue-50 text-blue-900'
-                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                ? 'border-[#263B53]/40 bg-[#E8EFF5] text-[#263B53]'
+                : 'border-[#E2E8F0] bg-[#F4F6F8] text-[#273444] hover:border-[#CBD5E1] hover:bg-[#E8EFF5]/70'
             }`}
           >
-            <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Search className="h-4 w-4 shrink-0 text-[#263B53]" aria-hidden="true" />
             <span>검색</span>
           </button>
 
@@ -135,7 +143,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
               e.preventDefault();
               handleNavClick('/tools');
             }}
-            className="hidden sm:inline-flex min-h-[40px] items-center rounded-lg bg-blue-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 whitespace-nowrap shrink-0"
+            className="hidden sm:inline-flex min-h-[40px] items-center rounded-xl bg-[#263B53] px-4 py-2 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(38,59,83,0.16)] transition-colors hover:bg-[#1D2E42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/50 focus-visible:ring-offset-2 whitespace-nowrap shrink-0"
           >
             도구 찾아보기
           </a>
@@ -149,7 +157,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-category-menu"
             aria-label={mobileMenuOpen ? '메뉴 닫기' : '카테고리 메뉴 열기'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#273444] transition-colors hover:bg-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 lg:hidden"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -164,7 +172,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
       {searchOpen && (
         <div
           id="header-global-search"
-          className="border-t border-slate-200 bg-slate-50 px-4 py-4 sm:px-6"
+          className="border-t border-[#E2E8F0] bg-[#F4F6F8] px-4 py-4 sm:px-6"
         >
           <div className="mx-auto max-w-3xl">
             <label htmlFor="header-tool-search-input" className="sr-only">
@@ -172,7 +180,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
             </label>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#718096]"
                 aria-hidden="true"
               />
               <input
@@ -181,10 +189,10 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="계산기 이름, 설명, 카테고리로 검색하세요 (예: 시급, 주휴수당, 퇴직금)"
-                className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-20 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                placeholder="계산기 이름, 설명, 카테고리로 검색하세요 (예: 시급, 연차수당, 최저임금, 통상임금)"
+                className="w-full rounded-xl border border-[#CBD5E1] bg-white py-3 pl-11 pr-20 text-base text-[#273444] shadow-[0_2px_10px_rgba(38,59,83,0.06)] placeholder:text-[#718096]/80 focus:border-[#263B53] focus:outline-none focus:ring-4 focus:ring-[#E8EFF5] sm:text-sm"
               />
-              <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
+              <div className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-1">
                 {searchQuery && (
                   <button
                     type="button"
@@ -193,7 +201,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                       searchInputRef.current?.focus();
                     }}
                     aria-label="검색어 지우기"
-                    className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    className="rounded-lg p-1.5 text-[#718096] hover:bg-[#F4F6F8] hover:text-[#273444]"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -201,7 +209,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                 <button
                   type="button"
                   onClick={() => setSearchOpen(false)}
-                  className="rounded-md px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                  className="rounded-lg px-2.5 py-1 text-xs font-semibold text-[#718096] hover:bg-[#F4F6F8] hover:text-[#273444]"
                 >
                   닫기
                 </button>
@@ -209,42 +217,53 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
             </div>
 
             {trimmedQuery && (
-              <div className="mt-3 rounded-xl border border-slate-200 bg-white p-2 shadow-xs">
+              <div className="mt-3 rounded-xl border border-[#E2E8F0] bg-white p-2 shadow-[0_8px_20px_-6px_rgba(38,59,83,0.12)]">
                 {searchResults.length > 0 ? (
-                  <ul className="divide-y divide-slate-100">
-                    {searchResults.map((tool) => (
-                      <li key={tool.id}>
-                        <a
-                          href={tool.path ?? '/tools'}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            if (tool.path) handleNavClick(tool.path);
-                          }}
-                          className="flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-blue-50/60"
-                        >
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-sm font-bold text-slate-900">
-                                {tool.name}
-                              </span>
-                              <span className="rounded bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-900">
-                                {getCategoryLabel(tool.categoryId)}
-                              </span>
+                  <ul className="divide-y divide-[#F4F6F8]">
+                    {searchResults.map((tool) => {
+                      const theme = CATEGORY_COLOR_THEME[tool.categoryId];
+                      return (
+                        <li key={tool.id}>
+                          <a
+                            href={tool.path ?? '/tools'}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              if (tool.path) handleNavClick(tool.path);
+                            }}
+                            className="flex items-center justify-between gap-3 rounded-lg px-3.5 py-2.5 transition-colors hover:bg-[#F4F6F8]"
+                          >
+                            <div className="flex min-w-0 items-center gap-3">
+                              <ToolIconBadge
+                                toolId={tool.id}
+                                categoryId={tool.categoryId}
+                                size="sm"
+                              />
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2 text-xs">
+                                  <span className="text-sm font-bold text-[#273444]">
+                                    {tool.name}
+                                  </span>
+                                  <span className="text-[#CBD5E1]">·</span>
+                                  <span className={`font-semibold ${theme.textClass}`}>
+                                    {getCategoryLabel(tool.categoryId)}
+                                  </span>
+                                </div>
+                                <p className="mt-0.5 truncate text-xs text-[#718096]">
+                                  {tool.description}
+                                </p>
+                              </div>
                             </div>
-                            <p className="mt-0.5 truncate text-xs text-slate-600">
-                              {tool.description}
-                            </p>
-                          </div>
-                          <ArrowRight
-                            className="h-4 w-4 shrink-0 text-blue-900"
-                            aria-hidden="true"
-                          />
-                        </a>
-                      </li>
-                    ))}
+                            <ArrowRight
+                              className="h-4 w-4 shrink-0 text-[#263B53]"
+                              aria-hidden="true"
+                            />
+                          </a>
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : (
-                  <p className="px-4 py-5 text-center text-sm font-medium text-slate-600">
+                  <p className="px-4 py-5 text-center text-sm font-medium text-[#718096]">
                     검색 결과가 없습니다.
                   </p>
                 )}
@@ -259,7 +278,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
         <nav
           id="mobile-category-menu"
           aria-label="모바일 카테고리 메뉴"
-          className="border-t border-slate-200 bg-slate-50 px-4 py-3 lg:hidden"
+          className="border-t border-[#E2E8F0] bg-[#F4F6F8] px-4 py-3.5 lg:hidden"
         >
           <div className="mx-auto grid max-w-6xl grid-cols-2 gap-2 sm:grid-cols-3">
             <a
@@ -268,10 +287,10 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                 e.preventDefault();
                 handleNavClick('/');
               }}
-              className={`flex min-h-[44px] items-center rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+              className={`flex min-h-[44px] items-center rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
                 currentRoute.type === 'home'
-                  ? 'border-blue-900 bg-blue-900 text-white'
-                  : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-100'
+                  ? 'border-[#263B53] bg-[#263B53] text-white'
+                  : 'border-[#E2E8F0] bg-white text-[#273444] hover:bg-[#E8EFF5]/50'
               }`}
             >
               홈 (infokit)
@@ -280,6 +299,8 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
               const isActive =
                 currentRoute.type === 'category' &&
                 currentRoute.categoryId === category.id;
+              const CatIcon = CATEGORY_ICON_MAP[category.id];
+              const theme = CATEGORY_COLOR_THEME[category.id];
               return (
                 <a
                   key={category.id}
@@ -288,13 +309,18 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                     e.preventDefault();
                     handleNavClick(category.path);
                   }}
-                  className={`flex min-h-[44px] items-center rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+                  className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
                     isActive
-                      ? 'border-blue-900 bg-blue-900 text-white'
-                      : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-100'
+                      ? 'border-[#263B53] bg-[#263B53] text-white'
+                      : 'border-[#E2E8F0] bg-white text-[#273444] hover:bg-[#E8EFF5]/50'
                   }`}
                 >
-                  {category.label}
+                  <CatIcon
+                    className={`h-4 w-4 shrink-0 ${isActive ? 'text-white' : theme.textClass}`}
+                    strokeWidth={1.85}
+                    aria-hidden="true"
+                  />
+                  <span>{category.label}</span>
                 </a>
               );
             })}

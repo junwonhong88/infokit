@@ -123,11 +123,11 @@ export function WeeklyAllowanceCalculator({
       <form
         onSubmit={handleCalculate}
         noValidate
-        className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 print:hidden"
+        className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_4px_rgba(38,59,83,0.04)] sm:p-8 print:hidden"
       >
-        <div className="border-b border-slate-100 pb-4">
-          <h2 className="text-xl font-bold text-slate-900">주휴수당 계산기</h2>
-          <p className="mt-1 text-sm text-slate-600">
+        <div className="border-b border-[#E2E8F0] pb-4">
+          <h2 className="text-xl font-bold text-[#273444]">주휴수당 계산기</h2>
+          <p className="mt-1 text-sm text-[#718096]">
             시급과 주 소정근로시간, 근무일수를 입력하면 주 15시간 이상 법정 요건을 반영한 예상 주휴수당을 계산합니다.
           </p>
         </div>
@@ -175,7 +175,7 @@ export function WeeklyAllowanceCalculator({
               <button
                 type="button"
                 onClick={handleSyncWeeklyHoursFromDays}
-                className="text-xs font-semibold text-blue-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 whitespace-nowrap"
+                className="text-xs font-semibold text-[#263B53] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap"
               >
                 근무일수 × 하루시간 반영
               </button>
@@ -246,7 +246,7 @@ export function WeeklyAllowanceCalculator({
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
           <button
             type="submit"
-            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-lg bg-blue-900 px-6 py-3.5 text-base font-bold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 whitespace-nowrap"
+            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#263B53] px-6 py-3.5 text-base font-bold text-white shadow-[0_2px_8px_rgba(38,59,83,0.16)] transition-colors hover:bg-[#1D2E42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/50 focus-visible:ring-offset-2 whitespace-nowrap"
           >
             <Calculator className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>계산하기</span>
@@ -255,9 +255,9 @@ export function WeeklyAllowanceCalculator({
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-5 py-3.5 text-sm font-semibold text-[#273444] transition-colors hover:bg-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
           >
-            <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <RotateCcw className="h-4 w-4 shrink-0 text-[#718096]" aria-hidden="true" />
             <span>초기화</span>
           </button>
         </div>

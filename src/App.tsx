@@ -1,15 +1,5 @@
-import {useEffect, useRef, useState, type ReactNode} from 'react';
-import {
-  ArrowRight,
-  Briefcase,
-  Calculator,
-  FileText,
-  Landmark,
-  Search,
-  ShieldCheck,
-  Star,
-  X,
-} from 'lucide-react';
+import {useEffect, useRef, useState} from 'react';
+import {ArrowRight, Search, Star, X} from 'lucide-react';
 import {getCalculatorById} from './config/calculatorMeta';
 import {
   CATEGORIES,
@@ -26,6 +16,11 @@ import {
   type AppRoute,
 } from './config/routes';
 import {buildStructuredDataForRoute} from './config/structuredData';
+import {
+  CATEGORY_COLOR_THEME,
+  CategoryIconBadge,
+  ToolIconBadge,
+} from './components/CategoryIcon';
 import {SiteHeader} from './components/SiteHeader';
 import {CategoryDirectoryPage} from './components/CategoryDirectoryPage';
 import {CalculatorDetailPage} from './components/CalculatorDetailPage';
@@ -44,16 +39,9 @@ import {
   type RecentToolEntry,
 } from './utils/toolPreferences';
 
-const CATEGORY_ICONS: Record<Exclude<CategoryId, 'all'>, ReactNode> = {
-  'salary-labor': <Briefcase className="h-5 w-5 text-blue-900" aria-hidden="true" />,
-  'tax-insurance': <ShieldCheck className="h-5 w-5 text-blue-900" aria-hidden="true" />,
-  'finance-loan': <Landmark className="h-5 w-5 text-blue-900" aria-hidden="true" />,
-  'life-calc': <Calculator className="h-5 w-5 text-blue-900" aria-hidden="true" />,
-  'info-docs': <FileText className="h-5 w-5 text-blue-900" aria-hidden="true" />,
-};
-
 const USEFUL_LIFE_GUIDES = [
   {
+    toolId: 'tool-payslip-guide',
     kicker: '급여·노동 기준',
     title: '월급을 시급으로 계산할 때 왜 209시간을 기준으로 하나요?',
     summary:
@@ -61,6 +49,7 @@ const USEFUL_LIFE_GUIDES = [
     path: '/hourly-wage',
   },
   {
+    toolId: 'tool-contract-checklist',
     kicker: '단시간 근로 안내',
     title: '아르바이트도 주 15시간 이상이면 주휴수당 대상이 됩니다',
     summary:
@@ -68,6 +57,7 @@ const USEFUL_LIFE_GUIDES = [
     path: '/weekly-allowance',
   },
   {
+    toolId: 'tool-overtime',
     kicker: '가산수당 기준',
     title: '5인 이상과 5인 미만 사업장의 연장근로수당 차이',
     summary:
@@ -75,6 +65,7 @@ const USEFUL_LIFE_GUIDES = [
     path: '/overtime-pay',
   },
   {
+    toolId: 'tool-severance',
     kicker: '퇴직금 기준',
     title: '퇴직금 계산 시 1일 평균임금과 통상임금을 비교하는 이유',
     summary:
@@ -253,11 +244,13 @@ export default function App({initialPath}: AppProps) {
       ? getAvailableToolByCalculatorId(currentRoute.calculatorId)
       : undefined;
 
+const QUICK_SEARCH_TERMS = ['시급', '주휴수당', '연차수당', '최저임금', '통상임금', '퇴직금'];
+
   return (
-    <div className="min-h-screen bg-white text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-[#F4F6F8] text-[#273444] flex flex-col">
       <SiteHeader currentRoute={currentRoute} onNavigate={handleNavigate} />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-12 print:max-w-none print:p-0">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12 print:max-w-none print:p-0">
         {currentRoute.type === 'category' && (
           <CategoryDirectoryPage
             activeCategory={currentRoute.categoryId}
@@ -304,35 +297,51 @@ export default function App({initialPath}: AppProps) {
         )}
 
         {currentRoute.type === 'home' && (
-          <div className="space-y-12">
-            {/* ① 메인 소개 & ② 통합 검색창 */}
+          <div className="space-y-12 sm:space-y-14">
+            {/* ① 메인 히어로 & 통합 검색창 */}
             <section
               aria-labelledby="main-page-heading"
-              className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 sm:p-10"
+              className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_2px_16px_-4px_rgba(38,59,83,0.06)] sm:p-10 lg:p-12"
             >
-              <div className="max-w-3xl">
-                <h1
-                  id="main-page-heading"
-                  className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl"
-                >
-                  필요한 도구를 한곳에서
-                </h1>
-                <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">
-                  계산부터 생활정보까지, 일상에 필요한 도구를 쉽고 빠르게 찾아보세요.
-                </p>
+              <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+                <div className="max-w-2xl">
+                  <p className="text-xs font-semibold tracking-wide text-[#638F8A]">
+                    infokit · 급여 · 노동 · 생활 계산기 플랫폼
+                  </p>
+                  <h1
+                    id="main-page-heading"
+                    className="mt-2.5 text-3xl font-bold tracking-tight text-[#273444] sm:text-4xl"
+                  >
+                    필요한 도구를 한곳에서
+                  </h1>
+                  <p className="mt-3 text-base leading-relaxed text-[#718096] sm:text-lg">
+                    월급 시급 환산, 연차·주휴·연장수당, 최저임금과 통상임금, 퇴직금까지 실생활에 꼭 필요한 계산을 기준과 함께 쉽고 정확하게 확인하세요.
+                  </p>
+                </div>
+
+                <div className="hidden lg:grid grid-cols-2 gap-3 rounded-xl border border-[#E2E8F0] bg-[#E8EFF5]/55 px-5 py-4 text-left shrink-0">
+                  <div>
+                    <p className="text-xs font-medium text-[#718096]">바로 이용 가능</p>
+                    <p className="mt-0.5 font-mono-num text-xl font-bold text-[#263B53]">8종 계산기</p>
+                  </div>
+                  <div className="border-l border-[#CBD5E1] pl-4">
+                    <p className="text-xs font-medium text-[#718096]">계산 처리 방식</p>
+                    <p className="mt-0.5 text-sm font-bold text-[#273444]">브라우저 즉시 계산</p>
+                  </div>
+                </div>
               </div>
 
               {/* 통합 검색창 */}
-              <div className="mt-7 max-w-2xl">
+              <div className="mt-7 max-w-3xl">
                 <label
                   htmlFor="infokit-global-search"
-                  className="block text-xs font-semibold text-slate-600"
+                  className="block text-xs font-semibold text-[#718096]"
                 >
-                  전체 계산기·도구 검색
+                  전체 계산기 · 도구 검색
                 </label>
                 <div className="relative mt-2">
                   <Search
-                    className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#263B53]/70"
                     aria-hidden="true"
                   />
                   <input
@@ -340,39 +349,54 @@ export default function App({initialPath}: AppProps) {
                     type="search"
                     value={homeSearchQuery}
                     onChange={(e) => setHomeSearchQuery(e.target.value)}
-                    placeholder="시급, 주휴수당, 연장근로, 퇴직금, 4대보험, 대출이자 등을 검색하세요"
-                    className="w-full rounded-xl border border-slate-300 bg-white py-3.5 pl-12 pr-11 text-base text-slate-900 shadow-xs placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                    placeholder="시급, 주휴수당, 연차수당, 2026 최저임금, 통상임금, 해고예고수당 등을 검색하세요"
+                    className="w-full rounded-2xl border border-[#CBD5E1] bg-white py-4 pl-12 pr-12 text-base text-[#273444] shadow-[0_4px_20px_-6px_rgba(38,59,83,0.12)] transition-all placeholder:text-[#718096]/80 focus:border-[#263B53] focus:outline-none focus:ring-4 focus:ring-[#E8EFF5]"
                   />
                   {homeSearchQuery && (
                     <button
                       type="button"
                       onClick={() => setHomeSearchQuery('')}
                       aria-label="검색어 지우기"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#718096] transition-colors hover:bg-[#F4F6F8] hover:text-[#273444]"
                     >
                       <X className="h-4 w-4" aria-hidden="true" />
                     </button>
                   )}
                 </div>
 
+                {/* 자주 찾는 키워드 버튼 */}
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-medium text-[#718096]">자주 찾는 키워드</span>
+                  {QUICK_SEARCH_TERMS.map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => setHomeSearchQuery(term)}
+                      className="rounded-lg border border-[#E2E8F0] bg-[#F4F6F8] px-2.5 py-1 text-xs font-semibold text-[#263B53] transition-colors hover:border-[#263B53]/30 hover:bg-[#E8EFF5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap"
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
+
                 {/* 실시간 검색 결과 영역 */}
                 {normalizedHomeQuery && (
-                  <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-                    <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                      <p className="text-xs font-semibold text-slate-700">
-                        검색 결과 ({homeSearchResults.length}건)
+                  <div className="mt-4 rounded-2xl border border-[#E2E8F0] bg-[#F4F6F8]/70 p-4 sm:p-5">
+                    <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+                      <p className="text-xs font-semibold text-[#273444]">
+                        검색 결과 <span className="text-[#263B53] tabular-nums">({homeSearchResults.length}건)</span>
                       </p>
                       <button
                         type="button"
                         onClick={() => setHomeSearchQuery('')}
-                        className="text-xs font-medium text-blue-800 hover:underline"
+                        className="text-xs font-semibold text-[#263B53] hover:underline"
                       >
                         검색 닫기
                       </button>
                     </div>
 
                     {homeSearchResults.length > 0 ? (
-                      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {homeSearchResults.map((tool) => (
                           <ToolCard
                             key={tool.id}
@@ -388,10 +412,10 @@ export default function App({initialPath}: AppProps) {
                       </div>
                     ) : (
                       <div className="py-6 text-center">
-                        <p className="text-sm font-semibold text-slate-800">
+                        <p className="text-sm font-semibold text-[#273444]">
                           검색 결과가 없습니다.
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-[#718096]">
                           다른 키워드로 검색하거나 아래 카테고리에서 도구를 찾아보세요.
                         </p>
                       </div>
@@ -401,7 +425,7 @@ export default function App({initialPath}: AppProps) {
               </div>
             </section>
 
-            {/* 즐겨찾기 및 최근 사용 기록 */}
+            {/* ② 즐겨찾기 및 최근 사용 기록 */}
             <SavedToolsSection
               favoriteToolIds={favoriteToolIds}
               recentEntries={recentEntries}
@@ -413,15 +437,15 @@ export default function App({initialPath}: AppProps) {
 
             {/* ③ 카테고리 바로가기 (5개 카테고리 카드) */}
             <section aria-labelledby="home-categories-heading">
-              <div className="flex items-baseline justify-between gap-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <div>
                   <h2
                     id="home-categories-heading"
-                    className="text-xl font-bold text-slate-900"
+                    className="text-xl font-bold text-[#273444] sm:text-2xl"
                   >
                     카테고리 바로가기
                   </h2>
-                  <p className="mt-1 text-sm text-slate-600">
+                  <p className="mt-1 text-sm text-[#718096]">
                     분야별 계산기와 안내 도구를 선택해 바로 확인하세요.
                   </p>
                 </div>
@@ -431,16 +455,18 @@ export default function App({initialPath}: AppProps) {
                     e.preventDefault();
                     handleNavigate('/tools');
                   }}
-                  className="text-xs font-semibold text-blue-800 hover:underline whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#263B53] hover:underline whitespace-nowrap shrink-0"
                 >
-                  전체 도구 보기
+                  <span>전체 도구 보기</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
 
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 {shortcutCategories.map((category) => {
                   const catId = category.id as Exclude<CategoryId, 'all'>;
                   const count = getToolsByCategory(category.id).length;
+                  const theme = CATEGORY_COLOR_THEME[catId];
                   return (
                     <a
                       key={category.id}
@@ -449,21 +475,33 @@ export default function App({initialPath}: AppProps) {
                         e.preventDefault();
                         handleNavigate(category.path);
                       }}
-                      className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 text-left transition-colors hover:border-blue-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+                      className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 text-left shadow-[0_1px_4px_rgba(38,59,83,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_12px_28px_-10px_rgba(38,59,83,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40"
                     >
                       <div>
-                        <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50">
-                          {CATEGORY_ICONS[catId]}
-                        </div>
-                        <h3 className="mt-3.5 text-base font-bold text-slate-900">
+                        <CategoryIconBadge
+                          categoryId={catId}
+                          size="md"
+                          className="transition-transform duration-200 group-hover:scale-105"
+                        />
+                        <h3 className="mt-4 text-base font-bold text-[#273444] group-hover:text-[#263B53]">
                           {category.label}
                         </h3>
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#718096]">
                           {category.description}
                         </p>
                       </div>
-                      <p className="mt-4 text-xs font-semibold text-blue-900 tabular-nums">
-                        {count}개 도구 보기
+                      <p className="mt-4 flex items-center justify-between border-t border-[#E2E8F0]/80 pt-3 text-xs font-semibold text-[#263B53] tabular-nums">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${theme.dotClass}`}
+                            aria-hidden="true"
+                          />
+                          <span>{count}개 도구</span>
+                        </span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
                       </p>
                     </a>
                   );
@@ -471,21 +509,18 @@ export default function App({initialPath}: AppProps) {
               </div>
             </section>
 
-            {/* ④ 인기 도구 (실제 구현된 계산기 중심) */}
-            <section
-              aria-labelledby="home-popular-heading"
-              className="border-t border-slate-200 pt-10"
-            >
+            {/* ④ 인기 도구 (핵심 급여 계산기) */}
+            <section aria-labelledby="home-popular-heading">
               <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <div>
                   <h2
                     id="home-popular-heading"
-                    className="text-xl font-bold text-slate-900"
+                    className="text-xl font-bold text-[#273444] sm:text-2xl"
                   >
                     인기 도구
                   </h2>
-                  <p className="mt-1 text-sm text-slate-600">
-                    지금 바로 사용할 수 있는 infokit의 핵심 급여 계산기입니다.
+                  <p className="mt-1 text-sm text-[#718096]">
+                    가장 많이 찾는 infokit의 핵심 급여 계산기입니다.
                   </p>
                 </div>
                 <a
@@ -494,25 +529,39 @@ export default function App({initialPath}: AppProps) {
                     e.preventDefault();
                     handleNavigate('/category/salary-labor');
                   }}
-                  className="text-xs font-semibold text-blue-800 hover:underline whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#263B53] hover:underline whitespace-nowrap shrink-0"
                 >
-                  급여·노동 전체 보기
+                  <span>급여·노동 전체 보기</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
 
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {popularTools.map((tool) => {
                   const isFav = favoriteToolIds.includes(tool.id);
+                  const theme = CATEGORY_COLOR_THEME[tool.categoryId];
                   return (
                     <article
                       key={tool.id}
-                      className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-6 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/50"
+                      className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 text-left shadow-[0_1px_4px_rgba(38,59,83,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_12px_28px_-10px_rgba(38,59,83,0.12)]"
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
-                          <p className="pt-1 text-xs font-medium text-blue-800">
-                            {getCategoryLabel(tool.categoryId)} · 바로 사용 가능
-                          </p>
+                          <div className="flex items-center gap-3 min-w-0">
+                            <ToolIconBadge
+                              toolId={tool.id}
+                              categoryId={tool.categoryId}
+                              size="md"
+                              className="group-hover:scale-105"
+                            />
+                            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                              <span className={`font-semibold ${theme.textClass}`}>
+                                {getCategoryLabel(tool.categoryId)}
+                              </span>
+                              <span className="text-[#CBD5E1]" aria-hidden="true">·</span>
+                              <span className="font-semibold text-[#638F8A]">인기</span>
+                            </div>
+                          </div>
                           <button
                             type="button"
                             onClick={() => handleToggleFavorite(tool.id)}
@@ -521,10 +570,10 @@ export default function App({initialPath}: AppProps) {
                               isFav ? `${tool.name} 즐겨찾기 해제` : `${tool.name} 즐겨찾기 등록`
                             }
                             title={isFav ? '즐겨찾기 해제' : '즐겨찾기 등록'}
-                            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
+                            className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 ${
                               isFav
                                 ? 'border-amber-200 bg-amber-50 text-amber-500 hover:bg-amber-100'
-                                : 'border-slate-200 bg-white text-slate-400 hover:border-slate-300 hover:text-slate-600'
+                                : 'border-[#E2E8F0] bg-[#F4F6F8]/70 text-[#718096] hover:border-[#CBD5E1] hover:bg-white hover:text-[#263B53]'
                             }`}
                           >
                             <Star
@@ -533,54 +582,53 @@ export default function App({initialPath}: AppProps) {
                             />
                           </button>
                         </div>
-                        <h3 className="mt-2 text-lg font-bold text-slate-900">
+                        <h3 className="mt-4 text-lg font-bold text-[#273444]">
                           <a
                             href={tool.path ?? '/tools'}
                             onClick={(e) => {
                               e.preventDefault();
                               if (tool.path) handleNavigate(tool.path);
                             }}
-                            className="hover:text-blue-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded"
+                            className="hover:text-[#263B53] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 rounded"
                           >
                             {tool.name}
                           </a>
                         </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                        <p className="mt-2 text-sm leading-relaxed text-[#718096]">
                           {tool.description}
                         </p>
                       </div>
-                      <a
-                        href={tool.path ?? '/tools'}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          if (tool.path) handleNavigate(tool.path);
-                        }}
-                        className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-900 hover:underline"
-                      >
-                        <span>계산기 열기</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </a>
+                      <div className="mt-5 border-t border-[#E2E8F0]/80 pt-3.5">
+                        <a
+                          href={tool.path ?? '/tools'}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            if (tool.path) handleNavigate(tool.path);
+                          }}
+                          className="inline-flex min-h-[42px] w-full items-center justify-between rounded-xl bg-[#F4F6F8] px-4 py-2 text-sm font-semibold text-[#263B53] transition-colors group-hover:bg-[#263B53] group-hover:text-white"
+                        >
+                          <span>계산기 열기</span>
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </a>
+                      </div>
                     </article>
                   );
                 })}
               </div>
             </section>
 
-            {/* ⑤ 새로 추가된 도구 */}
-            <section
-              aria-labelledby="home-recent-heading"
-              className="border-t border-slate-200 pt-10"
-            >
+            {/* ⑤ 새로 추가된 도구 및 전체 도구 안내 */}
+            <section aria-labelledby="home-recent-heading">
               <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <div>
                   <h2
                     id="home-recent-heading"
-                    className="text-xl font-bold text-slate-900"
+                    className="text-xl font-bold text-[#273444] sm:text-2xl"
                   >
-                    새로 추가된 도구
+                    전체 및 새로 추가된 도구
                   </h2>
-                  <p className="mt-1 text-sm text-slate-600">
-                    현재 이용 가능한 도구와 순차 오픈을 준비 중인 도구 목록입니다.
+                  <p className="mt-1 text-sm text-[#718096]">
+                    연차수당·최저임금·통상임금·해고예고수당을 포함한 이용 가능 도구와 순차 오픈 예정 목록입니다.
                   </p>
                 </div>
                 <a
@@ -589,13 +637,14 @@ export default function App({initialPath}: AppProps) {
                     e.preventDefault();
                     handleNavigate('/tools');
                   }}
-                  className="text-xs font-semibold text-blue-800 hover:underline whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#263B53] hover:underline whitespace-nowrap shrink-0"
                 >
-                  전체 도구 목록
+                  <span>전체 도구 목록</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
 
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {recentTools.map((tool) => (
                   <ToolCard
                     key={tool.id}
@@ -609,19 +658,16 @@ export default function App({initialPath}: AppProps) {
             </section>
 
             {/* ⑥ 유용한 생활정보 */}
-            <section
-              aria-labelledby="home-life-info-heading"
-              className="border-t border-slate-200 pt-10"
-            >
+            <section aria-labelledby="home-life-info-heading">
               <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <div>
                   <h2
                     id="home-life-info-heading"
-                    className="text-xl font-bold text-slate-900"
+                    className="text-xl font-bold text-[#273444] sm:text-2xl"
                   >
                     유용한 생활정보
                   </h2>
-                  <p className="mt-1 text-sm text-slate-600">
+                  <p className="mt-1 text-sm text-[#718096]">
                     계산 전에 함께 알아두면 도움이 되는 법령 기준과 실무 가이드입니다.
                   </p>
                 </div>
@@ -631,40 +677,49 @@ export default function App({initialPath}: AppProps) {
                     e.preventDefault();
                     handleNavigate('/disclaimer');
                   }}
-                  className="text-xs font-semibold text-blue-800 hover:underline whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#263B53] hover:underline whitespace-nowrap shrink-0"
                 >
-                  계산 기준 및 면책 안내
+                  <span>계산 기준 및 면책 안내</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
 
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {USEFUL_LIFE_GUIDES.map((guide) => (
                   <article
                     key={guide.title}
-                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6"
+                    className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_4px_rgba(38,59,83,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_12px_28px_-10px_rgba(38,59,83,0.10)]"
                   >
                     <div>
-                      <p className="text-xs font-semibold text-blue-800">
-                        {guide.kicker}
-                      </p>
-                      <h3 className="mt-2 text-base font-bold leading-snug text-slate-900">
+                      <div className="flex items-center gap-3">
+                        <ToolIconBadge
+                          toolId={guide.toolId}
+                          categoryId="info-docs"
+                          size="sm"
+                          className="group-hover:scale-105"
+                        />
+                        <p className="text-xs font-semibold text-[#438B96]">
+                          {guide.kicker}
+                        </p>
+                      </div>
+                      <h3 className="mt-3.5 text-base font-bold leading-snug text-[#273444] group-hover:text-[#263B53]">
                         {guide.title}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                      <p className="mt-2 text-sm leading-relaxed text-[#718096]">
                         {guide.summary}
                       </p>
                     </div>
-                    <div className="mt-5 border-t border-slate-100 pt-3">
+                    <div className="mt-5 border-t border-[#E2E8F0]/80 pt-3.5">
                       <a
                         href={guide.path}
                         onClick={(e) => {
                           e.preventDefault();
                           handleNavigate(guide.path);
                         }}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-blue-900 hover:underline"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#263B53] hover:underline"
                       >
                         <span>기준 및 계산기 보기</span>
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                       </a>
                     </div>
                   </article>
@@ -676,7 +731,7 @@ export default function App({initialPath}: AppProps) {
       </main>
 
       {/* 모든 페이지 공통 푸터 */}
-      <footer className="mt-16 border-t border-slate-200 bg-slate-50 print:hidden">
+      <footer className="mt-16 border-t border-[#E2E8F0] bg-white print:hidden">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div>
@@ -686,25 +741,25 @@ export default function App({initialPath}: AppProps) {
                   e.preventDefault();
                   handleNavigate('/');
                 }}
-                className="inline-flex items-center gap-2 text-sm font-bold text-slate-900"
+                className="inline-flex items-center gap-2 text-base font-bold text-[#263B53]"
               >
                 <img
                   src="/favicon.svg"
                   alt="infokit 로고"
-                  width={22}
-                  height={22}
-                  className="h-5 w-5 rounded"
+                  width={24}
+                  height={24}
+                  className="h-6 w-6 rounded-md"
                 />
                 <span>infokit</span>
               </a>
-              <p className="mt-2 text-xs leading-relaxed text-slate-600">
+              <p className="mt-2.5 text-xs leading-relaxed text-[#718096]">
                 모든 계산은 사용자 브라우저 내부에서 즉시 처리되며, 입력한 정보는 서버로 전송되거나 저장되지 않습니다.
               </p>
             </div>
 
             <div>
-              <h2 className="text-xs font-bold text-slate-900">카테고리</h2>
-              <ul className="mt-3 grid grid-cols-2 gap-2 text-xs font-medium text-slate-600">
+              <h2 className="text-xs font-bold text-[#273444]">카테고리</h2>
+              <ul className="mt-3 grid grid-cols-2 gap-2 text-xs font-medium text-[#718096]">
                 {CATEGORIES.map((category) => (
                   <li key={category.id}>
                     <a
@@ -713,7 +768,7 @@ export default function App({initialPath}: AppProps) {
                         e.preventDefault();
                         handleNavigate(category.path);
                       }}
-                      className="hover:text-slate-900 hover:underline whitespace-nowrap"
+                      className="hover:text-[#263B53] hover:underline whitespace-nowrap"
                     >
                       {category.label}
                     </a>
@@ -723,8 +778,8 @@ export default function App({initialPath}: AppProps) {
             </div>
 
             <div>
-              <h2 className="text-xs font-bold text-slate-900">사이트 안내 및 정책</h2>
-              <ul className="mt-3 grid grid-cols-2 gap-2 text-xs font-medium text-slate-600">
+              <h2 className="text-xs font-bold text-[#273444]">사이트 안내 및 정책</h2>
+              <ul className="mt-3 grid grid-cols-2 gap-2 text-xs font-medium text-[#718096]">
                 {INFO_PAGES.map((page) => (
                   <li key={page.id}>
                     <a
@@ -733,7 +788,7 @@ export default function App({initialPath}: AppProps) {
                         e.preventDefault();
                         handleNavigate(page.path);
                       }}
-                      className="hover:text-slate-900 hover:underline whitespace-nowrap"
+                      className="hover:text-[#263B53] hover:underline whitespace-nowrap"
                     >
                       {page.label}
                     </a>
@@ -743,11 +798,11 @@ export default function App({initialPath}: AppProps) {
             </div>
           </div>
 
-          <div className="mt-8 border-t border-slate-200 pt-5 text-xs text-slate-500">
+          <div className="mt-8 border-t border-[#E2E8F0] pt-5 text-xs text-[#718096]">
             <p>
               본 계산 결과는 일반적인 법령 기준을 바탕으로 산출한 참고용 예상 금액이며, 실제 적용 시에는 개별 계약 조건과 관계 기관의 공식 안내를 함께 확인해 주세요.
             </p>
-            <p className="mt-2">© 2026 infokit. All rights reserved.</p>
+            <p className="mt-2 text-[#273444]/80">© 2026 infokit. All rights reserved.</p>
           </div>
         </div>
       </footer>

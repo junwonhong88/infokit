@@ -192,18 +192,18 @@ export function MinimumWageCalculator() {
       <form
         onSubmit={handleCalculate}
         noValidate
-        className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 print:hidden"
+        className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_4px_rgba(38,59,83,0.04)] sm:p-8 print:hidden"
       >
-        <div className="border-b border-slate-100 pb-4">
-          <h2 className="text-xl font-bold text-slate-900">최저임금 계산기</h2>
-          <p className="mt-1 text-sm text-slate-600">
+        <div className="border-b border-[#E2E8F0] pb-4">
+          <h2 className="text-xl font-bold text-[#273444]">최저임금 계산기</h2>
+          <p className="mt-1 text-sm text-[#718096]">
             적용 연도와 급여 방식(시급·월급), 근무형태와 수당을 입력하면 법정 최저임금 충족 여부와 차액을 계산합니다.
           </p>
         </div>
 
         {/* 연도 선택 및 2026 기준 안내 */}
         <div className="mt-6">
-          <span className="block text-sm font-semibold text-slate-900">적용 연도 선택</span>
+          <span className="block text-sm font-semibold text-[#273444]">적용 연도 선택</span>
           <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {YEAR_OPTIONS.map((yr) => {
               const spec = MINIMUM_WAGE_BY_YEAR[yr];
@@ -216,24 +216,24 @@ export function MinimumWageCalculator() {
                     setYear(yr);
                     markDirty();
                   }}
-                  className={`flex flex-col items-start rounded-lg border px-4 py-3 text-left transition-colors ${
+                  className={`flex flex-col items-start rounded-xl border px-4 py-3 text-left transition-colors ${
                     isSelected
-                      ? 'border-blue-700 bg-blue-50/70 ring-1 ring-blue-700'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                      ? 'border-[#263B53] bg-[#E8EFF5]/70 ring-1 ring-[#263B53]'
+                      : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1] hover:bg-[#F4F6F8]'
                   }`}
                 >
-                  <span className="text-sm font-bold text-slate-900">
+                  <span className="text-sm font-bold text-[#273444]">
                     {spec.label} ({formatWon(spec.hourlyWage)}/시)
                   </span>
-                  <span className="mt-0.5 text-xs text-slate-600">
+                  <span className="mt-0.5 text-xs text-[#718096]">
                     주 40h·209h 기준 월 {formatWon(spec.monthly209Wage)}
                   </span>
                 </button>
               );
             })}
           </div>
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-600">
-            <Info className="h-3.5 w-3.5 shrink-0 text-blue-700" aria-hidden="true" />
+          <p className="mt-2 flex items-center gap-1.5 text-xs text-[#718096]">
+            <Info className="h-3.5 w-3.5 shrink-0 text-[#638F8A]" aria-hidden="true" />
             <span>{selectedSpec.noticeRef}</span>
           </p>
         </div>
@@ -241,7 +241,7 @@ export function MinimumWageCalculator() {
         {/* 급여 방식 & 근무 형태 */}
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           <div>
-            <span className="block text-sm font-semibold text-slate-900">급여 지급 형태</span>
+            <span className="block text-sm font-semibold text-[#273444]">급여 지급 형태</span>
             <div className="mt-2.5 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
@@ -251,10 +251,10 @@ export function MinimumWageCalculator() {
                   setErrors((prev) => ({...prev, basePayAmount: undefined, form: undefined}));
                   markDirty();
                 }}
-                className={`min-h-[46px] rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors ${
+                className={`min-h-[46px] rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors ${
                   payType === 'monthly'
-                    ? 'border-blue-700 bg-blue-900 text-white'
-                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-[#263B53] bg-[#263B53] text-white'
+                    : 'border-[#CBD5E1] bg-white text-[#273444] hover:bg-[#F4F6F8]'
                 }`}
               >
                 월급 기준 비교
@@ -267,10 +267,10 @@ export function MinimumWageCalculator() {
                   setErrors((prev) => ({...prev, basePayAmount: undefined, form: undefined}));
                   markDirty();
                 }}
-                className={`min-h-[46px] rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors ${
+                className={`min-h-[46px] rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors ${
                   payType === 'hourly'
-                    ? 'border-blue-700 bg-blue-900 text-white'
-                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-[#263B53] bg-[#263B53] text-white'
+                    : 'border-[#CBD5E1] bg-white text-[#273444] hover:bg-[#F4F6F8]'
                 }`}
               >
                 시급 기준 비교
@@ -279,7 +279,7 @@ export function MinimumWageCalculator() {
           </div>
 
           <div>
-            <span className="block text-sm font-semibold text-slate-900">근무 형태</span>
+            <span className="block text-sm font-semibold text-[#273444]">근무 형태</span>
             <div className="mt-2.5 grid grid-cols-3 gap-2">
               {WORK_PATTERN_OPTIONS.map((opt) => {
                 const isSelected = workPattern === opt.id;
@@ -288,14 +288,14 @@ export function MinimumWageCalculator() {
                     key={opt.id}
                     type="button"
                     onClick={() => handleSelectWorkPattern(opt.id)}
-                    className={`rounded-lg border px-2.5 py-2 text-left transition-colors ${
+                    className={`rounded-xl border px-2.5 py-2 text-left transition-colors ${
                       isSelected
-                        ? 'border-blue-700 bg-blue-50 text-blue-900 ring-1 ring-blue-700'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'border-[#263B53] bg-[#E8EFF5]/70 text-[#263B53] ring-1 ring-[#263B53]'
+                        : 'border-[#E2E8F0] bg-white text-[#273444] hover:bg-[#F4F6F8]'
                     }`}
                   >
                     <p className="text-xs font-bold">{opt.label}</p>
-                    <p className="mt-0.5 text-[11px] leading-tight text-slate-500">
+                    <p className="mt-0.5 text-[11px] leading-tight text-[#718096]">
                       {opt.subLabel}
                     </p>
                   </button>
@@ -395,7 +395,7 @@ export function MinimumWageCalculator() {
         </div>
 
         {/* 주휴수당 포함 여부 */}
-        <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+        <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#F4F6F8] px-4 py-3.5">
           <label className="flex cursor-pointer flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <input
@@ -405,13 +405,13 @@ export function MinimumWageCalculator() {
                   setIncludeWeeklyHoliday(e.target.checked);
                   markDirty();
                 }}
-                className="h-4 w-4 rounded border-slate-300 text-blue-800 focus:ring-blue-700"
+                className="h-4 w-4 rounded border-[#CBD5E1] text-[#263B53] accent-[#263B53] focus:ring-[#263B53]"
               />
-              <span className="text-sm font-semibold text-slate-900">
+              <span className="text-sm font-semibold text-[#273444]">
                 주휴수당 포함 기준 적용 (월 환산 {formatNumber(previewMonthlyHours)}시간)
               </span>
             </div>
-            <span className="text-xs text-slate-600">
+            <span className="text-xs text-[#718096]">
               주 15시간 이상 근로 시 주휴시간을 합산해 비교해야 법정 최저월급과 정확히 비교됩니다.
             </span>
           </label>
@@ -419,12 +419,12 @@ export function MinimumWageCalculator() {
 
         {/* 산입 항목 vs 제외 항목 */}
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="space-y-4 rounded-xl border border-emerald-200 bg-emerald-50/40 p-5">
+          <div className="space-y-4 rounded-2xl border border-[#C3E2DA] bg-[#EFF5F4]/60 p-5">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-bold text-[#273444]">
                 최저임금 산입 수당 (월 환산액 · 선택)
               </h3>
-              <p className="mt-1 text-xs text-slate-600">
+              <p className="mt-1 text-xs text-[#718096]">
                 2024년부터 매월 1회 이상 정기 지급되는 상여금과 현금성 복리후생비는 전액 최저임금에 산입됩니다.
               </p>
             </div>
@@ -456,12 +456,12 @@ export function MinimumWageCalculator() {
             />
           </div>
 
-          <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-5">
+          <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-[#F4F6F8] p-5">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-bold text-[#273444]">
                 최저임금 산입 제외 수당 (비교 대상 제외 · 선택)
               </h3>
-              <p className="mt-1 text-xs text-slate-600">
+              <p className="mt-1 text-xs text-[#718096]">
                 연장·야간·휴일 가산수당, 연차수당, 실비변상·일시적 금품은 법정 최저임금 계산 시 포함되지 않습니다.
               </p>
             </div>
@@ -506,7 +506,7 @@ export function MinimumWageCalculator() {
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
           <button
             type="submit"
-            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-lg bg-blue-900 px-6 py-3.5 text-base font-bold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 whitespace-nowrap"
+            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#263B53] px-6 py-3.5 text-base font-bold text-white shadow-[0_2px_8px_rgba(38,59,83,0.16)] transition-colors hover:bg-[#1D2E42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/50 focus-visible:ring-offset-2 whitespace-nowrap"
           >
             <Calculator className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>계산하기</span>
@@ -515,7 +515,7 @@ export function MinimumWageCalculator() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-5 py-3.5 text-sm font-semibold text-[#273444] transition-colors hover:bg-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
           >
             <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>초기화</span>

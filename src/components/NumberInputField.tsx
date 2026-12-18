@@ -48,7 +48,7 @@ export function NumberInputField({
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={id} className="block text-sm font-semibold text-slate-900">
+        <label htmlFor={id} className="block text-sm font-semibold text-[#273444]">
           {label}
         </label>
         {rightAction}
@@ -66,26 +66,26 @@ export function NumberInputField({
           aria-describedby={
             error ? `${id}-error` : helperText ? `${id}-helper` : undefined
           }
-          className={`w-full rounded-lg border bg-white py-3.5 pl-4 pr-14 text-right text-base font-medium text-slate-900 tabular-nums transition-colors placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+          className={`h-12 w-full rounded-xl border bg-white pl-4 pr-14 text-right text-base font-semibold text-[#273444] tabular-nums transition-all placeholder:font-normal placeholder:text-[#718096]/70 focus:outline-none focus:ring-4 ${
             error
               ? 'border-red-500 focus:border-red-600 focus:ring-red-100'
-              : 'border-slate-300 focus:border-blue-700 focus:ring-blue-100'
+              : 'border-[#CBD5E1] focus:border-[#263B53] focus:ring-[#E8EFF5]'
           }`}
         />
-        <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-medium text-slate-500">
+        <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-medium text-[#718096]">
           {unit}
         </span>
       </div>
 
       {presets && presets.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 pt-0.5">
-          <span className="text-xs text-slate-500">빠른 입력:</span>
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <span className="text-xs text-[#718096]">빠른 입력:</span>
           {presets.map((preset) => (
             <button
               key={preset.label}
               type="button"
               onClick={() => onChange(preset.value)}
-              className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 whitespace-nowrap shrink-0"
+              className="rounded-lg border border-[#E2E8F0] bg-[#F4F6F8] px-2.5 py-1 text-xs font-semibold text-[#273444] transition-colors hover:border-[#263B53]/30 hover:bg-[#E8EFF5] hover:text-[#263B53] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
             >
               {preset.label}
             </button>
@@ -99,7 +99,7 @@ export function NumberInputField({
           <span>{error}</span>
         </p>
       ) : helperText ? (
-        <p id={`${id}-helper`} className="text-xs leading-relaxed text-slate-500">
+        <p id={`${id}-helper`} className="text-xs leading-relaxed text-[#718096]">
           {helperText}
         </p>
       ) : null}

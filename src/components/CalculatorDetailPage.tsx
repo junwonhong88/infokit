@@ -4,6 +4,7 @@ import {
   getCalculatorById,
 } from '../config/calculatorMeta';
 import type {CalculatorId} from '../types/calculator';
+import {ToolIconBadge} from './CategoryIcon';
 import {HourlyCalculator} from './HourlyCalculator';
 import {WeeklyAllowanceCalculator} from './WeeklyAllowanceCalculator';
 import {OvertimeCalculator} from './OvertimeCalculator';
@@ -40,17 +41,17 @@ export function CalculatorDetailPage({
   );
 
   return (
-    <article className="space-y-10 print:space-y-0">
+    <article className="space-y-8 sm:space-y-10 print:space-y-0">
       {/* 1. 브레드크럼, 계산기 제목(H1), 소개, 기준일 및 업데이트 날짜 */}
-      <header className="border-b border-slate-200 pb-6 print:hidden">
-        <nav aria-label="현재 위치" className="flex items-center gap-2 text-xs text-slate-500">
+      <header className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_4px_rgba(38,59,83,0.04)] sm:p-8 print:hidden">
+        <nav aria-label="현재 위치" className="flex items-center gap-2 text-xs text-[#718096]">
           <a
             href="/"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('/');
             }}
-            className="hover:text-slate-900 hover:underline"
+            className="hover:text-[#263B53] hover:underline"
           >
             홈
           </a>
@@ -61,33 +62,40 @@ export function CalculatorDetailPage({
               e.preventDefault();
               onNavigate('/category/salary-labor');
             }}
-            className="hover:text-slate-900 hover:underline"
+            className="hover:text-[#263B53] hover:underline"
           >
             {calc.categoryLabel}
           </a>
           <span aria-hidden="true">/</span>
-          <span className="font-medium text-slate-700">{calc.tabTitle}</span>
+          <span className="font-semibold text-[#273444]">{calc.tabTitle}</span>
         </nav>
 
         <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            {calc.tabTitle}
-          </h1>
+          <div className="flex items-center gap-3.5">
+            <ToolIconBadge
+              calculatorId={calc.id}
+              categoryId="salary-labor"
+              size="lg"
+            />
+            <h1 className="text-2xl font-bold tracking-tight text-[#273444] sm:text-4xl">
+              {calc.tabTitle}
+            </h1>
+          </div>
 
           {onToggleFavorite && (
             <button
               type="button"
               onClick={onToggleFavorite}
               aria-pressed={isFavorite}
-              className={`inline-flex min-h-[42px] items-center gap-2 rounded-lg border px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 whitespace-nowrap shrink-0 ${
+              className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0 ${
                 isFavorite
-                  ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
-                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                  : 'border-[#E2E8F0] bg-[#F4F6F8] text-[#273444] hover:border-[#CBD5E1] hover:bg-[#E8EFF5]'
               }`}
             >
               <Star
                 className={`h-4 w-4 shrink-0 ${
-                  isFavorite ? 'fill-amber-400 text-amber-500' : 'text-slate-400'
+                  isFavorite ? 'fill-amber-400 text-amber-500' : 'text-[#718096]'
                 }`}
                 aria-hidden="true"
               />
@@ -95,11 +103,11 @@ export function CalculatorDetailPage({
             </button>
           )}
         </div>
-        <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
+        <p className="mt-3 max-w-3xl text-base leading-relaxed text-[#718096] sm:text-lg">
           {calc.intro}
         </p>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#E2E8F0]/80 pt-3.5 text-xs text-[#718096]">
           <span>적용 기준: {calc.referenceDate}</span>
           <span aria-hidden="true">·</span>
           <span>최종 업데이트: {calc.lastUpdated}</span>
@@ -129,21 +137,21 @@ export function CalculatorDetailPage({
       {/* 3. 계산 방법과 적용 공식 */}
       <section
         aria-labelledby="detail-formula-heading"
-        className="border-t border-slate-200 pt-10 print:hidden"
+        className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_3px_rgba(38,59,83,0.04)] sm:p-8 print:hidden"
       >
-        <h2 id="detail-formula-heading" className="text-xl font-bold text-slate-900 sm:text-2xl">
+        <h2 id="detail-formula-heading" className="text-xl font-bold text-[#273444] sm:text-2xl">
           {guide.formulaTitle}
         </h2>
-        <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-5 py-4">
-          <p className="text-xs font-semibold text-slate-500">핵심 계산식</p>
-          <p className="mt-1 font-mono-num text-sm font-bold text-slate-900 sm:text-base">
+        <div className="mt-4 rounded-xl border border-[#CBD5E1]/70 bg-[#E8EFF5]/55 px-5 py-4">
+          <p className="text-xs font-semibold text-[#638F8A]">핵심 계산식</p>
+          <p className="mt-1 font-mono-num text-sm font-bold text-[#263B53] sm:text-base">
             {guide.formulaSummary}
           </p>
         </div>
-        <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-slate-700 sm:text-base">
+        <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-[#273444] sm:text-base">
           {guide.formulaDetails.map((detail, idx) => (
             <li key={idx} className="flex items-start gap-2.5">
-              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-800" aria-hidden="true" />
+              <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#638F8A]" aria-hidden="true" />
               <span>{detail}</span>
             </li>
           ))}
@@ -151,15 +159,18 @@ export function CalculatorDetailPage({
       </section>
 
       {/* 4. 이용 방법 */}
-      <section aria-labelledby="detail-howto-heading" className="border-t border-slate-200 pt-10 print:hidden">
-        <h2 id="detail-howto-heading" className="text-xl font-bold text-slate-900">
+      <section
+        aria-labelledby="detail-howto-heading"
+        className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_3px_rgba(38,59,83,0.04)] sm:p-8 print:hidden"
+      >
+        <h2 id="detail-howto-heading" className="text-xl font-bold text-[#273444]">
           이용 방법
         </h2>
         <ol className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
           {guide.howToUse.map((step, idx) => (
             <li
               key={idx}
-              className="rounded-xl border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-700"
+              className="rounded-xl border border-[#E2E8F0] bg-[#F4F6F8]/70 p-4 text-sm leading-relaxed text-[#273444]"
             >
               {step}
             </li>
@@ -168,35 +179,35 @@ export function CalculatorDetailPage({
       </section>
 
       {/* 5. 구체적인 계산 사례 */}
-      <section aria-labelledby="detail-examples-heading" className="border-t border-slate-200 pt-10 print:hidden">
-        <h2 id="detail-examples-heading" className="text-xl font-bold text-slate-900">
+      <section aria-labelledby="detail-examples-heading" className="space-y-4 print:hidden">
+        <h2 id="detail-examples-heading" className="text-xl font-bold text-[#273444]">
           구체적인 계산 사례
         </h2>
-        <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {guide.examples.map((ex) => (
             <div
               key={ex.title}
-              className="rounded-xl border border-slate-200 bg-white p-6"
+              className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_3px_rgba(38,59,83,0.04)]"
             >
-              <h3 className="text-base font-bold text-slate-900">{ex.title}</h3>
+              <h3 className="text-base font-bold text-[#273444]">{ex.title}</h3>
               <dl className="mt-4 space-y-2.5 text-sm">
                 <div>
-                  <dt className="text-xs font-semibold text-slate-500">입력 조건</dt>
-                  <dd className="mt-0.5 text-slate-800">{ex.inputSummary}</dd>
+                  <dt className="text-xs font-semibold text-[#718096]">입력 조건</dt>
+                  <dd className="mt-0.5 text-[#273444]">{ex.inputSummary}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold text-slate-500">계산 과정</dt>
-                  <dd className="mt-0.5 font-mono-num text-slate-800">{ex.processSummary}</dd>
+                  <dt className="text-xs font-semibold text-[#718096]">계산 과정</dt>
+                  <dd className="mt-0.5 font-mono-num text-[#273444]">{ex.processSummary}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold text-slate-500">계산 결과</dt>
-                  <dd className="mt-0.5 font-mono-num font-bold text-blue-900">
+                  <dt className="text-xs font-semibold text-[#718096]">계산 결과</dt>
+                  <dd className="mt-0.5 font-mono-num font-bold text-[#263B53]">
                     {ex.expectedOutput}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold text-slate-500">결과 해설</dt>
-                  <dd className="mt-0.5 leading-relaxed text-slate-600">{ex.interpretation}</dd>
+                  <dt className="text-xs font-semibold text-[#718096]">결과 해설</dt>
+                  <dd className="mt-0.5 leading-relaxed text-[#718096]">{ex.interpretation}</dd>
                 </div>
               </dl>
             </div>
@@ -205,25 +216,28 @@ export function CalculatorDetailPage({
       </section>
 
       {/* 6. 주의사항 및 적용 예외 */}
-      <section aria-labelledby="detail-cautions-heading" className="border-t border-slate-200 pt-10 print:hidden">
-        <h2 id="detail-cautions-heading" className="text-xl font-bold text-slate-900">
+      <section aria-labelledby="detail-cautions-heading" className="space-y-4 print:hidden">
+        <h2 id="detail-cautions-heading" className="text-xl font-bold text-[#273444]">
           주의사항 및 적용 예외
         </h2>
-        <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {guide.criteria.map((item, idx) => (
-            <div key={item.title} className="rounded-xl border border-slate-200 bg-white p-5">
-              <p className="text-xs font-semibold text-blue-800">0{idx + 1}</p>
-              <h3 className="mt-1.5 text-sm font-bold text-slate-900">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.detail}</p>
+            <div
+              key={item.title}
+              className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(38,59,83,0.04)]"
+            >
+              <p className="text-xs font-semibold text-[#638F8A]">0{idx + 1}</p>
+              <h3 className="mt-1.5 text-sm font-bold text-[#273444]">{item.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#718096]">{item.detail}</p>
             </div>
           ))}
         </div>
-        <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-5">
-          <h3 className="text-sm font-bold text-slate-900">계산 시 꼭 확인할 예외 사항</h3>
-          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-700">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
+          <h3 className="text-sm font-bold text-[#273444]">계산 시 꼭 확인할 예외 사항</h3>
+          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-[#273444]">
             {guide.cautions.map((caution, idx) => (
-              <li key={idx} className="flex items-start gap-2">
-                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-500" aria-hidden="true" />
+              <li key={idx} className="flex items-start gap-2.5">
+                <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#638F8A]" aria-hidden="true" />
                 <span>{caution}</span>
               </li>
             ))}
@@ -232,40 +246,43 @@ export function CalculatorDetailPage({
       </section>
 
       {/* 7. 자주 묻는 질문 */}
-      <section aria-labelledby="detail-faq-heading" className="border-t border-slate-200 pt-10 print:hidden">
-        <h2 id="detail-faq-heading" className="text-xl font-bold text-slate-900">
+      <section aria-labelledby="detail-faq-heading" className="space-y-4 print:hidden">
+        <h2 id="detail-faq-heading" className="text-xl font-bold text-[#273444]">
           자주 묻는 질문
         </h2>
-        <dl className="mt-4 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white px-6">
+        <dl className="divide-y divide-[#E2E8F0] rounded-2xl border border-[#E2E8F0] bg-white px-6 shadow-[0_1px_3px_rgba(38,59,83,0.04)]">
           {guide.faqs.map((faq) => (
-            <div key={faq.question} className="py-4">
-              <dt className="text-base font-semibold text-slate-900">{faq.question}</dt>
-              <dd className="mt-1.5 text-sm leading-relaxed text-slate-600">{faq.answer}</dd>
+            <div key={faq.question} className="py-5">
+              <dt className="text-base font-semibold text-[#273444]">{faq.question}</dt>
+              <dd className="mt-2 text-sm leading-relaxed text-[#718096]">{faq.answer}</dd>
             </div>
           ))}
         </dl>
       </section>
 
       {/* 8. 공식 참고 자료와 출처 */}
-      <section aria-labelledby="detail-references-heading" className="border-t border-slate-200 pt-10 print:hidden">
-        <h2 id="detail-references-heading" className="text-xl font-bold text-slate-900">
+      <section
+        aria-labelledby="detail-references-heading"
+        className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_3px_rgba(38,59,83,0.04)] sm:p-8 print:hidden"
+      >
+        <h2 id="detail-references-heading" className="text-xl font-bold text-[#273444]">
           공식 참고 자료 및 출처
         </h2>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-[#718096]">
           본 계산기의 공식과 설명은 아래 법령 및 공식 기관 안내 기준을 참고하여 작성되었습니다.
         </p>
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           {guide.references.map((ref) => (
-            <div key={ref.title} className="rounded-xl border border-slate-200 bg-slate-50 p-5">
-              <p className="text-xs font-semibold text-blue-800">{ref.institution}</p>
-              <h3 className="mt-1 text-sm font-bold text-slate-900">{ref.title}</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{ref.description}</p>
+            <div key={ref.title} className="rounded-xl border border-[#E2E8F0] bg-[#F4F6F8]/70 p-5">
+              <p className="text-xs font-semibold text-[#638F8A]">{ref.institution}</p>
+              <h3 className="mt-1 text-sm font-bold text-[#273444]">{ref.title}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#718096]">{ref.description}</p>
               {ref.url && (
                 <a
                   href={ref.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-blue-900 hover:underline"
+                  className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#263B53] hover:underline"
                 >
                   <span>공식 기관 사이트 바로가기</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -277,11 +294,11 @@ export function CalculatorDetailPage({
       </section>
 
       {/* 9. 관련 페이지 내부 링크 */}
-      <section aria-labelledby="detail-related-heading" className="border-t border-slate-200 pt-10 print:hidden">
-        <h2 id="detail-related-heading" className="text-lg font-bold text-slate-900">
+      <section aria-labelledby="detail-related-heading" className="space-y-4 print:hidden">
+        <h2 id="detail-related-heading" className="text-lg font-bold text-[#273444]">
           함께 확인하면 좋은 계산기 및 안내
         </h2>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {relatedCalculators.map((item) => (
             <a
               key={item.id}
@@ -290,11 +307,21 @@ export function CalculatorDetailPage({
                 e.preventDefault();
                 onNavigate(item.path);
               }}
-              className="rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-blue-300 hover:bg-slate-50"
+              className="group rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_3px_rgba(38,59,83,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_10px_20px_-8px_rgba(38,59,83,0.10)]"
             >
-              <p className="text-xs text-slate-500">{item.categoryLabel}</p>
-              <p className="mt-1 text-sm font-bold text-slate-900">{item.tabTitle}</p>
-              <p className="mt-1 text-xs text-slate-600">{item.shortDesc}</p>
+              <div className="flex items-center gap-2.5">
+                <ToolIconBadge
+                  calculatorId={item.id}
+                  categoryId="salary-labor"
+                  size="sm"
+                  className="group-hover:scale-105"
+                />
+                <p className="text-xs font-semibold text-[#3975C6]">{item.categoryLabel}</p>
+              </div>
+              <p className="mt-3 text-sm font-bold text-[#273444] group-hover:text-[#263B53]">
+                {item.tabTitle}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-[#718096]">{item.shortDesc}</p>
             </a>
           ))}
           <a
@@ -303,11 +330,21 @@ export function CalculatorDetailPage({
               e.preventDefault();
               onNavigate('/disclaimer');
             }}
-            className="rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-blue-300 hover:bg-slate-50"
+            className="group rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_3px_rgba(38,59,83,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_10px_20px_-8px_rgba(38,59,83,0.10)]"
           >
-            <p className="text-xs text-slate-500">안내 문서</p>
-            <p className="mt-1 text-sm font-bold text-slate-900">계산 기준 및 면책 안내</p>
-            <p className="mt-1 text-xs text-slate-600">
+            <div className="flex items-center gap-2.5">
+              <ToolIconBadge
+                toolId="tool-contract-checklist"
+                categoryId="info-docs"
+                size="sm"
+                className="group-hover:scale-105"
+              />
+              <p className="text-xs font-semibold text-[#438B96]">안내 문서</p>
+            </div>
+            <p className="mt-3 text-sm font-bold text-[#273444] group-hover:text-[#263B53]">
+              계산 기준 및 면책 안내
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-[#718096]">
               법정 기준 적용 범위와 참고용 안내 사항을 확인하세요.
             </p>
           </a>

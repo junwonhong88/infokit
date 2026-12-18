@@ -231,18 +231,18 @@ export function OrdinaryWageCalculator() {
       <form
         onSubmit={handleCalculate}
         noValidate
-        className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 print:hidden"
+        className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_4px_rgba(38,59,83,0.04)] sm:p-8 print:hidden"
       >
-        <div className="border-b border-slate-100 pb-4">
-          <h2 className="text-xl font-bold text-slate-900">통상임금 계산기</h2>
-          <p className="mt-1 text-sm text-slate-600">
+        <div className="border-b border-[#E2E8F0] pb-4">
+          <h2 className="text-xl font-bold text-[#273444]">통상임금 계산기</h2>
+          <p className="mt-1 text-sm text-[#718096]">
             2024년 12월 19일 대법원 전원합의체(2020다247190) 판결 기준을 반영해 항목별 포함·제외·확인 필요 여부를 구분하고 시간급·일급·월 통상임금을 계산합니다.
           </p>
         </div>
 
         {/* 2024.12.19 판례 핵심 요약 배너 */}
-        <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50/70 p-4 text-xs leading-relaxed text-slate-700">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-800" aria-hidden="true" />
+        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#CBD5E1]/80 bg-[#E8EFF5]/60 p-4 text-xs leading-relaxed text-[#273444]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#263B53]" aria-hidden="true" />
           <p>
             <strong>명칭이 아닌 실제 지급 조건으로 판단합니다.</strong> 재직조건이나 소정근로일수 이내의 근무일수 조건이 붙더라도 소정근로 대가성·정기성·일률성을 갖추면 통상임금에 포함될 수 있습니다. 판단이 모호한 항목은 확정 대신 &lsquo;확인 필요&rsquo;로 분류합니다.
           </p>
@@ -251,8 +251,8 @@ export function OrdinaryWageCalculator() {
         {/* 항목별 입력 목록 */}
         <div className="mt-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-slate-900">임금·수당 항목별 상세 입력</h3>
-            <span className="text-xs text-slate-500">
+            <h3 className="text-sm font-bold text-[#273444]">임금·수당 항목별 상세 입력</h3>
+            <span className="text-xs text-[#718096]">
               1개월 초과 주기(분기·연간 등)는 1회 지급 총액을 입력하면 월 환산됩니다.
             </span>
           </div>
@@ -260,7 +260,7 @@ export function OrdinaryWageCalculator() {
           {items.map((item) => (
             <div
               key={item.id}
-              className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5"
+              className="rounded-xl border border-[#E2E8F0] bg-[#F4F6F8]/80 p-4 sm:p-5"
             >
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
                 {/* 항목명 & 금액 */}
@@ -268,7 +268,7 @@ export function OrdinaryWageCalculator() {
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor={`ordinary-amount-${item.id}`}
-                      className="text-sm font-bold text-slate-900"
+                      className="text-sm font-bold text-[#273444]"
                     >
                       {item.id === 'other-allowance' ? '항목명 / 금액' : item.name}
                     </label>
@@ -278,7 +278,7 @@ export function OrdinaryWageCalculator() {
                         aria-label="기타 수당 이름"
                         value={item.name}
                         onChange={(e) => updateItem(item.id, {name: e.target.value})}
-                        className="w-28 rounded border border-slate-300 bg-white px-2 py-0.5 text-xs font-medium text-slate-800 focus:border-blue-700 focus:outline-none"
+                        className="w-28 rounded-lg border border-[#CBD5E1] bg-white px-2 py-0.5 text-xs font-medium text-[#273444] focus:border-[#263B53] focus:outline-none"
                       />
                     )}
                   </div>
@@ -294,20 +294,20 @@ export function OrdinaryWageCalculator() {
                         })
                       }
                       placeholder={item.id === 'base-pay' ? '예: 2,500,000' : '미입력 시 0원'}
-                      className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-3 pr-10 text-right text-sm font-semibold text-slate-900 tabular-nums focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                      className="w-full rounded-xl border border-[#CBD5E1] bg-white py-2.5 pl-3 pr-10 text-right text-sm font-semibold text-[#273444] tabular-nums transition-colors focus:border-[#263B53] focus:outline-none focus:ring-4 focus:ring-[#E8EFF5]"
                     />
-                    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-slate-500">
+                    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-[#718096]">
                       원
                     </span>
                   </div>
-                  <p className="text-[11px] leading-snug text-slate-500">{item.hint}</p>
+                  <p className="text-[11px] leading-snug text-[#718096]">{item.hint}</p>
                 </div>
 
                 {/* 지급 주기 */}
                 <div className="lg:col-span-2 space-y-1.5">
                   <label
                     htmlFor={`ordinary-cycle-${item.id}`}
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-[#273444]"
                   >
                     지급 주기
                   </label>
@@ -317,7 +317,7 @@ export function OrdinaryWageCalculator() {
                     onChange={(e) =>
                       updateItem(item.id, {cycle: e.target.value as PayCycleOption})
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5 text-xs font-medium text-slate-800 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-xl border border-[#CBD5E1] bg-white px-2.5 py-2.5 text-xs font-medium text-[#273444] transition-colors focus:border-[#263B53] focus:outline-none focus:ring-4 focus:ring-[#E8EFF5]"
                   >
                     {CYCLE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -331,7 +331,7 @@ export function OrdinaryWageCalculator() {
                 <div className="lg:col-span-3 space-y-1.5">
                   <label
                     htmlFor={`ordinary-cond-${item.id}`}
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-[#273444]"
                   >
                     지급 조건
                   </label>
@@ -341,7 +341,7 @@ export function OrdinaryWageCalculator() {
                     onChange={(e) =>
                       updateItem(item.id, {condition: e.target.value as WageConditionOption})
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5 text-xs font-medium text-slate-800 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-xl border border-[#CBD5E1] bg-white px-2.5 py-2.5 text-xs font-medium text-[#273444] transition-colors focus:border-[#263B53] focus:outline-none focus:ring-4 focus:ring-[#E8EFF5]"
                   >
                     {CONDITION_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -356,7 +356,7 @@ export function OrdinaryWageCalculator() {
                   <div className="space-y-1.5">
                     <label
                       htmlFor={`ordinary-reg-${item.id}`}
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-[#273444]"
                     >
                       정기·일률성
                     </label>
@@ -368,7 +368,7 @@ export function OrdinaryWageCalculator() {
                           isRegularAndUniform: e.target.value as JudgmentAnswer,
                         })
                       }
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2.5 text-xs font-medium text-slate-800 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                      className="w-full rounded-xl border border-[#CBD5E1] bg-white px-2 py-2.5 text-xs font-medium text-[#273444] transition-colors focus:border-[#263B53] focus:outline-none focus:ring-4 focus:ring-[#E8EFF5]"
                     >
                       {JUDGMENT_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -381,7 +381,7 @@ export function OrdinaryWageCalculator() {
                   <div className="space-y-1.5">
                     <label
                       htmlFor={`ordinary-sched-${item.id}`}
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-[#273444]"
                     >
                       소정근로 대가
                     </label>
@@ -393,7 +393,7 @@ export function OrdinaryWageCalculator() {
                           isForScheduledWork: e.target.value as JudgmentAnswer,
                         })
                       }
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2.5 text-xs font-medium text-slate-800 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                      className="w-full rounded-xl border border-[#CBD5E1] bg-white px-2 py-2.5 text-xs font-medium text-[#273444] transition-colors focus:border-[#263B53] focus:outline-none focus:ring-4 focus:ring-[#E8EFF5]"
                     >
                       {JUDGMENT_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -435,7 +435,7 @@ export function OrdinaryWageCalculator() {
               <button
                 type="button"
                 onClick={handleApplySuggestedMonthlyHours}
-                className="text-xs font-semibold text-blue-700 underline-offset-2 hover:underline whitespace-nowrap"
+                className="text-xs font-semibold text-[#263B53] underline-offset-2 hover:underline whitespace-nowrap"
               >
                 일·주 기준 자동 계산
               </button>
@@ -487,7 +487,7 @@ export function OrdinaryWageCalculator() {
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
           <button
             type="submit"
-            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-lg bg-blue-900 px-6 py-3.5 text-base font-bold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 whitespace-nowrap"
+            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#263B53] px-6 py-3.5 text-base font-bold text-white shadow-[0_2px_8px_rgba(38,59,83,0.16)] transition-colors hover:bg-[#1D2E42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/50 focus-visible:ring-offset-2 whitespace-nowrap"
           >
             <Calculator className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>계산하기</span>
@@ -496,7 +496,7 @@ export function OrdinaryWageCalculator() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-5 py-3.5 text-sm font-semibold text-[#273444] transition-colors hover:bg-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
           >
             <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>초기화</span>
@@ -551,23 +551,23 @@ export function OrdinaryWageCalculator() {
             },
           ]}
           middleSlot={
-            <div className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
-              <h4 className="text-sm font-bold text-slate-900">항목별 통상임금 판정 내역</h4>
-              <div className="mt-3 divide-y divide-slate-100">
+            <div className="mt-6 rounded-xl border border-[#E2E8F0] bg-white p-5">
+              <h4 className="text-sm font-bold text-[#273444]">항목별 통상임금 판정 내역</h4>
+              <div className="mt-3 divide-y divide-[#E2E8F0]">
                 {result.evaluatedItems
                   .filter((item) => item.rawAmount > 0)
                   .map((item) => (
                     <div key={item.id} className="py-3 first:pt-0 last:pb-0">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-bold text-slate-900">{item.name}</span>
+                          <span className="text-sm font-bold text-[#273444]">{item.name}</span>
                           <span
-                            className={`rounded-md px-2 py-0.5 text-xs font-bold ${
+                            className={`rounded-md border px-2 py-0.5 text-xs font-bold ${
                               item.status === 'included'
-                                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                ? 'border-[#C3E2DA] bg-[#EFF5F4] text-[#1D4B43]'
                                 : item.status === 'needs_review'
-                                  ? 'bg-amber-50 text-amber-900 border border-amber-200'
-                                  : 'bg-slate-100 text-slate-600 border border-slate-200'
+                                  ? 'border-[#EBD3AE] bg-[#FDF8EF] text-[#9A5B13]'
+                                  : 'border-[#E2E8F0] bg-[#F4F6F8] text-[#718096]'
                             }`}
                           >
                             {item.status === 'included'
@@ -576,15 +576,15 @@ export function OrdinaryWageCalculator() {
                                 ? '확인 필요'
                                 : '제외'}
                           </span>
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-[#718096]">
                             {item.cycleLabel} · {item.conditionLabel}
                           </span>
                         </div>
-                        <p className="font-mono-num text-sm font-bold text-slate-900">
+                        <p className="font-mono-num text-sm font-bold text-[#273444]">
                           월 환산 {formatWon(Math.round(item.monthlyAmount))}
                         </p>
                       </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{item.reason}</p>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#718096]">{item.reason}</p>
                     </div>
                   ))}
               </div>

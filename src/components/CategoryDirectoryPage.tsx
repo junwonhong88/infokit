@@ -7,6 +7,11 @@ import {
   type CategoryId,
 } from '../config/catalog';
 import type {RecentToolEntry} from '../utils/toolPreferences';
+import {
+  CATEGORY_COLOR_THEME,
+  CATEGORY_ICON_MAP,
+  CategoryIconBadge,
+} from './CategoryIcon';
 import {SavedToolsSection} from './SavedToolsSection';
 import {ToolCard} from './ToolCard';
 
@@ -54,45 +59,63 @@ export function CategoryDirectoryPage({
 
   return (
     <div className="space-y-8">
-      {/* 상단 경로 안내 및 홈 복귀 링크 */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6">
-        <div>
-          <nav aria-label="현재 위치" className="flex items-center gap-2 text-xs text-slate-500">
-            <a
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('/');
-              }}
-              className="hover:text-slate-900 hover:underline"
-            >
-              홈
-            </a>
-            <span aria-hidden="true">/</span>
-            <span className="font-medium text-slate-700">{category.label}</span>
-          </nav>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            {category.label}
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-            {category.description}
-          </p>
-          <p className="mt-2 text-xs text-slate-500 tabular-nums">
-            전체 {categoryTools.length}개 · 이용 가능 {availableCount}개 · 준비 중 {comingSoonCount}개
-          </p>
-        </div>
+      {/* 상단 경로 안내 및 카테고리 헤더 카드 */}
+      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_4px_rgba(38,59,83,0.04)] sm:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <CategoryIconBadge
+              categoryId={activeCategory}
+              size="lg"
+              className="hidden sm:inline-flex mt-1"
+            />
+            <div>
+              <nav aria-label="현재 위치" className="flex items-center gap-2 text-xs text-[#718096]">
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/');
+                  }}
+                  className="hover:text-[#263B53] hover:underline"
+                >
+                  홈
+                </a>
+                <span aria-hidden="true">/</span>
+                <span className="font-semibold text-[#273444]">{category.label}</span>
+              </nav>
+              <div className="mt-2.5 flex items-center gap-3">
+                <CategoryIconBadge
+                  categoryId={activeCategory}
+                  size="md"
+                  className="sm:hidden"
+                />
+                <h1 className="text-2xl font-bold tracking-tight text-[#273444] sm:text-3xl">
+                  {category.label}
+                </h1>
+              </div>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#718096] sm:text-base">
+                {category.description}
+              </p>
+              <p className="mt-3 text-xs font-medium text-[#718096] tabular-nums">
+                전체 {categoryTools.length}개 · 이용 가능{' '}
+                <span className="font-semibold text-[#638F8A]">{availableCount}개</span> · 준비 중{' '}
+                {comingSoonCount}개
+              </p>
+            </div>
+          </div>
 
-        <a
-          href="/"
-          onClick={(e) => {
-            e.preventDefault();
-            onNavigate('/');
-          }}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 whitespace-nowrap shrink-0"
-        >
-          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>홈으로 돌아가기</span>
-        </a>
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/');
+            }}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F4F6F8] px-4 py-2.5 text-sm font-semibold text-[#273444] transition-colors hover:border-[#CBD5E1] hover:bg-[#E8EFF5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
+          >
+            <ArrowLeft className="h-4 w-4 shrink-0 text-[#263B53]" aria-hidden="true" />
+            <span>홈으로 돌아가기</span>
+          </a>
+        </div>
       </div>
 
       {/* 카테고리 빠른 전환 */}
@@ -103,6 +126,8 @@ export function CategoryDirectoryPage({
       >
         {CATEGORIES.map((item) => {
           const isSelected = item.id === activeCategory;
+          const CatIcon = CATEGORY_ICON_MAP[item.id];
+          const theme = CATEGORY_COLOR_THEME[item.id];
           return (
             <a
               key={item.id}
@@ -111,13 +136,18 @@ export function CategoryDirectoryPage({
                 e.preventDefault();
                 onNavigate(item.path);
               }}
-              className={`inline-flex min-h-[40px] items-center rounded-lg border px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 isSelected
-                  ? 'border-blue-900 bg-blue-900 text-white'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100'
+                  ? 'border-[#263B53] bg-[#263B53] text-white shadow-[0_2px_8px_rgba(38,59,83,0.18)]'
+                  : 'border-[#E2E8F0] bg-white text-[#273444] hover:border-[#CBD5E1] hover:bg-[#F4F6F8]'
               }`}
             >
-              {item.label}
+              <CatIcon
+                className={`h-4 w-4 shrink-0 ${isSelected ? 'text-white' : theme.textClass}`}
+                strokeWidth={1.85}
+                aria-hidden="true"
+              />
+              <span>{item.label}</span>
             </a>
           );
         })}
@@ -127,7 +157,7 @@ export function CategoryDirectoryPage({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-md">
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#718096]"
             aria-hidden="true"
           />
           <input
@@ -136,21 +166,21 @@ export function CategoryDirectoryPage({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={`${category.label} 내 도구 검색`}
             aria-label={`${category.label} 내 도구 검색`}
-            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-9 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-100 sm:text-sm"
+            className="w-full rounded-xl border border-[#CBD5E1] bg-white py-3 pl-11 pr-10 text-base text-[#273444] shadow-[0_1px_3px_rgba(38,59,83,0.04)] placeholder:text-[#718096]/80 focus:border-[#263B53] focus:outline-none focus:ring-4 focus:ring-[#E8EFF5] sm:text-sm"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="검색어 지우기"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#718096] hover:bg-[#F4F6F8] hover:text-[#273444]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 self-start">
+        <div className="flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white p-1 self-start shadow-[0_1px_2px_rgba(38,59,83,0.03)]">
           {(
             [
               {id: 'all', label: '전체'},
@@ -162,10 +192,10 @@ export function CategoryDirectoryPage({
               key={option.id}
               type="button"
               onClick={() => setStatusFilter(option.id)}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 statusFilter === option.id
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#263B53] text-white'
+                  : 'text-[#718096] hover:bg-[#F4F6F8] hover:text-[#273444]'
               }`}
             >
               {option.label}
@@ -203,11 +233,11 @@ export function CategoryDirectoryPage({
           ))}
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 px-6 py-12 text-center">
-          <p className="text-base font-semibold text-slate-900">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white px-6 py-12 text-center shadow-[0_1px_3px_rgba(38,59,83,0.04)]">
+          <p className="text-base font-semibold text-[#273444]">
             조건에 맞는 도구를 찾지 못했습니다.
           </p>
-          <p className="mt-1.5 text-sm text-slate-600">
+          <p className="mt-1.5 text-sm text-[#718096]">
             다른 검색어를 입력하거나 필터를 전체로 변경해 보세요.
           </p>
           <button
@@ -216,7 +246,7 @@ export function CategoryDirectoryPage({
               setSearchQuery('');
               setStatusFilter('all');
             }}
-            className="mt-4 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#F4F6F8] px-4 py-2.5 text-xs font-semibold text-[#263B53] transition-colors hover:bg-[#E8EFF5]"
           >
             필터 초기화
           </button>

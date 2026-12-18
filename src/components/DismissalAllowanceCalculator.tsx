@@ -168,18 +168,18 @@ export function DismissalAllowanceCalculator() {
       <form
         onSubmit={handleCalculate}
         noValidate
-        className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 print:hidden"
+        className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_4px_rgba(38,59,83,0.04)] sm:p-8 print:hidden"
       >
-        <div className="border-b border-slate-100 pb-4">
-          <h2 className="text-xl font-bold text-slate-900">해고예고수당 계산기</h2>
-          <p className="mt-1 text-sm text-slate-600">
+        <div className="border-b border-[#E2E8F0] pb-4">
+          <h2 className="text-xl font-bold text-[#273444]">해고예고수당 계산기</h2>
+          <p className="mt-1 text-sm text-[#718096]">
             입사일, 해고 통보일, 실제 해고일과 통상임금을 입력하면 30일 전 예고 충족 여부와 근로기준법 제26조에 따른 30일분 해고예고수당 여부를 확인합니다.
           </p>
         </div>
 
         {/* 퇴직 구분 선택 (해고 vs 자진퇴사) */}
         <div className="mt-6">
-          <span className="block text-sm font-semibold text-slate-900">근로관계 종료 구분</span>
+          <span className="block text-sm font-semibold text-[#273444]">근로관계 종료 구분</span>
           <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
               type="button"
@@ -187,14 +187,14 @@ export function DismissalAllowanceCalculator() {
                 setTerminationType('dismissal');
                 markDirty();
               }}
-              className={`rounded-lg border px-4 py-3 text-left transition-colors ${
+              className={`rounded-xl border px-4 py-3 text-left transition-colors ${
                 terminationType === 'dismissal'
-                  ? 'border-blue-700 bg-blue-50/70 ring-1 ring-blue-700'
-                  : 'border-slate-200 bg-white hover:bg-slate-50'
+                  ? 'border-[#263B53] bg-[#E8EFF5]/70 ring-1 ring-[#263B53]'
+                  : 'border-[#E2E8F0] bg-white hover:bg-[#F4F6F8]'
               }`}
             >
-              <p className="text-sm font-bold text-slate-900">사용자의 일방적 해고</p>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <p className="text-sm font-bold text-[#273444]">사용자의 일방적 해고</p>
+              <p className="mt-0.5 text-xs text-[#718096]">
                 근로자 의사에 반한 해고 통보 (근로기준법 제26조 적용 대상)
               </p>
             </button>
@@ -204,14 +204,14 @@ export function DismissalAllowanceCalculator() {
                 setTerminationType('voluntary');
                 markDirty();
               }}
-              className={`rounded-lg border px-4 py-3 text-left transition-colors ${
+              className={`rounded-xl border px-4 py-3 text-left transition-colors ${
                 terminationType === 'voluntary'
-                  ? 'border-blue-700 bg-blue-50/70 ring-1 ring-blue-700'
-                  : 'border-slate-200 bg-white hover:bg-slate-50'
+                  ? 'border-[#263B53] bg-[#E8EFF5]/70 ring-1 ring-[#263B53]'
+                  : 'border-[#E2E8F0] bg-white hover:bg-[#F4F6F8]'
               }`}
             >
-              <p className="text-sm font-bold text-slate-900">자진퇴사 · 진정한 합의 퇴직</p>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <p className="text-sm font-bold text-[#273444]">자진퇴사 · 진정한 합의 퇴직</p>
+              <p className="mt-0.5 text-xs text-[#718096]">
                 사직서 제출·진정한 권고사직 합의 시 해고예고수당 미발생
               </p>
             </button>
@@ -221,7 +221,7 @@ export function DismissalAllowanceCalculator() {
         {/* 입사일, 해고 통보일, 실제 해고일 */}
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
           <div className="space-y-2">
-            <label htmlFor="dismissal-start-date" className="block text-sm font-semibold text-slate-900">
+            <label htmlFor="dismissal-start-date" className="block text-sm font-semibold text-[#273444]">
               입사일
             </label>
             <input
@@ -234,10 +234,10 @@ export function DismissalAllowanceCalculator() {
                 markDirty();
               }}
               aria-invalid={Boolean(errors.startDate)}
-              className={`w-full rounded-lg border bg-white px-4 py-3.5 text-base font-medium text-slate-900 tabular-nums focus:outline-none focus:ring-2 ${
+              className={`h-12 w-full rounded-xl border bg-white px-4 text-base font-medium text-[#273444] tabular-nums transition-colors focus:outline-none focus:ring-4 ${
                 errors.startDate
                   ? 'border-red-500 focus:border-red-600 focus:ring-red-100'
-                  : 'border-slate-300 focus:border-blue-700 focus:ring-blue-100'
+                  : 'border-[#CBD5E1] focus:border-[#263B53] focus:ring-[#E8EFF5]'
               }`}
             />
             {errors.startDate ? (
@@ -246,14 +246,14 @@ export function DismissalAllowanceCalculator() {
                 <span>{errors.startDate}</span>
               </p>
             ) : (
-              <p className="text-xs leading-relaxed text-slate-500">
+              <p className="text-xs leading-relaxed text-[#718096]">
                 3개월 이상 계속근로 여부 확인에 사용됩니다.
               </p>
             )}
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="dismissal-notice-date" className="block text-sm font-semibold text-slate-900">
+            <label htmlFor="dismissal-notice-date" className="block text-sm font-semibold text-[#273444]">
               해고 통보일 (예고일)
             </label>
             <input
@@ -266,10 +266,10 @@ export function DismissalAllowanceCalculator() {
                 markDirty();
               }}
               aria-invalid={Boolean(errors.noticeDate)}
-              className={`w-full rounded-lg border bg-white px-4 py-3.5 text-base font-medium text-slate-900 tabular-nums focus:outline-none focus:ring-2 ${
+              className={`h-12 w-full rounded-xl border bg-white px-4 text-base font-medium text-[#273444] tabular-nums transition-colors focus:outline-none focus:ring-4 ${
                 errors.noticeDate
                   ? 'border-red-500 focus:border-red-600 focus:ring-red-100'
-                  : 'border-slate-300 focus:border-blue-700 focus:ring-blue-100'
+                  : 'border-[#CBD5E1] focus:border-[#263B53] focus:ring-[#E8EFF5]'
               }`}
             />
             {errors.noticeDate ? (
@@ -278,14 +278,14 @@ export function DismissalAllowanceCalculator() {
                 <span>{errors.noticeDate}</span>
               </p>
             ) : (
-              <p className="text-xs leading-relaxed text-slate-500">
+              <p className="text-xs leading-relaxed text-[#718096]">
                 당일 해고된 경우 실제 해고일과 같은 날짜를 선택하세요.
               </p>
             )}
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="dismissal-end-date" className="block text-sm font-semibold text-slate-900">
+            <label htmlFor="dismissal-end-date" className="block text-sm font-semibold text-[#273444]">
               실제 해고일 (종료일)
             </label>
             <input
@@ -298,10 +298,10 @@ export function DismissalAllowanceCalculator() {
                 markDirty();
               }}
               aria-invalid={Boolean(errors.dismissalDate)}
-              className={`w-full rounded-lg border bg-white px-4 py-3.5 text-base font-medium text-slate-900 tabular-nums focus:outline-none focus:ring-2 ${
+              className={`h-12 w-full rounded-xl border bg-white px-4 text-base font-medium text-[#273444] tabular-nums transition-colors focus:outline-none focus:ring-4 ${
                 errors.dismissalDate
                   ? 'border-red-500 focus:border-red-600 focus:ring-red-100'
-                  : 'border-slate-300 focus:border-blue-700 focus:ring-blue-100'
+                  : 'border-[#CBD5E1] focus:border-[#263B53] focus:ring-[#E8EFF5]'
               }`}
             />
             {errors.dismissalDate ? (
@@ -310,7 +310,7 @@ export function DismissalAllowanceCalculator() {
                 <span>{errors.dismissalDate}</span>
               </p>
             ) : (
-              <p className="text-xs leading-relaxed text-slate-500">
+              <p className="text-xs leading-relaxed text-[#718096]">
                 근로관계가 실제로 종료된 해고일을 선택하세요.
               </p>
             )}
@@ -321,8 +321,8 @@ export function DismissalAllowanceCalculator() {
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-slate-900">통상임금 입력 기준</span>
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+              <span className="text-sm font-semibold text-[#273444]">통상임금 입력 기준</span>
+              <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F4F6F8] p-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -330,10 +330,10 @@ export function DismissalAllowanceCalculator() {
                     setErrors((prev) => ({...prev, wageAmount: undefined, form: undefined}));
                     markDirty();
                   }}
-                  className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                  className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                     wageInputMode === 'daily'
-                      ? 'bg-blue-900 text-white'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#263B53] text-white shadow-xs'
+                      : 'text-[#718096] hover:text-[#273444]'
                   }`}
                 >
                   1일 통상임금
@@ -345,10 +345,10 @@ export function DismissalAllowanceCalculator() {
                     setErrors((prev) => ({...prev, wageAmount: undefined, form: undefined}));
                     markDirty();
                   }}
-                  className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                  className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                     wageInputMode === 'hourly'
-                      ? 'bg-blue-900 text-white'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#263B53] text-white shadow-xs'
+                      : 'text-[#718096] hover:text-[#273444]'
                   }`}
                 >
                   시간급 통상임금
@@ -409,10 +409,10 @@ export function DismissalAllowanceCalculator() {
 
         {/* 법정 적용 제외 사유 선택 */}
         <fieldset className="mt-6">
-          <legend className="text-sm font-semibold text-slate-900">
+          <legend className="text-sm font-semibold text-[#273444]">
             근로기준법 제26조 단서 · 해고예고 적용 제외 사유 여부
           </legend>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[#718096]">
             예외 사유가 선택된 경우 법적 다툼 여지를 고려해 수당 지급을 자동 확정하지 않고 30일분 참고 금액과 함께 안내합니다.
           </p>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -421,10 +421,10 @@ export function DismissalAllowanceCalculator() {
               return (
                 <label
                   key={option.id}
-                  className={`flex cursor-pointer flex-col justify-between rounded-lg border p-3.5 transition-colors ${
+                  className={`flex cursor-pointer flex-col justify-between rounded-xl border p-3.5 transition-colors ${
                     isSelected
-                      ? 'border-blue-700 bg-blue-50/70 ring-1 ring-blue-700'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                      ? 'border-[#263B53] bg-[#E8EFF5]/70 ring-1 ring-[#263B53]'
+                      : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1] hover:bg-[#F4F6F8]'
                   }`}
                 >
                   <div className="flex items-center gap-2">
@@ -437,11 +437,11 @@ export function DismissalAllowanceCalculator() {
                         setExceptionReason(option.id);
                         markDirty();
                       }}
-                      className="h-4 w-4 border-slate-300 text-blue-800 focus:ring-blue-700"
+                      className="h-4 w-4 border-[#CBD5E1] text-[#263B53] accent-[#263B53] focus:ring-[#263B53]"
                     />
-                    <span className="text-sm font-bold text-slate-900">{option.label}</span>
+                    <span className="text-sm font-bold text-[#273444]">{option.label}</span>
                   </div>
-                  <p className="mt-1.5 pl-6 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-1.5 pl-6 text-xs leading-relaxed text-[#718096]">
                     {option.description}
                   </p>
                 </label>
@@ -453,7 +453,7 @@ export function DismissalAllowanceCalculator() {
         {errors.form && (
           <div
             role="alert"
-            className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+            className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
           >
             {errors.form}
           </div>
@@ -462,7 +462,7 @@ export function DismissalAllowanceCalculator() {
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
           <button
             type="submit"
-            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-lg bg-blue-900 px-6 py-3.5 text-base font-bold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 whitespace-nowrap"
+            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#263B53] px-6 py-3.5 text-base font-bold text-white shadow-[0_2px_8px_rgba(38,59,83,0.16)] transition-colors hover:bg-[#1D2E42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/50 focus-visible:ring-offset-2 whitespace-nowrap"
           >
             <Calculator className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>계산하기</span>
@@ -471,7 +471,7 @@ export function DismissalAllowanceCalculator() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-5 py-3.5 text-sm font-semibold text-[#273444] transition-colors hover:bg-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
           >
             <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>초기화</span>

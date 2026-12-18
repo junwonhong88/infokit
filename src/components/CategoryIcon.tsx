@@ -1,0 +1,192 @@
+import {
+  AlertTriangle,
+  BadgePercent,
+  Banknote,
+  BookOpen,
+  Briefcase,
+  Calculator,
+  CalendarCheck,
+  CalendarDays,
+  CalendarRange,
+  Car,
+  Clock,
+  Coins,
+  FileCheck2,
+  FileSpreadsheet,
+  FileText,
+  Fuel,
+  Gavel,
+  Landmark,
+  LayoutGrid,
+  Receipt,
+  Scale,
+  ShieldCheck,
+  TrendingUp,
+  UserCheck,
+  type LucideIcon,
+} from 'lucide-react';
+import type {CategoryId} from '../config/catalog';
+import type {CalculatorId} from '../types/calculator';
+
+export interface CategoryColorTheme {
+  accentHex: string;
+  textClass: string;
+  bgClass: string;
+  borderClass: string;
+  dotClass: string;
+}
+
+export const CATEGORY_COLOR_THEME: Record<CategoryId, CategoryColorTheme> = {
+  all: {
+    accentHex: '#263B53',
+    textClass: 'text-[#263B53]',
+    bgClass: 'bg-[#E8EFF5]',
+    borderClass: 'border-[#D4E0EC]',
+    dotClass: 'bg-[#263B53]',
+  },
+  'salary-labor': {
+    accentHex: '#3975C6',
+    textClass: 'text-[#3975C6]',
+    bgClass: 'bg-[#EDF3FC]',
+    borderClass: 'border-[#D6E4F8]',
+    dotClass: 'bg-[#3975C6]',
+  },
+  'tax-insurance': {
+    accentHex: '#31966B',
+    textClass: 'text-[#31966B]',
+    bgClass: 'bg-[#ECF7F2]',
+    borderClass: 'border-[#CFEAD9]',
+    dotClass: 'bg-[#31966B]',
+  },
+  'finance-loan': {
+    accentHex: '#8064C8',
+    textClass: 'text-[#8064C8]',
+    bgClass: 'bg-[#F3F0FA]',
+    borderClass: 'border-[#DFD7F4]',
+    dotClass: 'bg-[#8064C8]',
+  },
+  'life-calc': {
+    accentHex: '#D88942',
+    textClass: 'text-[#D88942]',
+    bgClass: 'bg-[#FBF4ED]',
+    borderClass: 'border-[#F3DFCA]',
+    dotClass: 'bg-[#D88942]',
+  },
+  'info-docs': {
+    accentHex: '#438B96',
+    textClass: 'text-[#438B96]',
+    bgClass: 'bg-[#EDF6F7]',
+    borderClass: 'border-[#CEE5E8]',
+    dotClass: 'bg-[#438B96]',
+  },
+};
+
+export const CATEGORY_ICON_MAP: Record<CategoryId, LucideIcon> = {
+  all: LayoutGrid,
+  'salary-labor': Briefcase,
+  'tax-insurance': ShieldCheck,
+  'finance-loan': Landmark,
+  'life-calc': Calculator,
+  'info-docs': FileText,
+};
+
+const TOOL_ICON_MAP: Record<string, LucideIcon> = {
+  'tool-hourly': Coins,
+  'tool-weekly-allowance': CalendarCheck,
+  'tool-overtime': Clock,
+  'tool-severance': Banknote,
+  'tool-annual-leave': CalendarDays,
+  'tool-minimum-wage': Scale,
+  'tool-ordinary-wage': FileSpreadsheet,
+  'tool-dismissal-allowance': Gavel,
+  'tool-unemployment': UserCheck,
+  'tool-unpaid-wage': AlertTriangle,
+  'tool-4insurances': ShieldCheck,
+  'tool-income-tax': Receipt,
+  'tool-loan-interest': BadgePercent,
+  'tool-amortization': TrendingUp,
+  'tool-car-cost': Car,
+  'tool-fuel-cost': Fuel,
+  'tool-date-period': CalendarRange,
+  'tool-contract-checklist': FileCheck2,
+  'tool-payslip-guide': BookOpen,
+};
+
+const CALCULATOR_ICON_MAP: Record<CalculatorId, LucideIcon> = {
+  hourly: Coins,
+  'weekly-allowance': CalendarCheck,
+  overtime: Clock,
+  severance: Banknote,
+  'annual-leave': CalendarDays,
+  'minimum-wage': Scale,
+  'ordinary-wage': FileSpreadsheet,
+  'dismissal-allowance': Gavel,
+};
+
+interface CategoryIconBadgeProps {
+  categoryId: CategoryId;
+  size?: 'md' | 'lg';
+  className?: string;
+}
+
+export function CategoryIconBadge({
+  categoryId,
+  size = 'md',
+  className = '',
+}: CategoryIconBadgeProps) {
+  const Icon = CATEGORY_ICON_MAP[categoryId];
+  const theme = CATEGORY_COLOR_THEME[categoryId];
+  const boxClass = size === 'lg' ? 'h-14 w-14 rounded-2xl' : 'h-12 w-12 rounded-2xl';
+  const iconClass = size === 'lg' ? 'h-7 w-7' : 'h-6 w-6';
+
+  return (
+    <div
+      className={`inline-flex shrink-0 items-center justify-center border ${boxClass} ${theme.bgClass} ${theme.borderClass} ${theme.textClass} ${className}`}
+    >
+      <Icon className={iconClass} strokeWidth={1.9} aria-hidden="true" />
+    </div>
+  );
+}
+
+interface ToolIconBadgeProps {
+  toolId?: string;
+  calculatorId?: CalculatorId;
+  categoryId: Exclude<CategoryId, 'all'>;
+  size?: 'sm' | 'md' | 'lg';
+  muted?: boolean;
+  className?: string;
+}
+
+export function ToolIconBadge({
+  toolId,
+  calculatorId,
+  categoryId,
+  size = 'md',
+  muted = false,
+  className = '',
+}: ToolIconBadgeProps) {
+  const Icon =
+    (toolId ? TOOL_ICON_MAP[toolId] : undefined) ??
+    (calculatorId ? CALCULATOR_ICON_MAP[calculatorId] : undefined) ??
+    CATEGORY_ICON_MAP[categoryId];
+  const theme = CATEGORY_COLOR_THEME[categoryId];
+
+  const boxClass =
+    size === 'lg'
+      ? 'h-12 w-12 rounded-2xl'
+      : size === 'sm'
+        ? 'h-9 w-9 rounded-xl'
+        : 'h-10 w-10 rounded-xl';
+  const iconClass =
+    size === 'lg' ? 'h-6 w-6' : size === 'sm' ? 'h-[18px] w-[18px]' : 'h-5 w-5';
+
+  return (
+    <div
+      className={`inline-flex shrink-0 items-center justify-center border transition-transform duration-200 ${boxClass} ${theme.bgClass} ${theme.borderClass} ${theme.textClass} ${
+        muted ? 'opacity-75' : ''
+      } ${className}`}
+    >
+      <Icon className={iconClass} strokeWidth={1.75} aria-hidden="true" />
+    </div>
+  );
+}

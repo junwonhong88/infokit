@@ -190,11 +190,11 @@ export function AnnualLeaveCalculator() {
       <form
         onSubmit={handleCalculate}
         noValidate
-        className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 print:hidden"
+        className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_4px_rgba(38,59,83,0.04)] sm:p-8 print:hidden"
       >
-        <div className="border-b border-slate-100 pb-4">
-          <h2 className="text-xl font-bold text-slate-900">연차수당 계산기</h2>
-          <p className="mt-1 text-sm text-slate-600">
+        <div className="border-b border-[#E2E8F0] pb-4">
+          <h2 className="text-xl font-bold text-[#273444]">연차수당 계산기</h2>
+          <p className="mt-1 text-sm text-[#718096]">
             입사일과 기준일(또는 퇴직일), 연차 사용 일수와 통상임금을 입력하면 미사용 연차수당 예상 금액을 계산합니다.
           </p>
         </div>
@@ -202,7 +202,7 @@ export function AnnualLeaveCalculator() {
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           {/* 입사일 */}
           <div className="space-y-2">
-            <label htmlFor="annual-start-date" className="block text-sm font-semibold text-slate-900">
+            <label htmlFor="annual-start-date" className="block text-sm font-semibold text-[#273444]">
               입사일
             </label>
             <input
@@ -215,10 +215,10 @@ export function AnnualLeaveCalculator() {
                 markDirty();
               }}
               aria-invalid={Boolean(errors.startDate)}
-              className={`w-full rounded-lg border bg-white px-4 py-3.5 text-base font-medium text-slate-900 tabular-nums focus:outline-none focus:ring-2 ${
+              className={`h-12 w-full rounded-xl border bg-white px-4 text-base font-medium text-[#273444] tabular-nums transition-colors focus:outline-none focus:ring-4 ${
                 errors.startDate
                   ? 'border-red-500 focus:border-red-600 focus:ring-red-100'
-                  : 'border-slate-300 focus:border-blue-700 focus:ring-blue-100'
+                  : 'border-[#CBD5E1] focus:border-[#263B53] focus:ring-[#E8EFF5]'
               }`}
             />
             {errors.startDate ? (
@@ -227,7 +227,7 @@ export function AnnualLeaveCalculator() {
                 <span>{errors.startDate}</span>
               </p>
             ) : (
-              <p className="text-xs leading-relaxed text-slate-500">
+              <p className="text-xs leading-relaxed text-[#718096]">
                 근로계약상 입사일을 선택하세요. 1년 미만과 1년 이상 기준이 자동 구분됩니다.
               </p>
             )}
@@ -238,11 +238,11 @@ export function AnnualLeaveCalculator() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor={isRetired ? 'annual-retire-date' : 'annual-reference-date'}
-                className="block text-sm font-semibold text-slate-900"
+                className="block text-sm font-semibold text-[#273444]"
               >
                 {isRetired ? '퇴직일 (마지막 근무일 다음 날 권장)' : '계산 기준일'}
               </label>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-700">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#273444]">
                 <input
                   type="checkbox"
                   checked={isRetired}
@@ -256,7 +256,7 @@ export function AnnualLeaveCalculator() {
                     }));
                     markDirty();
                   }}
-                  className="h-4 w-4 rounded border-slate-300 text-blue-800 focus:ring-blue-700"
+                  className="h-4 w-4 rounded border-[#CBD5E1] text-[#263B53] accent-[#263B53] focus:ring-[#263B53]"
                 />
                 <span>퇴직 정산 계산</span>
               </label>
@@ -274,10 +274,10 @@ export function AnnualLeaveCalculator() {
                     markDirty();
                   }}
                   aria-invalid={Boolean(errors.retireDate)}
-                  className={`w-full rounded-lg border bg-white px-4 py-3.5 text-base font-medium text-slate-900 tabular-nums focus:outline-none focus:ring-2 ${
+                  className={`h-12 w-full rounded-xl border bg-white px-4 text-base font-medium text-[#273444] tabular-nums transition-colors focus:outline-none focus:ring-4 ${
                     errors.retireDate
                       ? 'border-red-500 focus:border-red-600 focus:ring-red-100'
-                      : 'border-slate-300 focus:border-blue-700 focus:ring-blue-100'
+                      : 'border-[#CBD5E1] focus:border-[#263B53] focus:ring-[#E8EFF5]'
                   }`}
                 />
                 {errors.retireDate ? (
@@ -286,7 +286,7 @@ export function AnnualLeaveCalculator() {
                     <span>{errors.retireDate}</span>
                   </p>
                 ) : (
-                  <p className="text-xs leading-relaxed text-slate-500">
+                  <p className="text-xs leading-relaxed text-[#718096]">
                     퇴직으로 미사용한 연차는 사용촉진 대상 기간이 지났더라도 정산 대상이 될 수 있습니다.
                   </p>
                 )}
@@ -304,10 +304,10 @@ export function AnnualLeaveCalculator() {
                       markDirty();
                     }}
                     aria-invalid={Boolean(errors.referenceDate)}
-                    className={`w-full rounded-lg border bg-white px-4 py-3.5 text-base font-medium text-slate-900 tabular-nums focus:outline-none focus:ring-2 ${
+                    className={`h-12 w-full rounded-xl border bg-white px-4 text-base font-medium text-[#273444] tabular-nums transition-colors focus:outline-none focus:ring-4 ${
                       errors.referenceDate
                         ? 'border-red-500 focus:border-red-600 focus:ring-red-100'
-                        : 'border-slate-300 focus:border-blue-700 focus:ring-blue-100'
+                        : 'border-[#CBD5E1] focus:border-[#263B53] focus:ring-[#E8EFF5]'
                     }`}
                   />
                   <button
@@ -317,7 +317,7 @@ export function AnnualLeaveCalculator() {
                       setErrors((prev) => ({...prev, referenceDate: undefined, form: undefined}));
                       markDirty();
                     }}
-                    className="rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap shrink-0"
+                    className="h-12 rounded-xl border border-[#CBD5E1] bg-[#F4F6F8] px-3.5 text-xs font-semibold text-[#273444] transition-colors hover:bg-[#E8EFF5] whitespace-nowrap shrink-0"
                   >
                     오늘
                   </button>
@@ -328,7 +328,7 @@ export function AnnualLeaveCalculator() {
                     <span>{errors.referenceDate}</span>
                   </p>
                 ) : (
-                  <p className="text-xs leading-relaxed text-slate-500">
+                  <p className="text-xs leading-relaxed text-[#718096]">
                     연차 발생·정산 기준이 되는 날짜를 선택하세요.
                   </p>
                 )}
@@ -339,8 +339,8 @@ export function AnnualLeaveCalculator() {
 
         {/* 상시근로자 수 */}
         <fieldset className="mt-6">
-          <legend className="text-sm font-semibold text-slate-900">상시근로자 수</legend>
-          <p className="mt-1 text-xs text-slate-500">
+          <legend className="text-sm font-semibold text-[#273444]">상시근로자 수</legend>
+          <p className="mt-1 text-xs text-[#718096]">
             연차유급휴가(근로기준법 제60조)는 상시근로자 5인 이상 사업장에 적용됩니다.
           </p>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -349,10 +349,10 @@ export function AnnualLeaveCalculator() {
               return (
                 <label
                   key={option.id}
-                  className={`flex cursor-pointer flex-col justify-between rounded-lg border p-4 transition-colors ${
+                  className={`flex cursor-pointer flex-col justify-between rounded-xl border p-4 transition-colors ${
                     isSelected
-                      ? 'border-blue-700 bg-blue-50/70 ring-1 ring-blue-700'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                      ? 'border-[#263B53] bg-[#E8EFF5]/70 ring-1 ring-[#263B53]'
+                      : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1] hover:bg-[#F4F6F8]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -365,11 +365,11 @@ export function AnnualLeaveCalculator() {
                         setCompanySize(option.id);
                         markDirty();
                       }}
-                      className="h-4 w-4 border-slate-300 text-blue-800 focus:ring-blue-700"
+                      className="h-4 w-4 border-[#CBD5E1] text-[#263B53] accent-[#263B53] focus:ring-[#263B53]"
                     />
-                    <span className="text-sm font-bold text-slate-900">{option.label}</span>
+                    <span className="text-sm font-bold text-[#273444]">{option.label}</span>
                   </div>
-                  <p className="mt-2 pl-6 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-2 pl-6 text-xs leading-relaxed text-[#718096]">
                     {option.description}
                   </p>
                 </label>
@@ -443,8 +443,8 @@ export function AnnualLeaveCalculator() {
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-slate-900">통상임금 입력 기준</span>
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+              <span className="text-sm font-semibold text-[#273444]">통상임금 입력 기준</span>
+              <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F4F6F8] p-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -452,10 +452,10 @@ export function AnnualLeaveCalculator() {
                     setErrors((prev) => ({...prev, wageAmount: undefined, form: undefined}));
                     markDirty();
                   }}
-                  className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                  className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                     wageInputMode === 'hourly'
-                      ? 'bg-blue-900 text-white'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#263B53] text-white shadow-xs'
+                      : 'text-[#718096] hover:text-[#273444]'
                   }`}
                 >
                   시간급 통상임금
@@ -467,10 +467,10 @@ export function AnnualLeaveCalculator() {
                     setErrors((prev) => ({...prev, wageAmount: undefined, form: undefined}));
                     markDirty();
                   }}
-                  className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                  className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                     wageInputMode === 'daily'
-                      ? 'bg-blue-900 text-white'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#263B53] text-white shadow-xs'
+                      : 'text-[#718096] hover:text-[#273444]'
                   }`}
                 >
                   1일 통상임금
@@ -545,7 +545,7 @@ export function AnnualLeaveCalculator() {
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
           <button
             type="submit"
-            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-lg bg-blue-900 px-6 py-3.5 text-base font-bold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 whitespace-nowrap"
+            className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#263B53] px-6 py-3.5 text-base font-bold text-white shadow-[0_2px_8px_rgba(38,59,83,0.16)] transition-colors hover:bg-[#1D2E42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/50 focus-visible:ring-offset-2 whitespace-nowrap"
           >
             <Calculator className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>계산하기</span>
@@ -554,7 +554,7 @@ export function AnnualLeaveCalculator() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-5 py-3.5 text-sm font-semibold text-[#273444] transition-colors hover:bg-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
           >
             <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>초기화</span>
