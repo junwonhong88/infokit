@@ -136,31 +136,49 @@ export default function App({initialPath}: AppProps) {
     const seo = getSeoForRoute(currentRoute);
     document.title = seo.title;
 
-    const setMetaContent = (selector: string, content: string) => {
-      const el = document.querySelector(selector);
-      if (el) el.setAttribute('content', content);
+    const upsertMeta = (
+      attrName: 'name' | 'property',
+      attrValue: string,
+      content: string | null
+    ) => {
+      const selector = `meta[${attrName}="${attrValue}"]`;
+      const matches = Array.from(document.head.querySelectorAll(selector));
+      if (content === null) {
+        matches.forEach((node) => node.remove());
+        return;
+      }
+      if (matches.length > 0) {
+        matches[0].setAttribute('content', content);
+        matches.slice(1).forEach((dup) => dup.remove());
+      } else {
+        const created = document.createElement('meta');
+        created.setAttribute(attrName, attrValue);
+        created.setAttribute('content', content);
+        document.head.appendChild(created);
+      }
     };
 
-    setMetaContent('meta[name="description"]', seo.description);
-    setMetaContent('meta[name="robots"]', seo.robots);
-    setMetaContent('meta[property="og:title"]', seo.title);
-    setMetaContent('meta[property="og:description"]', seo.description);
-    setMetaContent('meta[property="og:url"]', seo.canonicalUrl ?? '');
-    setMetaContent('meta[name="twitter:title"]', seo.title);
-    setMetaContent('meta[name="twitter:description"]', seo.description);
+    upsertMeta('name', 'description', seo.description);
+    upsertMeta('name', 'robots', seo.robots);
+    upsertMeta('property', 'og:title', seo.title);
+    upsertMeta('property', 'og:description', seo.description);
+    upsertMeta('property', 'og:url', seo.canonicalUrl);
+    upsertMeta('name', 'twitter:title', seo.title);
+    upsertMeta('name', 'twitter:description', seo.description);
 
-    const canonical = document.querySelector('link[rel="canonical"]');
+    const canonicalNodes = Array.from(document.head.querySelectorAll('link[rel="canonical"]'));
     if (seo.canonicalUrl) {
-      if (canonical) {
-        canonical.setAttribute('href', seo.canonicalUrl);
+      if (canonicalNodes.length > 0) {
+        canonicalNodes[0].setAttribute('href', seo.canonicalUrl);
+        canonicalNodes.slice(1).forEach((dup) => dup.remove());
       } else {
         const createdCanonical = document.createElement('link');
         createdCanonical.setAttribute('rel', 'canonical');
         createdCanonical.setAttribute('href', seo.canonicalUrl);
         document.head.appendChild(createdCanonical);
       }
-    } else if (canonical) {
-      canonical.remove();
+    } else {
+      canonicalNodes.forEach((node) => node.remove());
     }
 
     const structuredDataScript = document.getElementById('structured-data');
@@ -306,7 +324,7 @@ const QUICK_SEARCH_TERMS = ['시급', '주휴수당', '연차수당', '최저임
               <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
                 <div className="max-w-2xl">
                   <p className="text-xs font-semibold tracking-wide text-[#638F8A]">
-                    infokit · 급여 · 노동 · 생활 계산기 플랫폼
+                    인포킷 (infokit) · 무료 생활 계산기 플랫폼
                   </p>
                   <h1
                     id="main-page-heading"
@@ -315,7 +333,7 @@ const QUICK_SEARCH_TERMS = ['시급', '주휴수당', '연차수당', '최저임
                     필요한 도구를 한곳에서
                   </h1>
                   <p className="mt-3 text-base leading-relaxed text-[#718096] sm:text-lg">
-                    월급 시급 환산, 연차·주휴·연장수당, 최저임금과 통상임금, 퇴직금까지 실생활에 꼭 필요한 계산을 기준과 함께 쉽고 정확하게 확인하세요.
+                    인포킷(infokit)에서 월급·시급 계산기, 주휴수당, 연장근로수당, 연차수당, 최저임금, 통상임금, 퇴직금 계산기를 바로 이용해 보세요. 4대보험·세금·금융·생활 계산기도 순차 오픈 예정입니다.
                   </p>
                 </div>
 
@@ -745,15 +763,15 @@ const QUICK_SEARCH_TERMS = ['시급', '주휴수당', '연차수당', '최저임
               >
                 <img
                   src="/favicon.svg"
-                  alt="infokit 로고"
+                  alt="인포킷(infokit) 로고"
                   width={24}
                   height={24}
                   className="h-6 w-6 rounded-md"
                 />
-                <span>infokit</span>
+                <span>인포킷 · infokit</span>
               </a>
               <p className="mt-2.5 text-xs leading-relaxed text-[#718096]">
-                모든 계산은 사용자 브라우저 내부에서 즉시 처리되며, 입력한 정보는 서버로 전송되거나 저장되지 않습니다.
+                인포킷(infokit)의 모든 계산은 사용자 브라우저 내부에서 즉시 처리되며, 입력한 정보는 서버로 전송되거나 저장되지 않습니다.
               </p>
             </div>
 

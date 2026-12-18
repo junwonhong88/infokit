@@ -73,12 +73,12 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
             e.preventDefault();
             handleNavClick('/');
           }}
-          aria-label="infokit 메인 페이지로 이동"
+          aria-label="인포킷(infokit) 메인 페이지로 이동"
           className="flex items-center gap-2.5 rounded-lg py-0.5 text-lg font-bold tracking-tight text-[#263B53] whitespace-nowrap shrink-0 transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 sm:text-xl"
         >
           <img
             src="/favicon.svg"
-            alt="infokit 로고"
+            alt="인포킷(infokit) 로고"
             width={32}
             height={32}
             className="h-8 w-8 shrink-0 rounded-lg shadow-[0_1px_3px_rgba(38,59,83,0.12)]"

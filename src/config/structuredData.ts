@@ -144,14 +144,31 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
     '@context': 'https://schema.org',
     '@graph': [
       {
+        '@type': 'WebSite',
+        name: '인포킷',
+        alternateName: 'infokit',
+        url: `${SITE_ORIGIN}/`,
+        inLanguage: 'ko',
+        description:
+          '인포킷(infokit)은 월급 실수령액, 시급, 주휴수당, 퇴직금, 4대보험 등 생활에 필요한 계산기와 유용한 정보를 쉽고 빠르게 제공하는 온라인 도구 모음입니다.',
+      },
+      {
+        '@type': 'Organization',
+        name: '인포킷',
+        alternateName: 'infokit',
+        url: SITE_ORIGIN,
+        logo: `${SITE_ORIGIN}/apple-touch-icon.png`,
+      },
+      {
         '@type': 'WebApplication',
-        name: 'infokit',
+        name: '인포킷',
+        alternateName: 'infokit',
         url: `${SITE_ORIGIN}/`,
         applicationCategory: 'UtilitiesApplication',
         operatingSystem: 'All',
         inLanguage: 'ko',
         description:
-          '계산부터 생활정보까지 일상에 필요한 계산기와 유틸리티 도구를 제공하는 종합 생활 도구 플랫폼 infokit',
+          '인포킷(infokit)은 월급 실수령액, 시급, 주휴수당, 퇴직금, 4대보험 등 생활에 필요한 계산기와 유용한 정보를 쉽고 빠르게 제공하는 온라인 도구 모음입니다.',
         offers: {
           '@type': 'Offer',
           price: '0',
