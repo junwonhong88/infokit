@@ -68,7 +68,7 @@ export const SITE_ORIGIN = 'https://infokit.site';
 export const HOME_SEO = {
   title: '인포킷 | 무료 생활 계산기·급여·세금·금융 도구',
   description:
-    '인포킷(infokit)은 월급 실수령액, 시급, 주휴수당, 퇴직금, 4대보험 등 생활에 필요한 계산기와 유용한 정보를 쉽고 빠르게 제공하는 온라인 도구 모음입니다.',
+    '인포킷은 월급·시급·주휴수당·퇴직금·세금 등 생활에 필요한 무료 계산기와 실용 정보를 제공합니다.',
 };
 
 export function normalizePathname(rawPathname: string): string {
