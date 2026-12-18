@@ -1,24 +1,53 @@
-import {ArrowRight, Clock} from 'lucide-react';
+import {ArrowRight, Clock, Star} from 'lucide-react';
 import {getCategoryLabel, type ToolItem} from '../config/catalog';
 
 interface ToolCardProps {
   tool: ToolItem;
   onNavigate: (path: string) => void;
+  isFavorite?: boolean;
+  onToggleFavorite?: (toolId: string) => void;
 }
 
-export function ToolCard({tool, onNavigate}: ToolCardProps) {
+export function ToolCard({
+  tool,
+  onNavigate,
+  isFavorite = false,
+  onToggleFavorite,
+}: ToolCardProps) {
   const isAvailable = tool.status === 'available' && Boolean(tool.path);
   const categoryName = getCategoryLabel(tool.categoryId);
 
   return (
     <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300">
       <div>
-        <div className="flex items-center gap-2 text-xs text-slate-500">
-          <span>{categoryName}</span>
-          <span aria-hidden="true">·</span>
-          <span className={isAvailable ? 'font-semibold text-blue-800' : 'text-slate-500'}>
-            {isAvailable ? '이용 가능' : '준비 중'}
-          </span>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2 pt-1 text-xs text-slate-500">
+            <span>{categoryName}</span>
+            <span aria-hidden="true">·</span>
+            <span className={isAvailable ? 'font-semibold text-blue-800' : 'text-slate-500'}>
+              {isAvailable ? '이용 가능' : '준비 중'}
+            </span>
+          </div>
+
+          {isAvailable && onToggleFavorite && (
+            <button
+              type="button"
+              onClick={() => onToggleFavorite(tool.id)}
+              aria-pressed={isFavorite}
+              aria-label={isFavorite ? `${tool.name} 즐겨찾기 해제` : `${tool.name} 즐겨찾기 등록`}
+              title={isFavorite ? '즐겨찾기 해제' : '즐겨찾기 등록'}
+              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
+                isFavorite
+                  ? 'border-amber-200 bg-amber-50 text-amber-500 hover:bg-amber-100'
+                  : 'border-slate-200 bg-white text-slate-400 hover:border-slate-300 hover:text-slate-600'
+              }`}
+            >
+              <Star
+                className={`h-4 w-4 ${isFavorite ? 'fill-amber-400' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+          )}
         </div>
 
         <h3 className="mt-2 text-base font-bold text-slate-900">{tool.name}</h3>

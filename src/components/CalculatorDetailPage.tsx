@@ -1,4 +1,4 @@
-import {ExternalLink} from 'lucide-react';
+import {ExternalLink, Star} from 'lucide-react';
 import {
   CALCULATOR_DEFINITIONS,
   getCalculatorById,
@@ -8,6 +8,10 @@ import {HourlyCalculator} from './HourlyCalculator';
 import {WeeklyAllowanceCalculator} from './WeeklyAllowanceCalculator';
 import {OvertimeCalculator} from './OvertimeCalculator';
 import {SeveranceCalculator} from './SeveranceCalculator';
+import {AnnualLeaveCalculator} from './AnnualLeaveCalculator';
+import {MinimumWageCalculator} from './MinimumWageCalculator';
+import {OrdinaryWageCalculator} from './OrdinaryWageCalculator';
+import {DismissalAllowanceCalculator} from './DismissalAllowanceCalculator';
 
 interface CalculatorDetailPageProps {
   calculatorId: CalculatorId;
@@ -17,6 +21,8 @@ interface CalculatorDetailPageProps {
     target: 'weekly-allowance' | 'overtime'
   ) => void;
   onNavigate: (path: string) => void;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
 }
 
 export function CalculatorDetailPage({
@@ -24,6 +30,8 @@ export function CalculatorDetailPage({
   prefilledHourlyWage,
   onTransferHourlyWage,
   onNavigate,
+  isFavorite = false,
+  onToggleFavorite,
 }: CalculatorDetailPageProps) {
   const calc = getCalculatorById(calculatorId);
   const {guide} = calc;
@@ -32,9 +40,9 @@ export function CalculatorDetailPage({
   );
 
   return (
-    <article className="space-y-10">
+    <article className="space-y-10 print:space-y-0">
       {/* 1. 브레드크럼, 계산기 제목(H1), 소개, 기준일 및 업데이트 날짜 */}
-      <header className="border-b border-slate-200 pb-6">
+      <header className="border-b border-slate-200 pb-6 print:hidden">
         <nav aria-label="현재 위치" className="flex items-center gap-2 text-xs text-slate-500">
           <a
             href="/"
@@ -61,9 +69,32 @@ export function CalculatorDetailPage({
           <span className="font-medium text-slate-700">{calc.tabTitle}</span>
         </nav>
 
-        <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-          {calc.tabTitle}
-        </h1>
+        <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            {calc.tabTitle}
+          </h1>
+
+          {onToggleFavorite && (
+            <button
+              type="button"
+              onClick={onToggleFavorite}
+              aria-pressed={isFavorite}
+              className={`inline-flex min-h-[42px] items-center gap-2 rounded-lg border px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 whitespace-nowrap shrink-0 ${
+                isFavorite
+                  ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <Star
+                className={`h-4 w-4 shrink-0 ${
+                  isFavorite ? 'fill-amber-400 text-amber-500' : 'text-slate-400'
+                }`}
+                aria-hidden="true"
+              />
+              <span>{isFavorite ? '즐겨찾기됨' : '즐겨찾기 등록'}</span>
+            </button>
+          )}
+        </div>
         <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
           {calc.intro}
         </p>
@@ -73,7 +104,7 @@ export function CalculatorDetailPage({
           <span aria-hidden="true">·</span>
           <span>최종 업데이트: {calc.lastUpdated}</span>
           <span aria-hidden="true">·</span>
-          <span>계산 결과는 일반적인 법령 기준의 참고용입니다</span>
+          <span>법령·고시 개정에 따라 달라질 수 있으며 계산 결과는 참고용입니다</span>
         </div>
       </header>
 
@@ -89,12 +120,16 @@ export function CalculatorDetailPage({
           <OvertimeCalculator prefilledHourlyWage={prefilledHourlyWage} />
         )}
         {calc.id === 'severance' && <SeveranceCalculator />}
+        {calc.id === 'annual-leave' && <AnnualLeaveCalculator />}
+        {calc.id === 'minimum-wage' && <MinimumWageCalculator />}
+        {calc.id === 'ordinary-wage' && <OrdinaryWageCalculator />}
+        {calc.id === 'dismissal-allowance' && <DismissalAllowanceCalculator />}
       </section>
 
       {/* 3. 계산 방법과 적용 공식 */}
       <section
         aria-labelledby="detail-formula-heading"
-        className="border-t border-slate-200 pt-10"
+        className="border-t border-slate-200 pt-10 print:hidden"
       >
         <h2 id="detail-formula-heading" className="text-xl font-bold text-slate-900 sm:text-2xl">
           {guide.formulaTitle}
@@ -116,7 +151,7 @@ export function CalculatorDetailPage({
       </section>
 
       {/* 4. 이용 방법 */}
-      <section aria-labelledby="detail-howto-heading" className="border-t border-slate-200 pt-10">
+      <section aria-labelledby="detail-howto-heading" className="border-t border-slate-200 pt-10 print:hidden">
         <h2 id="detail-howto-heading" className="text-xl font-bold text-slate-900">
           이용 방법
         </h2>
@@ -133,7 +168,7 @@ export function CalculatorDetailPage({
       </section>
 
       {/* 5. 구체적인 계산 사례 */}
-      <section aria-labelledby="detail-examples-heading" className="border-t border-slate-200 pt-10">
+      <section aria-labelledby="detail-examples-heading" className="border-t border-slate-200 pt-10 print:hidden">
         <h2 id="detail-examples-heading" className="text-xl font-bold text-slate-900">
           구체적인 계산 사례
         </h2>
@@ -170,7 +205,7 @@ export function CalculatorDetailPage({
       </section>
 
       {/* 6. 주의사항 및 적용 예외 */}
-      <section aria-labelledby="detail-cautions-heading" className="border-t border-slate-200 pt-10">
+      <section aria-labelledby="detail-cautions-heading" className="border-t border-slate-200 pt-10 print:hidden">
         <h2 id="detail-cautions-heading" className="text-xl font-bold text-slate-900">
           주의사항 및 적용 예외
         </h2>
@@ -197,7 +232,7 @@ export function CalculatorDetailPage({
       </section>
 
       {/* 7. 자주 묻는 질문 */}
-      <section aria-labelledby="detail-faq-heading" className="border-t border-slate-200 pt-10">
+      <section aria-labelledby="detail-faq-heading" className="border-t border-slate-200 pt-10 print:hidden">
         <h2 id="detail-faq-heading" className="text-xl font-bold text-slate-900">
           자주 묻는 질문
         </h2>
@@ -212,7 +247,7 @@ export function CalculatorDetailPage({
       </section>
 
       {/* 8. 공식 참고 자료와 출처 */}
-      <section aria-labelledby="detail-references-heading" className="border-t border-slate-200 pt-10">
+      <section aria-labelledby="detail-references-heading" className="border-t border-slate-200 pt-10 print:hidden">
         <h2 id="detail-references-heading" className="text-xl font-bold text-slate-900">
           공식 참고 자료 및 출처
         </h2>
@@ -242,7 +277,7 @@ export function CalculatorDetailPage({
       </section>
 
       {/* 9. 관련 페이지 내부 링크 */}
-      <section aria-labelledby="detail-related-heading" className="border-t border-slate-200 pt-10">
+      <section aria-labelledby="detail-related-heading" className="border-t border-slate-200 pt-10 print:hidden">
         <h2 id="detail-related-heading" className="text-lg font-bold text-slate-900">
           함께 확인하면 좋은 계산기 및 안내
         </h2>

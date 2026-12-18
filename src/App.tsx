@@ -7,6 +7,7 @@ import {
   Landmark,
   Search,
   ShieldCheck,
+  Star,
   X,
 } from 'lucide-react';
 import {getCalculatorById} from './config/calculatorMeta';
@@ -30,7 +31,18 @@ import {CategoryDirectoryPage} from './components/CategoryDirectoryPage';
 import {CalculatorDetailPage} from './components/CalculatorDetailPage';
 import {InfoPolicyPage} from './components/InfoPolicyPage';
 import {NotFoundPage} from './components/NotFoundPage';
+import {SavedToolsSection} from './components/SavedToolsSection';
 import {ToolCard} from './components/ToolCard';
+import {
+  getAvailableToolByCalculatorId,
+  loadFavoriteToolIds,
+  loadRecentToolEntries,
+  recordRecentToolVisit,
+  saveFavoriteToolIds,
+  saveRecentToolEntries,
+  searchAvailableTools,
+  type RecentToolEntry,
+} from './utils/toolPreferences';
 
 const CATEGORY_ICONS: Record<Exclude<CategoryId, 'all'>, ReactNode> = {
   'salary-labor': <Briefcase className="h-5 w-5 text-blue-900" aria-hidden="true" />,
@@ -95,7 +107,29 @@ export default function App({initialPath}: AppProps) {
     null
   );
   const [homeSearchQuery, setHomeSearchQuery] = useState<string>('');
+  const [favoriteToolIds, setFavoriteToolIds] = useState<string[]>([]);
+  const [recentEntries, setRecentEntries] = useState<RecentToolEntry[]>([]);
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   const lastTrackedPathRef = useRef<string | null>(null);
+
+  // 브라우저 localStorage에서 즐겨찾기·최근 사용 기록 불러오기 (SSR 하이드레이션 일치 보장)
+  useEffect(() => {
+    setFavoriteToolIds(loadFavoriteToolIds());
+    setRecentEntries(loadRecentToolEntries());
+    setPreferencesLoaded(true);
+  }, []);
+
+  // 계산기 페이지 진입 시 최근 사용 기록 갱신 (중복 없이 최신 시각 기준 최대 20개)
+  useEffect(() => {
+    if (!preferencesLoaded || currentRoute.type !== 'calculator') return;
+    const tool = getAvailableToolByCalculatorId(currentRoute.calculatorId);
+    if (!tool) return;
+    setRecentEntries((prev) => {
+      const next = recordRecentToolVisit(prev, tool.id);
+      saveRecentToolEntries(next);
+      return next;
+    });
+  }, [preferencesLoaded, currentRoute]);
 
   // 브라우저 뒤로가기/앞으로가기 동기화
   useEffect(() => {
@@ -183,30 +217,56 @@ export default function App({initialPath}: AppProps) {
     handleNavigate(targetCalc.path);
   };
 
+  const handleToggleFavorite = (toolId: string) => {
+    setFavoriteToolIds((prev) => {
+      const exists = prev.includes(toolId);
+      const next = exists ? prev.filter((id) => id !== toolId) : [toolId, ...prev];
+      saveFavoriteToolIds(next);
+      return next;
+    });
+  };
+
+  const handleRemoveRecent = (toolId: string) => {
+    setRecentEntries((prev) => {
+      const next = prev.filter((entry) => entry.toolId !== toolId);
+      saveRecentToolEntries(next);
+      return next;
+    });
+  };
+
+  const handleClearRecent = () => {
+    setRecentEntries([]);
+    saveRecentToolEntries([]);
+  };
+
   const normalizedHomeQuery = homeSearchQuery.trim().toLowerCase();
   const homeSearchResults = normalizedHomeQuery
-    ? TOOLS_CATALOG.filter((tool) => {
-        const categoryName = getCategoryLabel(tool.categoryId);
-        const text = [tool.name, tool.description, categoryName, ...tool.keywords]
-          .join(' ')
-          .toLowerCase();
-        return text.includes(normalizedHomeQuery);
-      })
+    ? searchAvailableTools(homeSearchQuery)
     : [];
 
   const shortcutCategories = CATEGORIES.filter((cat) => cat.id !== 'all');
   const popularTools = TOOLS_CATALOG.filter((tool) => tool.isPopular);
   const recentTools = TOOLS_CATALOG.filter((tool) => tool.isRecent);
 
+  const activeCalculatorTool =
+    currentRoute.type === 'calculator'
+      ? getAvailableToolByCalculatorId(currentRoute.calculatorId)
+      : undefined;
+
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col">
       <SiteHeader currentRoute={currentRoute} onNavigate={handleNavigate} />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-12">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-12 print:max-w-none print:p-0">
         {currentRoute.type === 'category' && (
           <CategoryDirectoryPage
             activeCategory={currentRoute.categoryId}
             onNavigate={handleNavigate}
+            favoriteToolIds={favoriteToolIds}
+            recentEntries={recentEntries}
+            onToggleFavorite={handleToggleFavorite}
+            onRemoveRecent={handleRemoveRecent}
+            onClearRecent={handleClearRecent}
           />
         )}
 
@@ -216,6 +276,16 @@ export default function App({initialPath}: AppProps) {
             prefilledHourlyWage={transferredHourlyWage}
             onTransferHourlyWage={handleTransferHourlyWage}
             onNavigate={handleNavigate}
+            isFavorite={
+              activeCalculatorTool
+                ? favoriteToolIds.includes(activeCalculatorTool.id)
+                : false
+            }
+            onToggleFavorite={
+              activeCalculatorTool
+                ? () => handleToggleFavorite(activeCalculatorTool.id)
+                : undefined
+            }
           />
         )}
 
@@ -311,13 +381,15 @@ export default function App({initialPath}: AppProps) {
                               setHomeSearchQuery('');
                               handleNavigate(path);
                             }}
+                            isFavorite={favoriteToolIds.includes(tool.id)}
+                            onToggleFavorite={handleToggleFavorite}
                           />
                         ))}
                       </div>
                     ) : (
                       <div className="py-6 text-center">
                         <p className="text-sm font-semibold text-slate-800">
-                          &lsquo;{homeSearchQuery}&rsquo;에 대한 검색 결과가 없습니다.
+                          검색 결과가 없습니다.
                         </p>
                         <p className="mt-1 text-xs text-slate-500">
                           다른 키워드로 검색하거나 아래 카테고리에서 도구를 찾아보세요.
@@ -328,6 +400,16 @@ export default function App({initialPath}: AppProps) {
                 )}
               </div>
             </section>
+
+            {/* 즐겨찾기 및 최근 사용 기록 */}
+            <SavedToolsSection
+              favoriteToolIds={favoriteToolIds}
+              recentEntries={recentEntries}
+              onToggleFavorite={handleToggleFavorite}
+              onRemoveRecent={handleRemoveRecent}
+              onClearRecent={handleClearRecent}
+              onNavigate={handleNavigate}
+            />
 
             {/* ③ 카테고리 바로가기 (5개 카테고리 카드) */}
             <section aria-labelledby="home-categories-heading">
@@ -419,33 +501,68 @@ export default function App({initialPath}: AppProps) {
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {popularTools.map((tool) => (
-                  <a
-                    key={tool.id}
-                    href={tool.path ?? '/tools'}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      if (tool.path) handleNavigate(tool.path);
-                    }}
-                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-6 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
-                  >
-                    <div>
-                      <p className="text-xs font-medium text-blue-800">
-                        {getCategoryLabel(tool.categoryId)} · 바로 사용 가능
-                      </p>
-                      <h3 className="mt-2 text-lg font-bold text-slate-900">
-                        {tool.name}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                        {tool.description}
-                      </p>
-                    </div>
-                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-900">
-                      <span>계산기 열기</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                  </a>
-                ))}
+                {popularTools.map((tool) => {
+                  const isFav = favoriteToolIds.includes(tool.id);
+                  return (
+                    <article
+                      key={tool.id}
+                      className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-6 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/50"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="pt-1 text-xs font-medium text-blue-800">
+                            {getCategoryLabel(tool.categoryId)} · 바로 사용 가능
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleFavorite(tool.id)}
+                            aria-pressed={isFav}
+                            aria-label={
+                              isFav ? `${tool.name} 즐겨찾기 해제` : `${tool.name} 즐겨찾기 등록`
+                            }
+                            title={isFav ? '즐겨찾기 해제' : '즐겨찾기 등록'}
+                            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
+                              isFav
+                                ? 'border-amber-200 bg-amber-50 text-amber-500 hover:bg-amber-100'
+                                : 'border-slate-200 bg-white text-slate-400 hover:border-slate-300 hover:text-slate-600'
+                            }`}
+                          >
+                            <Star
+                              className={`h-4 w-4 ${isFav ? 'fill-amber-400' : ''}`}
+                              aria-hidden="true"
+                            />
+                          </button>
+                        </div>
+                        <h3 className="mt-2 text-lg font-bold text-slate-900">
+                          <a
+                            href={tool.path ?? '/tools'}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              if (tool.path) handleNavigate(tool.path);
+                            }}
+                            className="hover:text-blue-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded"
+                          >
+                            {tool.name}
+                          </a>
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                          {tool.description}
+                        </p>
+                      </div>
+                      <a
+                        href={tool.path ?? '/tools'}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (tool.path) handleNavigate(tool.path);
+                        }}
+                        className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-900 hover:underline"
+                      >
+                        <span>계산기 열기</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    </article>
+                  );
+                })}
               </div>
             </section>
 
@@ -484,6 +601,8 @@ export default function App({initialPath}: AppProps) {
                     key={tool.id}
                     tool={tool}
                     onNavigate={handleNavigate}
+                    isFavorite={favoriteToolIds.includes(tool.id)}
+                    onToggleFavorite={handleToggleFavorite}
                   />
                 ))}
               </div>
@@ -557,7 +676,7 @@ export default function App({initialPath}: AppProps) {
       </main>
 
       {/* 모든 페이지 공통 푸터 */}
-      <footer className="mt-16 border-t border-slate-200 bg-slate-50">
+      <footer className="mt-16 border-t border-slate-200 bg-slate-50 print:hidden">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div>

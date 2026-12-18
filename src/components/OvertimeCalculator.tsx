@@ -105,7 +105,7 @@ export function OvertimeCalculator({prefilledHourlyWage}: OvertimeCalculatorProp
       <form
         onSubmit={handleCalculate}
         noValidate
-        className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8"
+        className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 print:hidden"
       >
         <div className="border-b border-slate-100 pb-4">
           <h2 className="text-xl font-bold text-slate-900">연장근로수당 계산기</h2>
@@ -291,6 +291,20 @@ export function OvertimeCalculator({prefilledHourlyWage}: OvertimeCalculatorProp
           ]}
           steps={result.steps}
           notes={result.notes}
+          basisInfo="근로기준법 제56조 · 제11조 기준"
+          inputSummary={[
+            {label: '시급 (통상시급)', value: formatWon(result.hourlyWage)},
+            {label: '연장근로시간', value: `${formatNumber(result.overtimeHours, 2)}시간`},
+            {
+              label: '사업장 상시근로자 수',
+              value:
+                result.companySize === '5_or_more'
+                  ? '5인 이상'
+                  : result.companySize === 'under_5'
+                    ? '5인 미만'
+                    : '확인 필요',
+            },
+          ]}
         />
       )}
     </div>

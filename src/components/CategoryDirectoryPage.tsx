@@ -6,16 +6,28 @@ import {
   getToolsByCategory,
   type CategoryId,
 } from '../config/catalog';
+import type {RecentToolEntry} from '../utils/toolPreferences';
+import {SavedToolsSection} from './SavedToolsSection';
 import {ToolCard} from './ToolCard';
 
 interface CategoryDirectoryPageProps {
   activeCategory: CategoryId;
   onNavigate: (path: string) => void;
+  favoriteToolIds?: string[];
+  recentEntries?: RecentToolEntry[];
+  onToggleFavorite?: (toolId: string) => void;
+  onRemoveRecent?: (toolId: string) => void;
+  onClearRecent?: () => void;
 }
 
 export function CategoryDirectoryPage({
   activeCategory,
   onNavigate,
+  favoriteToolIds = [],
+  recentEntries = [],
+  onToggleFavorite,
+  onRemoveRecent,
+  onClearRecent,
 }: CategoryDirectoryPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'available' | 'coming_soon'>(
@@ -162,11 +174,32 @@ export function CategoryDirectoryPage({
         </div>
       </div>
 
+      {/* 전체 도구 화면에서는 즐겨찾기·최근 사용 기록 섹션 함께 제공 */}
+      {activeCategory === 'all' &&
+        onToggleFavorite &&
+        onRemoveRecent &&
+        onClearRecent && (
+          <SavedToolsSection
+            favoriteToolIds={favoriteToolIds}
+            recentEntries={recentEntries}
+            onToggleFavorite={onToggleFavorite}
+            onRemoveRecent={onRemoveRecent}
+            onClearRecent={onClearRecent}
+            onNavigate={onNavigate}
+          />
+        )}
+
       {/* 도구 카드 목록 */}
       {filteredTools.length > 0 ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredTools.map((tool) => (
-            <ToolCard key={tool.id} tool={tool} onNavigate={onNavigate} />
+            <ToolCard
+              key={tool.id}
+              tool={tool}
+              onNavigate={onNavigate}
+              isFavorite={favoriteToolIds.includes(tool.id)}
+              onToggleFavorite={onToggleFavorite}
+            />
           ))}
         </div>
       ) : (

@@ -103,7 +103,7 @@ export function HourlyCalculator({onTransferHourlyWage}: HourlyCalculatorProps) 
       <form
         onSubmit={handleCalculate}
         noValidate
-        className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8"
+        className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 print:hidden"
       >
         <div className="border-b border-slate-100 pb-4">
           <h2 className="text-xl font-bold text-slate-900">월급 시급 환산 계산기</h2>
@@ -258,6 +258,13 @@ export function HourlyCalculator({onTransferHourlyWage}: HourlyCalculatorProps) 
           ]}
           steps={result.steps}
           notes={result.notes}
+          basisInfo="근로기준법 소정근로시간 · 월 209시간 통상 기준"
+          inputSummary={[
+            {label: '월급 (세전)', value: formatWon(result.monthlySalary)},
+            {label: '월 환산 근로시간', value: `${formatNumber(result.monthlyConversionHours, 2)}시간`},
+            {label: '주 근무시간', value: `${formatNumber(result.weeklyHours, 2)}시간`},
+            {label: '하루 근무시간', value: `${formatNumber(result.dailyHours, 2)}시간`},
+          ]}
           actionSlot={
             <>
               <button

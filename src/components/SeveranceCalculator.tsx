@@ -147,7 +147,7 @@ export function SeveranceCalculator() {
       <form
         onSubmit={handleCalculate}
         noValidate
-        className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8"
+        className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 print:hidden"
       >
         <div className="border-b border-slate-100 pb-4">
           <h2 className="text-xl font-bold text-slate-900">퇴직금 계산기</h2>
@@ -450,6 +450,20 @@ export function SeveranceCalculator() {
           ]}
           steps={result.steps}
           notes={result.notes}
+          basisInfo="근로자퇴직급여 보장법 제8조 · 근로기준법 제2조 기준"
+          inputSummary={[
+            {label: '근로 기간', value: `${result.startDate} ~ ${result.endDate}`},
+            {label: '최근 3개월 급여 총액', value: formatWon(result.recentThreeMonthsSalary)},
+            {label: '3개월 상여·연차수당', value: formatWon(result.bonusAndLeaveAllowance)},
+            {label: '1일 근로시간 (참고)', value: `${formatNumber(result.dailyHours, 2)}시간`},
+            {
+              label: '1일 통상임금 기준',
+              value:
+                result.ordinaryWageSource === 'custom'
+                  ? `${formatWon(result.dailyOrdinaryWage)} (직접 입력)`
+                  : `${formatWon(result.dailyOrdinaryWage)} (자동 추정)`,
+            },
+          ]}
         />
       )}
     </div>

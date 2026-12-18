@@ -123,7 +123,7 @@ export function WeeklyAllowanceCalculator({
       <form
         onSubmit={handleCalculate}
         noValidate
-        className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8"
+        className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 print:hidden"
       >
         <div className="border-b border-slate-100 pb-4">
           <h2 className="text-xl font-bold text-slate-900">주휴수당 계산기</h2>
@@ -313,6 +313,13 @@ export function WeeklyAllowanceCalculator({
           ]}
           steps={result.steps}
           notes={result.notes}
+          basisInfo="근로기준법 제55조 · 시행령 제30조 기준"
+          inputSummary={[
+            {label: '시급', value: formatWon(result.hourlyWage)},
+            {label: '주 소정근로시간', value: `${formatNumber(result.weeklyScheduledHours, 2)}시간`},
+            {label: '주 근무일수', value: `${formatNumber(result.weeklyWorkDays)}일`},
+            {label: '하루 소정근로시간', value: `${formatNumber(result.dailyScheduledHours, 2)}시간`},
+          ]}
         />
       )}
     </div>
