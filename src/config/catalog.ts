@@ -8,6 +8,7 @@ export type CategoryId =
   | 'real-estate'
   | 'automotive'
   | 'life-calc'
+  | 'text-dev'
   | 'info-docs';
 
 export interface CategoryDefinition {
@@ -41,10 +42,10 @@ export const CATEGORIES: CategoryDefinition[] = [
     path: '/tools',
     label: '전체 도구',
     description:
-      '인포킷(infokit)에서 운영 중인 급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종), 생활·계산(8종) 분야의 37종 무료 계산기·도구를 한눈에 확인하세요.',
-    seoTitle: '전체 도구 목록 – 급여·세금·금융·부동산·자동차·생활 계산기 | 인포킷',
+      '인포킷(infokit)에서 운영 중인 급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종), 생활·계산(8종), 텍스트·개발(5종) 분야의 42종 무료 계산기·도구를 한눈에 확인하세요.',
+    seoTitle: '전체 도구 목록 – 급여·세금·금융·부동산·자동차·생활·텍스트 개발 도구 | 인포킷',
     seoDescription:
-      '인포킷(infokit)의 급여·노동, 세금·보험, 금융·대출, 부동산, 자동차, 생활·계산 37종 무료 계산기와 온라인 도구를 회원가입 없이 이용해 보세요.',
+      '인포킷(infokit)의 급여·노동, 세금·보험, 금융·대출, 부동산, 자동차, 생활·계산, 텍스트·개발 42종 무료 계산기와 온라인 도구를 회원가입 없이 이용해 보세요.',
   },
   {
     id: 'salary-labor',
@@ -106,6 +107,16 @@ export const CATEGORIES: CategoryDefinition[] = [
     seoDescription:
       '퍼센트·증감률, 할인율, 디데이, 2026년 공휴일 반영 영업일, 단위 변환기, 전기요금 누진제, 주유비, 글자 수 세기 계산기를 무료로 이용하세요.',
   },
+  {
+    id: 'text-dev',
+    path: '/category/text-dev',
+    label: '텍스트·개발',
+    description:
+      'QR코드 생성기, 암호화 난수 기반 비밀번호 생성기, 텍스트 비교기(Diff), JSON 포맷터 및 검사기, URL 인코더·디코더를 바로 이용할 수 있습니다.',
+    seoTitle: '텍스트·개발 도구 모음 – QR코드·비밀번호·Diff·JSON 포맷터·URL 인코더 | 인포킷',
+    seoDescription:
+      '인포킷(infokit)에서 QR코드 생성, 안전한 비밀번호 생성, 텍스트 비교(Diff), JSON 포맷터·검사기, URL 인코더·디코더를 무료로 이용하세요.',
+  },
 ];
 
 export const LEGACY_CATEGORIES: CategoryDefinition[] = [
@@ -133,7 +144,6 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'hourly',
     path: '/hourly-wage',
-    isPopular: true,
     addedDateLabel: '운영 중',
     keywords: ['월급', '시급', '209시간', '일급', '주급', '통상시급', '급여'],
   },
@@ -420,7 +430,6 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'jeonse-vs-rent',
     path: '/jeonse-vs-rent',
-    isPopular: true,
     isRecent: true,
     addedDateLabel: '신규',
     keywords: ['전세 월세 비교', '전월세 전환율', '반전세', '기회비용', '손익분기 금리'],
@@ -501,7 +510,6 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'car-tax',
     path: '/car-tax',
-    isPopular: true,
     isRecent: true,
     addedDateLabel: '신규',
     keywords: ['자동차세', '연납 할인', '배기량 세금', '전기차 자동차세', '차령 경감'],
@@ -570,7 +578,6 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'date-calculator',
     path: '/date-calculator',
-    isPopular: true,
     isRecent: true,
     addedDateLabel: '신규',
     keywords: ['날짜 계산기', '디데이 계산기', 'D-Day', '100일 계산', '일수 차이'],
@@ -636,10 +643,76 @@ export const TOOLS_CATALOG: ToolItem[] = [
     status: 'available',
     calculatorId: 'character-counter',
     path: '/character-counter',
-    isPopular: true,
+    isRecent: true,
+    addedDateLabel: '운영 중',
+    keywords: ['글자수 세기', '글자 수 계산기', '바이트 계산', '단어 수', '원고지', '자기소개서'],
+  },
+
+  // 7. 텍스트·개발 (5종 신규 운영)
+  {
+    id: 'tool-qr-generator',
+    categoryId: 'text-dev',
+    name: 'QR코드 생성기',
+    description:
+      'URL, 텍스트, 이메일, 명함 연락처를 브라우저에서 즉시 QR코드 이미지로 만들고 PNG·SVG로 저장합니다.',
+    status: 'available',
+    calculatorId: 'qr-generator',
+    path: '/qr-generator',
     isRecent: true,
     addedDateLabel: '신규',
-    keywords: ['글자수 세기', '글자 수 계산기', '바이트 계산', '단어 수', '원고지', '자기소개서'],
+    keywords: ['QR코드', 'QR 생성기', '큐알코드', '링크 QR', '명함 QR', 'PNG 저장'],
+  },
+  {
+    id: 'tool-password-generator',
+    categoryId: 'text-dev',
+    name: '비밀번호 생성기',
+    description:
+      '브라우저 암호화 난수(CSPRNG)로 대소문자·숫자·특수문자 조합의 강력한 랜덤 비밀번호를 생성합니다.',
+    status: 'available',
+    calculatorId: 'password-generator',
+    path: '/password-generator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['비밀번호 생성기', '랜덤 패스워드', '보안 비밀번호', '엔트로피', 'CSPRNG'],
+  },
+  {
+    id: 'tool-text-diff',
+    categoryId: 'text-dev',
+    name: '텍스트 비교기 (Diff)',
+    description:
+      '원본과 비교 텍스트를 붙여넣어 추가(+), 삭제(-), 동일 줄을 한눈에 비교하고 변경 내역을 정리합니다.',
+    status: 'available',
+    calculatorId: 'text-diff',
+    path: '/text-diff',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['텍스트 비교', 'Diff', '문서 비교', '코드 비교', '차이점 찾기'],
+  },
+  {
+    id: 'tool-json-formatter',
+    categoryId: 'text-dev',
+    name: 'JSON 포맷터 및 검사기',
+    description:
+      'JSON 문자열을 2칸·4칸·Tab 들여쓰기로 정렬하거나 한 줄로 압축하고 문법 오류 위치를 검사합니다.',
+    status: 'available',
+    calculatorId: 'json-formatter',
+    path: '/json-formatter',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['JSON 포맷터', 'JSON 검사기', 'JSON 정렬', 'JSON 압축', 'Pretty Print'],
+  },
+  {
+    id: 'tool-url-encoder',
+    categoryId: 'text-dev',
+    name: 'URL 인코더·디코더',
+    description:
+      '한글과 특수문자가 포함된 웹 주소·쿼리 파라미터를 UTF-8 퍼센트 인코딩(%XX)하거나 원문으로 복원합니다.',
+    status: 'available',
+    calculatorId: 'url-encoder',
+    path: '/url-encoder',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['URL 인코더', 'URL 디코더', '퍼센트 인코딩', 'encodeURIComponent', '한글 주소 변환'],
   },
 ];
 

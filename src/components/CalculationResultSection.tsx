@@ -1,7 +1,25 @@
-import React, {useEffect, useState} from 'react';
-import {AlertTriangle, Check, CheckCircle2, Copy, Info, Printer} from 'lucide-react';
+import React, {useEffect, useMemo, useState} from 'react';
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Copy,
+  Info,
+  Link2,
+  MessageCircle,
+  Printer,
+  Share2,
+} from 'lucide-react';
 import type {CalculationStep} from '../types/calculator';
 import {recordCalculationHistory} from '../utils/calculationHistory';
+import {shareViaKakao} from '../utils/kakaoSdk';
+import {
+  buildCanonicalShareUrl,
+  buildDefaultShareMessage,
+  copyTextToClipboard,
+  triggerNativeShare,
+} from '../utils/shareUtils';
+import {ShareResultModal} from './ShareResultModal';
 
 interface SummaryMetric {
   label: string;
@@ -51,7 +69,8 @@ export function CalculationResultSection({
   actionSlot,
   isStale = false,
 }: CalculationResultSectionProps) {
-  const [copiedState, setCopiedState] = useState<'idle' | 'copied' | 'error'>('idle');
+  const [copiedState, setCopiedState] = useState<'idle' | 'copied' | 'link' | 'kakao-fallback' | 'error'>('idle');
+  const [shareModalOpen, setShareModalOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (typeof window === 'undefined' || isStale || !primaryValue) return;
@@ -62,6 +81,16 @@ export function CalculationResultSection({
       primaryValue,
     });
   }, [title, primaryLabel, primaryValue, isStale]);
+
+  const sharePayload = useMemo(
+    () => ({
+      toolTitle: title,
+      primaryLabel,
+      primaryValue,
+      summaryLines: metrics.slice(0, 3).map((m) => `${m.label}: ${m.value}`),
+    }),
+    [title, primaryLabel, primaryValue, metrics]
+  );
 
   const handlePrintPdf = () => {
     if (typeof window !== 'undefined' && typeof window.print === 'function') {
@@ -104,35 +133,56 @@ export function CalculationResultSection({
       lines.push('');
       lines.push(`적용 기준: ${basisInfo}`);
     }
-    lines.push('출처: infokit (https://infokit.site)');
+    lines.push(`출처: infokit (${buildCanonicalShareUrl()})`);
 
-    const text = lines.join('\n');
-
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-      } else if (typeof document !== 'undefined') {
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.setAttribute('readonly', '');
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-      } else {
-        throw new Error('Clipboard unavailable');
-      }
-      setCopiedState('copied');
-    } catch {
-      setCopiedState('error');
-    }
+    const ok = await copyTextToClipboard(lines.join('\n'));
+    setCopiedState(ok ? 'copied' : 'error');
 
     if (typeof window !== 'undefined') {
       window.setTimeout(() => {
         setCopiedState('idle');
       }, 2200);
+    }
+  };
+
+  const handleCopyLink = async () => {
+    const ok = await copyTextToClipboard(buildCanonicalShareUrl());
+    setCopiedState(ok ? 'link' : 'error');
+    if (typeof window !== 'undefined') {
+      window.setTimeout(() => {
+        setCopiedState('idle');
+      }, 2200);
+    }
+  };
+
+  const handleQuickShare = async () => {
+    const shareUrl = buildCanonicalShareUrl();
+    const message = buildDefaultShareMessage(sharePayload);
+    const nativeOutcome = await triggerNativeShare({
+      title: `인포킷(infokit) · ${title}`,
+      text: message,
+      url: shareUrl,
+    });
+    if (nativeOutcome !== 'shared') {
+      setShareModalOpen(true);
+    }
+  };
+
+  const handleQuickKakaoShare = async () => {
+    const shareUrl = buildCanonicalShareUrl();
+    const outcome = await shareViaKakao({
+      title: `인포킷 · ${title}`,
+      description: `${primaryLabel}: ${primaryValue}`,
+      shareUrl,
+      buttonTitle: '인포킷에서 직접 계산하기',
+    });
+    if (!outcome.ok) {
+      const ok = await copyTextToClipboard(buildDefaultShareMessage(sharePayload));
+      if (ok) {
+        setCopiedState('kakao-fallback');
+        window.setTimeout(() => setCopiedState('idle'), 2600);
+      }
+      setShareModalOpen(true);
     }
   };
 
@@ -144,7 +194,7 @@ export function CalculationResultSection({
       {/* 인쇄·PDF 전용 헤더 및 입력 조건 요약 */}
       <div className="hidden border-b-2 border-[#263B53] pb-4 print:block">
         <div className="flex items-baseline justify-between gap-4">
-          <p className="text-xs font-bold text-[#263B53]">infokit · 계산 결과 리포트</p>
+          <p className="text-xs font-bold text-[#263B53]">infokit · 인포킷 계산 결과 리포트</p>
           <p className="text-xs text-[#718096]">https://infokit.site</p>
         </div>
         <h2 className="mt-1 text-2xl font-bold text-[#273444]">{title}</h2>
@@ -167,7 +217,7 @@ export function CalculationResultSection({
         )}
       </div>
 
-      {/* 상단 제목 + 결과 복사 / 인쇄·PDF 버튼 */}
+      {/* 상단 제목 + 결과 복사 / 공유하기 / 카카오톡 공유 / 링크 복사 / 인쇄·PDF 버튼 */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#CBD5E1]/70 pb-4 print:hidden">
         <div className="space-y-1">
           <h3 className="text-lg font-bold text-[#273444]">{title}</h3>
@@ -182,10 +232,10 @@ export function CalculationResultSection({
           <button
             type="button"
             onClick={handleCopyResult}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-semibold text-[#273444] shadow-[0_1px_2px_rgba(38,59,83,0.04)] transition-colors hover:border-[#263B53]/40 hover:bg-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-[#273444] shadow-[0_1px_2px_rgba(38,59,83,0.04)] transition-colors hover:border-[#263B53]/40 hover:bg-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
           >
             {copiedState === 'copied' ? (
-              <Check className="h-4 w-4 shrink-0 text-[#638F8A]" aria-hidden="true" />
+              <Check className="h-4 w-4 shrink-0 text-[#31966B]" aria-hidden="true" />
             ) : (
               <Copy className="h-4 w-4 shrink-0 text-[#263B53]" aria-hidden="true" />
             )}
@@ -193,21 +243,58 @@ export function CalculationResultSection({
               {copiedState === 'copied'
                 ? '결과 복사됨'
                 : copiedState === 'error'
-                  ? '복사 실패 (직접 선택)'
+                  ? '복사 실패'
                   : '결과 복사'}
             </span>
           </button>
 
           <button
             type="button"
+            onClick={handleQuickShare}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-[#273444] shadow-[0_1px_2px_rgba(38,59,83,0.04)] transition-colors hover:border-[#263B53]/40 hover:bg-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
+          >
+            <Share2 className="h-4 w-4 shrink-0 text-[#3975C6]" aria-hidden="true" />
+            <span>공유하기</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleQuickKakaoShare}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E5CE00] bg-[#FEE500] px-3.5 py-2 text-xs font-bold text-[#191919] shadow-[0_1px_2px_rgba(38,59,83,0.06)] transition-colors hover:bg-[#F4DC00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
+          >
+            <MessageCircle className="h-4 w-4 shrink-0 fill-[#191919]" aria-hidden="true" />
+            <span>{copiedState === 'kakao-fallback' ? '메시지 복사됨' : '카카오톡 공유'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-[#273444] shadow-[0_1px_2px_rgba(38,59,83,0.04)] transition-colors hover:border-[#263B53]/40 hover:bg-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
+          >
+            {copiedState === 'link' ? (
+              <Check className="h-4 w-4 shrink-0 text-[#31966B]" aria-hidden="true" />
+            ) : (
+              <Link2 className="h-4 w-4 shrink-0 text-[#263B53]" aria-hidden="true" />
+            )}
+            <span>{copiedState === 'link' ? '링크 복사됨' : '링크 복사'}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handlePrintPdf}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-semibold text-[#273444] shadow-[0_1px_2px_rgba(38,59,83,0.04)] transition-colors hover:border-[#263B53]/40 hover:bg-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-[#273444] shadow-[0_1px_2px_rgba(38,59,83,0.04)] transition-colors hover:border-[#263B53]/40 hover:bg-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
           >
             <Printer className="h-4 w-4 shrink-0 text-[#263B53]" aria-hidden="true" />
-            <span>인쇄·PDF 저장</span>
+            <span>인쇄·PDF</span>
           </button>
         </div>
       </div>
+
+      <ShareResultModal
+        open={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        payload={sharePayload}
+      />
 
       {/* 핵심 결과 금액 강조 영역 */}
       <div className="mt-6 rounded-xl border border-[#263B53]/20 bg-white p-6 shadow-[0_4px_18px_-6px_rgba(38,59,83,0.10)] sm:p-7 print:mt-4 print:shadow-none">

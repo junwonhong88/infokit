@@ -187,8 +187,7 @@ function calculateSimplifiedTableSpecialDeduction(
     return (
       5_000_000 +
       annualTaxableWage * 0.07 -
-      (annualTaxableWage - 30_000_000) * 0.05 +
-      over4000Bonus
+      (annualTaxableWage - 30_000_000) * 0.05
     );
   }
   if (annualTaxableWage <= 70_000_000) {
@@ -302,16 +301,47 @@ export function computeFourInsurancesFromTaxable(
   };
 }
 
-/** 6. 4대보험 계산기 */
+/** 6. 4대보험 + 근로소득세 통합 계산기 */
 export function calculateSocialInsurance(input: SocialInsuranceInput): SocialInsuranceResult {
   const config = SOCIAL_INSURANCE_CONFIGS[input.yearPeriod];
-  const monthlySalary = Math.max(0, Math.round(input.monthlySalary));
+  const hasComponentBreakdown =
+    input.baseSalary !== undefined ||
+    input.fixedAllowance !== undefined ||
+    input.monthlyBonus !== undefined;
+  const baseSalary = hasComponentBreakdown
+    ? Math.max(0, Math.round(input.baseSalary ?? 0))
+    : Math.max(0, Math.round(input.monthlySalary));
+  const fixedAllowance = hasComponentBreakdown
+    ? Math.max(0, Math.round(input.fixedAllowance ?? 0))
+    : 0;
+  const monthlyBonus = hasComponentBreakdown
+    ? Math.max(0, Math.round(input.monthlyBonus ?? 0))
+    : 0;
+  const monthlySalary = hasComponentBreakdown
+    ? baseSalary + fixedAllowance + monthlyBonus
+    : Math.max(0, Math.round(input.monthlySalary));
+
   const rawNonTaxable = input.hasNonTaxable ? Math.max(0, Math.round(input.nonTaxableAmount)) : 0;
   const nonTaxableAmount = Math.min(monthlySalary, rawNonTaxable);
   const taxableMonthlySalary = Math.max(0, monthlySalary - nonTaxableAmount);
 
+  const dependentsCount = Math.max(1, Math.min(11, Math.round(input.dependentsCount ?? 1)));
+  const childrenUnder20Count = Math.max(
+    0,
+    Math.min(dependentsCount - 1, Math.round(input.childrenUnder20Count ?? 0))
+  );
+  const withholdingRatio = input.withholdingRatio ?? 100;
+
   const comp = computeFourInsurancesFromTaxable(taxableMonthlySalary, config, input.companyScale);
   const scaleSpec = config.employmentInsurance.employerStabilityRates[input.companyScale];
+
+  const tax = calculateSimplifiedMonthlyIncomeTax({
+    taxableMonthly: taxableMonthlySalary,
+    dependentsCount,
+    childrenUnder20Count,
+    yearPeriod: input.yearPeriod,
+    withholdingRatio,
+  });
 
   const items: InsuranceLineItem[] = [
     {
@@ -375,12 +405,19 @@ export function calculateSocialInsurance(input: SocialInsuranceInput): SocialIns
   const employerTotal =
     comp.pensionEmployer + comp.healthEmployer + comp.ltcEmployer + comp.employmentEmployer;
   const combinedTotal = employeeTotal + employerTotal;
-  const estimatedNetSalary = Math.max(0, monthlySalary - employeeTotal);
+  const totalTax = tax.incomeTax + tax.localIncomeTax;
+  const totalWorkerDeductions = employeeTotal + totalTax;
+  const netSalaryBeforeTax = Math.max(0, monthlySalary - employeeTotal);
+  const estimatedNetSalary = Math.max(0, monthlySalary - totalWorkerDeductions);
 
   const steps: CalculationStep[] = [
     {
-      label: '1단계 · 보수월액(과세 급여) 산정',
-      formula: `${formatWon(monthlySalary)} - 비과세 ${formatWon(nonTaxableAmount)}`,
+      label: '1단계 · 과세 급여(보수월액) 산정',
+      formula: hasComponentBreakdown
+        ? `(기본급 ${formatWon(baseSalary)} + 고정수당 ${formatWon(
+            fixedAllowance
+          )} + 상여금 ${formatWon(monthlyBonus)}) - 비과세 ${formatWon(nonTaxableAmount)}`
+        : `${formatWon(monthlySalary)} - 비과세 ${formatWon(nonTaxableAmount)}`,
       resultText: formatWon(taxableMonthlySalary),
     },
     {
@@ -412,25 +449,39 @@ export function calculateSocialInsurance(input: SocialInsuranceInput): SocialIns
       )}`,
     },
     {
-      label: '5단계 · 4대보험 공제 후 예상 급여 (세금 제외)',
-      formula: `${formatWon(monthlySalary)} - 근로자 4대보험 ${formatWon(employeeTotal)}`,
+      label: '5단계 · 근로소득세 및 지방소득세 (간이세액 산식)',
+      formula: `과세급여 ${formatWon(
+        taxableMonthlySalary
+      )} · 공제가족 ${dependentsCount}명 · 8~20세 자녀 ${childrenUnder20Count}명 · 원천징수 ${withholdingRatio}%`,
+      resultText: `소득세 ${formatWon(tax.incomeTax)} + 지방소득세 ${formatWon(
+        tax.localIncomeTax
+      )} = ${formatWon(totalTax)}`,
+    },
+    {
+      label: '6단계 · 6대 공제 합계 및 예상 실수령액',
+      formula: `${formatWon(monthlySalary)} - (4대보험 ${formatWon(employeeTotal)} + 세금 ${formatWon(
+        totalTax
+      )})`,
       resultText: formatWon(estimatedNetSalary),
     },
   ];
 
   const notes = [
-    `${config.label} 기준(${config.effectiveRangeLabel})을 적용했습니다.`,
-    '산재보험은 사업주 전액 부담이며 업종별·사업장별 요율 차이가 크므로 임의 추정하지 않았습니다. 근로복지공단 산재보험료율표에서 해당 업종 요율을 별도 확인해 주세요.',
-    '예상 실수령액은 월 급여에서 근로자 4대보험 공제액만 차감한 금액이며, 근로소득세·지방소득세는 반영되지 않았습니다(세후 월급 계산은 세전·세후 급여 계산기를 이용해 주세요).',
-    '국민연금 기준소득월액은 1,000원 미만 절사 후 적용되며, 각 보험료는 10원 미만 절사 기준으로 계산됩니다.',
+    `${config.label} 기준(${config.effectiveRangeLabel}) 4대보험 요율과 근로소득 간이세액표 법정 산식(소득세법 시행령 별표 2 구조 및 8~20세 자녀세액공제)을 반영했습니다.`,
+    '산재보험은 사업주 전액 부담(근로자 공제 0원)이며 업종별·사업장별 요율 차이가 크므로 임의 추정하지 않고 별도 확인 안내로 분리했습니다.',
+    '간이세액표는 과세급여 구간 중간값 기준 산식 추계이므로 국세청 홈택스 간이세액표 PDF 조견표(완화 보정치 포함) 및 연말정산 결과와 소액 차이가 발생할 수 있습니다.',
+    '국민연금 기준소득월액은 1,000원 미만 절사 후 상·하한이 적용되며, 모든 보험료·원천징수 세액은 10원 미만 절사 기준입니다.',
   ];
 
   if (rawNonTaxable > monthlySalary) {
-    notes.push('입력하신 비과세 급여가 월 급여보다 커서 보수월액 하한 0원 기준으로 계산했습니다.');
+    notes.push('입력하신 비과세 급여가 월 급여 총액보다 커서 과세 급여 하한 0원 기준으로 계산했습니다.');
   }
 
   return {
     monthlySalary,
+    baseSalary,
+    fixedAllowance,
+    monthlyBonus,
     hasNonTaxable: input.hasNonTaxable,
     nonTaxableAmount,
     taxableMonthlySalary,
@@ -439,10 +490,20 @@ export function calculateSocialInsurance(input: SocialInsuranceInput): SocialIns
     userRole: input.userRole,
     companyScale: input.companyScale,
     companyScaleLabel: scaleSpec.label,
+    dependentsCount,
+    childrenUnder20Count,
+    withholdingRatio,
     items,
     employeeTotal,
     employerTotal,
     combinedTotal,
+    baseIncomeTax: tax.baseIncomeTax,
+    childTaxCreditMonthly: tax.childTaxCreditMonthly,
+    incomeTax: tax.incomeTax,
+    localIncomeTax: tax.localIncomeTax,
+    totalTax,
+    totalWorkerDeductions,
+    netSalaryBeforeTax,
     estimatedNetSalary,
     industrialAccidentNotice: '업종별 상이 · 별도 확인 필요 (사업주 전액 부담)',
     steps,

@@ -1,14 +1,46 @@
 import {useMemo, useState} from 'react';
-import {Check, Copy, Eraser, Printer, RotateCcw} from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Eraser,
+  Link2,
+  MessageCircle,
+  Printer,
+  RotateCcw,
+  Share2,
+} from 'lucide-react';
 import {calculateCharacterCount} from '../utils/lifeUtilityCalculations';
+import {shareViaKakao} from '../utils/kakaoSdk';
+import {
+  buildCanonicalShareUrl,
+  buildDefaultShareMessage,
+  copyTextToClipboard,
+  triggerNativeShare,
+} from '../utils/shareUtils';
+import {ShareResultModal} from './ShareResultModal';
 
 const MAX_INPUT_LENGTH = 100_000;
 
 export function CharacterCounterCalculator() {
   const [text, setText] = useState('');
-  const [copiedState, setCopiedState] = useState<'idle' | 'summary' | 'text'>('idle');
+  const [copiedState, setCopiedState] = useState<'idle' | 'summary' | 'text' | 'link'>('idle');
+  const [shareModalOpen, setShareModalOpen] = useState(false);
 
   const stats = useMemo(() => calculateCharacterCount(text), [text]);
+
+  const sharePayload = useMemo(
+    () => ({
+      toolTitle: '글자 수·단어 수 계산기',
+      primaryLabel: '공백 포함 / 공백 제외',
+      primaryValue: `${stats.withSpaces.toLocaleString('ko-KR')}자 / ${stats.withoutSpaces.toLocaleString('ko-KR')}자`,
+      summaryLines: [
+        `단어 수: ${stats.wordsCount.toLocaleString('ko-KR')}개`,
+        `바이트 (UTF-8 / EUC-KR): ${stats.utf8Bytes.toLocaleString('ko-KR')}B / ${stats.eucKrApproxBytes.toLocaleString('ko-KR')}B`,
+        `200자 원고지 환산: 약 ${stats.manuscriptPages200}매`,
+      ],
+    }),
+    [stats]
+  );
 
   const handleTrimSpaces = () => {
     setText((prev) =>
@@ -19,29 +51,51 @@ export function CharacterCounterCalculator() {
     );
   };
 
-  const handleCopy = async (kind: 'summary' | 'text') => {
+  const handleCopy = async (kind: 'summary' | 'text' | 'link') => {
     const payload =
-      kind === 'summary'
-        ? [
-            '[인포킷 글자 수·단어 수 측정 결과]',
-            `- 공백 포함: ${stats.withSpaces.toLocaleString('ko-KR')}자`,
-            `- 공백 제외: ${stats.withoutSpaces.toLocaleString('ko-KR')}자`,
-            `- 단어 수: ${stats.wordsCount.toLocaleString('ko-KR')}개`,
-            `- 줄 수 / 문단 수: ${stats.linesCount}줄 / ${stats.paragraphsCount}문단`,
-            `- 바이트 (UTF-8 / 한글2B): ${stats.utf8Bytes.toLocaleString('ko-KR')}B / ${stats.eucKrApproxBytes.toLocaleString('ko-KR')}B`,
-            `- 200자 원고지: 약 ${stats.manuscriptPages200}매`,
-            '출처: infokit (https://infokit.site)',
-          ].join('\n')
-        : text;
+      kind === 'link'
+        ? buildCanonicalShareUrl()
+        : kind === 'summary'
+          ? [
+              '[인포킷 글자 수·단어 수 측정 결과]',
+              `- 공백 포함: ${stats.withSpaces.toLocaleString('ko-KR')}자`,
+              `- 공백 제외: ${stats.withoutSpaces.toLocaleString('ko-KR')}자`,
+              `- 단어 수: ${stats.wordsCount.toLocaleString('ko-KR')}개`,
+              `- 줄 수 / 문단 수: ${stats.linesCount}줄 / ${stats.paragraphsCount}문단`,
+              `- 바이트 (UTF-8 / 한글2B): ${stats.utf8Bytes.toLocaleString('ko-KR')}B / ${stats.eucKrApproxBytes.toLocaleString('ko-KR')}B`,
+              `- 200자 원고지: 약 ${stats.manuscriptPages200}매`,
+              `출처: infokit (${buildCanonicalShareUrl()})`,
+            ].join('\n')
+          : text;
 
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(payload);
-        setCopiedState(kind);
-        window.setTimeout(() => setCopiedState('idle'), 2000);
-      }
-    } catch {
-      setCopiedState('idle');
+    const ok = await copyTextToClipboard(payload);
+    if (ok) {
+      setCopiedState(kind);
+      window.setTimeout(() => setCopiedState('idle'), 2000);
+    }
+  };
+
+  const handleQuickShare = async () => {
+    const outcome = await triggerNativeShare({
+      title: '인포킷(infokit) · 글자 수·단어 수 계산기',
+      text: buildDefaultShareMessage(sharePayload),
+      url: buildCanonicalShareUrl(),
+    });
+    if (outcome !== 'shared') {
+      setShareModalOpen(true);
+    }
+  };
+
+  const handleKakaoShare = async () => {
+    const outcome = await shareViaKakao({
+      title: `인포킷 · ${sharePayload.toolTitle}`,
+      description: `${sharePayload.primaryLabel}: ${sharePayload.primaryValue}`,
+      shareUrl: buildCanonicalShareUrl(),
+      buttonTitle: '인포킷에서 직접 측정하기',
+    });
+    if (!outcome.ok) {
+      await copyTextToClipboard(buildDefaultShareMessage(sharePayload));
+      setShareModalOpen(true);
     }
   };
 
@@ -127,7 +181,35 @@ export function CharacterCounterCalculator() {
               ) : (
                 <Copy className="h-4 w-4 text-[#263B53]" aria-hidden="true" />
               )}
-              <span>{copiedState === 'summary' ? '통계 복사됨' : '결과 요약 복사'}</span>
+              <span>{copiedState === 'summary' ? '결과 복사됨' : '결과 복사'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleQuickShare}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-[#273444] hover:bg-[#F4F6F8]"
+            >
+              <Share2 className="h-4 w-4 text-[#3975C6]" aria-hidden="true" />
+              <span>공유하기</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleKakaoShare}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E5CE00] bg-[#FEE500] px-3.5 py-2 text-xs font-bold text-[#191919] hover:bg-[#F4DC00]"
+            >
+              <MessageCircle className="h-4 w-4 fill-[#191919]" aria-hidden="true" />
+              <span>카카오톡 공유</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleCopy('link')}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-[#273444] hover:bg-[#F4F6F8]"
+            >
+              {copiedState === 'link' ? (
+                <Check className="h-4 w-4 text-[#31966B]" aria-hidden="true" />
+              ) : (
+                <Link2 className="h-4 w-4 text-[#263B53]" aria-hidden="true" />
+              )}
+              <span>{copiedState === 'link' ? '링크 복사됨' : '링크 복사'}</span>
             </button>
             <button
               type="button"
@@ -135,10 +217,16 @@ export function CharacterCounterCalculator() {
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-[#273444] hover:bg-[#F4F6F8]"
             >
               <Printer className="h-4 w-4 text-[#263B53]" aria-hidden="true" />
-              <span>인쇄·PDF 저장</span>
+              <span>인쇄·PDF</span>
             </button>
           </div>
         </div>
+
+        <ShareResultModal
+          open={shareModalOpen}
+          onClose={() => setShareModalOpen(false)}
+          payload={sharePayload}
+        />
 
         <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-xl border border-[#263B53]/20 bg-white p-4">

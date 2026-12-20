@@ -85,7 +85,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-[#273444]">3. 제공 카테고리 및 정보 허브 안내</h2>
               <p>
-                급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종), 생활·계산(8종) 분야의 37종 무료 계산기·도구와 함께 분야별 생활정보 가이드(/guide), 자주 묻는 질문(/faq)을 회원가입 없이 제공하고 있습니다. 계산 오류 제보나 개선 제안은{' '}
+                급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종), 생활·계산(8종), 텍스트·개발(5종) 분야의 42종 무료 계산기·도구와 함께 분야별 생활정보 가이드(/guide), 자주 묻는 질문(/faq)을 회원가입 없이 제공하고 있습니다. 계산 오류 제보나 개선 제안은{' '}
                 <a
                   href="/contact"
                   onClick={(e) => {
@@ -210,7 +210,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-[#273444]">2. 서비스의 내용 및 무료 이용</h2>
               <p>
-                infokit은 급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종), 생활·계산(8종) 분야 계산 도구 37종과 관련 가이드·FAQ 정보를 별도의 회원가입 없이 무료로 제공합니다. 운영상 또는 법령 변경 필요에 따라 일부 내용이 수정되거나 추가·중단될 수 있습니다.
+                infokit은 급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종), 생활·계산(8종), 텍스트·개발(5종) 분야 계산·생활 도구 42종과 관련 가이드·FAQ 정보를 별도의 회원가입 없이 무료로 제공합니다. 운영상 또는 법령 변경 필요에 따라 일부 내용이 수정되거나 추가·중단될 수 있습니다.
               </p>
             </section>
 
@@ -259,6 +259,9 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
                 </li>
                 <li>
                   <strong>생활·계산 분야:</strong> 국제단위계(SI), 대한민국 2025~2026년 법정공휴일·대체공휴일, 2026년 한국전력공사 주택용 전력 요금표(전력산업기반기금 2.7% 포함), UTF-8 및 EUC-KR 표준 바이트 계산 기준을 반영합니다.
+                </li>
+                <li>
+                  <strong>텍스트·개발 분야:</strong> QR코드, 암호화 난수(CSPRNG) 비밀번호 생성, 텍스트 비교(Diff), JSON 정렬·검사, UTF-8 퍼센트 URL 인코딩·디코딩은 모두 사용자 브라우저 메모리에서만 처리되며 서버로 전송·저장되지 않습니다.
                 </li>
               </ul>
             </section>

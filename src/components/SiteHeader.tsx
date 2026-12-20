@@ -1,5 +1,15 @@
 import {useEffect, useRef, useState} from 'react';
-import {ArrowRight, BookOpen, HelpCircle, Map, Menu, Search, X} from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  HelpCircle,
+  Map,
+  Menu,
+  MessageSquare,
+  Search,
+  X,
+} from 'lucide-react';
+import {getCalculatorById} from '../config/calculatorMeta';
 import {CATEGORIES, getCategoryLabel} from '../config/catalog';
 import type {AppRoute} from '../config/routes';
 import {searchAvailableTools} from '../utils/toolPreferences';
@@ -24,6 +34,13 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
   const trimmedQuery = searchQuery.trim();
   const searchResults = searchAvailableTools(searchQuery);
   const toolCategories = CATEGORIES.filter((cat) => cat.id !== 'all');
+
+  const activeCategoryId =
+    currentRoute.type === 'category'
+      ? currentRoute.categoryId
+      : currentRoute.type === 'calculator'
+        ? getCalculatorById(currentRoute.calculatorId).categoryId
+        : null;
 
   useEffect(() => {
     if (searchOpen) {
@@ -61,41 +78,13 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
     onNavigate(path);
   };
 
-  const navItems: Array<{path: string; label: string; isActive: boolean}> = [
-    {
-      path: '/tools',
-      label: '전체 도구',
-      isActive: currentRoute.type === 'category',
-    },
-    {
-      path: '/guide',
-      label: '생활정보',
-      isActive: currentRoute.type === 'guide',
-    },
-    {
-      path: '/faq',
-      label: '자주 묻는 질문',
-      isActive: currentRoute.type === 'faq',
-    },
-    {
-      path: '/sitemap',
-      label: '사이트맵',
-      isActive: currentRoute.type === 'sitemap',
-    },
-    {
-      path: '/contact',
-      label: '문의하기',
-      isActive: currentRoute.type === 'info' && currentRoute.pageId === 'contact',
-    },
-  ];
-
   return (
     <header
       ref={headerRef}
       className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md shadow-[0_1px_8px_rgba(38,59,83,0.04)] print:hidden"
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:gap-8 sm:px-6">
-        {/* 좌측: 브랜드 로고 */}
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:py-3">
+        {/* 좌측: 영문·한글 병기 브랜드 로고 (PC·모바일 공통 표시) */}
         <a
           href="/"
           onClick={(e) => {
@@ -103,7 +92,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
             handleNavClick('/');
           }}
           aria-label="인포킷(infokit) 메인 페이지로 이동"
-          className="flex items-center gap-2.5 rounded-lg py-0.5 text-lg font-bold tracking-tight text-[#263B53] whitespace-nowrap shrink-0 transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 sm:text-xl"
+          className="flex items-center gap-2.5 rounded-lg py-0.5 whitespace-nowrap shrink-0 transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40"
         >
           <img
             src="/favicon.svg"
@@ -112,35 +101,62 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
             height={32}
             className="h-8 w-8 shrink-0 rounded-lg shadow-[0_1px_3px_rgba(38,59,83,0.12)]"
           />
-          <span>infokit</span>
+          <span className="flex items-baseline gap-1.5 leading-none">
+            <span className="text-[17px] font-extrabold tracking-tight text-[#263B53] sm:text-xl">
+              infokit
+            </span>
+            <span className="text-xs font-bold text-[#4A647A] sm:text-sm">
+              인포킷
+            </span>
+          </span>
         </a>
 
-        {/* 중앙: PC 단일 줄 핵심 내비게이션 */}
+        {/* 중앙: PC 단일 줄 내비게이션 (전체 도구 + 7개 카테고리) */}
         <nav
-          aria-label="주요 메뉴"
-          className="hidden lg:flex items-center gap-1.5 text-sm font-medium text-[#718096]"
+          aria-label="주요 카테고리 메뉴"
+          className="hidden lg:flex items-center gap-0.5 xl:gap-1"
         >
-          {navItems.map((item) => (
-            <a
-              key={item.path}
-              href={item.path}
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick(item.path);
-              }}
-              aria-current={item.isActive ? 'page' : undefined}
-              className={`rounded-lg px-3 py-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 ${
-                item.isActive
-                  ? 'bg-[#E8EFF5] font-semibold text-[#263B53]'
-                  : 'text-[#273444]/85 hover:bg-[#F4F6F8] hover:text-[#263B53]'
-              }`}
-            >
-              {item.label}
-            </a>
-          ))}
+          <a
+            href="/tools"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('/tools');
+            }}
+            aria-current={activeCategoryId === 'all' ? 'page' : undefined}
+            className={`rounded-lg px-2 py-1.5 text-[13px] xl:px-2.5 xl:text-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 ${
+              activeCategoryId === 'all'
+                ? 'bg-[#263B53] font-semibold text-white'
+                : 'font-medium text-[#273444]/85 hover:bg-[#F4F6F8] hover:text-[#263B53]'
+            }`}
+          >
+            전체 도구
+          </a>
+          {toolCategories.map((category) => {
+            const isActive = activeCategoryId === category.id;
+            return (
+              <a
+                key={category.id}
+                href={category.path}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick(category.path);
+                }}
+                aria-current={
+                  currentRoute.type === 'category' && isActive ? 'page' : undefined
+                }
+                className={`rounded-lg px-2 py-1.5 text-[13px] xl:px-2.5 xl:text-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 ${
+                  isActive
+                    ? 'bg-[#E8EFF5] font-semibold text-[#263B53]'
+                    : 'font-medium text-[#273444]/85 hover:bg-[#F4F6F8] hover:text-[#263B53]'
+                }`}
+              >
+                {category.label}
+              </a>
+            );
+          })}
         </nav>
 
-        {/* 우측: 검색 · 전체 도구 CTA · 모바일 메뉴 */}
+        {/* 우측: 검색 · 모바일 메뉴 */}
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
@@ -151,7 +167,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
             aria-expanded={searchOpen}
             aria-controls="header-global-search"
             aria-label={searchOpen ? '전체 도구 검색 닫기' : '전체 도구 검색 열기'}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap ${
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap ${
               searchOpen
                 ? 'border-[#263B53]/40 bg-[#E8EFF5] text-[#263B53]'
                 : 'border-[#E2E8F0] bg-[#F4F6F8] text-[#273444] hover:border-[#CBD5E1] hover:bg-[#E8EFF5]/70'
@@ -161,17 +177,6 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
             <span>검색</span>
           </button>
 
-          <a
-            href="/tools"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick('/tools');
-            }}
-            className="hidden sm:inline-flex min-h-[40px] items-center rounded-xl bg-[#263B53] px-4 py-2 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(38,59,83,0.16)] transition-colors hover:bg-[#1D2E42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/50 focus-visible:ring-offset-2 whitespace-nowrap shrink-0"
-          >
-            도구 찾아보기
-          </a>
-
           <button
             type="button"
             onClick={() => {
@@ -180,8 +185,8 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
             }}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-category-menu"
-            aria-label={mobileMenuOpen ? '메뉴 닫기' : '카테고리 메뉴 열기'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#273444] transition-colors hover:bg-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 lg:hidden"
+            aria-label={mobileMenuOpen ? '메뉴 닫기' : '전체 메뉴 열기'}
+            className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#273444] transition-colors hover:bg-[#F4F6F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 lg:hidden"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -214,7 +219,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                 maxLength={80}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="계산기·도구 검색 (예: 연차수당, 퍼센트, 전기요금, DSR, 취득세)"
+                placeholder="계산기·도구 검색 (예: 4대보험, 연차수당, DSR, QR코드, JSON, URL)"
                 className="w-full rounded-xl border border-[#CBD5E1] bg-white py-3 pl-11 pr-20 text-base text-[#273444] shadow-[0_2px_10px_rgba(38,59,83,0.06)] placeholder:text-[#718096]/80 focus:border-[#263B53] focus:outline-none focus:ring-4 focus:ring-[#E8EFF5] sm:text-sm"
               />
               <div className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-1">
@@ -305,28 +310,14 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
           aria-label="모바일 전체 메뉴"
           className="border-t border-[#E2E8F0] bg-[#F4F6F8] px-4 py-3.5 lg:hidden"
         >
-          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-2 sm:grid-cols-4">
-            <a
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick('/');
-              }}
-              className={`flex min-h-[44px] items-center rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
-                currentRoute.type === 'home'
-                  ? 'border-[#263B53] bg-[#263B53] text-white'
-                  : 'border-[#E2E8F0] bg-white text-[#273444] hover:bg-[#E8EFF5]/50'
-              }`}
-            >
-              홈 (infokit)
-            </a>
+          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-2 sm:grid-cols-4">
             <a
               href="/tools"
               onClick={(e) => {
                 e.preventDefault();
                 handleNavClick('/tools');
               }}
-              className={`flex min-h-[44px] items-center rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+              className={`flex min-h-[42px] items-center rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
                 currentRoute.type === 'category' && currentRoute.categoryId === 'all'
                   ? 'border-[#263B53] bg-[#263B53] text-white'
                   : 'border-[#E2E8F0] bg-white text-[#273444] hover:bg-[#E8EFF5]/50'
@@ -335,9 +326,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
               전체 도구
             </a>
             {toolCategories.map((category) => {
-              const isActive =
-                currentRoute.type === 'category' &&
-                currentRoute.categoryId === category.id;
+              const isActive = activeCategoryId === category.id;
               const CatIcon = CATEGORY_ICON_MAP[category.id];
               const theme = CATEGORY_COLOR_THEME[category.id];
               return (
@@ -348,7 +337,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                     e.preventDefault();
                     handleNavClick(category.path);
                   }}
-                  className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+                  className={`flex min-h-[42px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
                     isActive
                       ? 'border-[#263B53] bg-[#263B53] text-white'
                       : 'border-[#E2E8F0] bg-white text-[#273444] hover:bg-[#E8EFF5]/50'
@@ -369,13 +358,16 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                 e.preventDefault();
                 handleNavClick('/guide');
               }}
-              className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+              className={`flex min-h-[42px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
                 currentRoute.type === 'guide'
                   ? 'border-[#263B53] bg-[#263B53] text-white'
                   : 'border-[#E2E8F0] bg-white text-[#273444] hover:bg-[#E8EFF5]/50'
               }`}
             >
-              <BookOpen className={`h-4 w-4 shrink-0 ${currentRoute.type === 'guide' ? 'text-white' : 'text-[#4A647A]'}`} aria-hidden="true" />
+              <BookOpen
+                className={`h-4 w-4 shrink-0 ${currentRoute.type === 'guide' ? 'text-white' : 'text-[#4A647A]'}`}
+                aria-hidden="true"
+              />
               <span>생활정보</span>
             </a>
             <a
@@ -384,13 +376,16 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                 e.preventDefault();
                 handleNavClick('/faq');
               }}
-              className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+              className={`flex min-h-[42px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
                 currentRoute.type === 'faq'
                   ? 'border-[#263B53] bg-[#263B53] text-white'
                   : 'border-[#E2E8F0] bg-white text-[#273444] hover:bg-[#E8EFF5]/50'
               }`}
             >
-              <HelpCircle className={`h-4 w-4 shrink-0 ${currentRoute.type === 'faq' ? 'text-white' : 'text-[#4A647A]'}`} aria-hidden="true" />
+              <HelpCircle
+                className={`h-4 w-4 shrink-0 ${currentRoute.type === 'faq' ? 'text-white' : 'text-[#4A647A]'}`}
+                aria-hidden="true"
+              />
               <span>자주 묻는 질문</span>
             </a>
             <a
@@ -399,13 +394,16 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                 e.preventDefault();
                 handleNavClick('/sitemap');
               }}
-              className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+              className={`flex min-h-[42px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
                 currentRoute.type === 'sitemap'
                   ? 'border-[#263B53] bg-[#263B53] text-white'
                   : 'border-[#E2E8F0] bg-white text-[#273444] hover:bg-[#E8EFF5]/50'
               }`}
             >
-              <Map className={`h-4 w-4 shrink-0 ${currentRoute.type === 'sitemap' ? 'text-white' : 'text-[#4A647A]'}`} aria-hidden="true" />
+              <Map
+                className={`h-4 w-4 shrink-0 ${currentRoute.type === 'sitemap' ? 'text-white' : 'text-[#4A647A]'}`}
+                aria-hidden="true"
+              />
               <span>사이트맵</span>
             </a>
             <a
@@ -414,13 +412,21 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                 e.preventDefault();
                 handleNavClick('/contact');
               }}
-              className={`flex min-h-[44px] items-center rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+              className={`flex min-h-[42px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
                 currentRoute.type === 'info' && currentRoute.pageId === 'contact'
                   ? 'border-[#263B53] bg-[#263B53] text-white'
                   : 'border-[#E2E8F0] bg-white text-[#273444] hover:bg-[#E8EFF5]/50'
               }`}
             >
-              문의하기
+              <MessageSquare
+                className={`h-4 w-4 shrink-0 ${
+                  currentRoute.type === 'info' && currentRoute.pageId === 'contact'
+                    ? 'text-white'
+                    : 'text-[#4A647A]'
+                }`}
+                aria-hidden="true"
+              />
+              <span>문의하기</span>
             </a>
           </div>
         </nav>

@@ -42,6 +42,11 @@ import {UnitConverterCalculator} from './UnitConverterCalculator';
 import {ElectricityBillCalculator} from './ElectricityBillCalculator';
 import {FuelCostCalculator} from './FuelCostCalculator';
 import {CharacterCounterCalculator} from './CharacterCounterCalculator';
+import {QrGeneratorCalculator} from './QrGeneratorCalculator';
+import {PasswordGeneratorCalculator} from './PasswordGeneratorCalculator';
+import {TextDiffCalculator} from './TextDiffCalculator';
+import {JsonFormatterCalculator} from './JsonFormatterCalculator';
+import {UrlEncoderCalculator} from './UrlEncoderCalculator';
 import {sanitizeExternalUrl} from '../utils/security';
 
 interface CalculatorDetailPageProps {
@@ -198,6 +203,11 @@ export function CalculatorDetailPage({
         {calc.id === 'electricity-bill' && <ElectricityBillCalculator />}
         {calc.id === 'fuel-cost' && <FuelCostCalculator />}
         {calc.id === 'character-counter' && <CharacterCounterCalculator />}
+        {calc.id === 'qr-generator' && <QrGeneratorCalculator />}
+        {calc.id === 'password-generator' && <PasswordGeneratorCalculator />}
+        {calc.id === 'text-diff' && <TextDiffCalculator />}
+        {calc.id === 'json-formatter' && <JsonFormatterCalculator />}
+        {calc.id === 'url-encoder' && <UrlEncoderCalculator />}
       </section>
 
       {/* 3. 계산 방법과 적용 공식 */}

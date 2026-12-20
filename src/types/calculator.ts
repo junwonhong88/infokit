@@ -35,7 +35,12 @@ export type CalculatorId =
   | 'unit-converter'
   | 'electricity-bill'
   | 'fuel-cost'
-  | 'character-counter';
+  | 'character-counter'
+  | 'qr-generator'
+  | 'password-generator'
+  | 'text-diff'
+  | 'json-formatter'
+  | 'url-encoder';
 
 export * from './expandedCalculators';
 export * from './lifeUtilityCalculators';
@@ -364,11 +369,17 @@ export type EmploymentScaleOption =
 
 export interface SocialInsuranceInput {
   monthlySalary: number;
+  baseSalary?: number;
+  fixedAllowance?: number;
+  monthlyBonus?: number;
   userRole: InsuranceUserRole;
   yearPeriod: InsuranceYearPeriod;
   hasNonTaxable: boolean;
   nonTaxableAmount: number;
   companyScale: EmploymentScaleOption;
+  dependentsCount?: number;
+  childrenUnder20Count?: number;
+  withholdingRatio?: WithholdingRatioOption;
 }
 
 export interface InsuranceLineItem {
@@ -384,6 +395,9 @@ export interface InsuranceLineItem {
 
 export interface SocialInsuranceResult {
   monthlySalary: number;
+  baseSalary: number;
+  fixedAllowance: number;
+  monthlyBonus: number;
   hasNonTaxable: boolean;
   nonTaxableAmount: number;
   taxableMonthlySalary: number;
@@ -392,10 +406,20 @@ export interface SocialInsuranceResult {
   userRole: InsuranceUserRole;
   companyScale: EmploymentScaleOption;
   companyScaleLabel: string;
+  dependentsCount: number;
+  childrenUnder20Count: number;
+  withholdingRatio: WithholdingRatioOption;
   items: InsuranceLineItem[];
   employeeTotal: number;
   employerTotal: number;
   combinedTotal: number;
+  baseIncomeTax: number;
+  childTaxCreditMonthly: number;
+  incomeTax: number;
+  localIncomeTax: number;
+  totalTax: number;
+  totalWorkerDeductions: number;
+  netSalaryBeforeTax: number;
   estimatedNetSalary: number;
   industrialAccidentNotice: string;
   steps: CalculationStep[];

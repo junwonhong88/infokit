@@ -4,6 +4,7 @@ import {
   BadgePercent,
   Banknote,
   BookOpen,
+  Braces,
   Briefcase,
   Building2,
   Calculator,
@@ -14,9 +15,11 @@ import {
   CarFront,
   CaseSensitive,
   Clock,
+  Code2,
   Coins,
   CreditCard,
   FileCheck2,
+  FileDiff,
   FileSpreadsheet,
   FileText,
   Fuel,
@@ -28,8 +31,11 @@ import {
   KeyRound,
   Landmark,
   LayoutGrid,
+  Link,
+  Lock,
   Percent,
   PiggyBank,
+  QrCode,
   Receipt,
   Ruler,
   Scale,
@@ -103,6 +109,13 @@ export const CATEGORY_COLOR_THEME: Record<CategoryId, CategoryColorTheme> = {
     borderClass: 'border-[#FDE68A]',
     dotClass: 'bg-[#D97706]',
   },
+  'text-dev': {
+    accentHex: '#3B5BDB',
+    textClass: 'text-[#3B5BDB]',
+    bgClass: 'bg-[#EDF2FF]',
+    borderClass: 'border-[#BAC8FF]',
+    dotClass: 'bg-[#3B5BDB]',
+  },
   'info-docs': {
     accentHex: '#4A647A',
     textClass: 'text-[#4A647A]',
@@ -120,6 +133,7 @@ export const CATEGORY_ICON_MAP: Record<CategoryId, LucideIcon> = {
   'real-estate': Home,
   automotive: Car,
   'life-calc': Calculator,
+  'text-dev': Code2,
   'info-docs': FileText,
 };
 
@@ -164,6 +178,11 @@ const TOOL_ICON_MAP: Record<string, LucideIcon> = {
   'tool-electricity-bill': Zap,
   'tool-fuel-cost': Fuel,
   'tool-character-counter': CaseSensitive,
+  'tool-qr-generator': QrCode,
+  'tool-password-generator': Lock,
+  'tool-text-diff': FileDiff,
+  'tool-json-formatter': Braces,
+  'tool-url-encoder': Link,
   'tool-contract-checklist': FileCheck2,
   'tool-payslip-guide': BookOpen,
 };
@@ -206,6 +225,11 @@ const CALCULATOR_ICON_MAP: Record<CalculatorId, LucideIcon> = {
   'electricity-bill': Zap,
   'fuel-cost': Fuel,
   'character-counter': CaseSensitive,
+  'qr-generator': QrCode,
+  'password-generator': Lock,
+  'text-diff': FileDiff,
+  'json-formatter': Braces,
+  'url-encoder': Link,
 };
 
 interface CategoryIconBadgeProps {
