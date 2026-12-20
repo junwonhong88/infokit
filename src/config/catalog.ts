@@ -42,10 +42,10 @@ export const CATEGORIES: CategoryDefinition[] = [
     path: '/tools',
     label: '전체 도구',
     description:
-      '인포킷(infokit)에서 운영 중인 급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종), 생활·계산(8종), 텍스트·개발(5종) 분야의 42종 무료 계산기·도구를 한눈에 확인하세요.',
-    seoTitle: '전체 도구 목록 – 급여·세금·금융·부동산·자동차·생활·텍스트 개발 도구 | 인포킷',
+      '인포킷(infokit)에서 운영 중인 급여·노동(8종), 세금·보험(5종), 금융·대출(8종), 부동산(6종), 자동차(7종), 생활·계산(18종), 텍스트·개발(5종) 분야의 57종 무료 계산기·생활·문서 도구를 한눈에 확인하세요.',
+    seoTitle: '전체 도구 목록 – 급여·세금·금융·부동산·자동차·생활·문서·개발 도구 | 인포킷',
     seoDescription:
-      '인포킷(infokit)의 급여·노동, 세금·보험, 금융·대출, 부동산, 자동차, 생활·계산, 텍스트·개발 42종 무료 계산기와 온라인 도구를 회원가입 없이 이용해 보세요.',
+      '인포킷(infokit)의 급여·노동, 세금·보험, 금융·대출, 부동산, 자동차, 생활·건강·문서, 텍스트·개발 57종 무료 계산기와 온라인 도구를 회원가입 없이 이용해 보세요.',
   },
   {
     id: 'salary-labor',
@@ -72,10 +72,10 @@ export const CATEGORIES: CategoryDefinition[] = [
     path: '/category/finance-loan',
     label: '금융·대출',
     description:
-      '대출이자, 원리금 상환방식 3종 비교, 예적금 단리·월복리 이자, 2026년 스트레스 DSR, 신용카드 할부이자 계산기를 바로 이용할 수 있습니다.',
-    seoTitle: '금융·대출 계산기 모음 – 대출이자·상환비교·예적금·DSR·카드할부 | 인포킷',
+      '대출이자, 원리금 상환방식 비교, 예적금 이자, 2026년 스트레스 DSR, 신용카드 할부, 연봉 인상률 비교, 주식 물타기, 배당금 계산기를 바로 이용할 수 있습니다.',
+    seoTitle: '금융·대출 계산기 모음 – 대출·예적금·DSR·연봉인상·주식평단·배당금 | 인포킷',
     seoDescription:
-      '대출이자 계산기, 원리금 상환 비교, 예적금 세후 이자, 2026년 3단계 스트레스 DSR 계산기, 신용카드 할부이자 계산기를 무료로 이용하세요.',
+      '대출이자, 상환 비교, 예적금, 2026년 스트레스 DSR, 카드할부, 연봉 인상률, 주식 물타기, 배당금·배당수익률 계산기를 무료로 이용하세요.',
   },
   {
     id: 'real-estate',
@@ -92,20 +92,20 @@ export const CATEGORIES: CategoryDefinition[] = [
     path: '/category/automotive',
     label: '자동차',
     description:
-      '자동차 할부, 2026년 자동차 취득세(다자녀·전기차·경차 감면), 자동차세·연납 할인, 자동차 유지비, 현금·할부·리스·장기렌트 구매 비교를 제공합니다.',
-    seoTitle: '자동차 계산기 모음 – 오토할부·취득세·자동차세·유지비·구매비교 | 인포킷',
+      '자동차 할부·선수금 비교, 2026년 자동차 취득세, 자동차세 연납, 자동차 유지비 상세, 현금·할부·리스·장기렌트 구매 비교를 제공합니다.',
+    seoTitle: '자동차 계산기 모음 – 오토할부·선수금·취득세·자동차세·유지비·구매비교 | 인포킷',
     seoDescription:
-      '자동차 할부 계산기, 2026년 자동차 취득세 감면, 자동차세 연납 할인, 월 자동차 유지비, 현금·할부·리스·장기렌트 구매방식 비교를 이용하세요.',
+      '자동차 할부·선수금 시나리오 비교, 2026년 자동차 취득세 감면, 자동차세 연납 할인, 차량 유지비 상세, 구매방식 비교를 이용하세요.',
   },
   {
     id: 'life-calc',
     path: '/category/life-calc',
     label: '생활·계산',
     description:
-      '퍼센트·증감률, 할인율·최종가격, 날짜 차이·디데이, 근무일·영업일, 단위 변환기, 전기요금, 연비·주유비, 글자 수·단어 수 계산기를 제공합니다.',
-    seoTitle: '생활·계산 도구 모음 – 퍼센트·할인율·디데이·영업일·전기요금·글자 수 | 인포킷',
+      '퍼센트·할인율·디데이·영업일·전기요금·글자 수와 수면·기초대사량·러닝 페이스·아기 개월 수·반려동물 나이, PDF 병합·분할·이미지 변환·문서 작성·엑셀 CSV 변환 도구를 제공합니다.',
+    seoTitle: '생활·건강·문서 도구 모음 – 계산기·PDF 합치기·분할·엑셀 CSV 변환 | 인포킷',
     seoDescription:
-      '퍼센트·증감률, 할인율, 디데이, 2026년 공휴일 반영 영업일, 단위 변환기, 전기요금 누진제, 주유비, 글자 수 세기 계산기를 무료로 이용하세요.',
+      '생활 계산기 8종, 수면·칼로리·러닝·아기·반려동물 나이 5종, 브라우저 전용 PDF 합치기·분할·이미지 PDF·문서 작성기·CSV 엑셀 변환기를 무료로 이용하세요.',
   },
   {
     id: 'text-dev',
@@ -392,6 +392,45 @@ export const TOOLS_CATALOG: ToolItem[] = [
     addedDateLabel: '신규',
     keywords: ['카드 할부', '할부이자', '부분무이자', '할부 수수료', '신용카드'],
   },
+  {
+    id: 'tool-salary-increase-calculator',
+    categoryId: 'finance-loan',
+    name: '연봉 인상률·연봉 비교 계산기',
+    description:
+      '이전 연봉과 새 연봉(또는 인상률)을 비교해 연·월 세전 차액과 2026년 추정 월 실수령액 변화를 계산합니다.',
+    status: 'available',
+    calculatorId: 'salary-increase-calculator',
+    path: '/salary-increase-calculator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['연봉 인상률', '연봉 비교', '이직 연봉', '월 실수령 차이', '연봉 협상'],
+  },
+  {
+    id: 'tool-stock-average-calculator',
+    categoryId: 'finance-loan',
+    name: '주식 물타기·평균 매입단가 계산기',
+    description:
+      '기존 보유 주식과 추가 매수(수량 또는 투자 예산)를 합산해 새 평단가, 손익분기 매도가, 평가손익 변화를 계산합니다.',
+    status: 'available',
+    calculatorId: 'stock-average-calculator',
+    path: '/stock-average-calculator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['주식 물타기', '평단가 계산기', '평균 매입단가', '손익분기', '미국 주식 물타기'],
+  },
+  {
+    id: 'tool-dividend-calculator',
+    categoryId: 'finance-loan',
+    name: '배당금·배당수익률 계산기',
+    description:
+      '보유 수량과 주당 배당금, 배당 세율 가정(15.4%·15%·비과세)을 반영해 세후 연간·월평균 배당금과 배당수익률을 계산합니다.',
+    status: 'available',
+    calculatorId: 'dividend-calculator',
+    path: '/dividend-calculator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['배당금 계산기', '배당수익률', '월배당', '분기배당', '배당소득세 15.4%'],
+  },
 
   // 4. 부동산 (6종 신규 운영)
   {
@@ -540,6 +579,32 @@ export const TOOLS_CATALOG: ToolItem[] = [
     addedDateLabel: '신규',
     keywords: ['현금 할부 리스 장기렌트', '차량 구매 비교', '장기렌트 비교', '리스 비교'],
   },
+  {
+    id: 'tool-car-maintenance-calculator',
+    categoryId: 'automotive',
+    name: '자동차 유지비 상세 계산기',
+    description:
+      '월·연간 주행거리 토글과 연료·보험·자동차세·정비·주차비 미입력/0원 구분으로 실차 유지비와 km당 원가를 계산합니다.',
+    status: 'available',
+    calculatorId: 'car-maintenance-calculator',
+    path: '/car-maintenance-calculator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['자동차 유지비 상세', '월간 연간 주행거리', 'km당 원가', '차량 고정비 변동비'],
+  },
+  {
+    id: 'tool-car-installment-calculator',
+    categoryId: 'automotive',
+    name: '자동차 할부·선수금 비교 계산기',
+    description:
+      '차량가와 선수율별(0%~40%) 월 할부금·총 이자 시나리오를 비교하고 0% 무이자 할부와 부대비용 포함 여부를 계산합니다.',
+    status: 'available',
+    calculatorId: 'car-installment-calculator',
+    path: '/car-installment-calculator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['자동차 할부 비교', '선수금 비율', '무이자 할부', '신차 할부 시뮬레이션'],
+  },
 
   // 6. 생활·계산 (8종 신규 운영)
   {
@@ -646,6 +711,136 @@ export const TOOLS_CATALOG: ToolItem[] = [
     isRecent: true,
     addedDateLabel: '운영 중',
     keywords: ['글자수 세기', '글자 수 계산기', '바이트 계산', '단어 수', '원고지', '자기소개서'],
+  },
+  {
+    id: 'tool-sleep-calculator',
+    categoryId: 'life-calc',
+    name: '수면시간 계산기',
+    description:
+      '목표 기상·취침 시각과 90분 수면 사이클·입면 시간을 반영해 자정 넘김까지 보정된 권장 수면 시각을 계산합니다.',
+    status: 'available',
+    calculatorId: 'sleep-calculator',
+    path: '/sleep-calculator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['수면시간 계산기', '수면 사이클', '기상 시간', '취침 시간', '90분 주기', '수면 계산'],
+  },
+  {
+    id: 'tool-bmr-calculator',
+    categoryId: 'life-calc',
+    name: '기초대사량·하루 권장 칼로리 계산기',
+    description:
+      '성별·나이·키·체중과 활동 수준에 Mifflin-St Jeor 공식을 적용해 기초대사량(BMR)과 유지·감량·증량 칼로리(TDEE)를 계산합니다.',
+    status: 'available',
+    calculatorId: 'bmr-calculator',
+    path: '/bmr-calculator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['기초대사량', 'BMR', 'TDEE', '하루 권장 칼로리', '유지 칼로리', '다이어트 칼로리'],
+  },
+  {
+    id: 'tool-running-pace-calculator',
+    categoryId: 'life-calc',
+    name: '러닝 페이스 계산기',
+    description:
+      '달린 거리와 시·분·초(또는 목표 시간)를 입력해 1km 평균 페이스, 시속(km/h), 400m 랩타임과 마라톤 예상 완주 기록을 계산합니다.',
+    status: 'available',
+    calculatorId: 'running-pace-calculator',
+    path: '/running-pace-calculator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['러닝 페이스', '마라톤 페이스', '1km 페이스', '시속 변환', 'Sub-4', '달리기 기록'],
+  },
+  {
+    id: 'tool-baby-age-calculator',
+    categoryId: 'life-calc',
+    name: '아기 개월 수·백일·돌 계산기',
+    description:
+      '출생일 기준 생후 일수(초일 포함), 만 개월 수와 50일·백일(100일)·200일·첫돌·두돌·세돌 날짜를 윤년까지 정확하게 계산합니다.',
+    status: 'available',
+    calculatorId: 'baby-age-calculator',
+    path: '/baby-age-calculator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['아기 개월수', '백일 계산기', '첫돌 날짜', '생후 일수', '만 월령', '100일 기념일'],
+  },
+  {
+    id: 'tool-pet-age-calculator',
+    categoryId: 'life-calc',
+    name: '강아지·고양이 나이 계산기',
+    description:
+      '반려견 체구(소형·중형·대형)와 고양이의 비선형 성장·노화 곡선을 반영해 사람 나이 환산과 생애 주기를 계산합니다.',
+    status: 'available',
+    calculatorId: 'pet-age-calculator',
+    path: '/pet-age-calculator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['강아지 나이', '고양이 나이', '반려견 나이 환산', '반려묘 나이', '소형견 대형견 나이'],
+  },
+  {
+    id: 'tool-pdf-merge',
+    categoryId: 'life-calc',
+    name: 'PDF 합치기',
+    description:
+      '여러 개의 PDF 파일을 원하는 순서로 정렬해 서버 전송 없이 브라우저에서 하나의 PDF로 합칩니다.',
+    status: 'available',
+    calculatorId: 'pdf-merge',
+    path: '/pdf-merge',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['PDF 합치기', 'PDF 병합', 'PDF 합본', '무료 PDF 합치기'],
+  },
+  {
+    id: 'tool-pdf-split',
+    categoryId: 'life-calc',
+    name: 'PDF 분할하기',
+    description:
+      'PDF에서 필요한 페이지 범위(예: 1-3, 5, 7-9)만 추출하거나 모든 페이지를 1장씩 분리해 저장합니다.',
+    status: 'available',
+    calculatorId: 'pdf-split',
+    path: '/pdf-split',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['PDF 분할', 'PDF 나누기', 'PDF 페이지 추출', 'PDF 자르기'],
+  },
+  {
+    id: 'tool-image-to-pdf',
+    categoryId: 'life-calc',
+    name: '이미지 PDF 변환기',
+    description:
+      'JPG·PNG 이미지 여러 장을 순서대로 정렬하고 A4·원본 비율과 여백을 선택해 PDF로 변환합니다.',
+    status: 'available',
+    calculatorId: 'image-to-pdf',
+    path: '/image-to-pdf',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['이미지 PDF 변환', 'JPG PDF 변환', 'PNG PDF 변환', '사진 PDF 합치기'],
+  },
+  {
+    id: 'tool-document-generator',
+    categoryId: 'life-calc',
+    name: '문서 작성기 (사직서·재직증명서·근로계약서)',
+    description:
+      '사직서·재직증명서·표준 근로계약서 참고 양식을 항목별로 작성해 A4 미리보기로 확인하고 바로 인쇄·PDF 저장합니다.',
+    status: 'available',
+    calculatorId: 'document-generator',
+    path: '/document-generator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['문서 작성기', '사직서 양식', '재직증명서 양식', '근로계약서 양식', 'PDF 인쇄'],
+  },
+  {
+    id: 'tool-csv-excel-converter',
+    categoryId: 'life-calc',
+    name: '엑셀·CSV 데이터 변환기',
+    description:
+      'CSV 파일을 엑셀(.xlsx)로 바꾸거나 엑셀 시트를 한글 깨짐 없는 UTF-8 BOM CSV로 변환해 내려받습니다.',
+    status: 'available',
+    calculatorId: 'csv-excel-converter',
+    path: '/csv-excel-converter',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['엑셀 CSV 변환', 'CSV XLSX 변환', 'UTF-8 BOM', '한글 깨짐 방지', '엑셀 변환기'],
   },
 
   // 7. 텍스트·개발 (5종 신규 운영)

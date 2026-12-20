@@ -47,6 +47,21 @@ import {PasswordGeneratorCalculator} from './PasswordGeneratorCalculator';
 import {TextDiffCalculator} from './TextDiffCalculator';
 import {JsonFormatterCalculator} from './JsonFormatterCalculator';
 import {UrlEncoderCalculator} from './UrlEncoderCalculator';
+import {SleepCalculator} from './SleepCalculator';
+import {BmrCalculator} from './BmrCalculator';
+import {RunningPaceCalculator} from './RunningPaceCalculator';
+import {BabyAgeCalculator} from './BabyAgeCalculator';
+import {PetAgeCalculator} from './PetAgeCalculator';
+import {SalaryIncreaseCalculator} from './SalaryIncreaseCalculator';
+import {StockAverageCalculator} from './StockAverageCalculator';
+import {DividendCalculator} from './DividendCalculator';
+import {CarMaintenanceExtendedCalculator} from './CarMaintenanceExtendedCalculator';
+import {CarInstallmentExtendedCalculator} from './CarInstallmentExtendedCalculator';
+import {PdfMergeTool} from './PdfMergeTool';
+import {PdfSplitTool} from './PdfSplitTool';
+import {ImageToPdfTool} from './ImageToPdfTool';
+import {DocumentGeneratorTool} from './DocumentGeneratorTool';
+import {CsvExcelConverterTool} from './CsvExcelConverterTool';
 import {sanitizeExternalUrl} from '../utils/security';
 
 interface CalculatorDetailPageProps {
@@ -208,6 +223,21 @@ export function CalculatorDetailPage({
         {calc.id === 'text-diff' && <TextDiffCalculator />}
         {calc.id === 'json-formatter' && <JsonFormatterCalculator />}
         {calc.id === 'url-encoder' && <UrlEncoderCalculator />}
+        {calc.id === 'sleep-calculator' && <SleepCalculator />}
+        {calc.id === 'bmr-calculator' && <BmrCalculator />}
+        {calc.id === 'running-pace-calculator' && <RunningPaceCalculator />}
+        {calc.id === 'baby-age-calculator' && <BabyAgeCalculator />}
+        {calc.id === 'pet-age-calculator' && <PetAgeCalculator />}
+        {calc.id === 'salary-increase-calculator' && <SalaryIncreaseCalculator />}
+        {calc.id === 'stock-average-calculator' && <StockAverageCalculator />}
+        {calc.id === 'dividend-calculator' && <DividendCalculator />}
+        {calc.id === 'car-maintenance-calculator' && <CarMaintenanceExtendedCalculator />}
+        {calc.id === 'car-installment-calculator' && <CarInstallmentExtendedCalculator />}
+        {calc.id === 'pdf-merge' && <PdfMergeTool />}
+        {calc.id === 'pdf-split' && <PdfSplitTool />}
+        {calc.id === 'image-to-pdf' && <ImageToPdfTool />}
+        {calc.id === 'document-generator' && <DocumentGeneratorTool />}
+        {calc.id === 'csv-excel-converter' && <CsvExcelConverterTool />}
       </section>
 
       {/* 3. 사용 목적·상황 및 입력 항목 안내 */}

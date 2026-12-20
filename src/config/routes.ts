@@ -42,7 +42,7 @@ export const INFO_PAGES: InfoPageMeta[] = [
     label: '사이트 소개',
     seoTitle: '사이트 소개 – 인포킷(infokit) 생활 도구 플랫폼 | 인포킷',
     seoDescription:
-      '인포킷(infokit)의 운영 목적, 급여·세금·금융·부동산·자동차·생활·텍스트 개발 42종 도구 제공 원칙, 브라우저 내 즉시 계산 처리 구조와 업데이트 기준을 소개합니다.',
+      '인포킷(infokit)의 운영 목적, 급여·세금·금융·부동산·자동차·생활·문서·개발 57종 도구 제공 원칙, 브라우저 내 즉시 계산 처리 구조와 업데이트 기준을 소개합니다.',
   },
   {
     id: 'contact',
@@ -250,7 +250,7 @@ export function getSeoForRoute(route: AppRoute): {
     return {
       title: '전체 사이트맵 – 계산기·생활정보·FAQ 안내 | 인포킷',
       description:
-        '인포킷(infokit)에서 운영하는 42종 무료 계산기·온라인 도구와 분야별 생활정보 가이드, 자주 묻는 질문(FAQ) 24건, 정책 페이지를 한눈에 확인할 수 있습니다.',
+        '인포킷(infokit)에서 운영하는 57종 무료 계산기·생활·문서 도구와 분야별 생활정보 가이드, 자주 묻는 질문(FAQ) 24건, 정책 페이지를 한눈에 확인할 수 있습니다.',
       canonicalUrl: `${SITE_ORIGIN}/sitemap`,
       robots: 'index, follow',
     };

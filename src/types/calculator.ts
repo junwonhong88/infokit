@@ -40,10 +40,28 @@ export type CalculatorId =
   | 'password-generator'
   | 'text-diff'
   | 'json-formatter'
-  | 'url-encoder';
+  | 'url-encoder'
+  | 'sleep-calculator'
+  | 'bmr-calculator'
+  | 'running-pace-calculator'
+  | 'baby-age-calculator'
+  | 'pet-age-calculator'
+  | 'salary-increase-calculator'
+  | 'stock-average-calculator'
+  | 'dividend-calculator'
+  | 'car-maintenance-calculator'
+  | 'car-installment-calculator'
+  | 'pdf-merge'
+  | 'pdf-split'
+  | 'image-to-pdf'
+  | 'document-generator'
+  | 'csv-excel-converter';
 
 export * from './expandedCalculators';
 export * from './lifeUtilityCalculators';
+export * from './stage1LifeHealth';
+export * from './stage2FinanceAuto';
+export * from './stage3DocWork';
 
 export type CompanySizeOption = '5_or_more' | 'under_5' | 'unknown';
 
