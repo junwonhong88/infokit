@@ -1,5 +1,13 @@
 import {getCalculatorById} from './calculatorMeta';
 import {getCategoryById} from './catalog';
+import {
+  FAQ_HUB_SEO,
+  FAQ_ITEMS,
+  getFaqByPath,
+  getFaqCategoryById,
+  getFaqItemsByCategory,
+} from './faqContent';
+import {GUIDE_HUB_SEO, getGuideCategoryById} from './guideContent';
 import {INFO_PAGES, SITE_ORIGIN, type AppRoute} from './routes';
 
 export function buildStructuredDataForRoute(route: AppRoute): Record<string, unknown> {
@@ -91,6 +99,279 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
               position: 2,
               name: cat.label,
               item: `${SITE_ORIGIN}${cat.path}`,
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  if (route.type === 'guide') {
+    if (route.categoryId) {
+      const guide = getGuideCategoryById(route.categoryId);
+      return {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Article',
+            headline: guide.title,
+            description: guide.seoDescription,
+            url: `${SITE_ORIGIN}${guide.path}`,
+            dateModified: guide.lastUpdated,
+            inLanguage: 'ko',
+            publisher: {
+              '@type': 'Organization',
+              name: '인포킷',
+              alternateName: 'infokit',
+              url: SITE_ORIGIN,
+            },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: '홈',
+                item: `${SITE_ORIGIN}/`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: '생활정보 가이드',
+                item: `${SITE_ORIGIN}/guide`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: guide.categoryLabel,
+                item: `${SITE_ORIGIN}${guide.path}`,
+              },
+            ],
+          },
+        ],
+      };
+    }
+
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: '생활정보 가이드',
+          url: `${SITE_ORIGIN}/guide`,
+          inLanguage: 'ko',
+          description: GUIDE_HUB_SEO.description,
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: '홈',
+              item: `${SITE_ORIGIN}/`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: '생활정보 가이드',
+              item: `${SITE_ORIGIN}/guide`,
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  if (route.type === 'faq') {
+    if (route.faqPath) {
+      const item = getFaqByPath(route.faqPath);
+      if (item) {
+        const faqCat = getFaqCategoryById(item.category);
+        return {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'FAQPage',
+              mainEntity: [
+                {
+                  '@type': 'Question',
+                  name: item.question,
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: `${item.shortConclusion} ${item.detailedExplanation.join(' ')}`,
+                  },
+                },
+              ],
+            },
+            {
+              '@type': 'Article',
+              headline: item.question,
+              description: item.seoDescription,
+              url: `${SITE_ORIGIN}${item.path}`,
+              dateModified: item.lastUpdated,
+              inLanguage: 'ko',
+              publisher: {
+                '@type': 'Organization',
+                name: '인포킷',
+                alternateName: 'infokit',
+                url: SITE_ORIGIN,
+              },
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: '홈',
+                  item: `${SITE_ORIGIN}/`,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: '자주 묻는 질문',
+                  item: `${SITE_ORIGIN}/faq`,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 3,
+                  name: faqCat.label,
+                  item: `${SITE_ORIGIN}${faqCat.path}`,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 4,
+                  name: item.question,
+                  item: `${SITE_ORIGIN}${item.path}`,
+                },
+              ],
+            },
+          ],
+        };
+      }
+    }
+
+    if (route.categoryId) {
+      const faqCat = getFaqCategoryById(route.categoryId);
+      const items = getFaqItemsByCategory(route.categoryId);
+      return {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'CollectionPage',
+            name: faqCat.label,
+            url: `${SITE_ORIGIN}${faqCat.path}`,
+            inLanguage: 'ko',
+            description: faqCat.seoDescription,
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: items.map((item) => ({
+              '@type': 'Question',
+              name: item.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.shortConclusion,
+              },
+            })),
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: '홈',
+                item: `${SITE_ORIGIN}/`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: '자주 묻는 질문',
+                item: `${SITE_ORIGIN}/faq`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: faqCat.label,
+                item: `${SITE_ORIGIN}${faqCat.path}`,
+              },
+            ],
+          },
+        ],
+      };
+    }
+
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: '자주 묻는 질문 (FAQ)',
+          url: `${SITE_ORIGIN}/faq`,
+          inLanguage: 'ko',
+          description: FAQ_HUB_SEO.description,
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: FAQ_ITEMS.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: item.shortConclusion,
+            },
+          })),
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: '홈',
+              item: `${SITE_ORIGIN}/`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: '자주 묻는 질문',
+              item: `${SITE_ORIGIN}/faq`,
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  if (route.type === 'sitemap') {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: '전체 사이트맵',
+          url: `${SITE_ORIGIN}/sitemap`,
+          inLanguage: 'ko',
+          description:
+            '인포킷(infokit)에서 운영하는 모든 계산기·생활정보 가이드·자주 묻는 질문(FAQ) 페이지 안내입니다.',
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: '홈',
+              item: `${SITE_ORIGIN}/`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: '전체 사이트맵',
+              item: `${SITE_ORIGIN}/sitemap`,
             },
           ],
         },

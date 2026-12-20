@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {ArrowRight, Search, Star, X} from 'lucide-react';
+import {ArrowRight, BookOpen, HelpCircle, Map, Search, Star, X} from 'lucide-react';
 import {getCalculatorById} from './config/calculatorMeta';
 import {
   CATEGORIES,
@@ -8,6 +8,8 @@ import {
   getToolsByCategory,
   type CategoryId,
 } from './config/catalog';
+import {FAQ_CATEGORIES, FAQ_ITEMS} from './config/faqContent';
+import {GUIDE_CATEGORIES} from './config/guideContent';
 import {
   INFO_PAGES,
   getSeoForRoute,
@@ -24,6 +26,9 @@ import {
 import {SiteHeader} from './components/SiteHeader';
 import {CategoryDirectoryPage} from './components/CategoryDirectoryPage';
 import {CalculatorDetailPage} from './components/CalculatorDetailPage';
+import {FaqPage} from './components/FaqPage';
+import {GuidePage} from './components/GuidePage';
+import {HtmlSitemapPage} from './components/HtmlSitemapPage';
 import {InfoPolicyPage} from './components/InfoPolicyPage';
 import {NotFoundPage} from './components/NotFoundPage';
 import {SavedToolsSection} from './components/SavedToolsSection';
@@ -39,52 +44,6 @@ import {
   type RecentToolEntry,
 } from './utils/toolPreferences';
 
-const USEFUL_LIFE_GUIDES: Array<{
-  toolId: string;
-  categoryId: Exclude<CategoryId, 'all'>;
-  kicker: string;
-  title: string;
-  summary: string;
-  path: string;
-}> = [
-  {
-    toolId: 'tool-dsr-calculator',
-    categoryId: 'finance-loan',
-    kicker: '금융·대출 기준',
-    title: '2026년 3단계 스트레스 DSR이 대출 한도에 미치는 영향',
-    summary:
-      '금리 유형(변동·혼합·주기·고정)과 지역에 따라 스트레스 가산금리 반영 비율이 달라져 실제 DSR 대출 한도가 크게 차이 납니다.',
-    path: '/dsr-calculator',
-  },
-  {
-    toolId: 'tool-jeonse-vs-rent',
-    categoryId: 'real-estate',
-    kicker: '부동산 비교 기준',
-    title: '전세 vs 월세, 내 현금 기회비용까지 넣어야 정확합니다',
-    summary:
-      '전세대출 이자와 월세 단순 비교를 넘어 보증금에 묶이는 자기자본의 예금 이자 기회비용까지 합산해 손익분기 금리를 확인하세요.',
-    path: '/jeonse-vs-rent',
-  },
-  {
-    toolId: 'tool-car-acquisition-tax',
-    categoryId: 'automotive',
-    kicker: '자동차 세금 기준',
-    title: '2026년 전기차·다자녀(2자녀·3자녀) 자동차 취득세 감면 정리',
-    summary:
-      '경차(75만)·전기차(140만)·2자녀(50% 최대 70만)·3자녀 감면은 중복 적용이 불가하므로 가장 유리한 1개를 선택해야 합니다.',
-    path: '/car-acquisition-tax',
-  },
-  {
-    toolId: 'tool-salary-after-tax',
-    categoryId: 'tax-insurance',
-    kicker: '급여·세금 기준',
-    title: '비과세 식대 20만 원과 간이세액표 구간별 실수령액 차이',
-    summary:
-      '비과세 수당이 제외된 과세급여 기준으로 4대보험과 근로소득세가 산정되므로 연봉 계약 시 과세·비과세 구성을 함께 확인하세요.',
-    path: '/salary-after-tax',
-  },
-];
-
 declare global {
   interface Window {
     dataLayer?: unknown[];
@@ -95,6 +54,17 @@ declare global {
 interface AppProps {
   initialPath?: string;
 }
+
+const QUICK_SEARCH_TERMS = [
+  '퍼센트',
+  '전기요금',
+  '글자 수',
+  '연차수당',
+  '4대보험',
+  'DSR',
+  '전세 vs 월세',
+  '취득세',
+];
 
 export default function App({initialPath}: AppProps) {
   const [currentRoute, setCurrentRoute] = useState<AppRoute>(() => {
@@ -266,15 +236,16 @@ export default function App({initialPath}: AppProps) {
 
   const shortcutCategories = CATEGORIES.filter((cat) => cat.id !== 'all');
   const availableToolsCount = TOOLS_CATALOG.filter((tool) => tool.status === 'available').length;
-  const popularTools = TOOLS_CATALOG.filter((tool) => tool.isPopular);
-  const recentTools = TOOLS_CATALOG.filter((tool) => tool.isRecent);
+  const popularTools = TOOLS_CATALOG.filter((tool) => tool.isPopular).slice(0, 8);
+  const newLifeTools = TOOLS_CATALOG.filter((tool) => tool.categoryId === 'life-calc');
+  const featuredFaqs = FAQ_CATEGORIES.map((cat) =>
+    FAQ_ITEMS.find((item) => item.category === cat.id)
+  ).filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   const activeCalculatorTool =
     currentRoute.type === 'calculator'
       ? getAvailableToolByCalculatorId(currentRoute.calculatorId)
       : undefined;
-
-const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세 vs 월세', '취득세', '자동차세', '4대보험', '세전·세후 급여'];
 
   return (
     <div className="min-h-screen bg-[#F4F6F8] text-[#273444] flex flex-col">
@@ -312,6 +283,25 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
           />
         )}
 
+        {currentRoute.type === 'guide' && (
+          <GuidePage
+            categoryId={currentRoute.categoryId}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {currentRoute.type === 'faq' && (
+          <FaqPage
+            categoryId={currentRoute.categoryId}
+            faqPath={currentRoute.faqPath}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {currentRoute.type === 'sitemap' && (
+          <HtmlSitemapPage onNavigate={handleNavigate} />
+        )}
+
         {currentRoute.type === 'info' && (
           <InfoPolicyPage
             pageId={currentRoute.pageId}
@@ -328,7 +318,7 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
 
         {currentRoute.type === 'home' && (
           <div className="space-y-12 sm:space-y-14">
-            {/* ① 메인 히어로 & 통합 검색창 */}
+            {/* ① 통합 검색 & 히어로 */}
             <section
               aria-labelledby="main-page-heading"
               className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_2px_16px_-4px_rgba(38,59,83,0.06)] sm:p-10 lg:p-12"
@@ -336,7 +326,7 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
               <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
                 <div className="max-w-2xl">
                   <p className="text-xs font-semibold tracking-wide text-[#638F8A]">
-                    인포킷 (infokit) · 무료 생활 계산기 플랫폼
+                    인포킷 (infokit) · 종합 생활정보·계산기 플랫폼
                   </p>
                   <h1
                     id="main-page-heading"
@@ -345,14 +335,16 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
                     필요한 도구를 한곳에서
                   </h1>
                   <p className="mt-3 text-base leading-relaxed text-[#718096] sm:text-lg">
-                    인포킷(infokit)에서 급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종) 분야의 29종 무료 계산기를 회원가입 없이 바로 이용해 보세요.
+                    인포킷(infokit)에서 급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종), 생활·계산(8종) 분야의 {availableToolsCount}종 무료 계산기와 생활정보·FAQ를 회원가입 없이 바로 이용해 보세요.
                   </p>
                 </div>
 
                 <div className="hidden lg:grid grid-cols-2 gap-3 rounded-xl border border-[#E2E8F0] bg-[#E8EFF5]/55 px-5 py-4 text-left shrink-0">
                   <div>
                     <p className="text-xs font-medium text-[#718096]">바로 이용 가능</p>
-                    <p className="mt-0.5 font-mono-num text-xl font-bold text-[#263B53]">{availableToolsCount}종 계산기</p>
+                    <p className="mt-0.5 font-mono-num text-xl font-bold text-[#263B53]">
+                      {availableToolsCount}종 도구
+                    </p>
                   </div>
                   <div className="border-l border-[#CBD5E1] pl-4">
                     <p className="text-xs font-medium text-[#718096]">계산 처리 방식</p>
@@ -367,7 +359,7 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
                   htmlFor="infokit-global-search"
                   className="block text-xs font-semibold text-[#718096]"
                 >
-                  전체 계산기 · 도구 검색
+                  전체 계산기 · 온라인 도구 검색
                 </label>
                 <div className="relative mt-2">
                   <Search
@@ -377,9 +369,10 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
                   <input
                     id="infokit-global-search"
                     type="search"
+                    maxLength={80}
                     value={homeSearchQuery}
                     onChange={(e) => setHomeSearchQuery(e.target.value)}
-                    placeholder="대출이자, DSR, 주택담보대출, 전세 vs 월세, 취득세, 자동차세, 4대보험 등을 검색하세요"
+                    placeholder="연차수당, 4대보험, DSR, 전세 vs 월세, 퍼센트, 전기요금, 글자 수 등을 검색하세요"
                     className="w-full rounded-2xl border border-[#CBD5E1] bg-white py-4 pl-12 pr-12 text-base text-[#273444] shadow-[0_4px_20px_-6px_rgba(38,59,83,0.12)] transition-all placeholder:text-[#718096]/80 focus:border-[#263B53] focus:outline-none focus:ring-4 focus:ring-[#E8EFF5]"
                   />
                   {homeSearchQuery && (
@@ -455,17 +448,7 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
               </div>
             </section>
 
-            {/* ② 즐겨찾기 및 최근 사용 기록 */}
-            <SavedToolsSection
-              favoriteToolIds={favoriteToolIds}
-              recentEntries={recentEntries}
-              onToggleFavorite={handleToggleFavorite}
-              onRemoveRecent={handleRemoveRecent}
-              onClearRecent={handleClearRecent}
-              onNavigate={handleNavigate}
-            />
-
-            {/* ③ 카테고리 바로가기 (5개 카테고리 카드) */}
+            {/* ② 주요 카테고리 6개 */}
             <section aria-labelledby="home-categories-heading">
               <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <div>
@@ -473,10 +456,10 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
                     id="home-categories-heading"
                     className="text-xl font-bold text-[#273444] sm:text-2xl"
                   >
-                    카테고리 바로가기
+                    주요 카테고리 6개
                   </h2>
                   <p className="mt-1 text-sm text-[#718096]">
-                    분야별 계산기와 안내 도구를 선택해 바로 확인하세요.
+                    급여·세금·금융·부동산·자동차·생활 계산 분야별 도구를 선택해 바로 확인하세요.
                   </p>
                 </div>
                 <a
@@ -487,15 +470,17 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
                   }}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[#263B53] hover:underline whitespace-nowrap shrink-0"
                 >
-                  <span>전체 도구 보기</span>
+                  <span>전체 {availableToolsCount}종 보기</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
 
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {shortcutCategories.map((category) => {
                   const catId = category.id as Exclude<CategoryId, 'all'>;
-                  const count = getToolsByCategory(category.id).length;
+                  const count = getToolsByCategory(category.id).filter(
+                    (tool) => tool.status === 'available'
+                  ).length;
                   const theme = CATEGORY_COLOR_THEME[catId];
                   return (
                     <a
@@ -508,11 +493,20 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
                       className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 text-left shadow-[0_1px_4px_rgba(38,59,83,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_12px_28px_-10px_rgba(38,59,83,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40"
                     >
                       <div>
-                        <CategoryIconBadge
-                          categoryId={catId}
-                          size="md"
-                          className="transition-transform duration-200 group-hover:scale-105"
-                        />
+                        <div className="flex items-center justify-between gap-2">
+                          <CategoryIconBadge
+                            categoryId={catId}
+                            size="md"
+                            className="transition-transform duration-200 group-hover:scale-105"
+                          />
+                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F6F8] px-2.5 py-1 text-xs font-semibold text-[#263B53] tabular-nums">
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${theme.dotClass}`}
+                              aria-hidden="true"
+                            />
+                            <span>{count}종</span>
+                          </span>
+                        </div>
                         <h3 className="mt-4 text-base font-bold text-[#273444] group-hover:text-[#263B53]">
                           {category.label}
                         </h3>
@@ -520,14 +514,8 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
                           {category.description}
                         </p>
                       </div>
-                      <p className="mt-4 flex items-center justify-between border-t border-[#E2E8F0]/80 pt-3 text-xs font-semibold text-[#263B53] tabular-nums">
-                        <span className="inline-flex items-center gap-1.5">
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${theme.dotClass}`}
-                            aria-hidden="true"
-                          />
-                          <span>{count}개 도구</span>
-                        </span>
+                      <p className="mt-4 flex items-center justify-between border-t border-[#E2E8F0]/80 pt-3 text-xs font-semibold text-[#263B53]">
+                        <span>{category.label} 도구 열기</span>
                         <ArrowRight
                           className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
                           aria-hidden="true"
@@ -539,7 +527,7 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
               </div>
             </section>
 
-            {/* ④ 인기 도구 (핵심 급여 계산기) */}
+            {/* ③ 인기 계산기 */}
             <section aria-labelledby="home-popular-heading">
               <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <div>
@@ -547,10 +535,10 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
                     id="home-popular-heading"
                     className="text-xl font-bold text-[#273444] sm:text-2xl"
                   >
-                    인기 도구
+                    인기 계산기
                   </h2>
                   <p className="mt-1 text-sm text-[#718096]">
-                    가장 많이 찾는 infokit의 핵심 생활 계산기입니다.
+                    자주 활용되는 infokit 핵심 급여·세금·금융·부동산·생활 계산기입니다.
                   </p>
                 </div>
                 <a
@@ -561,7 +549,7 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
                   }}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[#263B53] hover:underline whitespace-nowrap shrink-0"
                 >
-                  <span>전체 {availableToolsCount}종 보기</span>
+                  <span>전체 도구 목록</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
@@ -647,7 +635,7 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
               </div>
             </section>
 
-            {/* ⑤ 새로 추가된 도구 및 전체 도구 안내 */}
+            {/* ④ 최근 추가 도구 (생활·계산 8종) */}
             <section aria-labelledby="home-recent-heading">
               <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <div>
@@ -655,27 +643,27 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
                     id="home-recent-heading"
                     className="text-xl font-bold text-[#273444] sm:text-2xl"
                   >
-                    새로 추가된 금융·부동산·자동차 계산기
+                    최근 추가 도구 · 생활·계산 8종
                   </h2>
                   <p className="mt-1 text-sm text-[#718096]">
-                    대출이자·예적금·DSR·카드할부, 주담대·전월세·중개보수·취득세·평수, 자동차 할부·취득세·자동차세·유지비·구매비교 16종을 새로 추가했습니다.
+                    퍼센트·할인율·디데이·2026년 영업일·생활 단위·전기요금·주유비·글자 수 도구를 새롭게 추가했습니다.
                   </p>
                 </div>
                 <a
-                  href="/tools"
+                  href="/category/life-calc"
                   onClick={(e) => {
                     e.preventDefault();
-                    handleNavigate('/tools');
+                    handleNavigate('/category/life-calc');
                   }}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[#263B53] hover:underline whitespace-nowrap shrink-0"
                 >
-                  <span>전체 도구 목록</span>
+                  <span>생활·계산 전체 보기</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
 
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {recentTools.map((tool) => (
+                {newLifeTools.map((tool) => (
                   <ToolCard
                     key={tool.id}
                     tool={tool}
@@ -687,7 +675,7 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
               </div>
             </section>
 
-            {/* ⑥ 유용한 생활정보 */}
+            {/* ⑤ 생활정보 가이드 요약 */}
             <section aria-labelledby="home-life-info-heading">
               <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <div>
@@ -695,68 +683,214 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
                     id="home-life-info-heading"
                     className="text-xl font-bold text-[#273444] sm:text-2xl"
                   >
-                    유용한 생활정보
+                    생활정보 가이드 요약
                   </h2>
                   <p className="mt-1 text-sm text-[#718096]">
-                    계산 전에 함께 알아두면 도움이 되는 법령 기준과 실무 가이드입니다.
+                    계산 전 꼭 알아야 할 분야별 최신 법령·세율·공공기관 고시 기준을 한눈에 정리했습니다.
                   </p>
                 </div>
                 <a
-                  href="/disclaimer"
+                  href="/guide"
                   onClick={(e) => {
                     e.preventDefault();
-                    handleNavigate('/disclaimer');
+                    handleNavigate('/guide');
                   }}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[#263B53] hover:underline whitespace-nowrap shrink-0"
                 >
-                  <span>계산 기준 및 면책 안내</span>
+                  <span>생활정보 전체 보기</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
 
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {USEFUL_LIFE_GUIDES.map((guide) => {
-                  const guideTheme = CATEGORY_COLOR_THEME[guide.categoryId];
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {GUIDE_CATEGORIES.map((guide) => {
+                  const guideTheme = CATEGORY_COLOR_THEME[guide.linkedCategoryId];
                   return (
                     <article
-                      key={guide.title}
+                      key={guide.id}
                       className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_4px_rgba(38,59,83,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_12px_28px_-10px_rgba(38,59,83,0.10)]"
                     >
                       <div>
-                        <div className="flex items-center gap-3">
-                          <ToolIconBadge
-                            toolId={guide.toolId}
-                            categoryId={guide.categoryId}
-                            size="sm"
-                            className="group-hover:scale-105"
-                          />
-                          <p className={`text-xs font-semibold ${guideTheme.textClass}`}>
-                            {guide.kicker}
-                          </p>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            <CategoryIconBadge
+                              categoryId={guide.linkedCategoryId}
+                              size="md"
+                              className="group-hover:scale-105"
+                            />
+                            <p className={`text-xs font-semibold ${guideTheme.textClass}`}>
+                              {guide.categoryLabel} 가이드
+                            </p>
+                          </div>
+                          <span className="text-xs text-[#718096] tabular-nums">
+                            {guide.sections.length}개 주제
+                          </span>
                         </div>
-                      <h3 className="mt-3.5 text-base font-bold leading-snug text-[#273444] group-hover:text-[#263B53]">
-                        {guide.title}
+                        <h3 className="mt-3.5 text-base font-bold leading-snug text-[#273444] group-hover:text-[#263B53]">
+                          <a
+                            href={guide.path}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleNavigate(guide.path);
+                            }}
+                            className="hover:underline"
+                          >
+                            {guide.subtitle}
+                          </a>
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-[#718096] line-clamp-2">
+                          {guide.summary}
+                        </p>
+                      </div>
+                      <div className="mt-4 border-t border-[#E2E8F0]/80 pt-3.5">
+                        <a
+                          href={guide.path}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleNavigate(guide.path);
+                          }}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#263B53] hover:underline"
+                        >
+                          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{guide.categoryLabel} 가이드 읽기</span>
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                        </a>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* ⑥ 자주 묻는 질문 (FAQ) 미리보기 */}
+            <section aria-labelledby="home-faq-heading">
+              <div className="flex flex-wrap items-baseline justify-between gap-4">
+                <div>
+                  <h2
+                    id="home-faq-heading"
+                    className="text-xl font-bold text-[#273444] sm:text-2xl"
+                  >
+                    자주 묻는 질문 (FAQ) 미리보기
+                  </h2>
+                  <p className="mt-1 text-sm text-[#718096]">
+                    사용자들이 가장 자주 헷갈리는 핵심 질문 {FAQ_ITEMS.length}건의 결론과 계산 예시를 바로 확인하세요.
+                  </p>
+                </div>
+                <a
+                  href="/faq"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigate('/faq');
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#263B53] hover:underline whitespace-nowrap shrink-0"
+                >
+                  <span>FAQ {FAQ_ITEMS.length}건 전체 보기</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {featuredFaqs.map((faq) => (
+                  <article
+                    key={faq.id}
+                    className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_4px_rgba(38,59,83,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_12px_28px_-10px_rgba(38,59,83,0.10)]"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2 text-xs font-semibold text-[#4A647A]">
+                        <HelpCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>
+                          {FAQ_CATEGORIES.find((c) => c.id === faq.category)?.label ?? 'FAQ'}
+                        </span>
+                      </div>
+                      <h3 className="mt-2.5 text-base font-bold leading-snug text-[#273444] group-hover:text-[#263B53]">
+                        <a
+                          href={faq.path}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleNavigate(faq.path);
+                          }}
+                          className="hover:underline"
+                        >
+                          {faq.question}
+                        </a>
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#718096]">
-                        {guide.summary}
+                      <p className="mt-2 text-xs leading-relaxed text-[#718096] line-clamp-3">
+                        {faq.shortConclusion}
                       </p>
                     </div>
-                    <div className="mt-5 border-t border-[#E2E8F0]/80 pt-3.5">
+                    <div className="mt-4 border-t border-[#E2E8F0]/80 pt-3">
                       <a
-                        href={guide.path}
+                        href={faq.path}
                         onClick={(e) => {
                           e.preventDefault();
-                          handleNavigate(guide.path);
+                          handleNavigate(faq.path);
                         }}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#263B53] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#263B53] hover:underline"
                       >
-                        <span>기준 및 계산기 보기</span>
+                        <span>예시 및 상세 답변 보기</span>
                         <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                       </a>
                     </div>
                   </article>
-                  );
-                })}
+                ))}
+              </div>
+            </section>
+
+            {/* ⑦ 즐겨찾기 · 최근 사용 · 계산 기록 */}
+            <SavedToolsSection
+              favoriteToolIds={favoriteToolIds}
+              recentEntries={recentEntries}
+              onToggleFavorite={handleToggleFavorite}
+              onRemoveRecent={handleRemoveRecent}
+              onClearRecent={handleClearRecent}
+              onNavigate={handleNavigate}
+            />
+
+            {/* ⑧ 전체 사이트맵 & 안내·정책 연결 */}
+            <section
+              aria-labelledby="home-sitemap-heading"
+              className="rounded-2xl border border-[#D2DCE6] bg-white p-6 shadow-[0_1px_4px_rgba(38,59,83,0.04)] sm:p-8"
+            >
+              <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                <div className="max-w-2xl">
+                  <div className="inline-flex items-center gap-2 rounded-lg border border-[#D2DCE6] bg-[#EFF3F7] px-3 py-1 text-xs font-semibold text-[#4A647A]">
+                    <Map className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>전체 사이트맵 및 사이트 안내</span>
+                  </div>
+                  <h2
+                    id="home-sitemap-heading"
+                    className="mt-3 text-xl font-bold text-[#273444]"
+                  >
+                    전체 페이지와 기준 안내를 한눈에 확인하세요
+                  </h2>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#718096]">
+                    운영 중인 {availableToolsCount}종 계산기와 {GUIDE_CATEGORIES.length}개 분야 가이드, FAQ {FAQ_ITEMS.length}건, 사이트 소개·문의·정책 페이지를 전체 사이트맵에서 빠르게 탐색할 수 있습니다.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2.5 shrink-0">
+                  <a
+                    href="/sitemap"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate('/sitemap');
+                    }}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#263B53] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D2E42]"
+                  >
+                    <Map className="h-4 w-4" aria-hidden="true" />
+                    <span>전체 사이트맵 보기</span>
+                  </a>
+                  <a
+                    href="/contact"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate('/contact');
+                    }}
+                    className="inline-flex min-h-[44px] items-center rounded-xl border border-[#CBD5E1] bg-[#F4F6F8] px-4 py-2.5 text-sm font-semibold text-[#263B53] transition-colors hover:bg-[#E8EFF5]"
+                  >
+                    계산 오류 제보·문의하기
+                  </a>
+                </div>
               </div>
             </section>
           </div>
@@ -786,12 +920,12 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
                 <span>인포킷 · infokit</span>
               </a>
               <p className="mt-2.5 text-xs leading-relaxed text-[#718096]">
-                인포킷(infokit)의 모든 계산은 사용자 브라우저 내부에서 즉시 처리되며, 입력한 정보는 서버로 전송되거나 저장되지 않습니다.
+                인포킷(infokit)의 모든 계산은 사용자 브라우저 내부에서 즉시 처리되며, 입력한 개인 급여·금융·생활 정보는 서버로 전송되거나 저장되지 않습니다.
               </p>
             </div>
 
             <div>
-              <h2 className="text-xs font-bold text-[#273444]">카테고리</h2>
+              <h2 className="text-xs font-bold text-[#273444]">카테고리 · 콘텐츠 허브</h2>
               <ul className="mt-3 grid grid-cols-2 gap-2 text-xs font-medium text-[#718096]">
                 {CATEGORIES.map((category) => (
                   <li key={category.id}>
@@ -807,12 +941,48 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
                     </a>
                   </li>
                 ))}
+                <li>
+                  <a
+                    href="/guide"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate('/guide');
+                    }}
+                    className="hover:text-[#263B53] hover:underline whitespace-nowrap"
+                  >
+                    생활정보 가이드
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/faq"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate('/faq');
+                    }}
+                    className="hover:text-[#263B53] hover:underline whitespace-nowrap"
+                  >
+                    자주 묻는 질문
+                  </a>
+                </li>
               </ul>
             </div>
 
             <div>
-              <h2 className="text-xs font-bold text-[#273444]">사이트 안내 및 정책</h2>
+              <h2 className="text-xs font-bold text-[#273444]">사이트 안내 · 사이트맵 · 정책</h2>
               <ul className="mt-3 grid grid-cols-2 gap-2 text-xs font-medium text-[#718096]">
+                <li>
+                  <a
+                    href="/sitemap"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate('/sitemap');
+                    }}
+                    className="hover:text-[#263B53] hover:underline whitespace-nowrap"
+                  >
+                    전체 사이트맵
+                  </a>
+                </li>
                 {INFO_PAGES.map((page) => (
                   <li key={page.id}>
                     <a
@@ -833,7 +1003,7 @@ const QUICK_SEARCH_TERMS = ['대출이자', 'DSR', '주택담보대출', '전세
 
           <div className="mt-8 border-t border-[#E2E8F0] pt-5 text-xs text-[#718096]">
             <p>
-              본 계산 결과는 일반적인 법령 기준을 바탕으로 산출한 참고용 예상 금액이며, 실제 적용 시에는 개별 계약 조건과 관계 기관의 공식 안내를 함께 확인해 주세요.
+              본 계산 결과는 일반적인 법령 기준과 공공기관 고시 수치를 바탕으로 산출한 참고용 예상 금액이며, 실제 적용 시에는 개별 계약 조건과 관계 기관의 공식 안내를 함께 확인해 주세요.
             </p>
             <p className="mt-2 text-[#273444]/80">© 2026 infokit. All rights reserved.</p>
           </div>

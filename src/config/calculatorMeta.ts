@@ -1,6 +1,7 @@
 import type {CalculatorId} from '../types/calculator';
 import {AUTOMOTIVE_CALCULATOR_DEFINITIONS} from './metaAutomotive';
 import {FINANCE_CALCULATOR_DEFINITIONS} from './metaFinance';
+import {LIFE_UTILITY_CALCULATOR_DEFINITIONS} from './metaLifeUtilities';
 import {REAL_ESTATE_CALCULATOR_DEFINITIONS} from './metaRealEstate';
 
 export interface CalculatorReference {
@@ -34,7 +35,13 @@ export interface CalculatorDefinition {
   id: CalculatorId;
   slug: string;
   path: string;
-  categoryId: 'salary-labor' | 'tax-insurance' | 'finance-loan' | 'real-estate' | 'automotive';
+  categoryId:
+    | 'salary-labor'
+    | 'tax-insurance'
+    | 'finance-loan'
+    | 'real-estate'
+    | 'automotive'
+    | 'life-calc';
   categoryLabel: string;
   navLabel: string;
   tabTitle: string;
@@ -1409,6 +1416,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
   ...FINANCE_CALCULATOR_DEFINITIONS,
   ...REAL_ESTATE_CALCULATOR_DEFINITIONS,
   ...AUTOMOTIVE_CALCULATOR_DEFINITIONS,
+  ...LIFE_UTILITY_CALCULATOR_DEFINITIONS,
 ];
 
 export function getCalculatorById(id: CalculatorId): CalculatorDefinition {

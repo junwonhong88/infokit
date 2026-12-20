@@ -34,6 +34,15 @@ import {CarAcquisitionTaxCalculator} from './CarAcquisitionTaxCalculator';
 import {CarTaxCalculator} from './CarTaxCalculator';
 import {CarMaintenanceCalculator} from './CarMaintenanceCalculator';
 import {CarPurchaseComparisonCalculator} from './CarPurchaseComparisonCalculator';
+import {PercentCalculator} from './PercentCalculator';
+import {DiscountCalculator} from './DiscountCalculator';
+import {DateCalculator} from './DateCalculator';
+import {BusinessDaysCalculator} from './BusinessDaysCalculator';
+import {UnitConverterCalculator} from './UnitConverterCalculator';
+import {ElectricityBillCalculator} from './ElectricityBillCalculator';
+import {FuelCostCalculator} from './FuelCostCalculator';
+import {CharacterCounterCalculator} from './CharacterCounterCalculator';
+import {sanitizeExternalUrl} from '../utils/security';
 
 interface CalculatorDetailPageProps {
   calculatorId: CalculatorId;
@@ -181,6 +190,14 @@ export function CalculatorDetailPage({
         {calc.id === 'car-tax' && <CarTaxCalculator />}
         {calc.id === 'car-maintenance' && <CarMaintenanceCalculator />}
         {calc.id === 'car-purchase-comparison' && <CarPurchaseComparisonCalculator />}
+        {calc.id === 'percent-calculator' && <PercentCalculator />}
+        {calc.id === 'discount-calculator' && <DiscountCalculator />}
+        {calc.id === 'date-calculator' && <DateCalculator />}
+        {calc.id === 'business-days' && <BusinessDaysCalculator />}
+        {calc.id === 'unit-converter' && <UnitConverterCalculator />}
+        {calc.id === 'electricity-bill' && <ElectricityBillCalculator />}
+        {calc.id === 'fuel-cost' && <FuelCostCalculator />}
+        {calc.id === 'character-counter' && <CharacterCounterCalculator />}
       </section>
 
       {/* 3. 계산 방법과 적용 공식 */}
@@ -321,24 +338,27 @@ export function CalculatorDetailPage({
           본 계산기의 공식과 설명은 아래 법령 및 공식 기관 안내 기준을 참고하여 작성되었습니다.
         </p>
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {guide.references.map((ref) => (
-            <div key={ref.title} className="rounded-xl border border-[#E2E8F0] bg-[#F4F6F8]/70 p-5">
-              <p className="text-xs font-semibold text-[#638F8A]">{ref.institution}</p>
-              <h3 className="mt-1 text-sm font-bold text-[#273444]">{ref.title}</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#718096]">{ref.description}</p>
-              {ref.url && (
-                <a
-                  href={ref.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#263B53] hover:underline"
-                >
-                  <span>공식 기관 사이트 바로가기</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              )}
-            </div>
-          ))}
+          {guide.references.map((ref) => {
+            const safeUrl = sanitizeExternalUrl(ref.url);
+            return (
+              <div key={ref.title} className="rounded-xl border border-[#E2E8F0] bg-[#F4F6F8]/70 p-5">
+                <p className="text-xs font-semibold text-[#638F8A]">{ref.institution}</p>
+                <h3 className="mt-1 text-sm font-bold text-[#273444]">{ref.title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#718096]">{ref.description}</p>
+                {safeUrl && (
+                  <a
+                    href={safeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#263B53] hover:underline"
+                  >
+                    <span>공식 기관 사이트 바로가기</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 

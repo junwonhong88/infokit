@@ -7,6 +7,7 @@ import {
   Mail,
   Send,
 } from 'lucide-react';
+import {sanitizePlainText} from '../utils/security';
 
 export const CONTACT_RECIPIENT_EMAIL = 'business0808@naver.com';
 const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_RECIPIENT_EMAIL}`;
@@ -141,13 +142,13 @@ export function ContactFormSection({onNavigate}: ContactFormSectionProps) {
           Accept: 'application/json',
         },
         body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
+          name: sanitizePlainText(name, 60),
+          email: sanitizePlainText(email, 120),
           category,
-          subject: subject.trim(),
-          message: message.trim(),
-          _replyto: email.trim(),
-          _subject: `[infokit 문의] ${category} - ${subject.trim()}`,
+          subject: sanitizePlainText(subject, 120),
+          message: sanitizePlainText(message, 3000),
+          _replyto: sanitizePlainText(email, 120),
+          _subject: `[infokit 문의] ${category} - ${sanitizePlainText(subject, 80)}`,
           _template: 'table',
         }),
       });
@@ -243,6 +244,7 @@ export function ContactFormSection({onNavigate}: ContactFormSectionProps) {
             <input
               id="contact-name"
               type="text"
+              maxLength={60}
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
@@ -263,6 +265,7 @@ export function ContactFormSection({onNavigate}: ContactFormSectionProps) {
             <input
               id="contact-email"
               type="email"
+              maxLength={120}
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -302,6 +305,7 @@ export function ContactFormSection({onNavigate}: ContactFormSectionProps) {
           <input
             id="contact-subject"
             type="text"
+            maxLength={120}
             value={subject}
             onChange={(e) => {
               setSubject(e.target.value);
@@ -322,6 +326,7 @@ export function ContactFormSection({onNavigate}: ContactFormSectionProps) {
           <textarea
             id="contact-message"
             rows={6}
+            maxLength={3000}
             value={message}
             onChange={(e) => {
               setMessage(e.target.value);

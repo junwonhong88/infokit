@@ -8,6 +8,7 @@ import type {
 import {formatNumber, formatWon, parseNumberInput} from '../utils/formatters';
 import {calculateDismissalAllowance} from '../utils/laborCalculations';
 import {parseIsoDateParts} from '../utils/severanceCalculations';
+import {isValidIsoDate} from '../utils/security';
 import {NumberInputField} from './NumberInputField';
 import {CalculationResultSection} from './CalculationResultSection';
 
@@ -83,14 +84,14 @@ export function DismissalAllowanceCalculator() {
 
     const nextErrors: DismissalErrors = {};
 
-    if (!parsedStart) {
-      nextErrors.startDate = '입사일을 올바른 날짜(YYYY-MM-DD)로 선택해 주세요.';
+    if (!parsedStart || !isValidIsoDate(startDate)) {
+      nextErrors.startDate = '입사일을 1900~2100년 범위의 올바른 날짜로 선택해 주세요.';
     }
-    if (!parsedNotice) {
-      nextErrors.noticeDate = '해고 통보일(예고일)을 선택해 주세요.';
+    if (!parsedNotice || !isValidIsoDate(noticeDate)) {
+      nextErrors.noticeDate = '해고 통보일을 1900~2100년 범위의 올바른 날짜로 선택해 주세요.';
     }
-    if (!parsedDismissal) {
-      nextErrors.dismissalDate = '실제 해고일(근로관계 종료일)을 선택해 주세요.';
+    if (!parsedDismissal || !isValidIsoDate(dismissalDate)) {
+      nextErrors.dismissalDate = '실제 해고일을 1900~2100년 범위의 올바른 날짜로 선택해 주세요.';
     }
 
     if (parsedStart && parsedDismissal) {
@@ -227,6 +228,8 @@ export function DismissalAllowanceCalculator() {
             <input
               id="dismissal-start-date"
               type="date"
+              min="1900-01-01"
+              max="2100-12-31"
               value={startDate}
               onChange={(e) => {
                 setStartDate(e.target.value);
@@ -259,6 +262,8 @@ export function DismissalAllowanceCalculator() {
             <input
               id="dismissal-notice-date"
               type="date"
+              min="1900-01-01"
+              max="2100-12-31"
               value={noticeDate}
               onChange={(e) => {
                 setNoticeDate(e.target.value);
@@ -291,6 +296,8 @@ export function DismissalAllowanceCalculator() {
             <input
               id="dismissal-end-date"
               type="date"
+              min="1900-01-01"
+              max="2100-12-31"
               value={dismissalDate}
               onChange={(e) => {
                 setDismissalDate(e.target.value);

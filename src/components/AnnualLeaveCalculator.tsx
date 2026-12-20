@@ -4,6 +4,7 @@ import type {AnnualLeaveResult, CompanySizeOption} from '../types/calculator';
 import {formatNumber, formatWon, parseNumberInput} from '../utils/formatters';
 import {calculateAnnualLeaveAllowance} from '../utils/laborCalculations';
 import {parseIsoDateParts} from '../utils/severanceCalculations';
+import {isValidIsoDate} from '../utils/security';
 import {NumberInputField} from './NumberInputField';
 import {CalculationResultSection} from './CalculationResultSection';
 
@@ -93,14 +94,14 @@ export function AnnualLeaveCalculator() {
 
     const nextErrors: AnnualLeaveErrors = {};
 
-    if (!parsedStart) {
-      nextErrors.startDate = '입사일을 올바른 날짜(YYYY-MM-DD)로 선택해 주세요.';
+    if (!parsedStart || !isValidIsoDate(startDate)) {
+      nextErrors.startDate = '입사일을 1900~2100년 범위의 올바른 날짜로 선택해 주세요.';
     }
-    if (!isRetired && !parsedEnd) {
-      nextErrors.referenceDate = '계산 기준일을 올바른 날짜(YYYY-MM-DD)로 선택해 주세요.';
+    if (!isRetired && (!parsedEnd || !isValidIsoDate(referenceDate))) {
+      nextErrors.referenceDate = '계산 기준일을 1900~2100년 범위의 올바른 날짜로 선택해 주세요.';
     }
-    if (isRetired && !parsedEnd) {
-      nextErrors.retireDate = '퇴직일을 올바른 날짜(YYYY-MM-DD)로 선택해 주세요.';
+    if (isRetired && (!parsedEnd || !isValidIsoDate(retireDate))) {
+      nextErrors.retireDate = '퇴직일을 1900~2100년 범위의 올바른 날짜로 선택해 주세요.';
     }
 
     if (parsedStart && parsedEnd) {
@@ -208,6 +209,8 @@ export function AnnualLeaveCalculator() {
             <input
               id="annual-start-date"
               type="date"
+              min="1900-01-01"
+              max="2100-12-31"
               value={startDate}
               onChange={(e) => {
                 setStartDate(e.target.value);
@@ -267,6 +270,8 @@ export function AnnualLeaveCalculator() {
                 <input
                   id="annual-retire-date"
                   type="date"
+                  min="1900-01-01"
+                  max="2100-12-31"
                   value={retireDate}
                   onChange={(e) => {
                     setRetireDate(e.target.value);
@@ -297,6 +302,8 @@ export function AnnualLeaveCalculator() {
                   <input
                     id="annual-reference-date"
                     type="date"
+                    min="1900-01-01"
+                    max="2100-12-31"
                     value={referenceDate}
                     onChange={(e) => {
                       setReferenceDate(e.target.value);

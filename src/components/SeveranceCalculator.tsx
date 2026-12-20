@@ -6,6 +6,7 @@ import {
   calculateSeverancePay,
   parseIsoDateParts,
 } from '../utils/severanceCalculations';
+import {isValidIsoDate} from '../utils/security';
 import {NumberInputField} from './NumberInputField';
 import {CalculationResultSection} from './CalculationResultSection';
 
@@ -62,11 +63,11 @@ export function SeveranceCalculator() {
 
     const nextErrors: SeveranceErrors = {};
 
-    if (!parsedStart) {
-      nextErrors.startDate = '입사일을 올바른 날짜(YYYY-MM-DD)로 선택해 주세요.';
+    if (!parsedStart || !isValidIsoDate(startDate)) {
+      nextErrors.startDate = '입사일을 1900~2100년 범위의 올바른 날짜로 선택해 주세요.';
     }
-    if (!parsedEnd) {
-      nextErrors.endDate = '퇴사일을 올바른 날짜(YYYY-MM-DD)로 선택해 주세요.';
+    if (!parsedEnd || !isValidIsoDate(endDate)) {
+      nextErrors.endDate = '퇴사일을 1900~2100년 범위의 올바른 날짜로 선택해 주세요.';
     }
     if (parsedStart && parsedEnd) {
       const startMs = Date.UTC(
@@ -168,6 +169,8 @@ export function SeveranceCalculator() {
             <input
               id="severance-start-date"
               type="date"
+              min="1900-01-01"
+              max="2100-12-31"
               value={startDate}
               onChange={(e) => {
                 setStartDate(e.target.value);
@@ -224,6 +227,8 @@ export function SeveranceCalculator() {
             <input
               id="severance-end-date"
               type="date"
+              min="1900-01-01"
+              max="2100-12-31"
               value={endDate}
               onChange={(e) => {
                 setEndDate(e.target.value);

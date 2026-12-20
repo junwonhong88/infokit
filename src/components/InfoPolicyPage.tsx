@@ -36,7 +36,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
               <h1 className="text-2xl font-bold tracking-tight text-[#273444] sm:text-3xl">
                 {pageMeta.label}
               </h1>
-              <p className="mt-1.5 text-xs text-[#718096]">최종 업데이트: 2026-12-18</p>
+              <p className="mt-1.5 text-xs text-[#718096]">최종 업데이트: 2026-12-19</p>
             </div>
           </div>
 
@@ -83,9 +83,9 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-xl font-bold text-[#273444]">3. 제공 카테고리 안내</h2>
+              <h2 className="text-xl font-bold text-[#273444]">3. 제공 카테고리 및 정보 허브 안내</h2>
               <p>
-                급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종) 분야의 29종 계산기와 관련 법령 가이드를 회원가입 없이 무료로 제공하고 있습니다. 계산 오류 제보나 개선 제안은{' '}
+                급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종), 생활·계산(8종) 분야의 37종 무료 계산기·도구와 함께 분야별 생활정보 가이드(/guide), 자주 묻는 질문(/faq)을 회원가입 없이 제공하고 있습니다. 계산 오류 제보나 개선 제안은{' '}
                 <a
                   href="/contact"
                   onClick={(e) => {
@@ -192,7 +192,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
                 >
                   문의하기 페이지
                 </a>
-                (business0808@naver.com)로 연락해 주세요. (현재 기준일: 2026-12-18)
+                (business0808@naver.com)로 연락해 주세요. (현재 기준일: 2026-12-19)
               </p>
             </section>
           </>
@@ -203,14 +203,14 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-[#273444]">1. 목적</h2>
               <p>
-                본 약관은 infokit 웹사이트가 제공하는 급여·세금·금융·부동산·자동차 계산기 및 생활정보 콘텐츠(이하 &ldquo;서비스&rdquo;)의 이용 조건 및 절차, 이용자와 운영자 간의 기본적인 권리와 의무를 규정함을 목적으로 합니다.
+                본 약관은 infokit 웹사이트가 제공하는 급여·세금·금융·부동산·자동차·생활 계산기 및 생활정보·FAQ 콘텐츠(이하 &ldquo;서비스&rdquo;)의 이용 조건 및 절차, 이용자와 운영자 간의 기본적인 권리와 의무를 규정함을 목적으로 합니다.
               </p>
             </section>
 
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-[#273444]">2. 서비스의 내용 및 무료 이용</h2>
               <p>
-                infokit은 급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종) 분야 계산 도구 및 관련 안내 정보를 별도의 회원가입 없이 무료로 제공합니다. 운영상 또는 법령 변경 필요에 따라 일부 내용이 수정되거나 추가·중단될 수 있습니다.
+                infokit은 급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종), 생활·계산(8종) 분야 계산 도구 37종과 관련 가이드·FAQ 정보를 별도의 회원가입 없이 무료로 제공합니다. 운영상 또는 법령 변경 필요에 따라 일부 내용이 수정되거나 추가·중단될 수 있습니다.
               </p>
             </section>
 
@@ -256,6 +256,9 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
                 </li>
                 <li>
                   <strong>자동차 분야:</strong> 2026년 지방세법 자동차세율·연납 공제(5%) 및 차종별 취득세(경차·전기차·다자녀 2자녀/3자녀 단일 감면)를 반영하며, 구매 비교 시 미입력 비용은 임의 추정 없이 제외 표시합니다.
+                </li>
+                <li>
+                  <strong>생활·계산 분야:</strong> 국제단위계(SI), 대한민국 2025~2026년 법정공휴일·대체공휴일, 2026년 한국전력공사 주택용 전력 요금표(전력산업기반기금 2.7% 포함), UTF-8 및 EUC-KR 표준 바이트 계산 기준을 반영합니다.
                 </li>
               </ul>
             </section>

@@ -11,29 +11,37 @@ export function parseNumberInput(raw: string): number {
 /**
  * 정수 문자열 입력 시 천 단위 쉼표(,)를 적용해 반환합니다.
  */
-export function formatIntegerInputWithCommas(raw: string): string {
+export function formatIntegerInputWithCommas(
+  raw: string,
+  allowNegative = false
+): string {
+  const isNeg = allowNegative && raw.trim().startsWith('-');
   const digitsOnly = raw.replace(/[^\d]/g, '');
-  if (!digitsOnly) return '';
+  if (!digitsOnly) return isNeg ? '-' : '';
   const num = Number(digitsOnly);
   if (!Number.isFinite(num)) return '';
-  return num.toLocaleString('ko-KR');
+  return `${isNeg ? '-' : ''}${num.toLocaleString('ko-KR')}`;
 }
 
 /**
  * 소수점을 허용하는 숫자 입력 시 정수부에 천 단위 쉼표(,)를 적용합니다.
  */
-export function formatDecimalInputWithCommas(raw: string): string {
+export function formatDecimalInputWithCommas(
+  raw: string,
+  allowNegative = false
+): string {
+  const isNeg = allowNegative && raw.trim().startsWith('-');
   const sanitized = raw.replace(/[^\d.]/g, '');
-  if (!sanitized) return '';
+  if (!sanitized) return isNeg ? '-' : '';
 
   const parts = sanitized.split('.');
   const integerPart = parts[0] ? Number(parts[0]).toLocaleString('ko-KR') : '0';
 
   if (parts.length > 1) {
     const decimalPart = parts.slice(1).join('').slice(0, 2);
-    return `${integerPart}.${decimalPart}`;
+    return `${isNeg ? '-' : ''}${integerPart}.${decimalPart}`;
   }
-  return integerPart;
+  return `${isNeg ? '-' : ''}${integerPart}`;
 }
 
 /**

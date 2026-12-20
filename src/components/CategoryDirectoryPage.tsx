@@ -162,6 +162,7 @@ export function CategoryDirectoryPage({
           />
           <input
             type="search"
+            maxLength={80}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={`${category.label} 내 도구 검색`}

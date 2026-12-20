@@ -27,9 +27,18 @@ export type CalculatorId =
   | 'car-acquisition-tax'
   | 'car-tax'
   | 'car-maintenance'
-  | 'car-purchase-comparison';
+  | 'car-purchase-comparison'
+  | 'percent-calculator'
+  | 'discount-calculator'
+  | 'date-calculator'
+  | 'business-days'
+  | 'unit-converter'
+  | 'electricity-bill'
+  | 'fuel-cost'
+  | 'character-counter';
 
 export * from './expandedCalculators';
+export * from './lifeUtilityCalculators';
 
 export type CompanySizeOption = '5_or_more' | 'under_5' | 'unknown';
 

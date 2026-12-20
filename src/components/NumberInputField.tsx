@@ -20,6 +20,7 @@ interface NumberInputFieldProps {
   helperText?: string;
   error?: string;
   allowDecimal?: boolean;
+  allowNegative?: boolean;
   presets?: PresetOption[];
   rightAction?: React.ReactNode;
 }
@@ -34,14 +35,15 @@ export function NumberInputField({
   helperText,
   error,
   allowDecimal = false,
+  allowNegative = false,
   presets,
   rightAction,
 }: NumberInputFieldProps) {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
     const formatted = allowDecimal
-      ? formatDecimalInputWithCommas(raw)
-      : formatIntegerInputWithCommas(raw);
+      ? formatDecimalInputWithCommas(raw, allowNegative)
+      : formatIntegerInputWithCommas(raw, allowNegative);
     onChange(formatted);
   };
 
@@ -59,6 +61,7 @@ export function NumberInputField({
           id={id}
           type="text"
           inputMode={allowDecimal ? 'decimal' : 'numeric'}
+          maxLength={24}
           value={value}
           onChange={handleInputChange}
           placeholder={placeholder}

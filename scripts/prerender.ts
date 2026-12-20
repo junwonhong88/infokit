@@ -3,55 +3,47 @@ import path from 'node:path';
 import {createElement} from 'react';
 import {renderToString} from 'react-dom/server';
 import App from '../src/App';
-import {getSeoForRoute, resolveRoute} from '../src/config/routes';
+import {CALCULATOR_DEFINITIONS} from '../src/config/calculatorMeta';
+import {ALL_CATEGORIES} from '../src/config/catalog';
+import {FAQ_CATEGORIES, FAQ_ITEMS} from '../src/config/faqContent';
+import {GUIDE_CATEGORIES} from '../src/config/guideContent';
+import {INFO_PAGES, getSeoForRoute, resolveRoute} from '../src/config/routes';
 import {buildStructuredDataForRoute} from '../src/config/structuredData';
 
-const PRERENDER_TARGETS: Array<{routePath: string; outputRelPath: string}> = [
-  {routePath: '/', outputRelPath: 'index.html'},
-  {routePath: '/hourly-wage', outputRelPath: 'hourly-wage/index.html'},
-  {routePath: '/weekly-allowance', outputRelPath: 'weekly-allowance/index.html'},
-  {routePath: '/overtime-pay', outputRelPath: 'overtime-pay/index.html'},
-  {routePath: '/severance-pay', outputRelPath: 'severance-pay/index.html'},
-  {routePath: '/annual-leave', outputRelPath: 'annual-leave/index.html'},
-  {routePath: '/minimum-wage', outputRelPath: 'minimum-wage/index.html'},
-  {routePath: '/ordinary-wage', outputRelPath: 'ordinary-wage/index.html'},
-  {routePath: '/dismissal-allowance', outputRelPath: 'dismissal-allowance/index.html'},
-  {routePath: '/social-insurance', outputRelPath: 'social-insurance/index.html'},
-  {routePath: '/freelancer-tax', outputRelPath: 'freelancer-tax/index.html'},
-  {routePath: '/salary-after-tax', outputRelPath: 'salary-after-tax/index.html'},
-  {routePath: '/vat-calculator', outputRelPath: 'vat-calculator/index.html'},
-  {routePath: '/income-tax', outputRelPath: 'income-tax/index.html'},
-  {routePath: '/loan-interest', outputRelPath: 'loan-interest/index.html'},
-  {routePath: '/loan-comparison', outputRelPath: 'loan-comparison/index.html'},
-  {routePath: '/deposit-interest', outputRelPath: 'deposit-interest/index.html'},
-  {routePath: '/dsr-calculator', outputRelPath: 'dsr-calculator/index.html'},
-  {routePath: '/card-installment', outputRelPath: 'card-installment/index.html'},
-  {routePath: '/mortgage-calculator', outputRelPath: 'mortgage-calculator/index.html'},
-  {routePath: '/jeonse-loan', outputRelPath: 'jeonse-loan/index.html'},
-  {routePath: '/jeonse-vs-rent', outputRelPath: 'jeonse-vs-rent/index.html'},
-  {routePath: '/real-estate-fee', outputRelPath: 'real-estate-fee/index.html'},
-  {routePath: '/acquisition-tax', outputRelPath: 'acquisition-tax/index.html'},
-  {routePath: '/area-converter', outputRelPath: 'area-converter/index.html'},
-  {routePath: '/car-loan', outputRelPath: 'car-loan/index.html'},
-  {routePath: '/car-acquisition-tax', outputRelPath: 'car-acquisition-tax/index.html'},
-  {routePath: '/car-tax', outputRelPath: 'car-tax/index.html'},
-  {routePath: '/car-maintenance', outputRelPath: 'car-maintenance/index.html'},
-  {routePath: '/car-purchase-comparison', outputRelPath: 'car-purchase-comparison/index.html'},
-  {routePath: '/tools', outputRelPath: 'tools/index.html'},
-  {routePath: '/category/salary-labor', outputRelPath: 'category/salary-labor/index.html'},
-  {routePath: '/category/tax-insurance', outputRelPath: 'category/tax-insurance/index.html'},
-  {routePath: '/category/finance-loan', outputRelPath: 'category/finance-loan/index.html'},
-  {routePath: '/category/real-estate', outputRelPath: 'category/real-estate/index.html'},
-  {routePath: '/category/automotive', outputRelPath: 'category/automotive/index.html'},
-  {routePath: '/category/life-calc', outputRelPath: 'category/life-calc/index.html'},
-  {routePath: '/category/info-docs', outputRelPath: 'category/info-docs/index.html'},
-  {routePath: '/about', outputRelPath: 'about/index.html'},
-  {routePath: '/contact', outputRelPath: 'contact/index.html'},
-  {routePath: '/privacy', outputRelPath: 'privacy/index.html'},
-  {routePath: '/terms', outputRelPath: 'terms/index.html'},
-  {routePath: '/disclaimer', outputRelPath: 'disclaimer/index.html'},
-  {routePath: '/404', outputRelPath: '404.html'},
-];
+function toOutputRelPath(routePath: string): string {
+  if (routePath === '/') return 'index.html';
+  if (routePath === '/404') return '404.html';
+  return `${routePath.replace(/^\/+/, '')}/index.html`;
+}
+
+function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: string}> {
+  const paths = [
+    '/',
+    ...CALCULATOR_DEFINITIONS.map((c) => c.path),
+    ...ALL_CATEGORIES.map((c) => c.path),
+    '/guide',
+    ...GUIDE_CATEGORIES.map((g) => g.path),
+    '/faq',
+    ...FAQ_CATEGORIES.map((c) => c.path),
+    ...FAQ_ITEMS.map((item) => item.path),
+    '/sitemap',
+    ...INFO_PAGES.map((p) => p.path),
+    '/404',
+  ];
+
+  const seen = new Set<string>();
+  const targets: Array<{routePath: string; outputRelPath: string}> = [];
+  for (const routePath of paths) {
+    if (seen.has(routePath)) {
+      throw new Error(`Duplicate prerender route path detected: ${routePath}`);
+    }
+    seen.add(routePath);
+    targets.push({routePath, outputRelPath: toOutputRelPath(routePath)});
+  }
+  return targets;
+}
+
+const PRERENDER_TARGETS = buildPrerenderTargets();
 
 function escapeHtmlAttr(value: string): string {
   return value

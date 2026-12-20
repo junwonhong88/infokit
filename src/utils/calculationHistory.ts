@@ -1,3 +1,5 @@
+import {sanitizeInternalPath, sanitizePlainText} from './security';
+
 export const CALCULATION_HISTORY_STORAGE_KEY = 'infokit_calculation_history_v1';
 export const CALCULATION_HISTORY_EVENT = 'infokit:calculation-history-updated';
 export const MAX_CALCULATION_HISTORY = 20;
@@ -18,10 +20,10 @@ export function sanitizeCalculationHistory(raw: unknown): CalculationHistoryEntr
   for (const item of raw) {
     if (!item || typeof item !== 'object') continue;
     const c = item as Partial<CalculationHistoryEntry>;
+    const safePath = typeof c.path === 'string' ? sanitizeInternalPath(c.path) : '';
     if (
       typeof c.id === 'string' &&
-      typeof c.path === 'string' &&
-      c.path.startsWith('/') &&
+      safePath &&
       typeof c.title === 'string' &&
       typeof c.primaryLabel === 'string' &&
       typeof c.primaryValue === 'string' &&
@@ -29,11 +31,11 @@ export function sanitizeCalculationHistory(raw: unknown): CalculationHistoryEntr
       Number.isFinite(c.calculatedAt)
     ) {
       valid.push({
-        id: c.id,
-        path: c.path,
-        title: c.title,
-        primaryLabel: c.primaryLabel,
-        primaryValue: c.primaryValue,
+        id: sanitizePlainText(c.id, 48),
+        path: safePath,
+        title: sanitizePlainText(c.title, 120),
+        primaryLabel: sanitizePlainText(c.primaryLabel, 120),
+        primaryValue: sanitizePlainText(c.primaryValue, 120),
         calculatedAt: c.calculatedAt,
       });
     }

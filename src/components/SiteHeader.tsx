@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
-import {ArrowRight, Menu, Search, X} from 'lucide-react';
-import {CATEGORIES, getCategoryLabel, type CategoryId} from '../config/catalog';
+import {ArrowRight, BookOpen, HelpCircle, Map, Menu, Search, X} from 'lucide-react';
+import {CATEGORIES, getCategoryLabel} from '../config/catalog';
 import type {AppRoute} from '../config/routes';
 import {searchAvailableTools} from '../utils/toolPreferences';
 import {
@@ -23,6 +23,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
 
   const trimmedQuery = searchQuery.trim();
   const searchResults = searchAvailableTools(searchQuery);
+  const toolCategories = CATEGORIES.filter((cat) => cat.id !== 'all');
 
   useEffect(() => {
     if (searchOpen) {
@@ -60,6 +61,34 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
     onNavigate(path);
   };
 
+  const navItems: Array<{path: string; label: string; isActive: boolean}> = [
+    {
+      path: '/tools',
+      label: '전체 도구',
+      isActive: currentRoute.type === 'category',
+    },
+    {
+      path: '/guide',
+      label: '생활정보',
+      isActive: currentRoute.type === 'guide',
+    },
+    {
+      path: '/faq',
+      label: '자주 묻는 질문',
+      isActive: currentRoute.type === 'faq',
+    },
+    {
+      path: '/sitemap',
+      label: '사이트맵',
+      isActive: currentRoute.type === 'sitemap',
+    },
+    {
+      path: '/contact',
+      label: '문의하기',
+      isActive: currentRoute.type === 'info' && currentRoute.pageId === 'contact',
+    },
+  ];
+
   return (
     <header
       ref={headerRef}
@@ -86,53 +115,29 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
           <span>infokit</span>
         </a>
 
-        {/* 중앙: PC 가로형 카테고리 메뉴 */}
+        {/* 중앙: PC 단일 줄 핵심 내비게이션 */}
         <nav
-          aria-label="카테고리 메뉴"
-          className="hidden lg:flex items-center gap-1 text-sm font-medium text-[#718096]"
+          aria-label="주요 메뉴"
+          className="hidden lg:flex items-center gap-1.5 text-sm font-medium text-[#718096]"
         >
-          {CATEGORIES.map((category) => {
-            const isActive =
-              currentRoute.type === 'category' &&
-              currentRoute.categoryId === category.id;
-            return (
-              <a
-                key={category.id}
-                href={category.path}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavClick(category.path);
-                }}
-                aria-current={isActive ? 'page' : undefined}
-                className={`rounded-lg px-2.5 py-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 ${
-                  isActive
-                    ? 'bg-[#E8EFF5] font-semibold text-[#263B53]'
-                    : 'text-[#273444]/80 hover:bg-[#F4F6F8] hover:text-[#263B53]'
-                }`}
-              >
-                {category.label}
-              </a>
-            );
-          })}
-          <a
-            href="/contact"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick('/contact');
-            }}
-            aria-current={
-              currentRoute.type === 'info' && currentRoute.pageId === 'contact'
-                ? 'page'
-                : undefined
-            }
-            className={`rounded-lg px-2.5 py-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 ${
-              currentRoute.type === 'info' && currentRoute.pageId === 'contact'
-                ? 'bg-[#E8EFF5] font-semibold text-[#263B53]'
-                : 'text-[#273444]/80 hover:bg-[#F4F6F8] hover:text-[#263B53]'
-            }`}
-          >
-            문의하기
-          </a>
+          {navItems.map((item) => (
+            <a
+              key={item.path}
+              href={item.path}
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavClick(item.path);
+              }}
+              aria-current={item.isActive ? 'page' : undefined}
+              className={`rounded-lg px-3 py-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 ${
+                item.isActive
+                  ? 'bg-[#E8EFF5] font-semibold text-[#263B53]'
+                  : 'text-[#273444]/85 hover:bg-[#F4F6F8] hover:text-[#263B53]'
+              }`}
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
 
         {/* 우측: 검색 · 전체 도구 CTA · 모바일 메뉴 */}
@@ -206,9 +211,10 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                 ref={searchInputRef}
                 id="header-tool-search-input"
                 type="search"
+                maxLength={80}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="계산기 이름, 설명, 카테고리로 검색하세요 (예: 대출이자, 주담대, 취득세, 자동차세)"
+                placeholder="계산기·도구 검색 (예: 연차수당, 퍼센트, 전기요금, DSR, 취득세)"
                 className="w-full rounded-xl border border-[#CBD5E1] bg-white py-3 pl-11 pr-20 text-base text-[#273444] shadow-[0_2px_10px_rgba(38,59,83,0.06)] placeholder:text-[#718096]/80 focus:border-[#263B53] focus:outline-none focus:ring-4 focus:ring-[#E8EFF5] sm:text-sm"
               />
               <div className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-1">
@@ -296,7 +302,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
       {mobileMenuOpen && (
         <nav
           id="mobile-category-menu"
-          aria-label="모바일 카테고리 메뉴"
+          aria-label="모바일 전체 메뉴"
           className="border-t border-[#E2E8F0] bg-[#F4F6F8] px-4 py-3.5 lg:hidden"
         >
           <div className="mx-auto grid max-w-6xl grid-cols-2 gap-2 sm:grid-cols-4">
@@ -314,7 +320,21 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
             >
               홈 (infokit)
             </a>
-            {CATEGORIES.map((category: {id: CategoryId; path: string; label: string}) => {
+            <a
+              href="/tools"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavClick('/tools');
+              }}
+              className={`flex min-h-[44px] items-center rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+                currentRoute.type === 'category' && currentRoute.categoryId === 'all'
+                  ? 'border-[#263B53] bg-[#263B53] text-white'
+                  : 'border-[#E2E8F0] bg-white text-[#273444] hover:bg-[#E8EFF5]/50'
+              }`}
+            >
+              전체 도구
+            </a>
+            {toolCategories.map((category) => {
               const isActive =
                 currentRoute.type === 'category' &&
                 currentRoute.categoryId === category.id;
@@ -343,6 +363,51 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                 </a>
               );
             })}
+            <a
+              href="/guide"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavClick('/guide');
+              }}
+              className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+                currentRoute.type === 'guide'
+                  ? 'border-[#263B53] bg-[#263B53] text-white'
+                  : 'border-[#E2E8F0] bg-white text-[#273444] hover:bg-[#E8EFF5]/50'
+              }`}
+            >
+              <BookOpen className={`h-4 w-4 shrink-0 ${currentRoute.type === 'guide' ? 'text-white' : 'text-[#4A647A]'}`} aria-hidden="true" />
+              <span>생활정보</span>
+            </a>
+            <a
+              href="/faq"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavClick('/faq');
+              }}
+              className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+                currentRoute.type === 'faq'
+                  ? 'border-[#263B53] bg-[#263B53] text-white'
+                  : 'border-[#E2E8F0] bg-white text-[#273444] hover:bg-[#E8EFF5]/50'
+              }`}
+            >
+              <HelpCircle className={`h-4 w-4 shrink-0 ${currentRoute.type === 'faq' ? 'text-white' : 'text-[#4A647A]'}`} aria-hidden="true" />
+              <span>자주 묻는 질문</span>
+            </a>
+            <a
+              href="/sitemap"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavClick('/sitemap');
+              }}
+              className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+                currentRoute.type === 'sitemap'
+                  ? 'border-[#263B53] bg-[#263B53] text-white'
+                  : 'border-[#E2E8F0] bg-white text-[#273444] hover:bg-[#E8EFF5]/50'
+              }`}
+            >
+              <Map className={`h-4 w-4 shrink-0 ${currentRoute.type === 'sitemap' ? 'text-white' : 'text-[#4A647A]'}`} aria-hidden="true" />
+              <span>사이트맵</span>
+            </a>
             <a
               href="/contact"
               onClick={(e) => {

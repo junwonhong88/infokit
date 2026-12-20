@@ -41,10 +41,10 @@ export const CATEGORIES: CategoryDefinition[] = [
     path: '/tools',
     label: '전체 도구',
     description:
-      '인포킷(infokit)에서 운영 중인 급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종) 분야의 29종 무료 계산기를 한눈에 확인하세요.',
-    seoTitle: '전체 도구 목록 – 급여·세금·금융·부동산·자동차 계산기 | 인포킷',
+      '인포킷(infokit)에서 운영 중인 급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종), 생활·계산(8종) 분야의 37종 무료 계산기·도구를 한눈에 확인하세요.',
+    seoTitle: '전체 도구 목록 – 급여·세금·금융·부동산·자동차·생활 계산기 | 인포킷',
     seoDescription:
-      '인포킷(infokit)의 급여·노동, 세금·보험, 금융·대출, 부동산, 자동차 29종 생활 계산기를 회원가입 없이 무료로 이용해 보세요.',
+      '인포킷(infokit)의 급여·노동, 세금·보험, 금융·대출, 부동산, 자동차, 생활·계산 37종 무료 계산기와 온라인 도구를 회원가입 없이 이용해 보세요.',
   },
   {
     id: 'salary-labor',
@@ -96,24 +96,25 @@ export const CATEGORIES: CategoryDefinition[] = [
     seoDescription:
       '자동차 할부 계산기, 2026년 자동차 취득세 감면, 자동차세 연납 할인, 월 자동차 유지비, 현금·할부·리스·장기렌트 구매방식 비교를 이용하세요.',
   },
-];
-
-export const LEGACY_CATEGORIES: CategoryDefinition[] = [
   {
     id: 'life-calc',
     path: '/category/life-calc',
     label: '생활·계산',
     description:
-      '날짜 계산기 등 실생활 계산 도구를 준비 중인 카테고리입니다. 자동차 관련 계산기는 자동차 카테고리로 확장 오픈되었습니다.',
-    seoTitle: '생활·계산 도구 안내 | 인포킷',
-    seoDescription: '인포킷(infokit) 생활·계산 카테고리 안내 페이지입니다.',
+      '퍼센트·증감률, 할인율·최종가격, 날짜 차이·디데이, 근무일·영업일, 단위 변환기, 전기요금, 연비·주유비, 글자 수·단어 수 계산기를 제공합니다.',
+    seoTitle: '생활·계산 도구 모음 – 퍼센트·할인율·디데이·영업일·전기요금·글자 수 | 인포킷',
+    seoDescription:
+      '퍼센트·증감률, 할인율, 디데이, 2026년 공휴일 반영 영업일, 단위 변환기, 전기요금 누진제, 주유비, 글자 수 세기 계산기를 무료로 이용하세요.',
   },
+];
+
+export const LEGACY_CATEGORIES: CategoryDefinition[] = [
   {
     id: 'info-docs',
     path: '/category/info-docs',
     label: '정보·서류',
     description:
-      '근로계약서와 급여명세서 등 직장 생활 필수 문서 체크리스트를 준비·정리하는 카테고리입니다.',
+      '생활정보 가이드와 자주 묻는 질문(FAQ) 허브를 통해 분야별 핵심 기준과 공식 자료를 확인하실 수 있습니다.',
     seoTitle: '정보·서류 안내 | 인포킷',
     seoDescription: '인포킷(infokit) 정보·서류 안내 페이지입니다.',
   },
@@ -530,6 +531,115 @@ export const TOOLS_CATALOG: ToolItem[] = [
     isRecent: true,
     addedDateLabel: '신규',
     keywords: ['현금 할부 리스 장기렌트', '차량 구매 비교', '장기렌트 비교', '리스 비교'],
+  },
+
+  // 6. 생활·계산 (8종 신규 운영)
+  {
+    id: 'tool-percent-calculator',
+    categoryId: 'life-calc',
+    name: '퍼센트·증감률 계산기',
+    description:
+      '전체 대비 비율(%), 기준값의 N%, 전후 변화 증감률(%), 퍼센트 인상·인하 결과를 한 번에 계산합니다.',
+    status: 'available',
+    calculatorId: 'percent-calculator',
+    path: '/percent-calculator',
+    isPopular: true,
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['퍼센트 계산기', '비율 계산', '증감률', '상승률', '하락률', '%'],
+  },
+  {
+    id: 'tool-discount-calculator',
+    categoryId: 'life-calc',
+    name: '할인율·최종가격 계산기',
+    description:
+      '기본 할인에 추가 중복 쿠폰(%)을 순차 적용한 최종 결제 금액과 실제 판매가 대비 할인율 역산을 계산합니다.',
+    status: 'available',
+    calculatorId: 'discount-calculator',
+    path: '/discount-calculator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['할인율 계산기', '할인가', '중복 쿠폰', '세일 가격', '할인율 역산'],
+  },
+  {
+    id: 'tool-date-calculator',
+    categoryId: 'life-calc',
+    name: '날짜 차이·디데이 계산기',
+    description:
+      '두 날짜 간 경과 일수와 D-Day, 초일 포함 옵션, N일 전후 날짜 및 100일·1년 기념일을 계산합니다.',
+    status: 'available',
+    calculatorId: 'date-calculator',
+    path: '/date-calculator',
+    isPopular: true,
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['날짜 계산기', '디데이 계산기', 'D-Day', '100일 계산', '일수 차이'],
+  },
+  {
+    id: 'tool-business-days',
+    categoryId: 'life-calc',
+    name: '근무일·영업일 계산기',
+    description:
+      '주말과 2025~2026년 법정공휴일·대체공휴일·근로자의 날 옵션을 반영해 실제 영업일 수와 N영업일 후 날짜를 계산합니다.',
+    status: 'available',
+    calculatorId: 'business-days',
+    path: '/business-days',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['영업일 계산기', '근무일 계산', '워킹데이', '법정공휴일', '대체공휴일', '납기일'],
+  },
+  {
+    id: 'tool-unit-converter',
+    categoryId: 'life-calc',
+    name: '생활 단위 변환기',
+    description:
+      '길이·무게(근·파운드)·온도·데이터 용량(1,024/1,000)·속도·부피를 국제 표준 계수로 변환하고 비교표를 제공합니다.',
+    status: 'available',
+    calculatorId: 'unit-converter',
+    path: '/unit-converter',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['단위 변환기', '인치 센치', '파운드 킬로그램', '화씨 섭씨', '기가바이트 메가바이트'],
+  },
+  {
+    id: 'tool-electricity-bill',
+    categoryId: 'life-calc',
+    name: '전기요금 예상 계산기',
+    description:
+      '주택용 저압·고압 누진 구간, 하계 완화 기준, 복지할인, 부가세 10%와 전력기금 2.7%를 반영해 월 전기요금을 계산합니다.',
+    status: 'available',
+    calculatorId: 'electricity-bill',
+    path: '/electricity-bill',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['전기요금 계산기', '전기세 계산', '누진세', '주택용 저압 고압', '전력기금 2.7%'],
+  },
+  {
+    id: 'tool-fuel-cost',
+    categoryId: 'life-calc',
+    name: '연비·주유비 계산기',
+    description:
+      '이동 거리와 연비·전비(전기차)로 왕복 주유비와 1/N 분담금을 계산하거나 실제 주행거리 대비 실연비를 측정합니다.',
+    status: 'available',
+    calculatorId: 'fuel-cost',
+    path: '/fuel-cost',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['연비 계산기', '주유비 계산기', '기름값 계산', '전기차 충전비', '실연비'],
+  },
+  {
+    id: 'tool-character-counter',
+    categoryId: 'life-calc',
+    name: '글자 수·단어 수 계산기',
+    description:
+      '공백 포함·제외 글자 수, 단어·문단 수, UTF-8 및 한글 2바이트(EUC-KR) 용량, 200자 원고지 매수를 실시간으로 측정합니다.',
+    status: 'available',
+    calculatorId: 'character-counter',
+    path: '/character-counter',
+    isPopular: true,
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['글자수 세기', '글자 수 계산기', '바이트 계산', '단어 수', '원고지', '자기소개서'],
   },
 ];
 
