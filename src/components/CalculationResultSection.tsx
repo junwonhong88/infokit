@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import type {CalculationStep} from '../types/calculator';
 import {recordCalculationHistory} from '../utils/calculationHistory';
-import {shareViaKakao} from '../utils/kakaoSdk';
+import {isKakaoShareConfigured, shareViaKakao} from '../utils/kakaoSdk';
 import {
   buildCanonicalShareUrl,
   buildDefaultShareMessage,
@@ -71,6 +71,12 @@ export function CalculationResultSection({
 }: CalculationResultSectionProps) {
   const [copiedState, setCopiedState] = useState<'idle' | 'copied' | 'link' | 'kakao-fallback' | 'error'>('idle');
   const [shareModalOpen, setShareModalOpen] = useState<boolean>(false);
+  const [shareModalNotice, setShareModalNotice] = useState<string | null>(null);
+  const [kakaoConfigured, setKakaoConfigured] = useState<boolean>(true);
+
+  useEffect(() => {
+    setKakaoConfigured(isKakaoShareConfigured());
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || isStale || !primaryValue) return;
@@ -133,7 +139,7 @@ export function CalculationResultSection({
       lines.push('');
       lines.push(`적용 기준: ${basisInfo}`);
     }
-    lines.push(`출처: infokit (${buildCanonicalShareUrl()})`);
+    lines.push(`출처: infokit 인포킷 (${buildCanonicalShareUrl()})`);
 
     const ok = await copyTextToClipboard(lines.join('\n'));
     setCopiedState(ok ? 'copied' : 'error');
@@ -159,11 +165,12 @@ export function CalculationResultSection({
     const shareUrl = buildCanonicalShareUrl();
     const message = buildDefaultShareMessage(sharePayload);
     const nativeOutcome = await triggerNativeShare({
-      title: `인포킷(infokit) · ${title}`,
+      title: `infokit 인포킷 · ${title}`,
       text: message,
       url: shareUrl,
     });
     if (nativeOutcome !== 'shared') {
+      setShareModalNotice(null);
       setShareModalOpen(true);
     }
   };
@@ -171,10 +178,10 @@ export function CalculationResultSection({
   const handleQuickKakaoShare = async () => {
     const shareUrl = buildCanonicalShareUrl();
     const outcome = await shareViaKakao({
-      title: `인포킷 · ${title}`,
+      title: `infokit 인포킷 · ${title}`,
       description: `${primaryLabel}: ${primaryValue}`,
       shareUrl,
-      buttonTitle: '인포킷에서 직접 계산하기',
+      buttonTitle: 'infokit 인포킷에서 직접 계산하기',
     });
     if (!outcome.ok) {
       const ok = await copyTextToClipboard(buildDefaultShareMessage(sharePayload));
@@ -182,6 +189,7 @@ export function CalculationResultSection({
         setCopiedState('kakao-fallback');
         window.setTimeout(() => setCopiedState('idle'), 2600);
       }
+      setShareModalNotice(outcome.message);
       setShareModalOpen(true);
     }
   };
@@ -260,10 +268,21 @@ export function CalculationResultSection({
           <button
             type="button"
             onClick={handleQuickKakaoShare}
+            title={
+              kakaoConfigured
+                ? '카카오톡으로 계산 결과 공유'
+                : 'VITE_KAKAO_JS_KEY 설정 시 카카오톡 공유가 활성화됩니다'
+            }
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E5CE00] bg-[#FEE500] px-3.5 py-2 text-xs font-bold text-[#191919] shadow-[0_1px_2px_rgba(38,59,83,0.06)] transition-colors hover:bg-[#F4DC00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
           >
             <MessageCircle className="h-4 w-4 shrink-0 fill-[#191919]" aria-hidden="true" />
-            <span>{copiedState === 'kakao-fallback' ? '메시지 복사됨' : '카카오톡 공유'}</span>
+            <span>
+              {copiedState === 'kakao-fallback'
+                ? '메시지 복사됨'
+                : kakaoConfigured
+                  ? '카카오톡 공유'
+                  : '카카오톡 공유 (설정 안내)'}
+            </span>
           </button>
 
           <button
@@ -294,6 +313,7 @@ export function CalculationResultSection({
         open={shareModalOpen}
         onClose={() => setShareModalOpen(false)}
         payload={sharePayload}
+        initialFeedback={shareModalNotice}
       />
 
       {/* 핵심 결과 금액 강조 영역 */}

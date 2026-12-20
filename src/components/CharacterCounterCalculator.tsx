@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {
   Check,
   Copy,
@@ -10,7 +10,7 @@ import {
   Share2,
 } from 'lucide-react';
 import {calculateCharacterCount} from '../utils/lifeUtilityCalculations';
-import {shareViaKakao} from '../utils/kakaoSdk';
+import {isKakaoShareConfigured, shareViaKakao} from '../utils/kakaoSdk';
 import {
   buildCanonicalShareUrl,
   buildDefaultShareMessage,
@@ -25,6 +25,12 @@ export function CharacterCounterCalculator() {
   const [text, setText] = useState('');
   const [copiedState, setCopiedState] = useState<'idle' | 'summary' | 'text' | 'link'>('idle');
   const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [shareModalNotice, setShareModalNotice] = useState<string | null>(null);
+  const [kakaoConfigured, setKakaoConfigured] = useState(true);
+
+  useEffect(() => {
+    setKakaoConfigured(isKakaoShareConfigured());
+  }, []);
 
   const stats = useMemo(() => calculateCharacterCount(text), [text]);
 
@@ -57,14 +63,14 @@ export function CharacterCounterCalculator() {
         ? buildCanonicalShareUrl()
         : kind === 'summary'
           ? [
-              '[인포킷 글자 수·단어 수 측정 결과]',
+              '[infokit 인포킷 · 글자 수·단어 수 측정 결과]',
               `- 공백 포함: ${stats.withSpaces.toLocaleString('ko-KR')}자`,
               `- 공백 제외: ${stats.withoutSpaces.toLocaleString('ko-KR')}자`,
               `- 단어 수: ${stats.wordsCount.toLocaleString('ko-KR')}개`,
               `- 줄 수 / 문단 수: ${stats.linesCount}줄 / ${stats.paragraphsCount}문단`,
               `- 바이트 (UTF-8 / 한글2B): ${stats.utf8Bytes.toLocaleString('ko-KR')}B / ${stats.eucKrApproxBytes.toLocaleString('ko-KR')}B`,
               `- 200자 원고지: 약 ${stats.manuscriptPages200}매`,
-              `출처: infokit (${buildCanonicalShareUrl()})`,
+              `출처: infokit 인포킷 (${buildCanonicalShareUrl()})`,
             ].join('\n')
           : text;
 
@@ -77,24 +83,26 @@ export function CharacterCounterCalculator() {
 
   const handleQuickShare = async () => {
     const outcome = await triggerNativeShare({
-      title: '인포킷(infokit) · 글자 수·단어 수 계산기',
+      title: 'infokit 인포킷 · 글자 수·단어 수 계산기',
       text: buildDefaultShareMessage(sharePayload),
       url: buildCanonicalShareUrl(),
     });
     if (outcome !== 'shared') {
+      setShareModalNotice(null);
       setShareModalOpen(true);
     }
   };
 
   const handleKakaoShare = async () => {
     const outcome = await shareViaKakao({
-      title: `인포킷 · ${sharePayload.toolTitle}`,
+      title: `infokit 인포킷 · ${sharePayload.toolTitle}`,
       description: `${sharePayload.primaryLabel}: ${sharePayload.primaryValue}`,
       shareUrl: buildCanonicalShareUrl(),
-      buttonTitle: '인포킷에서 직접 측정하기',
+      buttonTitle: 'infokit 인포킷에서 직접 측정하기',
     });
     if (!outcome.ok) {
       await copyTextToClipboard(buildDefaultShareMessage(sharePayload));
+      setShareModalNotice(outcome.message);
       setShareModalOpen(true);
     }
   };
@@ -194,10 +202,15 @@ export function CharacterCounterCalculator() {
             <button
               type="button"
               onClick={handleKakaoShare}
+              title={
+                kakaoConfigured
+                  ? '카카오톡으로 측정 결과 공유'
+                  : 'VITE_KAKAO_JS_KEY 설정 시 카카오톡 공유가 활성화됩니다'
+              }
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E5CE00] bg-[#FEE500] px-3.5 py-2 text-xs font-bold text-[#191919] hover:bg-[#F4DC00]"
             >
               <MessageCircle className="h-4 w-4 fill-[#191919]" aria-hidden="true" />
-              <span>카카오톡 공유</span>
+              <span>{kakaoConfigured ? '카카오톡 공유' : '카카오톡 공유 (설정 안내)'}</span>
             </button>
             <button
               type="button"
@@ -226,6 +239,7 @@ export function CharacterCounterCalculator() {
           open={shareModalOpen}
           onClose={() => setShareModalOpen(false)}
           payload={sharePayload}
+          initialFeedback={shareModalNotice}
         />
 
         <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">

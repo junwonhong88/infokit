@@ -1,6 +1,6 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {Check, Copy, Link2, MessageCircle, Share2} from 'lucide-react';
-import {shareViaKakao} from '../utils/kakaoSdk';
+import {isKakaoShareConfigured, shareViaKakao} from '../utils/kakaoSdk';
 import {
   buildCanonicalShareUrl,
   buildDefaultShareMessage,
@@ -23,6 +23,12 @@ export function DevToolShareActions({
 }: DevToolShareActionsProps) {
   const [copiedState, setCopiedState] = useState<'idle' | 'result' | 'link'>('idle');
   const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [shareModalNotice, setShareModalNotice] = useState<string | null>(null);
+  const [kakaoConfigured, setKakaoConfigured] = useState(true);
+
+  useEffect(() => {
+    setKakaoConfigured(isKakaoShareConfigured());
+  }, []);
 
   const handleCopyResult = async () => {
     const target = copyText ?? buildDefaultShareMessage(payload);
@@ -44,11 +50,12 @@ export function DevToolShareActions({
   const handleShare = async () => {
     const url = buildCanonicalShareUrl(payload.pathname);
     const outcome = await triggerNativeShare({
-      title: `인포킷(infokit) · ${payload.toolTitle}`,
+      title: `infokit 인포킷 · ${payload.toolTitle}`,
       text: buildDefaultShareMessage(payload),
       url,
     });
     if (outcome !== 'shared') {
+      setShareModalNotice(null);
       setShareModalOpen(true);
     }
   };
@@ -56,13 +63,14 @@ export function DevToolShareActions({
   const handleKakao = async () => {
     const url = buildCanonicalShareUrl(payload.pathname);
     const outcome = await shareViaKakao({
-      title: `인포킷 · ${payload.toolTitle}`,
+      title: `infokit 인포킷 · ${payload.toolTitle}`,
       description: `${payload.primaryLabel}: ${payload.primaryValue}`,
       shareUrl: url,
-      buttonTitle: '인포킷에서 바로 사용하기',
+      buttonTitle: 'infokit 인포킷에서 바로 사용하기',
     });
     if (!outcome.ok) {
       await copyTextToClipboard(buildDefaultShareMessage(payload));
+      setShareModalNotice(outcome.message);
       setShareModalOpen(true);
     }
   };
@@ -95,10 +103,15 @@ export function DevToolShareActions({
         <button
           type="button"
           onClick={handleKakao}
+          title={
+            kakaoConfigured
+              ? '카카오톡으로 결과 공유'
+              : 'VITE_KAKAO_JS_KEY 설정 시 카카오톡 공유가 활성화됩니다'
+          }
           className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E5CE00] bg-[#FEE500] px-3.5 py-2 text-xs font-bold text-[#191919] transition-colors hover:bg-[#F4DC00]"
         >
           <MessageCircle className="h-4 w-4 fill-[#191919]" aria-hidden="true" />
-          <span>카카오톡 공유</span>
+          <span>{kakaoConfigured ? '카카오톡 공유' : '카카오톡 공유 (설정 안내)'}</span>
         </button>
 
         <button
@@ -119,6 +132,7 @@ export function DevToolShareActions({
         open={shareModalOpen}
         onClose={() => setShareModalOpen(false)}
         payload={payload}
+        initialFeedback={shareModalNotice}
       />
     </>
   );

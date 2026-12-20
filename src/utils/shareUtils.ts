@@ -25,7 +25,7 @@ export function buildCanonicalShareUrl(pathname?: string): string {
 export function buildDefaultShareMessage(payload: ShareResultPayload): string {
   const shareUrl = buildCanonicalShareUrl(payload.pathname);
   const lines: string[] = [
-    `[인포킷 · ${payload.toolTitle}]`,
+    `[infokit 인포킷 · ${payload.toolTitle}]`,
     `${payload.primaryLabel}: ${payload.primaryValue}`,
   ];
 
