@@ -253,6 +253,55 @@ export function CategoryDirectoryPage({
           </button>
         </div>
       )}
+
+      {activeCategory === 'life-calc' && (
+        <section
+          aria-labelledby="life-text-dev-heading"
+          className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_4px_rgba(38,59,83,0.04)] sm:p-7"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-4">
+            <div>
+              <h2 id="life-text-dev-heading" className="text-lg font-bold text-[#273444]">
+                함께 쓰는 텍스트·개발 유틸리티 (5종)
+              </h2>
+              <p className="mt-1 text-xs text-[#718096]">
+                QR코드 생성, 비밀번호 생성, 텍스트 비교, JSON 검사, URL 변환 도구도 브라우저에서 바로 이용할 수 있습니다.
+              </p>
+            </div>
+            <a
+              href="/category/text-dev"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/category/text-dev');
+              }}
+              className="text-xs font-semibold text-[#3975C6] hover:underline whitespace-nowrap"
+            >
+              텍스트·개발 전체 보기
+            </a>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {getToolsByCategory('text-dev')
+              .filter((tool) => tool.status === 'available' && tool.path)
+              .map((tool) => (
+                <a
+                  key={tool.id}
+                  href={tool.path}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (tool.path) onNavigate(tool.path);
+                  }}
+                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 transition-colors hover:border-[#3975C6]/45 hover:bg-white"
+                >
+                  <p className="text-sm font-bold text-[#273444]">{tool.name}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#718096] line-clamp-2">
+                    {tool.description}
+                  </p>
+                </a>
+              ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

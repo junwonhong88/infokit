@@ -6,13 +6,11 @@ import {
   Copy,
   Info,
   Link2,
-  MessageCircle,
   Printer,
   Share2,
 } from 'lucide-react';
 import type {CalculationStep} from '../types/calculator';
 import {recordCalculationHistory} from '../utils/calculationHistory';
-import {isKakaoShareConfigured, shareViaKakao} from '../utils/kakaoSdk';
 import {
   buildCanonicalShareUrl,
   buildDefaultShareMessage,
@@ -69,14 +67,9 @@ export function CalculationResultSection({
   actionSlot,
   isStale = false,
 }: CalculationResultSectionProps) {
-  const [copiedState, setCopiedState] = useState<'idle' | 'copied' | 'link' | 'kakao-fallback' | 'error'>('idle');
+  const [copiedState, setCopiedState] = useState<'idle' | 'copied' | 'link' | 'error'>('idle');
   const [shareModalOpen, setShareModalOpen] = useState<boolean>(false);
   const [shareModalNotice, setShareModalNotice] = useState<string | null>(null);
-  const [kakaoConfigured, setKakaoConfigured] = useState<boolean>(true);
-
-  useEffect(() => {
-    setKakaoConfigured(isKakaoShareConfigured());
-  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || isStale || !primaryValue) return;
@@ -175,25 +168,6 @@ export function CalculationResultSection({
     }
   };
 
-  const handleQuickKakaoShare = async () => {
-    const shareUrl = buildCanonicalShareUrl();
-    const outcome = await shareViaKakao({
-      title: `infokit 인포킷 · ${title}`,
-      description: `${primaryLabel}: ${primaryValue}`,
-      shareUrl,
-      buttonTitle: 'infokit 인포킷에서 직접 계산하기',
-    });
-    if (!outcome.ok) {
-      const ok = await copyTextToClipboard(buildDefaultShareMessage(sharePayload));
-      if (ok) {
-        setCopiedState('kakao-fallback');
-        window.setTimeout(() => setCopiedState('idle'), 2600);
-      }
-      setShareModalNotice(outcome.message);
-      setShareModalOpen(true);
-    }
-  };
-
   return (
     <section
       aria-live="polite"
@@ -225,7 +199,7 @@ export function CalculationResultSection({
         )}
       </div>
 
-      {/* 상단 제목 + 결과 복사 / 공유하기 / 카카오톡 공유 / 링크 복사 / 인쇄·PDF 버튼 */}
+      {/* 상단 제목 + 결과 복사 / 공유하기 / 링크 복사 / 인쇄·PDF 버튼 */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#CBD5E1]/70 pb-4 print:hidden">
         <div className="space-y-1">
           <h3 className="text-lg font-bold text-[#273444]">{title}</h3>
@@ -263,26 +237,6 @@ export function CalculationResultSection({
           >
             <Share2 className="h-4 w-4 shrink-0 text-[#3975C6]" aria-hidden="true" />
             <span>공유하기</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleQuickKakaoShare}
-            title={
-              kakaoConfigured
-                ? '카카오톡으로 계산 결과 공유'
-                : 'VITE_KAKAO_JS_KEY 설정 시 카카오톡 공유가 활성화됩니다'
-            }
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E5CE00] bg-[#FEE500] px-3.5 py-2 text-xs font-bold text-[#191919] shadow-[0_1px_2px_rgba(38,59,83,0.06)] transition-colors hover:bg-[#F4DC00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263B53]/40 whitespace-nowrap shrink-0"
-          >
-            <MessageCircle className="h-4 w-4 shrink-0 fill-[#191919]" aria-hidden="true" />
-            <span>
-              {copiedState === 'kakao-fallback'
-                ? '메시지 복사됨'
-                : kakaoConfigured
-                  ? '카카오톡 공유'
-                  : '카카오톡 공유 (설정 안내)'}
-            </span>
           </button>
 
           <button

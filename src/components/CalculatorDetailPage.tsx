@@ -210,7 +210,41 @@ export function CalculatorDetailPage({
         {calc.id === 'url-encoder' && <UrlEncoderCalculator />}
       </section>
 
-      {/* 3. 계산 방법과 적용 공식 */}
+      {/* 3. 사용 목적·상황 및 입력 항목 안내 */}
+      <section
+        aria-labelledby="detail-context-heading"
+        className="grid grid-cols-1 gap-5 lg:grid-cols-2 print:hidden"
+      >
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_3px_rgba(38,59,83,0.04)] sm:p-7">
+          <h2 id="detail-context-heading" className="text-lg font-bold text-[#273444] sm:text-xl">
+            언제 사용하면 좋은가요?
+          </h2>
+          <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#273444]">
+            {guide.useCases.map((useCase, idx) => (
+              <li key={idx} className="flex items-start gap-2.5">
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB]" aria-hidden="true" />
+                <span>{useCase}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_3px_rgba(38,59,83,0.04)] sm:p-7">
+          <h2 className="text-lg font-bold text-[#273444] sm:text-xl">
+            입력 항목 안내
+          </h2>
+          <dl className="mt-4 space-y-3 text-sm">
+            {guide.inputGuide.map((item) => (
+              <div key={item.field} className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
+                <dt className="font-semibold text-[#263B53]">{item.field}</dt>
+                <dd className="mt-1 leading-relaxed text-[#718096]">{item.description}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* 4. 계산 방법과 적용 공식 */}
       <section
         aria-labelledby="detail-formula-heading"
         className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_3px_rgba(38,59,83,0.04)] sm:p-8 print:hidden"
@@ -234,7 +268,7 @@ export function CalculatorDetailPage({
         </ul>
       </section>
 
-      {/* 4. 이용 방법 */}
+      {/* 5. 이용 방법 및 결과값 해석 방법 */}
       <section
         aria-labelledby="detail-howto-heading"
         className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_3px_rgba(38,59,83,0.04)] sm:p-8 print:hidden"
@@ -252,9 +286,21 @@ export function CalculatorDetailPage({
             </li>
           ))}
         </ol>
+
+        <div className="mt-6 border-t border-[#E2E8F0] pt-5">
+          <h3 className="text-base font-bold text-[#273444]">결과값 해석 방법</h3>
+          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-[#273444]">
+            {guide.resultGuide.map((item, idx) => (
+              <li key={idx} className="flex items-start gap-2.5">
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#638F8A]" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
-      {/* 5. 구체적인 계산 사례 */}
+      {/* 6. 구체적인 계산 사례 */}
       <section aria-labelledby="detail-examples-heading" className="space-y-4 print:hidden">
         <h2 id="detail-examples-heading" className="text-xl font-bold text-[#273444]">
           구체적인 계산 사례
@@ -291,7 +337,7 @@ export function CalculatorDetailPage({
         </div>
       </section>
 
-      {/* 6. 주의사항 및 적용 예외 */}
+      {/* 7. 주의사항 및 적용 예외 */}
       <section aria-labelledby="detail-cautions-heading" className="space-y-4 print:hidden">
         <h2 id="detail-cautions-heading" className="text-xl font-bold text-[#273444]">
           주의사항 및 적용 예외
@@ -321,7 +367,7 @@ export function CalculatorDetailPage({
         </div>
       </section>
 
-      {/* 7. 자주 묻는 질문 */}
+      {/* 8. 자주 묻는 질문 */}
       <section aria-labelledby="detail-faq-heading" className="space-y-4 print:hidden">
         <h2 id="detail-faq-heading" className="text-xl font-bold text-[#273444]">
           자주 묻는 질문
@@ -336,7 +382,7 @@ export function CalculatorDetailPage({
         </dl>
       </section>
 
-      {/* 8. 공식 참고 자료와 출처 */}
+      {/* 9. 공식 참고 자료와 출처 */}
       <section
         aria-labelledby="detail-references-heading"
         className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_3px_rgba(38,59,83,0.04)] sm:p-8 print:hidden"
@@ -372,11 +418,23 @@ export function CalculatorDetailPage({
         </div>
       </section>
 
-      {/* 9. 관련 페이지 내부 링크 */}
+      {/* 10. 관련 페이지 내부 링크 */}
       <section aria-labelledby="detail-related-heading" className="space-y-4 print:hidden">
-        <h2 id="detail-related-heading" className="text-lg font-bold text-[#273444]">
-          함께 확인하면 좋은 계산기 및 안내
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="detail-related-heading" className="text-lg font-bold text-[#273444]">
+            함께 확인하면 좋은 계산기 및 안내
+          </h2>
+          <a
+            href={categoryPath}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(categoryPath);
+            }}
+            className="text-xs font-semibold text-[#263B53] hover:underline"
+          >
+            {calc.categoryLabel} 카테고리 전체 보기 &rarr;
+          </a>
+        </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {relatedCalculators.map((item) => {
             const itemTheme = CATEGORY_COLOR_THEME[item.categoryId];

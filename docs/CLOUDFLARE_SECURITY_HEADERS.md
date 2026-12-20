@@ -8,22 +8,21 @@
 
 ---
 
-## 2. Google AdSense · GA4 · Google Fonts · Kakao Share · FormSubmit 허용 도메인 목록
+## 2. Google AdSense · GA4 · Google Fonts · FormSubmit 허용 도메인 목록
 
 현재 `infokit.site`가 실제로 사용하는 외부 리소스/연동 도메인 기준:
 - **Self**: `'self'` (`https://infokit.site`)
 - **Google Fonts**: `https://fonts.googleapis.com` (style), `https://fonts.gstatic.com` (font)
 - **Google Analytics 4 (`G-GYFCG84FP7`)**: `https://www.googletagmanager.com`, `https://www.google-analytics.com`, `https://analytics.google.com`, `https://region1.google-analytics.com`
 - **Google AdSense (`ca-pub-5105545605708726`)**: `https://pagead2.googlesyndication.com`, `https://googleads.g.doubleclick.net`, `https://tpc.googlesyndication.com`, `https://ep1.adtrafficquality.google`, `https://ep2.adtrafficquality.google`, `https://fundingchoicesmessages.google.com`
-- **카카오톡 공유 SDK v2 (`2.8.1`, SRI 검증)**: `https://t1.kakaocdn.net` (`script-src`), `https://sharer.kakao.com` (`connect-src`, `frame-src`), `https://kauth.kakao.com` (`frame-src`)
-- **문의/FAQ 제안 폼(FormSubmit)**: `https://formsubmit.co`
+- **문의 폼(FormSubmit)**: `https://formsubmit.co`
 
 ---
 
 ## 3. 단계별 CSP (1단계 Report-Only → 2단계 적용)
 
 ### 1단계: `Content-Security-Policy-Report-Only` (모니터링 먼저 시작)
-기존 AdSense 광고, GA4 태그, 카카오톡 공유 SDK가 차단되지 않는지 확인하기 위해 먼저 **Report-Only** 헤더로 최소 7일 이상 모니터링하세요.
+기존 AdSense 스크립트·광고 및 GA4 태그가 차단되지 않는지 확인하기 위해 먼저 **Report-Only** 헤더로 최소 7일 이상 모니터링하세요.
 
 ```text
 Content-Security-Policy-Report-Only:
@@ -31,17 +30,17 @@ Content-Security-Policy-Report-Only:
   base-uri 'self';
   object-src 'none';
   frame-ancestors 'none';
-  form-action 'self' https://formsubmit.co https://sharer.kakao.com;
-  script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com https://t1.kakaocdn.net;
+  form-action 'self' https://formsubmit.co;
+  script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com;
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   font-src 'self' https://fonts.gstatic.com data:;
   img-src 'self' data: https:;
-  connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://formsubmit.co https://sharer.kakao.com;
-  frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com https://sharer.kakao.com https://kauth.kakao.com;
+  connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://formsubmit.co;
+  frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com;
   upgrade-insecure-requests;
 ```
 
-> 참고: `index.html`에 보존된 인라인 GA4 `<script>` 태그 및 Tailwind/AdSense 동적 스타일과 호환되도록 초기에는 `'unsafe-inline'`을 포함하되, 추후 Cloudflare Worker에서 Nonce 주입 구조를 도입하면 `script-src`의 `'unsafe-inline'`을 `'strict-dynamic'` + nonce 방식으로 추가 고도화할 수 있습니다. `https://t1.kakaocdn.net/kakao_js_sdk/2.8.1/kakao.min.js`는 `src/utils/kakaoSdk.ts`에서 SHA-384 Subresource Integrity(`integrity`)와 `crossOrigin="anonymous"`를 함께 검증하여 동적으로 로드합니다.
+> 참고: `index.html`에 보존된 인라인 GA4 `<script>` 태그 및 Tailwind/AdSense 동적 스타일과 호환되도록 초기에는 `'unsafe-inline'`을 포함하되, 추후 Cloudflare Worker에서 Nonce 주입 구조를 도입하면 `script-src`의 `'unsafe-inline'`을 `'strict-dynamic'` + nonce 방식으로 추가 고도화할 수 있습니다.
 
 ---
 
@@ -84,13 +83,13 @@ export default {
         "base-uri 'self'",
         "object-src 'none'",
         "frame-ancestors 'none'",
-        "form-action 'self' https://formsubmit.co https://sharer.kakao.com",
-        "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com https://t1.kakaocdn.net",
+        "form-action 'self' https://formsubmit.co",
+        "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",
         "img-src 'self' data: https:",
-        "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://formsubmit.co https://sharer.kakao.com",
-        "frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com https://sharer.kakao.com https://kauth.kakao.com",
+        "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://formsubmit.co",
+        "frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com",
         'upgrade-insecure-requests',
       ].join('; ')
     );

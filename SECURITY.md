@@ -9,9 +9,9 @@
 - **비밀번호 생성기 (`/password-generator`)**:
   - `window.crypto.getRandomValues` 기반 CSPRNG와 모듈러 편향(modulo bias)을 제거하는 기각 샘플링(rejection sampling) 및 Fisher-Yates 셔플을 사용합니다.
   - 생성된 원문 비밀번호는 `localStorage`, URL 쿼리, Analytics에 절대 저장·전송되지 않으며, 결과 공유 시에도 비밀번호 문자열을 제외한 **정책 요약(길이, 문자셋 옵션, 엔트로피)**만 공유합니다.
-- **결과 공유 및 카카오톡 공유 (`src/utils/shareUtils.ts`, `src/utils/kakaoSdk.ts`)**:
+- **결과 공유 (`src/utils/shareUtils.ts`)**:
   - 공유 링크(`buildCanonicalShareUrl`)는 항상 `https://infokit.site<pathname>` 정식 경로만 생성하며 쿼리스트링·해시·입력값을 포함하지 않습니다.
-  - 카카오톡 SDK(`2.8.1`)는 SHA-384 `integrity` 해시와 `crossOrigin="anonymous"` 속성을 검증해 동적 로드하며, 공개 클라이언트 키인 `import.meta.env.VITE_KAKAO_JS_KEY`가 설정되지 않은 환경에서는 비밀키를 하드코딩하지 않고 클립보드 복사로 안전하게 폴백합니다.
+  - 결과 복사, 링크 복사, 기기 기본 공유(`navigator.share`)만 사용하며 외부 서드파티 SNS SDK를 로드하지 않습니다.
 
 ## 3. 입력 검증, XSS 방지 및 외부 링크 보호
 - DOM 직삽입 싱크(`dangerouslySetInnerHTML`, `.innerHTML`, `document.write`, `eval`, `new Function`)를 전혀 사용하지 않고 React의 기본 이스케이프 렌더링만 사용합니다.

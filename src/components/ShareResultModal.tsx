@@ -1,6 +1,5 @@
 import {useEffect, useState} from 'react';
-import {Check, Copy, Link2, MessageCircle, Share2, ShieldCheck, X} from 'lucide-react';
-import {isKakaoShareConfigured, shareViaKakao} from '../utils/kakaoSdk';
+import {Check, Copy, Link2, Share2, ShieldCheck, X} from 'lucide-react';
 import {
   buildCanonicalShareUrl,
   buildDefaultShareMessage,
@@ -30,7 +29,6 @@ export function ShareResultModal({
   const [feedback, setFeedback] = useState<string | null>(initialFeedback);
   const [linkCopied, setLinkCopied] = useState<boolean>(false);
   const [messageCopied, setMessageCopied] = useState<boolean>(false);
-  const [isKakaoPending, setIsKakaoPending] = useState<boolean>(false);
 
   useEffect(() => {
     if (open) {
@@ -56,12 +54,6 @@ export function ShareResultModal({
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, [open, onClose]);
-
-  const [kakaoConfigured, setKakaoConfigured] = useState<boolean>(true);
-
-  useEffect(() => {
-    setKakaoConfigured(isKakaoShareConfigured());
-  }, [open]);
 
   if (!open) return null;
 
@@ -103,22 +95,6 @@ export function ShareResultModal({
           : '현재 브라우저에서는 기본 공유 창을 사용할 수 없습니다.'
       );
     }
-  };
-
-  const handleKakaoShare = async () => {
-    setIsKakaoPending(true);
-    const outcome = await shareViaKakao({
-      title: `infokit 인포킷 · ${payload.toolTitle}`,
-      description: `${payload.primaryLabel}: ${payload.primaryValue}`,
-      shareUrl,
-      buttonTitle: 'infokit 인포킷에서 직접 계산하기',
-    });
-
-    if (!outcome.ok) {
-      await copyTextToClipboard(messageText);
-    }
-    setFeedback(outcome.message);
-    setIsKakaoPending(false);
   };
 
   return (
@@ -206,35 +182,8 @@ export function ShareResultModal({
           </div>
         )}
 
-        {!kakaoConfigured && !feedback && (
-          <p className="mt-3 text-[11px] text-[#B46917]">
-            ※ 카카오 JavaScript 키(`VITE_KAKAO_JS_KEY`)가 비어 있습니다. 설정 완료 전에는 버튼 클릭 시 결과 메시지를 복사해 카카오톡 대화방에 바로 붙여넣기 할 수 있습니다.
-          </p>
-        )}
-
         {/* 공유 실행 버튼 그룹 */}
-        <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          <button
-            type="button"
-            disabled={isKakaoPending}
-            onClick={handleKakaoShare}
-            title={
-              kakaoConfigured
-                ? '카카오톡으로 결과 공유'
-                : 'VITE_KAKAO_JS_KEY 설정 시 카카오톡 공유가 활성화됩니다'
-            }
-            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] px-4 py-2.5 text-xs font-bold text-[#191919] shadow-xs transition-colors hover:bg-[#F4DC00] disabled:opacity-60"
-          >
-            <MessageCircle className="h-4 w-4 shrink-0 fill-[#191919]" aria-hidden="true" />
-            <span>
-              {isKakaoPending
-                ? '연결 중...'
-                : kakaoConfigured
-                  ? '카카오톡 공유'
-                  : '카카오톡 (설정 안내)'}
-            </span>
-          </button>
-
+        <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <button
             type="button"
             onClick={handleNativeShare}

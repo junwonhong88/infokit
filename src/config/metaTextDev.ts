@@ -16,7 +16,7 @@ export const TEXT_DEV_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     seoDescription:
       '인포킷 무료 QR코드 생성기로 웹사이트 URL, 텍스트, 이메일, 연락처를 회원가입이나 워터마크 없이 즉시 QR코드로 만들고 PNG·SVG로 다운로드하세요.',
     referenceDate: 'ISO/IEC 18004 QR Code 표준 (오류 복원 L/M/Q/H 등급)',
-    lastUpdated: '2026-12-19',
+    lastUpdated: '2026-12-20',
     guide: {
       formulaTitle: 'QR코드 생성 구조와 오류 복원 등급 안내',
       formulaSummary:
@@ -26,11 +26,25 @@ export const TEXT_DEV_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
         '모든 QR코드 생성 연산은 사용자 브라우저에서 처리되므로 입력한 URL이나 내부 안내 문구가 외부 서버에 기록되지 않습니다.',
         '유효 기간 제한이나 중간 리다이렉트 추적 링크 없이 입력한 원문 데이터 그대로 인코딩되는 영구 QR코드를 생성합니다.',
       ],
+      useCases: [
+        '매장 안내, 메뉴판, 행사 포스터, 명함에 넣을 영구적인 웹사이트 링크 QR코드를 워터마크 없이 만들 때',
+        '명함 교환 시 상대방이 스마트폰 카메라로 바로 연락처를 저장할 수 있는 vCard QR코드를 제작할 때',
+        '디자인 편집이나 고해상도 인쇄를 위해 PNG 이미지 또는 SVG 벡터 코드가 필요할 때',
+      ],
+      inputGuide: [
+        {field: '데이터 유형 탭', description: '웹사이트 URL, 일반 텍스트, 이메일, 명함 연락처(vCard) 중 인코딩할 형식을 고릅니다.'},
+        {field: '내용 입력칸', description: '연결할 주소나 텍스트, 연락처 정보를 입력하면 즉시 QR 격자가 생성됩니다.'},
+        {field: '해상도 · 오류 복원 등급 · 색상', description: '이미지 크기(200~480px), 복원 등급(L~H), 전경 색상을 용도에 맞게 선택합니다.'},
+      ],
       howToUse: [
         '1. 상단 탭에서 웹사이트 URL, 일반 텍스트, 이메일, 연락처(명함) 중 원하는 유형을 선택합니다.',
         '2. 변환할 주소나 내용을 입력하면 아래 미리보기 영역에 QR코드가 실시간으로 생성됩니다.',
         '3. 필요에 따라 이미지 해상도(200px·300px·480px), 오류 복원 등급, 전경 색상을 조정합니다.',
         '4. PNG 이미지 다운로드 또는 SVG 벡터 복사 버튼을 눌러 문서나 인쇄물에 바로 활용하세요.',
+      ],
+      resultGuide: [
+        '생성된 QR코드 미리보기를 스마트폰 카메라로 즉시 스캔해 연결 주소와 내용을 검증한 뒤 PNG 또는 SVG로 저장하세요.',
+        '명함·인쇄물 크기가 작다면 오류 복원 등급을 M 또는 L로 두고 색 대비를 높게 유지하면 스캔 인식률이 올라갑니다.',
       ],
       criteria: [
         {
@@ -112,7 +126,7 @@ export const TEXT_DEV_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     seoDescription:
       '브라우저 암호화 난수(Web Crypto API)로 대소문자·숫자·특수문자 조합의 안전한 랜덤 비밀번호를 서버 전송 없이 즉시 생성하세요.',
     referenceDate: 'W3C Web Crypto API · NIST SP 800-63B 비밀번호 지침 참고',
-    lastUpdated: '2026-12-19',
+    lastUpdated: '2026-12-20',
     guide: {
       formulaTitle: '암호화 난수 생성 방식과 엔트로피 계산',
       formulaSummary:
@@ -122,11 +136,25 @@ export const TEXT_DEV_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
         '나머지 연산(%)에서 발생하는 미세한 확률 편향을 없애기 위해 거부 샘플링(Rejection Sampling)과 Fisher-Yates 무작위 셔플을 적용했습니다.',
         '보안을 위해 생성된 비밀번호는 로컬 스토리지, URL, 통계 로그, 공유 메시지에 절대 저장되거나 전송되지 않습니다.',
       ],
+      useCases: [
+        '금융·클라우드·업무 계정에 사용할 추측 불가능한 고강도 무작위 비밀번호를 즉시 만들 때',
+        '특수문자 입력을 제한하거나 헷갈리는 글자(0·O·1·l)를 빼야 하는 시스템 비밀번호 정책에 맞출 때',
+        '생성한 비밀번호의 실제 엔트로피 강도(bits)를 확인하며 안전성을 검증하고 싶을 때',
+      ],
+      inputGuide: [
+        {field: '길이 슬라이더 · 프리셋', description: '생성할 비밀번호 자리수(권장 14자 이상)를 조절합니다.'},
+        {field: '문자 조합 옵션', description: '영문 대문자, 소문자, 숫자, 특수문자 포함 여부와 유사 문자 제외 옵션을 선택합니다.'},
+        {field: '추가 제외 문자', description: '특정 사이트에서 금지하는 기호나 문자가 있다면 별도로 제외할 수 있습니다.'},
+      ],
       howToUse: [
         '1. 슬라이더 또는 프리셋 버튼으로 원하는 비밀번호 길이(권장 14~20자 이상)를 선택합니다.',
         '2. 대문자, 소문자, 숫자, 특수문자 포함 여부와 유사 문자(0·O·1·l·I) 제외 옵션을 설정합니다.',
         '3. 특정 사이트에서 허용하지 않는 특수문자가 있다면 추가 제외 입력칸에 입력합니다.',
         '4. 생성된 비밀번호와 엔트로피 강도를 확인한 뒤 비밀번호 복사 버튼으로 바로 사용하세요.',
+      ],
+      resultGuide: [
+        '엔트로피 80 bit 이상("강함"~"매우 강함")이 되도록 길이를 설정하면 무차별 대입 공격 방어에 유리합니다.',
+        '생성된 비밀번호 문자열은 브라우저에만 임시 표시되며 새로고침 시 즉시 삭제됩니다.',
       ],
       criteria: [
         {
@@ -209,7 +237,7 @@ export const TEXT_DEV_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     seoDescription:
       '원본 텍스트와 비교 텍스트를 붙여넣어 추가되거나 삭제된 줄을 브라우저에서 서버 전송 없이 바로 비교하고 요약 결과를 복사하세요.',
     referenceDate: 'LCS(최장 공통 부분 수열) 줄 단위 Diff 알고리즘',
-    lastUpdated: '2026-12-19',
+    lastUpdated: '2026-12-20',
     guide: {
       formulaTitle: '텍스트 비교(Diff) 작동 방식',
       formulaSummary: '원본 L과 수정본 R의 최장 공통 부분 수열(LCS) 계산 → 삭제(-), 추가(+), 유지 행 분류',
@@ -217,11 +245,24 @@ export const TEXT_DEV_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
         '단순히 같은 줄 번호끼리 비교하지 않고 중간에 행이 삽입·삭제되어 밀린 부분까지 자동으로 정렬해 차이를 찾아냅니다.',
         '영문 대소문자 무시, 줄 끝 공백 무시, 변경된 줄만 필터링 옵션을 통해 핵심 수정 사항만 깔끔하게 검토할 수 있습니다.',
       ],
+      useCases: [
+        '계약서·약관·기획안 수정본에서 어느 조항이나 문장이 바뀌었는지 한눈에 대조할 때',
+        '환경 설정 파일(.env·JSON·Nginx 등)의 배포 전후 변경 내역을 서버 전송 없이 검토할 때',
+        '긴 원고에서 줄 끝 공백이나 대소문자 차이를 무시하고 실제 내용 변경만 골라 보고 싶을 때',
+      ],
+      inputGuide: [
+        {field: '원본 텍스트(왼쪽) · 비교 텍스트(오른쪽)', description: '기준 문서와 수정된 문서를 각각 붙여넣습니다.'},
+        {field: '비교 필터 옵션', description: '대소문자 무시, 줄 끝 공백 무시, 변경된 줄만 보기 옵션을 필요에 맞게 켭니다.'},
+      ],
       howToUse: [
         '1. 왼쪽 입력창에 원본 텍스트(기존 문서나 코드)를 붙여넣습니다.',
         '2. 오른쪽 입력창에 수정된 비교 텍스트를 붙여넣습니다.',
         '3. 필요 시 대소문자 무시, 줄 끝 공백 무시, 변경된 줄만 보기 옵션을 체크합니다.',
         '4. 하단 결과 테이블에서 초록색(+) 추가 줄과 빨간색(-) 삭제 줄을 확인하고 비교 요약을 복사하세요.',
+      ],
+      resultGuide: [
+        '초록색(+)은 오른쪽 수정본에 새로 추가된 줄, 빨간색(-)은 왼쪽 원본에서 삭제된 줄을 뜻합니다.',
+        '상단 요약 배지에서 추가·삭제·동일 줄 수를 확인해 변경 규모를 바로 파악할 수 있습니다.',
       ],
       criteria: [
         {
@@ -255,6 +296,7 @@ export const TEXT_DEV_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
       ],
       cautions: [
         '한 줄 안에서 한 글자만 바뀌어도 줄 단위 Diff에서는 기존 줄 삭제(-)와 새 줄 추가(+) 쌍으로 표시됩니다.',
+        '매우 큰 텍스트(수만 줄 이상)에서는 브라우저 성능 보호를 위해 자동으로 빠른 행 비교 모드로 동작하므로 핵심 변경 구간만 나누어 비교하면 더 정교합니다.',
       ],
       faqs: [
         {
@@ -297,7 +339,7 @@ export const TEXT_DEV_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     seoDescription:
       'JSON 데이터를 2칸·4칸 들여쓰기로 보기 좋게 정렬하거나 한 줄로 압축하고 유효성 검사 및 문법 오류 위치를 즉시 확인하세요.',
     referenceDate: 'IETF RFC 8259 (JSON Data Interchange Format) 표준 기준',
-    lastUpdated: '2026-12-19',
+    lastUpdated: '2026-12-20',
     guide: {
       formulaTitle: 'JSON 유효성 검사 및 포맷팅 기준 (RFC 8259)',
       formulaSummary: 'JSON.parse() 엄격 파싱 → 오류 위치 추출 또는 JSON.stringify(parsed, null, indent) 직렬화',
@@ -306,11 +348,24 @@ export const TEXT_DEV_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
         '파싱에 성공하면 루트 타입(Object·Array), 최상위 항목 수, 전체 줄 수, UTF-8 바이트 크기를 함께 표시합니다.',
         '파싱에 실패하면 브라우저 엔진이 반환한 오류 위치(줄·열)와 원인 메시지를 바로 안내합니다.',
       ],
+      useCases: [
+        '한 줄로 압축된 API 응답이나 로그 JSON을 2칸·4칸 들여쓰기로 깔끔하게 펼쳐 읽을 때',
+        '환경변수나 HTTP 요청 본문에 넣기 위해 불필요한 공백과 줄바꿈을 제거한 Minify 문자열이 필요할 때',
+        'JSON 파일 배포 전 후행 쉼표, 따옴표 누락 등 문법 오류 위치를 빠르게 찾아낼 때',
+      ],
+      inputGuide: [
+        {field: '원본 JSON 입력창', description: '검사하거나 정렬할 JSON 문자열을 붙여넣습니다.'},
+        {field: '정렬 · 압축 및 들여쓰기 옵션', description: '들여쓰기 정렬(2칸·4칸·Tab) 또는 한 줄 압축(Minify) 모드를 선택합니다.'},
+      ],
       howToUse: [
         '1. 원본 JSON 입력칸에 정렬하거나 검사할 JSON 문자열을 붙여넣습니다.',
         '2. 상단 옵션에서 "들여쓰기 정렬" 또는 "한 줄 압축(Minify)"과 공백 칸 수(2칸·4칸·Tab)를 선택합니다.',
         '3. 유효한 JSON이면 결과 코드 창에서 "변환 결과 JSON 복사" 버튼으로 바로 복사해 사용하세요.',
         '4. 문법 오류가 있는 경우 표시된 줄·열 위치를 참고해 따옴표나 쉼표를 수정하면 즉시 다시 검증됩니다.',
+      ],
+      resultGuide: [
+        '유효성 통과 시 루트 타입(Object/Array), 최상위 키 또는 요소 수, 줄 수, 바이트 크기가 요약 표시됩니다.',
+        '오류가 발생하면 오류 메시지와 함께 추정 줄·열 번호가 표시되어 즉시 디버깅할 수 있습니다.',
       ],
       criteria: [
         {
@@ -344,6 +399,7 @@ export const TEXT_DEV_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
       ],
       cautions: [
         '큰 정수(64비트 이상 ID 값)를 JSON.parse로 처리할 경우 JavaScript Number 정밀도 한계로 끝자리가 반올림될 수 있으니 긴 식별자는 문자열("...") 형태로 다루는 것이 안전합니다.',
+        '주석(// 또는 /* */)이나 작은따옴표 키는 표준 JSON 규격(RFC 8259)에서 허용되지 않으므로 제거 후 검사해야 합니다.',
       ],
       faqs: [
         {
@@ -387,7 +443,7 @@ export const TEXT_DEV_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     seoDescription:
       'encodeURIComponent와 encodeURI 두 가지 모드로 한글 URL과 쿼리 파라미터를 안전하게 인코딩·디코딩하세요.',
     referenceDate: 'IETF RFC 3986 URI 표준 및 ECMAScript encodeURIComponent / encodeURI 기준',
-    lastUpdated: '2026-12-19',
+    lastUpdated: '2026-12-20',
     guide: {
       formulaTitle: 'URL 인코딩(Percent-Encoding)과 두 가지 변환 범위 차이',
       formulaSummary: 'UTF-8 바이트 시퀀스 변환 → 각 바이트를 %XX(16진수 2자리)로 치환',
@@ -395,11 +451,24 @@ export const TEXT_DEV_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
         '파라미터·값 모드(encodeURIComponent): URL 구분 기호(&, =, ?, /, :)까지 모두 인코딩하므로 쿼리 문자열의 값(예: 검색어, 콜백 URL)을 인코딩할 때 적합합니다.',
         '전체 URL 보존 모드(encodeURI): https://, /, ?, &, = 같은 주소 구조 문자는 유지한 채 한글·공백만 인코딩하므로 전체 웹 주소 링크를 다듬을 때 유용합니다.',
       ],
+      useCases: [
+        '복사한 웹 주소 속 %EC%9D%B8... 형태의 한글 경로·검색어를 사람이 읽을 수 있는 문자로 복원할 때',
+        'API 요청 쿼리 파라미터에 넣을 한글·공백·특수문자(&, = 등)를 깨지지 않게 안전하게 인코딩할 때',
+        'encodeURIComponent와 encodeURI 결과 차이를 비교해 링크 오류를 예방할 때',
+      ],
+      inputGuide: [
+        {field: '변환 방향 · 인코딩 범위', description: '인코딩/디코딩 방향과 파라미터 값용(Component) 또는 전체 링크 보존용(URI)을 선택합니다.'},
+        {field: '원본 문자열 입력창', description: '변환할 URL이나 한글·퍼센트 인코딩 텍스트를 입력합니다.'},
+      ],
       howToUse: [
         '1. 상단에서 변환 방향(인코딩 또는 디코딩)을 선택합니다.',
         '2. 목적에 맞게 인코딩 범위(파라미터·값용 Component 또는 전체 URL 보존용 URI)를 고릅니다.',
         '3. 입력창에 텍스트나 URL을 붙여넣으면 아래 결과 영역에 즉시 변환됩니다.',
         '4. "결과를 입력으로 반전" 버튼을 누르면 방금 변환한 출력값을 다시 역변환해 검증할 수 있습니다.',
+      ],
+      resultGuide: [
+        '변환된 결과와 함께 입력·출력 바이트 길이를 비교해 URL 길이 제한 여부를 확인할 수 있습니다.',
+        '전체 주소 링크를 만들 때는 https:// 가 보존되었는지 URI 모드 결과를 점검하세요.',
       ],
       criteria: [
         {
@@ -433,6 +502,7 @@ export const TEXT_DEV_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
       ],
       cautions: [
         'HTML Form(application/x-www-form-urlencoded) 방식에서는 공백을 %20 대신 + 로 표기하기도 하므로, + 기호가 공백으로 쓰인 경우에는 +를 공백으로 치환해 확인하세요.',
+        '이미 인코딩된 문자열을 다시 한 번 인코딩하면 이중 인코딩(%25XX)이 되어 서버에서 정상 해석되지 않을 수 있으니 원본 여부를 확인하세요.',
       ],
       faqs: [
         {

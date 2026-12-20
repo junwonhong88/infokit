@@ -36,7 +36,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
               <h1 className="text-2xl font-bold tracking-tight text-[#273444] sm:text-3xl">
                 {pageMeta.label}
               </h1>
-              <p className="mt-1.5 text-xs text-[#718096]">최종 업데이트: 2026-12-19</p>
+              <p className="mt-1.5 text-xs text-[#718096]">최종 업데이트: 2026-12-20</p>
             </div>
           </div>
 
@@ -85,7 +85,32 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-[#273444]">3. 제공 카테고리 및 정보 허브 안내</h2>
               <p>
-                급여·노동(8종), 세금·보험(5종), 금융·대출(5종), 부동산(6종), 자동차(5종), 생활·계산(8종), 텍스트·개발(5종) 분야의 42종 무료 계산기·도구와 함께 분야별 생활정보 가이드(/guide), 자주 묻는 질문(/faq)을 회원가입 없이 제공하고 있습니다. 계산 오류 제보나 개선 제안은{' '}
+                infokit은 크게 <strong>급여·노동(8종)</strong>, <strong>세금·보험(5종)</strong>, <strong>금융·대출(5종)</strong>, <strong>부동산(6종)</strong>, <strong>자동차(5종)</strong>, <strong>생활·도구(생활·계산 8종 및 텍스트·개발 유틸리티 5종)</strong> 분야의 총 42종 무료 계산기·유틸리티를 제공합니다. 각 계산기 페이지마다 사용 상황, 입력 항목 설명, 공식과 계산 예시, 결과 해석법, FAQ 및 공식 출처를 함께 안내합니다.
+              </p>
+              <p>
+                또한 분야별{' '}
+                <a
+                  href="/guide"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/guide');
+                  }}
+                  className="font-semibold text-[#263B53] underline-offset-2 hover:underline"
+                >
+                  생활정보 가이드
+                </a>
+                와{' '}
+                <a
+                  href="/faq"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/faq');
+                  }}
+                  className="font-semibold text-[#263B53] underline-offset-2 hover:underline"
+                >
+                  자주 묻는 질문(FAQ)
+                </a>
+                을 함께 운영하고 있으며, 법령·요율 개정 시 계산 기준일과 업데이트 날짜를 최신으로 반영합니다. 계산 오류 제보나 개선 제안은{' '}
                 <a
                   href="/contact"
                   onClick={(e) => {
@@ -130,10 +155,10 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-[#273444]">1. 개인정보의 처리 및 최소 수집 원칙</h2>
               <p>
-                infokit은 회원가입 및 로그인 기능을 제공하지 않으며, 일반 계산기 이용 시 이용자의 이름, 연락처, 주민등록번호 등 개인정보를 수집하거나 데이터베이스에 저장하지 않습니다.
+                infokit은 회원가입 및 로그인 기능을 제공하지 않으며, 일반 계산기 이용 시 이용자의 이름, 연락처, 주민등록번호 등 개인정보를 수집하거나 자체 서버·데이터베이스에 저장하지 않습니다.
               </p>
               <p>
-                이용자가 각 계산기에 입력하는 급여, 대출, 세금, 부동산, 자동차 수치 데이터는 모두 이용자의 웹 브라우저 내부에서만 계산되며 외부 서버로 전송되지 않습니다. (즐겨찾기·최근 계산 기록은 이용자 브라우저의 localStorage에만 저장됩니다.)
+                이용자가 각 계산기와 텍스트·개발 도구에 입력하는 급여, 대출, 세금, 부동산, 자동차, 문서·JSON 등의 데이터는 모두 이용자의 웹 브라우저 내부에서만 계산되며 외부 서버로 전송되지 않습니다. (즐겨찾기 및 최근 계산 기록 등 편의 설정만 이용자 브라우저의 <code className="rounded bg-[#F4F6F8] px-1.5 py-0.5 text-xs">localStorage</code>에 로컬 저장됩니다.)
               </p>
               <p>
                 단, 이용자가{' '}
@@ -147,26 +172,26 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
                 >
                   문의하기 페이지
                 </a>
-                를 통해 직접 문의를 접수하는 경우에 한해 문의 확인 및 답변 회신 목적으로 이름(닉네임), 회신 이메일, 문의 내용을 처리하며 답변 완료 후 지체 없이 파기합니다.
+                를 통해 직접 문의를 접수하는 경우에 한해 문의 확인 및 답변 회신 목적으로 이름(닉네임), 회신 이메일, 문의 내용을 FormSubmit(formsubmit.co) 메일 중계 서비스 또는 이용자의 이메일 앱(<code className="rounded bg-[#F4F6F8] px-1.5 py-0.5 text-xs">mailto:</code>)을 통해 운영자 이메일(business0808@naver.com)로 전달하며, 문의 처리 및 답변 완료 후 지체 없이 파기합니다.
               </p>
             </section>
 
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-[#273444]">
-                2. 쿠키(Cookie), 웹 분석(Google Analytics) 및 광고 서비스 안내
+                2. 쿠키(Cookie), 웹 분석(Google Analytics) 및 광고(Google AdSense) 안내
               </h2>
               <p>
-                본 사이트는 방문 통계 파악 및 서비스 품질 개선을 위해 Google LLC가 제공하는 웹 분석 도구인 Google Analytics 4(GA4)를 사용하며, Google AdSense 등 제3자 광고 게재 시에도 쿠키가 사용될 수 있습니다.
+                본 사이트는 방문 통계 파악 및 서비스 품질 개선을 위해 Google LLC가 제공하는 Google Analytics 4(GA4)를 사용하며, Google AdSense 광고 게재 시 제3자 공급업체(Google 포함)가 쿠키를 사용하여 이용자의 이전 방문 기록을 바탕으로 광고를 게재할 수 있습니다.
               </p>
               <ul className="list-disc space-y-2 pl-5">
                 <li>
                   Google Analytics는 쿠키 등을 통해 방문 페이지 경로와 페이지 제목 등 익명화된 이용 통계를 수집하며, 이용자의 이름·이메일·전화번호나 계산기에 입력한 급여·금융 입력값은 수집하거나 전송하지 않습니다.
                 </li>
                 <li>
-                  이용자는 웹 브라우저의 설정을 통해 쿠키 저장을 거부하거나 삭제할 수 있으며, Google이 제공하는 Google Analytics 차단 브라우저 부가기능을 설치해 통계 수집을 거부할 수 있습니다.
+                  이용자는 웹 브라우저 설정(쿠키 차단·삭제) 또는 Google Analytics 차단 브라우저 부가기능을 통해 통계 쿠키 수집을 거부할 수 있습니다.
                 </li>
                 <li>
-                  Google의 광고 쿠키 사용을 원하지 않는 경우 Google 광고 설정 페이지에서 맞춤 광고를 비활성화할 수 있습니다.
+                  Google의 광고 쿠키 기반 맞춤형 광고 사용을 원하지 않는 경우 Google 광고 설정 페이지(adssettings.google.com)에서 맞춤 광고를 비활성화할 수 있습니다.
                 </li>
               </ul>
             </section>
@@ -192,7 +217,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
                 >
                   문의하기 페이지
                 </a>
-                (business0808@naver.com)로 연락해 주세요. (현재 기준일: 2026-12-19)
+                (business0808@naver.com)로 연락해 주세요. (현재 기준일: 2026-12-20)
               </p>
             </section>
           </>

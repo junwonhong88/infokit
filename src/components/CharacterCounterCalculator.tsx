@@ -1,16 +1,14 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useMemo, useState} from 'react';
 import {
   Check,
   Copy,
   Eraser,
   Link2,
-  MessageCircle,
   Printer,
   RotateCcw,
   Share2,
 } from 'lucide-react';
 import {calculateCharacterCount} from '../utils/lifeUtilityCalculations';
-import {isKakaoShareConfigured, shareViaKakao} from '../utils/kakaoSdk';
 import {
   buildCanonicalShareUrl,
   buildDefaultShareMessage,
@@ -26,11 +24,6 @@ export function CharacterCounterCalculator() {
   const [copiedState, setCopiedState] = useState<'idle' | 'summary' | 'text' | 'link'>('idle');
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [shareModalNotice, setShareModalNotice] = useState<string | null>(null);
-  const [kakaoConfigured, setKakaoConfigured] = useState(true);
-
-  useEffect(() => {
-    setKakaoConfigured(isKakaoShareConfigured());
-  }, []);
 
   const stats = useMemo(() => calculateCharacterCount(text), [text]);
 
@@ -89,20 +82,6 @@ export function CharacterCounterCalculator() {
     });
     if (outcome !== 'shared') {
       setShareModalNotice(null);
-      setShareModalOpen(true);
-    }
-  };
-
-  const handleKakaoShare = async () => {
-    const outcome = await shareViaKakao({
-      title: `infokit 인포킷 · ${sharePayload.toolTitle}`,
-      description: `${sharePayload.primaryLabel}: ${sharePayload.primaryValue}`,
-      shareUrl: buildCanonicalShareUrl(),
-      buttonTitle: 'infokit 인포킷에서 직접 측정하기',
-    });
-    if (!outcome.ok) {
-      await copyTextToClipboard(buildDefaultShareMessage(sharePayload));
-      setShareModalNotice(outcome.message);
       setShareModalOpen(true);
     }
   };
@@ -198,19 +177,6 @@ export function CharacterCounterCalculator() {
             >
               <Share2 className="h-4 w-4 text-[#3975C6]" aria-hidden="true" />
               <span>공유하기</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleKakaoShare}
-              title={
-                kakaoConfigured
-                  ? '카카오톡으로 측정 결과 공유'
-                  : 'VITE_KAKAO_JS_KEY 설정 시 카카오톡 공유가 활성화됩니다'
-              }
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E5CE00] bg-[#FEE500] px-3.5 py-2 text-xs font-bold text-[#191919] hover:bg-[#F4DC00]"
-            >
-              <MessageCircle className="h-4 w-4 fill-[#191919]" aria-hidden="true" />
-              <span>{kakaoConfigured ? '카카오톡 공유' : '카카오톡 공유 (설정 안내)'}</span>
             </button>
             <button
               type="button"

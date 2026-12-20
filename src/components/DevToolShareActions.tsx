@@ -1,6 +1,5 @@
-import {useEffect, useState} from 'react';
-import {Check, Copy, Link2, MessageCircle, Share2} from 'lucide-react';
-import {isKakaoShareConfigured, shareViaKakao} from '../utils/kakaoSdk';
+import {useState} from 'react';
+import {Check, Copy, Link2, Share2} from 'lucide-react';
 import {
   buildCanonicalShareUrl,
   buildDefaultShareMessage,
@@ -24,11 +23,6 @@ export function DevToolShareActions({
   const [copiedState, setCopiedState] = useState<'idle' | 'result' | 'link'>('idle');
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [shareModalNotice, setShareModalNotice] = useState<string | null>(null);
-  const [kakaoConfigured, setKakaoConfigured] = useState(true);
-
-  useEffect(() => {
-    setKakaoConfigured(isKakaoShareConfigured());
-  }, []);
 
   const handleCopyResult = async () => {
     const target = copyText ?? buildDefaultShareMessage(payload);
@@ -60,21 +54,6 @@ export function DevToolShareActions({
     }
   };
 
-  const handleKakao = async () => {
-    const url = buildCanonicalShareUrl(payload.pathname);
-    const outcome = await shareViaKakao({
-      title: `infokit 인포킷 · ${payload.toolTitle}`,
-      description: `${payload.primaryLabel}: ${payload.primaryValue}`,
-      shareUrl: url,
-      buttonTitle: 'infokit 인포킷에서 바로 사용하기',
-    });
-    if (!outcome.ok) {
-      await copyTextToClipboard(buildDefaultShareMessage(payload));
-      setShareModalNotice(outcome.message);
-      setShareModalOpen(true);
-    }
-  };
-
   return (
     <>
       <div className="flex flex-wrap items-center gap-2 print:hidden">
@@ -98,20 +77,6 @@ export function DevToolShareActions({
         >
           <Share2 className="h-4 w-4 text-[#3975C6]" aria-hidden="true" />
           <span>공유하기</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={handleKakao}
-          title={
-            kakaoConfigured
-              ? '카카오톡으로 결과 공유'
-              : 'VITE_KAKAO_JS_KEY 설정 시 카카오톡 공유가 활성화됩니다'
-          }
-          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E5CE00] bg-[#FEE500] px-3.5 py-2 text-xs font-bold text-[#191919] transition-colors hover:bg-[#F4DC00]"
-        >
-          <MessageCircle className="h-4 w-4 fill-[#191919]" aria-hidden="true" />
-          <span>{kakaoConfigured ? '카카오톡 공유' : '카카오톡 공유 (설정 안내)'}</span>
         </button>
 
         <button
