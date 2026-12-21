@@ -106,7 +106,8 @@ export const INFO_PAGES: InfoPageMeta[] = [
 export const SITE_ORIGIN = 'https://infokit.site';
 
 export const HOME_SEO = {
-  title: '인포킷(infokit) | 무료 생활 계산기·급여·세금·금융·부동산·자동차·생활·개발 도구',
+  title: '인포킷 | 생활 계산기와 온라인 도구',
+  ogTitle: '인포킷 - 급여·세금 계산기와 생활 유틸리티',
   description:
     '인포킷은 월급·시급·주휴수당·퇴직금·세금 등 생활에 필요한 무료 계산기와 실용 정보를 제공합니다.',
 };
@@ -418,6 +419,7 @@ export function getOgLocaleForRoute(route: AppRoute): string {
 
 export function getSeoForRoute(route: AppRoute): {
   title: string;
+  ogTitle?: string;
   description: string;
   canonicalUrl: string | null;
   robots: string;
@@ -578,6 +580,7 @@ export function getSeoForRoute(route: AppRoute): {
   if (route.type === 'home' && route.path === '/kr/') {
     return {
       title: HOME_SEO.title,
+      ogTitle: HOME_SEO.ogTitle,
       description: HOME_SEO.description,
       canonicalUrl: `${SITE_ORIGIN}/kr/`,
       robots: 'index, follow',
@@ -586,6 +589,7 @@ export function getSeoForRoute(route: AppRoute): {
 
   return {
     title: HOME_SEO.title,
+    ogTitle: HOME_SEO.ogTitle,
     description: HOME_SEO.description,
     canonicalUrl: `${SITE_ORIGIN}/`,
     robots: 'index, follow',

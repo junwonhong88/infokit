@@ -746,3 +746,185 @@ export function searchSharedTools(
 }
 
 export const HUB_CATEGORY_REQUEST_KEY = 'infokit_global_hub_cat_req_v1';
+
+export type CompactUtilitySlug =
+  | 'percentage-calculator'
+  | 'date-difference-calculator'
+  | 'time-calculator'
+  | 'length-converter'
+  | 'currency-converter'
+  | 'qr-code-generator'
+  | 'character-counter'
+  | 'json-formatter';
+
+export const COMPACT_GLOBAL_UTILITY_SLUGS: CompactUtilitySlug[] = [
+  'percentage-calculator',
+  'date-difference-calculator',
+  'time-calculator',
+  'length-converter',
+  'currency-converter',
+  'qr-code-generator',
+  'character-counter',
+  'json-formatter',
+];
+
+export interface CompactGlobalUtilitiesCopy {
+  title: string;
+  subtitle: string;
+  viewAll: string;
+  labels: Record<CompactUtilitySlug, string>;
+}
+
+const EN_COMPACT_COPY: CompactGlobalUtilitiesCopy = {
+  title: 'Global Utilities',
+  subtitle: 'Handy tools you can use anywhere in the world',
+  viewAll: 'View All Global Tools',
+  labels: {
+    'percentage-calculator': 'Percentage Calculator',
+    'date-difference-calculator': 'Date Calculator',
+    'time-calculator': 'Time Calculator',
+    'length-converter': 'Unit Converter',
+    'currency-converter': 'Currency Converter',
+    'qr-code-generator': 'QR Code Generator',
+    'character-counter': 'Character Counter',
+    'json-formatter': 'JSON Tools',
+  },
+};
+
+const COMPACT_GLOBAL_UTILITIES_COPY: Record<
+  GlobalLocaleCode,
+  CompactGlobalUtilitiesCopy
+> = {
+  'ko-KR': {
+    title: '글로벌 유틸리티',
+    subtitle: '전 세계 어디서나 사용하는 간편 도구',
+    viewAll: '전체 글로벌 도구 보기',
+    labels: {
+      'percentage-calculator': '퍼센트 계산기',
+      'date-difference-calculator': '날짜 계산기',
+      'time-calculator': '시간 계산기',
+      'length-converter': '단위 변환기',
+      'currency-converter': '환율 계산기',
+      'qr-code-generator': 'QR 코드 생성기',
+      'character-counter': '글자 수 세기',
+      'json-formatter': 'JSON 도구',
+    },
+  },
+  'en-US': EN_COMPACT_COPY,
+  'en-GB': EN_COMPACT_COPY,
+  'en-CA': EN_COMPACT_COPY,
+  'en-AU': EN_COMPACT_COPY,
+  'en-IN': EN_COMPACT_COPY,
+  'de-DE': {
+    title: 'Globale Tools',
+    subtitle: 'Praktische Werkzeuge für den Alltag weltweit',
+    viewAll: 'Alle globalen Tools anzeigen',
+    labels: {
+      'percentage-calculator': 'Prozentrechner',
+      'date-difference-calculator': 'Datumsrechner',
+      'time-calculator': 'Zeitrechner',
+      'length-converter': 'Einheitenrechner',
+      'currency-converter': 'Währungsrechner',
+      'qr-code-generator': 'QR-Code-Generator',
+      'character-counter': 'Zeichenzähler',
+      'json-formatter': 'JSON-Tools',
+    },
+  },
+  'ja-JP': {
+    title: 'グローバルユーティリティ',
+    subtitle: '世界中で使える便利なオンラインツール',
+    viewAll: 'グローバルツールをすべて見る',
+    labels: {
+      'percentage-calculator': 'パーセント計算',
+      'date-difference-calculator': '日数・日付計算',
+      'time-calculator': '時間計算',
+      'length-converter': '単位変換',
+      'currency-converter': '為替換算',
+      'qr-code-generator': 'QRコード生成',
+      'character-counter': '文字数カウント',
+      'json-formatter': 'JSONツール',
+    },
+  },
+  'zh-CN': {
+    title: '全球实用工具',
+    subtitle: '随时随地使用的便捷在线工具',
+    viewAll: '查看全部全球工具',
+    labels: {
+      'percentage-calculator': '百分比计算器',
+      'date-difference-calculator': '日期计算器',
+      'time-calculator': '时间计算器',
+      'length-converter': '单位换算器',
+      'currency-converter': '汇率换算器',
+      'qr-code-generator': '二维码生成器',
+      'character-counter': '字数统计',
+      'json-formatter': 'JSON 工具',
+    },
+  },
+  'fr-FR': {
+    title: 'Utilitaires mondiaux',
+    subtitle: 'Outils pratiques à utiliser partout dans le monde',
+    viewAll: 'Voir tous les outils mondiaux',
+    labels: {
+      'percentage-calculator': 'Calcul de pourcentage',
+      'date-difference-calculator': 'Calculateur de dates',
+      'time-calculator': 'Calculateur d’heures',
+      'length-converter': 'Convertisseur d’unités',
+      'currency-converter': 'Convertisseur de devises',
+      'qr-code-generator': 'Générateur de QR code',
+      'character-counter': 'Compteur de caractères',
+      'json-formatter': 'Outils JSON',
+    },
+  },
+  'fr-CA': {
+    title: 'Utilitaires mondiaux',
+    subtitle: 'Outils pratiques à utiliser partout dans le monde',
+    viewAll: 'Voir tous les outils mondiaux',
+    labels: {
+      'percentage-calculator': 'Calcul de pourcentage',
+      'date-difference-calculator': 'Calculateur de dates',
+      'time-calculator': 'Calculateur d’heures',
+      'length-converter': 'Convertisseur d’unités',
+      'currency-converter': 'Convertisseur de devises',
+      'qr-code-generator': 'Générateur de code QR',
+      'character-counter': 'Compteur de caractères',
+      'json-formatter': 'Outils JSON',
+    },
+  },
+  'pt-BR': {
+    title: 'Utilitários globais',
+    subtitle: 'Ferramentas práticas para usar em qualquer lugar',
+    viewAll: 'Ver todas as ferramentas globais',
+    labels: {
+      'percentage-calculator': 'Porcentagem',
+      'date-difference-calculator': 'Calculadora de datas',
+      'time-calculator': 'Calculadora de horas',
+      'length-converter': 'Conversor de unidades',
+      'currency-converter': 'Conversor de moedas',
+      'qr-code-generator': 'Gerador de QR Code',
+      'character-counter': 'Contador de caracteres',
+      'json-formatter': 'Ferramentas JSON',
+    },
+  },
+  'es-ES': {
+    title: 'Utilidades globales',
+    subtitle: 'Herramientas prácticas para usar en cualquier lugar',
+    viewAll: 'Ver todas las herramientas globales',
+    labels: {
+      'percentage-calculator': 'Porcentajes',
+      'date-difference-calculator': 'Calculadora de fechas',
+      'time-calculator': 'Calculadora de tiempo',
+      'length-converter': 'Conversor de unidades',
+      'currency-converter': 'Conversor de divisas',
+      'qr-code-generator': 'Generador de QR',
+      'character-counter': 'Contador de caracteres',
+      'json-formatter': 'Herramientas JSON',
+    },
+  },
+};
+
+export function getCompactGlobalUtilitiesCopy(
+  locale: GlobalLocaleCode
+): CompactGlobalUtilitiesCopy {
+  return COMPACT_GLOBAL_UTILITIES_COPY[locale] ?? EN_COMPACT_COPY;
+}
+

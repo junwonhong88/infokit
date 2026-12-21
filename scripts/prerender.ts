@@ -214,10 +214,10 @@ function main(): void {
 
     pageHtml = replaceMetaContent(pageHtml, 'name', 'description', seo.description);
     pageHtml = replaceMetaContent(pageHtml, 'name', 'robots', seo.robots);
-    pageHtml = replaceMetaContent(pageHtml, 'property', 'og:title', seo.title);
+    pageHtml = replaceMetaContent(pageHtml, 'property', 'og:title', seo.ogTitle ?? seo.title);
     pageHtml = replaceMetaContent(pageHtml, 'property', 'og:description', seo.description);
     pageHtml = replaceMetaContent(pageHtml, 'property', 'og:locale', ogLocale);
-    pageHtml = replaceMetaContent(pageHtml, 'name', 'twitter:title', seo.title);
+    pageHtml = replaceMetaContent(pageHtml, 'name', 'twitter:title', seo.ogTitle ?? seo.title);
     pageHtml = replaceMetaContent(pageHtml, 'name', 'twitter:description', seo.description);
 
     if (seo.canonicalUrl) {

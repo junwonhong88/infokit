@@ -231,11 +231,11 @@ export default function App({initialPath}: AppProps) {
 
     upsertMeta('name', 'description', seo.description);
     upsertMeta('name', 'robots', seo.robots);
-    upsertMeta('property', 'og:title', seo.title);
+    upsertMeta('property', 'og:title', seo.ogTitle ?? seo.title);
     upsertMeta('property', 'og:description', seo.description);
     upsertMeta('property', 'og:url', seo.canonicalUrl);
     upsertMeta('property', 'og:locale', getOgLocaleForRoute(currentRoute));
-    upsertMeta('name', 'twitter:title', seo.title);
+    upsertMeta('name', 'twitter:title', seo.ogTitle ?? seo.title);
     upsertMeta('name', 'twitter:description', seo.description);
 
     if (typeof document !== 'undefined') {
@@ -827,7 +827,7 @@ export default function App({initialPath}: AppProps) {
               </div>
             </section>
 
-            {/* ④ 글로벌 공통 계산기 · 텍스트/문서 · 개발자 · 이미지/파일 · 시간/생활 유틸리티 */}
+            {/* ④ 글로벌 유틸리티 (전 국가 공통 간소화 8종) */}
             <GlobalSharedSections
               country="kr"
               locale="ko-KR"
