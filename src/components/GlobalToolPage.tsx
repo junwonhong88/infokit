@@ -27,6 +27,11 @@ import {
   formatCountryNumber,
   formatCountryPercent,
 } from '../utils/globalFormat';
+import {
+  POLICY_META_MAP,
+  PolicyToolWidget,
+  type PolicyWidgetKind,
+} from './PolicyToolWidgets';
 
 interface GlobalToolPageProps {
   tool: GlobalToolDefinition;
@@ -887,7 +892,6 @@ export function GlobalToolPage({tool, onNavigate}: GlobalToolPageProps) {
       case 'jp-mortgage':
         return <JpMortgageWidget tool={tool} />;
       case 'coming-soon':
-      default:
         return (
           <div className="rounded-2xl border border-dashed border-[#CBD5E1] bg-white p-6 sm:p-8">
             <p className="text-xs font-semibold text-[#64748B]">{dict.sections.comingSoonBadge}</p>
@@ -910,6 +914,15 @@ export function GlobalToolPage({tool, onNavigate}: GlobalToolPageProps) {
               </div>
             )}
           </div>
+        );
+      default:
+        return (
+          <PolicyToolWidget
+            kind={tool.kind as PolicyWidgetKind}
+            country={tool.country}
+            toolName={tool.name}
+            labels={dict.toolPage}
+          />
         );
     }
   };
@@ -940,6 +953,10 @@ export function GlobalToolPage({tool, onNavigate}: GlobalToolPageProps) {
           <span aria-hidden="true">·</span>
           <span>
             {dict.toolPage.currencyLabel}: {countryCfg.currency.code} ({countryCfg.currency.symbol})
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            Verified: {POLICY_META_MAP[tool.country].lastVerifiedDate}
           </span>
         </div>
 

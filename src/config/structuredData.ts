@@ -10,6 +10,7 @@ import {
 import {GUIDE_HUB_SEO, getGuideCategoryById} from './guideContent';
 import {GLOBAL_COUNTRIES, GLOBAL_LOCALES, getCountryHomePath} from './globalCountries';
 import {getGlobalToolByPath} from './globalToolsCatalog';
+import {getCommonToolByPath} from './commonToolsCatalog';
 import {getUiDictionary} from './globalTranslations';
 import {INFO_PAGES, SITE_ORIGIN, type AppRoute} from './routes';
 
@@ -109,6 +110,92 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
         },
       ],
     };
+  }
+
+  if (route.type === 'global-common-hub') {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: 'Global Common Calculators',
+          url: `${SITE_ORIGIN}/global/`,
+          inLanguage: 'en',
+          description:
+            '35 free browser-based universal calculators for currency exchange, math, date & time, unit conversion, and everyday finance.',
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'infokit',
+              item: `${SITE_ORIGIN}/`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Global Common Calculators',
+              item: `${SITE_ORIGIN}/global/`,
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  if (route.type === 'global-common-tool') {
+    const tool = getCommonToolByPath(route.path);
+    if (tool) {
+      const graph: Record<string, unknown>[] = [
+        {
+          '@type': 'WebApplication',
+          name: tool.name,
+          url: `${SITE_ORIGIN}${tool.path}`,
+          applicationCategory: 'UtilitiesApplication',
+          operatingSystem: 'All',
+          inLanguage: 'en',
+          description: tool.seoDescription,
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'USD',
+          },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'Global Common Calculators',
+              item: `${SITE_ORIGIN}/global/`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: tool.name,
+              item: `${SITE_ORIGIN}${tool.path}`,
+            },
+          ],
+        },
+      ];
+      if (tool.faqs.length > 0) {
+        graph.push({
+          '@type': 'FAQPage',
+          mainEntity: tool.faqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: faq.answer,
+            },
+          })),
+        });
+      }
+      return {'@context': 'https://schema.org', '@graph': graph};
+    }
   }
 
   if (route.type === 'calculator') {

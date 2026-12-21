@@ -16,6 +16,7 @@ import {
   type GlobalInfoPageId,
 } from '../src/config/globalCountries';
 import {GLOBAL_TOOLS_CATALOG} from '../src/config/globalToolsCatalog';
+import {COMMON_TOOLS_CATALOG} from '../src/config/commonToolsCatalog';
 import {
   INFO_PAGES,
   getHreflangsForRoute,
@@ -48,11 +49,17 @@ function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: strin
     )
   );
 
+  const globalCommonPaths = [
+    '/global/',
+    ...COMMON_TOOLS_CATALOG.map((t) => t.path),
+  ];
+
   const paths = [
     '/',
     ...globalHomePaths,
     ...globalToolPaths,
     ...globalInfoPaths,
+    ...globalCommonPaths,
     ...CALCULATOR_DEFINITIONS.map((c) => c.path),
     ...ALL_CATEGORIES.map((c) => c.path),
     '/guide',
@@ -131,10 +138,19 @@ function buildSitemapXml(): string {
     if (route.type === 'home' || route.type === 'global-home') {
       changefreq = 'weekly';
       priority = route.path === '/' ? '1.0' : '0.9';
-    } else if (route.type === 'calculator' || route.type === 'global-tool') {
+    } else if (
+      route.type === 'calculator' ||
+      route.type === 'global-tool' ||
+      route.type === 'global-common-tool'
+    ) {
       changefreq = 'weekly';
       priority = '0.9';
-    } else if (route.type === 'category' || route.type === 'guide' || route.type === 'faq') {
+    } else if (
+      route.type === 'category' ||
+      route.type === 'guide' ||
+      route.type === 'faq' ||
+      route.type === 'global-common-hub'
+    ) {
       changefreq = 'weekly';
       priority = '0.8';
     } else if (route.type === 'sitemap') {

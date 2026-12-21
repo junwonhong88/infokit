@@ -1,5 +1,7 @@
 import type {GlobalCountryCode, OfficialAgencyLink} from './globalCountries';
 import type {GlobalToolCategoryKey} from './globalTranslations';
+import type {PolicyWidgetKind} from '../components/PolicyToolWidgets';
+import {GLOBAL_TOOLS_PHASE2} from './globalToolsPhase2';
 
 export type RegionalCountryCode = Exclude<GlobalCountryCode, 'kr'>;
 
@@ -13,6 +15,7 @@ export type GlobalCalculatorKind =
   | 'de-salary-comparison'
   | 'jp-consumption-tax'
   | 'jp-mortgage'
+  | PolicyWidgetKind
   | 'coming-soon';
 
 export interface GlobalToolDefinition {
@@ -160,35 +163,31 @@ export const GLOBAL_TOOLS_CATALOG: GlobalToolDefinition[] = [
   {
     id: 'us-paycheck',
     country: 'us',
-    kind: 'coming-soon',
+    kind: 'us-paycheck',
     slug: 'paycheck-calculator',
     path: '/us/paycheck-calculator/',
-    status: 'coming_soon',
+    status: 'available',
     categoryKey: 'tax-salary',
     name: 'Paycheck Calculator',
-    shortDesc: 'Net take-home pay across federal, FICA, and state withholding (in verification).',
-    referenceYear: '2026 (Verification pending)',
+    shortDesc: 'Estimate 2026 take-home pay with federal tax, FICA, pre-tax 401(k), and verified no-tax/flat-rate states.',
+    referenceYear: '2026 (IRS + SSA + verified states)',
     scopeNote:
-      'U.S. paycheck withholding depends on W-4 filing status, pay frequency, pre-tax deductions (401(k), HSA, health insurance), FICA caps, and 50 distinct state/local tax systems. This tool is pending full table verification.',
-    plannedInputs: [
-      'Annual salary or hourly wage & pay frequency (weekly, biweekly, semi-monthly, monthly)',
-      'State & local jurisdiction (including no-income-tax states)',
-      'Federal W-4 filing status & pre-tax deductions (401(k), HSA, FSA)',
-    ],
-    seoTitle: 'US Paycheck Calculator (Coming Soon) | infokit',
+      'Uses 2026 federal tax brackets, standard deduction ($16,100 Single / $32,200 MFJ / $24,150 HOH), FICA (6.2% SS up to $184,500 + 1.45% Medicare), optional pre-tax 401(k), and 13 verified states (9 no-tax + PA/NC/CO/IL flat rates). Progressive states (e.g., CA/NY), local city taxes, HSA/health premiums, and W-4 step adjustments are not modeled.',
+    formulaSummary: 'Net Pay = Gross − Pre-Tax 401(k) − Federal Tax − FICA (SS + Medicare) − State Tax.',
+    seoTitle: 'US Paycheck Calculator 2026 – Federal, FICA & State Take-Home | infokit',
     seoDescription:
-      'Planned U.S. paycheck take-home calculator covering federal, FICA, and state tax withholding rules. Currently in official table verification.',
-    keywords: ['paycheck', 'take-home pay', 'w-4', 'fica', 'state withholding'],
+      'Estimate 2026 U.S. net take-home pay per paycheck across annual, monthly, biweekly, or weekly schedules with verified IRS, SSA, and flat/no-tax state rules.',
+    keywords: ['paycheck', 'take-home pay', 'fica', 'federal withholding', '2026 paycheck calculator'],
     faqs: [
       {
-        question: 'Why is the U.S. Paycheck Calculator marked as coming soon?',
+        question: 'Which states are included in the 2026 paycheck estimator?',
         answer:
-          'We verify official IRS Publication 15-T withholding tables and state revenue formulas before launching so we never display unverified net pay figures.',
+          'All 9 states with no broad wage income tax (AK, FL, NV, NH, SD, TN, TX, WA, WY) plus 4 verified flat-rate states (PA 3.07%, NC 3.99%, CO 4.40%, IL 4.95%).',
       },
       {
-        question: 'Where can I check official federal withholding right now?',
+        question: 'What is the 2026 Social Security wage base limit?',
         answer:
-          'Use the official IRS Tax Withholding Estimator linked below for authoritative federal paycheck estimates.',
+          'For 2026, employee Social Security tax (6.2%) applies to eligible wages up to $184,500. Medicare tax (1.45%) applies to all wages with no cap.',
       },
     ],
     officialLinks: [
@@ -199,35 +198,31 @@ export const GLOBAL_TOOLS_CATALOG: GlobalToolDefinition[] = [
   {
     id: 'us-income-tax',
     country: 'us',
-    kind: 'coming-soon',
+    kind: 'us-federal-tax',
     slug: 'income-tax-calculator',
     path: '/us/income-tax-calculator/',
-    status: 'coming_soon',
+    status: 'available',
     categoryKey: 'tax-salary',
     name: 'Income Tax Calculator',
-    shortDesc: 'Federal & state annual income tax estimator (in verification).',
-    referenceYear: '2026 (Verification pending)',
+    shortDesc: 'Estimate 2026 U.S. federal income tax using IRS brackets and standard deduction.',
+    referenceYear: '2026 (Federal IRS brackets)',
     scopeNote:
-      'Federal marginal tax brackets, standard vs. itemized deductions, tax credits, and state income tax rules vary by filing status and tax year. Pending official IRS bracket verification.',
-    plannedInputs: [
-      'Filing status (Single, Married Filing Jointly, Head of Household)',
-      'Gross income & above-the-line adjustments',
-      'Standard vs. itemized deductions & state of residence',
-    ],
-    seoTitle: 'US Income Tax Calculator (Coming Soon) | infokit',
+      'Applies 2026 federal ordinary income brackets (10%–37%) and standard deduction ($16,100 Single / $32,200 MFJ / $24,150 HOH). Excludes itemized deductions, tax credits (e.g., Child Tax Credit), AMT, capital gains rates, and state income taxes.',
+    formulaSummary: 'Taxable Income = max(0, Gross Income − Standard Deduction). Tax = Σ (Bracket slice × Rate).',
+    seoTitle: 'US Federal Income Tax Calculator (2026 IRS Brackets) | infokit',
     seoDescription:
-      'Planned U.S. federal and state income tax estimator. Currently pending verification of official IRS tax year brackets and deductions.',
-    keywords: ['income tax', 'federal tax', 'irs brackets', 'tax refund'],
+      'Calculate 2026 U.S. federal income tax, effective rate, marginal bracket, and standard deduction for Single, Married Filing Jointly, or Head of Household.',
+    keywords: ['income tax', 'federal tax', '2026 irs brackets', 'standard deduction'],
     faqs: [
       {
-        question: 'Will this calculator cover state income taxes too?',
+        question: 'What are the 2026 federal standard deductions?',
         answer:
-          'Planned scope starts with verified federal tax brackets and standard deduction, followed by major state income tax schedules.',
+          'Single: $16,100; Married Filing Jointly: $32,200; Head of Household: $24,150.',
       },
       {
-        question: 'Where can I find authoritative federal tax brackets?',
+        question: 'Does this estimate include state income tax?',
         answer:
-          'Visit IRS.gov for official annual revenue procedures and tax bracket schedules.',
+          'No. Use our separate State Income Tax Calculator for verified no-tax and flat-rate states.',
       },
     ],
     officialLinks: [
@@ -319,99 +314,91 @@ export const GLOBAL_TOOLS_CATALOG: GlobalToolDefinition[] = [
   {
     id: 'uk-salary-take-home',
     country: 'uk',
-    kind: 'coming-soon',
+    kind: 'uk-take-home',
     slug: 'salary-take-home-calculator',
     path: '/uk/salary-take-home-calculator/',
-    status: 'coming_soon',
+    status: 'available',
     categoryKey: 'tax-salary',
     name: 'Salary Take-Home Calculator',
-    shortDesc: 'Net pay after Income Tax, National Insurance, and student loan (in verification).',
-    referenceYear: '2026/27 Tax Year (Verification pending)',
+    shortDesc: '2026/27 UK net pay after Income Tax (rUK or Scotland), Class 1 NI, and pension contribution.',
+    referenceYear: '2026/27 Tax Year (rUK & Scotland)',
     scopeNote:
-      'Take-home pay in the UK differs between England/Wales/Northern Ireland and Scotland, plus tax code allowances, Class 1 National Insurance, pension contributions, and student loan plans (Plan 1/2/4/5 & Postgraduate).',
-    plannedInputs: [
-      'Annual gross salary & UK tax region (England/Wales/NI vs. Scotland)',
-      'Tax code, pension contribution %, and student loan plan',
-      'Pay frequency (annual, monthly, weekly)',
-    ],
-    seoTitle: 'UK Salary Take-Home Calculator (Coming Soon) | infokit',
+      'Covers England/Wales/NI and Scottish Income Tax bands, £12,570 Personal Allowance tapering above £100,000, Class 1 Employee National Insurance (8% / 2%), and optional pension deduction (simplified relief). Excludes student loans (Plans 1/2/4/5/PG), Scottish/rUK tax codes other than standard 1257L, and benefits in kind.',
+    formulaSummary: 'Take-Home = Gross − Pension − Income Tax − Class 1 Employee NI.',
+    seoTitle: 'UK Salary Take-Home Calculator 2026/27 (rUK & Scotland) | infokit',
     seoDescription:
-      'Planned UK net pay calculator accounting for Scotland vs. rUK Income Tax bands, National Insurance, and pension contributions.',
-    keywords: ['uk salary', 'take home pay', 'paye', 'scotland tax', 'national insurance'],
+      'Calculate UK net take-home pay for 2026/27 across England, Wales, Northern Ireland, and Scotland including Class 1 National Insurance and Personal Allowance tapering.',
+    keywords: ['uk salary', 'take home pay', '2026/27', 'scotland tax', 'national insurance'],
     faqs: [
       {
-        question: 'Why does Scotland affect UK take-home pay?',
+        question: 'Does this support Scottish Income Tax bands?',
         answer:
-          'The Scottish Parliament sets its own Income Tax rates and bands separate from England, Wales, and Northern Ireland, while National Insurance rates remain UK-wide.',
+          'Yes. Switch the tax region selector between England / Wales / NI (rUK) and Scotland to apply the 2026/27 Scottish 19%–48% bands.',
       },
       {
-        question: 'Where can I check official UK take-home pay today?',
+        question: 'How does the Personal Allowance taper work above £100,000?',
         answer:
-          'Use HMRC’s official Estimate your Income Tax tool on GOV.UK linked below.',
+          'The £12,570 Personal Allowance reduces by £1 for every £2 of income above £100,000, reaching £0 at £125,140.',
       },
     ],
     officialLinks: [
       {label: 'GOV.UK Estimate Your Income Tax', url: 'https://www.gov.uk/estimate-income-tax'},
+      {label: 'mygov.scot Scottish Income Tax', url: 'https://www.mygov.scot/scottish-income-tax'},
     ],
   },
   {
     id: 'uk-income-tax',
     country: 'uk',
-    kind: 'coming-soon',
+    kind: 'uk-income-tax',
     slug: 'income-tax-calculator',
     path: '/uk/income-tax-calculator/',
-    status: 'coming_soon',
+    status: 'available',
     categoryKey: 'tax-salary',
     name: 'Income Tax Calculator',
-    shortDesc: 'UK Income Tax bands for England/Wales/NI and Scotland (in verification).',
-    referenceYear: '2026/27 Tax Year (Verification pending)',
+    shortDesc: '2026/27 UK Income Tax estimator for England/Wales/NI (20/40/45%) and Scotland (19–48%).',
+    referenceYear: '2026/27 Tax Year (HMRC & Revenue Scotland)',
     scopeNote:
-      'Verifying Personal Allowance tapering rules above £100,000 and devolved Scottish Income Tax bands before release.',
-    plannedInputs: [
-      'Taxable annual income & tax region',
-      'Personal Allowance / tax code adjustments',
-    ],
-    seoTitle: 'UK Income Tax Calculator (Coming Soon) | infokit',
+      'Applies standard £12,570 Personal Allowance (tapered above £100,000) and official 2026/27 bands for rUK and Scotland. Excludes Blind Person’s Allowance, Marriage Allowance, and Gift Aid band extensions.',
+    formulaSummary: 'Taxable Income = max(0, Gross − Tapered Personal Allowance). Tax = Σ (Band slice × Rate).',
+    seoTitle: 'UK Income Tax Calculator 2026/27 – rUK & Scotland | infokit',
     seoDescription:
-      'Planned UK Income Tax calculator for HMRC current tax year bands across England, Wales, Northern Ireland, and Scotland.',
+      'Free UK Income Tax calculator for 2026/27 covering England/Wales/NI (20/40/45%), Scotland (19/20/21/42/45/48%), and Personal Allowance tapering.',
     keywords: ['uk income tax', 'hmrc tax bands', 'personal allowance', 'scottish tax'],
     faqs: [
       {
-        question: 'Where can I check current UK Income Tax rates?',
+        question: 'When does Scottish Income Tax differ from rUK?',
         answer:
-          'Official rates and bands for both rUK and Scotland are maintained on GOV.UK.',
+          'Scotland sets its own Income Tax bands (Starter 19% to Top 48%), while National Insurance remains identical across the UK.',
       },
     ],
     officialLinks: [
       {label: 'GOV.UK Income Tax Rates', url: 'https://www.gov.uk/income-tax-rates'},
+      {label: 'mygov.scot Scottish Income Tax', url: 'https://www.mygov.scot/scottish-income-tax'},
     ],
   },
   {
     id: 'uk-national-insurance',
     country: 'uk',
-    kind: 'coming-soon',
+    kind: 'uk-ni',
     slug: 'national-insurance-calculator',
     path: '/uk/national-insurance-calculator/',
-    status: 'coming_soon',
+    status: 'available',
     categoryKey: 'tax-salary',
     name: 'National Insurance Calculator',
-    shortDesc: 'Employee Class 1 & self-employed NI contribution estimator (in verification).',
-    referenceYear: '2026/27 Tax Year (Verification pending)',
+    shortDesc: '2026/27 UK Class 1 Employee (8% / 2%) and Class 4 Self-Employed (6% / 2%) NI estimator.',
+    referenceYear: '2026/27 Tax Year (HMRC)',
     scopeNote:
-      'Pending verification of current HMRC Primary Threshold, Upper Earnings Limit, and Class 1 / Class 4 contribution percentages.',
-    plannedInputs: [
-      'Employment type (Employee Class 1 / Self-employed)',
-      'Gross earnings & pay period',
-    ],
-    seoTitle: 'UK National Insurance Calculator (Coming Soon) | infokit',
+      'Covers standard Class 1 Employee NI (8% on £12,570–£50,270; 2% above £50,270) and Class 4 Self-Employed NI (6% on £12,570–£50,270; 2% above £50,270). Excludes Employer Class 1 secondary NI and special NI category letters.',
+    formulaSummary: 'NI = Band (£12,570–£50,270) × Main Rate + Excess (>£50,270) × 2%.',
+    seoTitle: 'UK National Insurance Calculator 2026/27 (Class 1 & Class 4) | infokit',
     seoDescription:
-      'Planned UK National Insurance (NI) contribution calculator aligned with official HMRC thresholds.',
-    keywords: ['national insurance', 'uk ni', 'class 1 ni', 'hmrc'],
+      'Calculate UK 2026/27 National Insurance contributions for employees (Class 1: 8% / 2%) and self-employed workers (Class 4: 6% / 2%).',
+    keywords: ['national insurance', 'uk ni', 'class 1 ni', 'class 4 ni', 'hmrc'],
     faqs: [
       {
-        question: 'Where are official National Insurance rates published?',
+        question: 'What are the 2026/27 employee National Insurance rates?',
         answer:
-          'See GOV.UK for current Class 1, Class 2, Class 3, and Class 4 NI rates and thresholds.',
+          'Employees pay 0% up to £12,570/year, 8% between £12,570 and £50,270, and 2% on earnings above £50,270.',
       },
     ],
     officialLinks: [
@@ -534,29 +521,26 @@ export const GLOBAL_TOOLS_CATALOG: GlobalToolDefinition[] = [
   {
     id: 'de-income-tax',
     country: 'de',
-    kind: 'coming-soon',
+    kind: 'de-income-tax',
     slug: 'einkommensteuer-rechner',
     path: '/de/einkommensteuer-rechner/',
-    status: 'coming_soon',
+    status: 'available',
     categoryKey: 'tax-salary',
-    name: 'Einkommensteuer Rechner',
-    shortDesc: 'Grundtarif & Splittingtarif nach § 32a EStG (in Prüfung).',
-    referenceYear: '2026 (Prüfung läuft)',
+    name: 'Einkommensteuer Rechner (Näherung)',
+    shortDesc: 'Orientierungsschätzung für Grundtarif & Splittingtarif 2026 (Grundfreibetrag 12.348 € / 24.696 €).',
+    referenceYear: '2026 (Näherungsformel, ohne Soli/Kirchensteuer)',
     scopeNote:
-      'Wird erst nach vollständiger Verifizierung der aktuellen Grundfreibeträge und Tarifzonen gemäß § 32a EStG freigeschaltet.',
-    plannedInputs: [
-      'Zu versteuerndes Einkommen (zvE)',
-      'Veranlagungsart (Einzel- / Zusammenveranlagung)',
-    ],
-    seoTitle: 'Einkommensteuer Rechner (Demnächst) | infokit Deutschland',
+      'Näherungsweise Berechnung mit dem Grundfreibetrag 2026 (12.348 € Einzel / 24.696 € Splitting). Es handelt sich nicht um den amtlichen BMF-Programmablaufplan (keine exakte Rundung der Progressionszonen, kein Solidaritätszuschlag, keine Kirchensteuer).',
+    formulaSummary: 'Vereinfachte Zonen-Annäherung nach § 32a EStG (Splitting: Tarif(zvE ÷ 2) × 2).',
+    seoTitle: 'Einkommensteuer Rechner 2026 (Grund- & Splittingtarif, Näherung) | infokit',
     seoDescription:
-      'Geplanter Einkommensteuerrechner für Deutschland nach aktuellem EStG-Tarif.',
-    keywords: ['einkommensteuer', 'splittingtarif', 'grundfreibetrag', 'estg'],
+      'Näherungsrechner für die deutsche Einkommensteuer 2026 (Grundfreibetrag 12.348 €) mit Einzel- und Zusammenveranlagung (Splitting).',
+    keywords: ['einkommensteuer', 'splittingtarif', 'grundfreibetrag 2026', 'estg'],
     faqs: [
       {
-        question: 'Welche offizielle Quelle gilt für die Einkommensteuer?',
+        question: 'Warum wird dieser Rechner als Näherung gekennzeichnet?',
         answer:
-          'Der amtliche Tarifrechner steht kostenlos unter bmf-steuerrechner.de bereit.',
+          'Die Progressionszonen sind mathematisch angenähert und enthalten weder Solidaritätszuschlag noch Kirchensteuer. Für eine verbindliche Berechnung nutzen Sie den amtlichen BMF-Steuerrechner.',
       },
     ],
     officialLinks: [
@@ -566,29 +550,26 @@ export const GLOBAL_TOOLS_CATALOG: GlobalToolDefinition[] = [
   {
     id: 'de-social-security',
     country: 'de',
-    kind: 'coming-soon',
+    kind: 'de-social-security',
     slug: 'sozialversicherung-rechner',
     path: '/de/sozialversicherung-rechner/',
-    status: 'coming_soon',
+    status: 'available',
     categoryKey: 'tax-salary',
-    name: 'Sozialversicherung Rechner',
-    shortDesc: 'Renten-, Kranken-, Pflege- und Arbeitslosenversicherung (in Prüfung).',
-    referenceYear: '2026 (Prüfung läuft)',
+    name: 'Sozialversicherung Rechner 2026',
+    shortDesc: 'Arbeitnehmeranteile für RV (9,3 %), AV (1,3 %), KV (7,3 % + ½ Zusatzbeitrag) & PV (1,8 % / +0,6 % kinderlos).',
+    referenceYear: '2026 (BBG KV/PV 5.812,50 € · RV/AV 8.450 €)',
     scopeNote:
-      'Erfordert verifizierte aktuelle Beitragssätze, Zusatzbeiträge, Kinderlosenzuschlag in der Pflegeversicherung sowie Beitragsbemessungsgrenzen.',
-    plannedInputs: [
-      'Monatsbrutto & Beschäftigungsart',
-      'Krankenkassen-Zusatzbeitrag & Kinderzahl',
-    ],
-    seoTitle: 'Sozialversicherung Rechner (Demnächst) | infokit Deutschland',
+      'Berücksichtigt die Beitragsbemessungsgrenzen 2026 (KV/PV: 5.812,50 €/Monat; RV/AV: 8.450,00 €/Monat) sowie den Kinderlosenzuschlag (+0,6 %) in der Pflegeversicherung (ab 23 Jahren). Sonderregelungen für Sachsen, Midi-/Minijobs sowie Kinderabschläge ab 2 Kindern sind nicht abgebildet.',
+    formulaSummary: 'Beitrag = min(Brutto, BBG) × Arbeitnehmer-Satz.',
+    seoTitle: 'Sozialversicherung Rechner 2026 – KV, RV, PV & AV | infokit Deutschland',
     seoDescription:
-      'Geplanter Sozialversicherungsrechner für Arbeitnehmer- und Arbeitgeberanteile in Deutschland.',
-    keywords: ['sozialversicherung', 'rentenversicherung', 'krankenversicherung', 'pflegeversicherung'],
+      'Berechnen Sie die Arbeitnehmeranteile zur Sozialversicherung 2026 mit aktuellen BBG (5.812,50 € / 8.450 €), individuellem Zusatzbeitrag und Kinderlosenzuschlag.',
+    keywords: ['sozialversicherung 2026', 'rentenversicherung', 'krankenversicherung', 'pflegeversicherung', 'bbg 2026'],
     faqs: [
       {
-        question: 'Wo finde ich aktuelle Sozialversicherungswerte?',
+        question: 'Wie hoch sind die Beitragsbemessungsgrenzen 2026?',
         answer:
-          'Aktuelle Rechengrößen und Beitragssätze veröffentlichen u. a. die Deutsche Rentenversicherung und das BMAS.',
+          '2026 liegen sie bei 5.812,50 € pro Monat (Kranken- und Pflegeversicherung) bzw. 8.450,00 € pro Monat (Renten- und Arbeitslosenversicherung).',
       },
     ],
     officialLinks: [
@@ -713,29 +694,30 @@ export const GLOBAL_TOOLS_CATALOG: GlobalToolDefinition[] = [
   {
     id: 'jp-income-tax',
     country: 'jp',
-    kind: 'coming-soon',
+    kind: 'jp-income-tax',
     slug: 'income-tax-calculator',
     path: '/jp/income-tax-calculator/',
-    status: 'coming_soon',
+    status: 'available',
     categoryKey: 'tax-salary',
-    name: '所得税計算',
-    shortDesc: '給与所得控除・基礎控除・復興特別所得税を含む試算（検証中）。',
-    referenceYear: '2026（法令・料率確認中）',
+    name: '所得税計算（令和8年 / 2026年基準）',
+    shortDesc: '令和8年改正の給与所得控除（最低74万円）・基礎控除（最大104万円）・7段階税率・復興特別所得税2.1%で試算。',
+    referenceYear: '2026（令和8年税制基準）',
     scopeNote:
-      '最新の基礎控除・給与所得控除改正および各種所得控除・税額控除を検証中です。',
-    plannedInputs: [
-      '年間収入（給与・事業）・各種所得控除',
-      '扶養控除・配偶者控除・社会保険料控除',
-    ],
-    seoTitle: '所得税計算（準備中） | infokit 日本',
+      '令和8年（2026年）税制改正に基づく給与所得控除（最低74万円・上限195万円）および基礎控除（最大104万円・所得金額による段階判定）を反映し、7段階の所得税率（5%〜45%）と復興特別所得税（2.1%）を試算します。扶養控除・配偶者控除・住宅ローン控除・ふるさと納税等は「その他控除」に手動入力してください。',
+    formulaSummary: '課税所得 = max(0, 給与所得 − 基礎控除 − 社会保険料・その他控除)；税額 = 速算税額 × 1.021（100円未満切捨て目安）',
+    seoTitle: '所得税計算（令和8年 / 2026年基準・基礎控除104万円対応） | infokit 日本',
     seoDescription:
-      '最新税制の検証後に公開予定の日本向け所得税計算ツールです。',
-    keywords: ['所得税', '確定申告', '基礎控除', '給与所得控除'],
+      '令和8年（2026年）の給与所得控除・基礎控除改正と復興特別所得税2.1%に対応した無料所得税シミュレーター。',
+    keywords: ['所得税', '令和8年', '2026年', '基礎控除', '給与所得控除', '復興特別所得税'],
     faqs: [
       {
-        question: '最新の所得税率表はどこで確認できますか？',
+        question: '令和8年（2026年）改正で変わった点は何ですか？',
         answer:
-          '国税庁公式サイトの「所得税の税率」ページにて最新情報をご確認いただけます。',
+          '給与所得控除の最低保障額引き上げ（74万円）と、合計所得金額に応じた基礎控除の拡充（最大104万円）が本計算エンジンに反映されています。',
+      },
+      {
+        question: '復興特別所得税は含まれていますか？',
+        answer: 'はい、基準所得税額に対して2.1%を加算した概算合計額を表示しています。',
       },
     ],
     officialLinks: [
@@ -775,6 +757,7 @@ export const GLOBAL_TOOLS_CATALOG: GlobalToolDefinition[] = [
       {label: '厚生労働省', url: 'https://www.mhlw.go.jp/'},
     ],
   },
+  ...GLOBAL_TOOLS_PHASE2,
 ];
 
 export function getGlobalToolsByCountry(country: RegionalCountryCode): GlobalToolDefinition[] {

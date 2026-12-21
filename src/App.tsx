@@ -32,6 +32,7 @@ import {
   type GlobalInfoPageId,
 } from './config/globalCountries';
 import {getGlobalToolById} from './config/globalToolsCatalog';
+import {getCommonToolBySlug} from './config/commonToolsCatalog';
 import {getUiDictionary} from './config/globalTranslations';
 import {resolveInitialRootTarget, saveCountryPreference} from './utils/geoDetection';
 import {buildStructuredDataForRoute} from './config/structuredData';
@@ -40,7 +41,9 @@ import {ClockWeatherWidget} from './components/ClockWeatherWidget';
 import {SiteHeader} from './components/SiteHeader';
 import {CategoryDirectoryPage} from './components/CategoryDirectoryPage';
 import {CalculatorDetailPage} from './components/CalculatorDetailPage';
+import {CommonToolPage} from './components/CommonToolPage';
 import {FaqPage} from './components/FaqPage';
+import {GlobalCommonHubPage} from './components/GlobalCommonHubPage';
 import {GlobalHomePage} from './components/GlobalHomePage';
 import {GlobalInfoPage} from './components/GlobalInfoPage';
 import {GlobalToolPage} from './components/GlobalToolPage';
@@ -386,6 +389,11 @@ export default function App({initialPath}: AppProps) {
       ? getGlobalToolById(currentRoute.toolId)
       : undefined;
 
+  const activeCommonTool =
+    currentRoute.type === 'global-common-tool'
+      ? getCommonToolBySlug(currentRoute.slug)
+      : undefined;
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#1E293B] flex flex-col">
       <SiteHeader currentRoute={currentRoute} onNavigate={handleNavigate} />
@@ -413,6 +421,14 @@ export default function App({initialPath}: AppProps) {
             pageId={currentRoute.pageId}
             onNavigate={handleNavigate}
           />
+        )}
+
+        {currentRoute.type === 'global-common-hub' && (
+          <GlobalCommonHubPage onNavigate={handleNavigate} />
+        )}
+
+        {currentRoute.type === 'global-common-tool' && activeCommonTool && (
+          <CommonToolPage tool={activeCommonTool} onNavigate={handleNavigate} />
         )}
 
         {currentRoute.type === 'category' && (

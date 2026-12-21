@@ -27,6 +27,7 @@ import {
   type RegionalCountryCode,
 } from './globalCountries';
 import {getGlobalToolByPath} from './globalToolsCatalog';
+import {getCommonToolByPath} from './commonToolsCatalog';
 import {getUiDictionary} from './globalTranslations';
 
 export type InfoPageId = 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer';
@@ -41,6 +42,8 @@ export type AppRoute =
   | {type: 'global-home'; path: string; country: RegionalCountryCode; locale: GlobalLocaleCode}
   | {type: 'global-tool'; path: string; country: RegionalCountryCode; locale: GlobalLocaleCode; toolId: string}
   | {type: 'global-info'; path: string; country: RegionalCountryCode; locale: GlobalLocaleCode; pageId: GlobalInfoPageId}
+  | {type: 'global-common-hub'; path: '/global/'}
+  | {type: 'global-common-tool'; path: string; slug: string}
   | {type: 'category'; path: string; categoryId: CategoryId}
   | {type: 'calculator'; path: string; calculatorId: CalculatorId}
   | {type: 'guide'; path: string; categoryId?: GuideCategoryId}
@@ -225,6 +228,22 @@ export function resolveRoute(rawPathname: string): AppRoute {
 
   if (pathname === '/kr') {
     return {type: 'home', path: '/kr/'};
+  }
+
+  // Global Common Calculators Hub & 35 Canonical Tools
+  if (pathname === '/global') {
+    return {type: 'global-common-hub', path: '/global/'};
+  }
+  if (pathname.startsWith('/global/')) {
+    const matchedCommon = getCommonToolByPath(pathname);
+    if (matchedCommon) {
+      return {
+        type: 'global-common-tool',
+        path: matchedCommon.path,
+        slug: matchedCommon.slug,
+      };
+    }
+    return {type: 'not-found', path: pathname};
   }
 
   // Bilingual Canada French routes: /ca/fr/ and /ca/fr/{info}/
@@ -435,6 +454,28 @@ export function getSeoForRoute(route: AppRoute): {
       canonicalUrl: `${SITE_ORIGIN}${route.path}`,
       robots: 'index, follow',
     };
+  }
+
+  if (route.type === 'global-common-hub') {
+    return {
+      title: 'Global Common Calculators (35 Free Universal Tools) | infokit',
+      description:
+        '35 free browser-based calculators for live ECB currency exchange, percentages, ratios, leap-year-safe dates, SI & Imperial unit conversions, and compound interest.',
+      canonicalUrl: `${SITE_ORIGIN}/global/`,
+      robots: 'index, follow',
+    };
+  }
+
+  if (route.type === 'global-common-tool') {
+    const tool = getCommonToolByPath(route.path);
+    if (tool) {
+      return {
+        title: tool.seoTitle,
+        description: tool.seoDescription,
+        canonicalUrl: `${SITE_ORIGIN}${tool.path}`,
+        robots: 'index, follow',
+      };
+    }
   }
 
   if (route.type === 'calculator') {
