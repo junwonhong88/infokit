@@ -81,7 +81,7 @@ export function NotFoundPage({requestedPath, onNavigate}: NotFoundPageProps) {
               <div className="flex min-w-0 items-center gap-3.5">
                 <ToolIconBadge
                   calculatorId={calc.id}
-                  categoryId="salary-labor"
+                  categoryId={calc.categoryId}
                   size="sm"
                   className="group-hover:scale-105"
                 />

@@ -7,11 +7,12 @@ import {
 import {copyTextToClipboard} from '../utils/shareUtils';
 import {DevToolShareActions} from './DevToolShareActions';
 
-type QrPresetType = 'url' | 'text' | 'email' | 'contact';
+type QrPresetType = 'url' | 'text' | 'phone' | 'email' | 'contact';
 
 const PRESET_TABS: Array<{id: QrPresetType; label: string}> = [
   {id: 'url', label: '웹사이트 URL'},
   {id: 'text', label: '일반 텍스트'},
+  {id: 'phone', label: '전화번호 (tel)'},
   {id: 'email', label: '이메일 (mailto)'},
   {id: 'contact', label: '연락처 (명함)'},
 ];
@@ -33,6 +34,7 @@ const COLOR_PRESETS: Array<{label: string; dark: string; light: string}> = [
 export function QrGeneratorCalculator() {
   const [presetType, setPresetType] = useState<QrPresetType>('url');
   const [urlOrText, setUrlOrText] = useState<string>('https://infokit.site');
+  const [phoneInput, setPhoneInput] = useState<string>('');
   const [emailAddress, setEmailAddress] = useState<string>('');
   const [emailSubject, setEmailSubject] = useState<string>('');
   const [contactName, setContactName] = useState<string>('');
@@ -49,6 +51,11 @@ export function QrGeneratorCalculator() {
   const [svgCopied, setSvgCopied] = useState<boolean>(false);
 
   const resolvedPayloadText = useMemo(() => {
+    if (presetType === 'phone') {
+      const cleaned = phoneInput.trim().replace(/[^\d+*-]/g, '');
+      if (!cleaned) return '';
+      return `tel:${cleaned}`;
+    }
     if (presetType === 'email') {
       const addr = emailAddress.trim();
       if (!addr) return '';
@@ -72,7 +79,7 @@ export function QrGeneratorCalculator() {
         .join('\n');
     }
     return urlOrText.trim();
-  }, [presetType, urlOrText, emailAddress, emailSubject, contactName, contactPhone, contactEmail]);
+  }, [presetType, urlOrText, phoneInput, emailAddress, emailSubject, contactName, contactPhone, contactEmail]);
 
   useEffect(() => {
     let active = true;
@@ -138,6 +145,7 @@ export function QrGeneratorCalculator() {
   const handleReset = () => {
     setPresetType('url');
     setUrlOrText('https://infokit.site');
+    setPhoneInput('');
     setEmailAddress('');
     setEmailSubject('');
     setContactName('');
@@ -168,7 +176,7 @@ export function QrGeneratorCalculator() {
           <div>
             <h2 className="text-xl font-bold text-[#273444]">QR코드 생성기</h2>
             <p className="mt-1 text-sm text-[#718096]">
-              웹사이트 주소, 텍스트, 이메일, 명함 연락처를 서버 전송 없이 브라우저 안에서 즉시 QR코드 이미지로 생성하고 PNG로 내려받으세요.
+              웹사이트 주소, 텍스트, 전화번호, 이메일, 명함 연락처를 서버 전송 없이 브라우저 안에서 즉시 QR코드 이미지로 생성하고 PNG·SVG로 내려받으세요.
             </p>
           </div>
           <button
@@ -182,7 +190,7 @@ export function QrGeneratorCalculator() {
         </div>
 
         {/* 유형 탭 */}
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
           {PRESET_TABS.map((tab) => (
             <button
               key={tab.id}
@@ -222,6 +230,28 @@ export function QrGeneratorCalculator() {
                 }
                 className="mt-2 w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-sm text-[#273444] focus:border-[#263B53] focus:outline-none focus:ring-4 focus:ring-[#E8EFF5]"
               />
+            </div>
+          )}
+
+          {presetType === 'phone' && (
+            <div>
+              <label
+                htmlFor="qr-phone-input"
+                className="block text-sm font-semibold text-[#273444]"
+              >
+                연결할 전화번호 (스캔 즉시 전화 앱 연결)
+              </label>
+              <input
+                id="qr-phone-input"
+                type="tel"
+                value={phoneInput}
+                onChange={(e) => setPhoneInput(e.target.value)}
+                placeholder="010-1234-5678 또는 02-123-4567"
+                className="mt-2 w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-sm text-[#273444] tabular-nums focus:border-[#263B53] focus:outline-none focus:ring-4 focus:ring-[#E8EFF5]"
+              />
+              <p className="mt-1.5 text-xs text-[#718096]">
+                입력된 번호는 <code className="rounded bg-[#F4F6F8] px-1 py-0.5">tel:</code> 표준 포맷으로 변환되어 카메라 스캔 시 바로 발신 화면이 열립니다.
+              </p>
             </div>
           )}
 

@@ -10,7 +10,7 @@ const SAMPLE_LEFT = `상품명: 인포킷 비즈니스 플랜
 
 const SAMPLE_RIGHT = `상품명: 인포킷 비즈니스 플랜
 월 이용료: 29,000원
-제공 기능: 계산기 42종, PDF 리포트, 결과 복사·공유
+제공 기능: 계산기 61종, PDF 리포트, 결과 복사·공유
 지원 채널: 이메일 및 실시간 알림`;
 
 export function TextDiffCalculator() {

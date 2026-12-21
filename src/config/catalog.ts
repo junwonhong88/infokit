@@ -42,10 +42,10 @@ export const CATEGORIES: CategoryDefinition[] = [
     path: '/tools',
     label: '전체 도구',
     description:
-      '인포킷(infokit)에서 운영 중인 급여·노동(8종), 세금·보험(5종), 금융·대출(8종), 부동산(6종), 자동차(7종), 생활·계산(18종), 텍스트·개발(5종) 분야의 57종 무료 계산기·생활·문서 도구를 한눈에 확인하세요.',
+      '인포킷(infokit)에서 운영 중인 급여·노동(8종), 세금·보험(5종), 금융·대출(8종), 부동산(6종), 자동차(7종), 생활·계산(22종), 텍스트·개발(5종) 분야의 61종 무료 계산기·생활·문서 도구를 한눈에 확인하세요.',
     seoTitle: '전체 도구 목록 – 급여·세금·금융·부동산·자동차·생활·문서·개발 도구 | 인포킷',
     seoDescription:
-      '인포킷(infokit)의 급여·노동, 세금·보험, 금융·대출, 부동산, 자동차, 생활·건강·문서, 텍스트·개발 57종 무료 계산기와 온라인 도구를 회원가입 없이 이용해 보세요.',
+      '인포킷(infokit)의 급여·노동, 세금·보험, 금융·대출, 부동산, 자동차, 생활·건강·문서, 텍스트·개발 61종 무료 계산기와 온라인 도구를 회원가입 없이 이용해 보세요.',
   },
   {
     id: 'salary-labor',
@@ -102,10 +102,10 @@ export const CATEGORIES: CategoryDefinition[] = [
     path: '/category/life-calc',
     label: '생활·계산',
     description:
-      '퍼센트·할인율·디데이·영업일·전기요금·글자 수와 수면·기초대사량·러닝 페이스·아기 개월 수·반려동물 나이, PDF 병합·분할·이미지 변환·문서 작성·엑셀 CSV 변환 도구를 제공합니다.',
-    seoTitle: '생활·건강·문서 도구 모음 – 계산기·PDF 합치기·분할·엑셀 CSV 변환 | 인포킷',
+      '퍼센트·할인율·디데이·영업일·전기요금·글자 수, 이미지 압축·더치페이·랜덤 추첨·단위당 가격 비교와 수면·기초대사량·러닝 페이스·아기 개월 수·반려동물 나이, PDF·문서 작성·엑셀 CSV 변환 도구를 제공합니다.',
+    seoTitle: '생활·건강·문서 도구 모음 – 계산기·이미지 압축·더치페이·PDF·CSV | 인포킷',
     seoDescription:
-      '생활 계산기 8종, 수면·칼로리·러닝·아기·반려동물 나이 5종, 브라우저 전용 PDF 합치기·분할·이미지 PDF·문서 작성기·CSV 엑셀 변환기를 무료로 이용하세요.',
+      '생활 계산기, 이미지 압축기, 더치페이 계산기, 랜덤 추첨기, 단위당 가격 비교기, 건강·반려동물 계산기, 브라우저 전용 PDF·문서·CSV 엑셀 변환기를 무료로 이용하세요.',
   },
   {
     id: 'text-dev',
@@ -842,6 +842,58 @@ export const TOOLS_CATALOG: ToolItem[] = [
     addedDateLabel: '신규',
     keywords: ['엑셀 CSV 변환', 'CSV XLSX 변환', 'UTF-8 BOM', '한글 깨짐 방지', '엑셀 변환기'],
   },
+  {
+    id: 'tool-image-compressor',
+    categoryId: 'life-calc',
+    name: '이미지 압축기',
+    description:
+      'JPG·PNG·WebP 이미지 용량과 해상도를 서버 업로드 없이 브라우저 안에서 즉시 줄이고 비교·저장합니다.',
+    status: 'available',
+    calculatorId: 'image-compressor',
+    path: '/tools/image-compressor',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['이미지 압축기', '사진 용량 줄이기', 'JPG 압축', 'PNG 압축', 'WebP 변환', '이미지 리사이즈'],
+  },
+  {
+    id: 'tool-split-bill-calculator',
+    categoryId: 'life-calc',
+    name: '더치페이 계산기',
+    description:
+      '총 금액과 인원수, 개인별 추가 메뉴, 정산 단위(1원~1,000원) 및 총무 자투리 처리까지 정확하게 계산합니다.',
+    status: 'available',
+    calculatorId: 'split-bill-calculator',
+    path: '/tools/split-bill-calculator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['더치페이 계산기', 'N빵 계산기', '회식 정산', '모임 정산', '총무 정산'],
+  },
+  {
+    id: 'tool-random-picker',
+    categoryId: 'life-calc',
+    name: '랜덤 추첨기',
+    description:
+      '암호화 난수(CSPRNG)와 Fisher-Yates 셔플로 이름·항목을 편향 없이 중복 허용/제외 추첨합니다.',
+    status: 'available',
+    calculatorId: 'random-picker',
+    path: '/tools/random-picker',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['랜덤 추첨기', '이름 뽑기', '당첨자 추첨', '제비뽑기', '순서 정하기'],
+  },
+  {
+    id: 'tool-unit-price-calculator',
+    categoryId: 'life-calc',
+    name: '단위당 가격 비교기',
+    description:
+      'g·kg, ml·L, 묶음 개수가 다른 상품의 100g·100ml·1개당 단가를 비교해 진짜 최저가를 찾습니다.',
+    status: 'available',
+    calculatorId: 'unit-price-calculator',
+    path: '/tools/unit-price-calculator',
+    isRecent: true,
+    addedDateLabel: '신규',
+    keywords: ['단위당 가격 비교', '100g 가격', '100ml 단가', '가성비 계산기', '마트 가격 비교'],
+  },
 
   // 7. 텍스트·개발 (5종 신규 운영)
   {
@@ -849,13 +901,13 @@ export const TOOLS_CATALOG: ToolItem[] = [
     categoryId: 'text-dev',
     name: 'QR코드 생성기',
     description:
-      'URL, 텍스트, 이메일, 명함 연락처를 브라우저에서 즉시 QR코드 이미지로 만들고 PNG·SVG로 저장합니다.',
+      'URL, 텍스트, 전화번호(tel), 이메일, 명함 연락처를 브라우저에서 즉시 QR코드 이미지로 만들고 PNG·SVG로 저장합니다.',
     status: 'available',
     calculatorId: 'qr-generator',
     path: '/qr-generator',
     isRecent: true,
     addedDateLabel: '신규',
-    keywords: ['QR코드', 'QR 생성기', '큐알코드', '링크 QR', '명함 QR', 'PNG 저장'],
+    keywords: ['QR코드', 'QR 생성기', '큐알코드', '링크 QR', '전화번호 QR', '명함 QR', 'PNG 저장'],
   },
   {
     id: 'tool-password-generator',

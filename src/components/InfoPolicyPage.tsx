@@ -85,7 +85,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-[#273444]">3. 제공 카테고리 및 정보 허브 안내</h2>
               <p>
-                infokit은 크게 <strong>급여·노동(8종)</strong>, <strong>세금·보험(5종)</strong>, <strong>금융·대출(8종)</strong>, <strong>부동산(6종)</strong>, <strong>자동차(7종)</strong>, <strong>생활·도구(생활·건강·문서 18종 및 텍스트·개발 유틸리티 5종)</strong> 분야의 총 57종 무료 계산기·유틸리티를 제공합니다. 각 도구 페이지마다 사용 상황, 입력 항목 설명, 공식과 계산 예시, 결과 해석법, FAQ 및 공식 출처를 함께 안내합니다.
+                infokit은 크게 <strong>급여·노동(8종)</strong>, <strong>세금·보험(5종)</strong>, <strong>금융·대출(8종)</strong>, <strong>부동산(6종)</strong>, <strong>자동차(7종)</strong>, <strong>생활·도구(생활·건강·문서·편의 22종 및 텍스트·개발 유틸리티 5종)</strong> 분야의 총 61종 무료 계산기·유틸리티를 제공합니다. 각 도구 페이지마다 사용 상황, 입력 항목 설명, 공식과 계산 예시, 결과 해석법, FAQ 및 공식 출처를 함께 안내합니다.
               </p>
               <p>
                 또한 분야별{' '}
@@ -158,7 +158,10 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
                 infokit은 회원가입 및 로그인 기능을 제공하지 않으며, 일반 계산기 이용 시 이용자의 이름, 연락처, 주민등록번호 등 개인정보를 수집하거나 자체 서버·데이터베이스에 저장하지 않습니다.
               </p>
               <p>
-                이용자가 각 계산기와 문서·파일 도구에 입력하거나 불러오는 급여, 대출, 세금, 부동산, 자동차, PDF·이미지·CSV·엑셀(.xlsx)·문서 작성 데이터는 모두 이용자의 웹 브라우저 내부 메모리에서만 처리되며 외부 서버로 업로드되거나 저장되지 않습니다. (즐겨찾기 및 최근 계산 기록 등 편의 설정만 이용자 브라우저의 <code className="rounded bg-[#F4F6F8] px-1.5 py-0.5 text-xs">localStorage</code>에 로컬 저장됩니다.)
+                이용자가 각 계산기와 문서·파일 도구에 입력하거나 불러오는 급여, 대출, 세금, 부동산, 자동차, PDF·이미지·CSV·엑셀(.xlsx)·문서 작성 데이터는 모두 이용자의 웹 브라우저 내부 메모리에서만 처리되며 외부 서버로 업로드되거나 저장되지 않습니다. (즐겨찾기, 최근 계산 기록, 날씨 위젯의 선택 지역 및 임시 날씨 캐시만 이용자 브라우저의 <code className="rounded bg-[#F4F6F8] px-1.5 py-0.5 text-xs">localStorage</code>에 로컬 저장됩니다.)
+              </p>
+              <p>
+                메인 화면의 날씨 정보는 이용자가 선택한 지역 또는 직접 &ldquo;내 위치&rdquo; 버튼을 눌렀을 때(브라우저 위치 권한 허용 시)에 한해 기상 API(Open-Meteo HTTPS)로 위도·경도 좌표만 전송해 현재 날씨를 조회하며, 해당 좌표는 인포킷 서버에 저장하거나 광고·분석 목적으로 사용하지 않습니다.
               </p>
               <p>
                 단, 이용자가{' '}
@@ -235,7 +238,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-[#273444]">2. 서비스의 내용 및 무료 이용</h2>
               <p>
-                infokit은 급여·노동(8종), 세금·보험(5종), 금융·대출(8종), 부동산(6종), 자동차(7종), 생활·계산·문서(18종), 텍스트·개발(5종) 분야 계산·생활·업무 도구 57종과 관련 가이드·FAQ 정보를 별도의 회원가입 없이 무료로 제공합니다. 운영상 또는 법령 변경 필요에 따라 일부 내용이 수정되거나 추가·중단될 수 있습니다.
+                infokit은 급여·노동(8종), 세금·보험(5종), 금융·대출(8종), 부동산(6종), 자동차(7종), 생활·계산·문서·편의(22종), 텍스트·개발(5종) 분야 계산·생활·업무 도구 61종과 관련 가이드·FAQ 정보를 별도의 회원가입 없이 무료로 제공합니다. 운영상 또는 법령 변경 필요에 따라 일부 내용이 수정되거나 추가·중단될 수 있습니다.
               </p>
             </section>
 
@@ -283,10 +286,10 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
                   <strong>자동차 분야:</strong> 2026년 지방세법 자동차세율·연납 공제(5%) 및 차종별 취득세(경차·전기차·다자녀 2자녀/3자녀 단일 감면)를 반영하며, 구매 비교 시 미입력 비용은 임의 추정 없이 제외 표시합니다.
                 </li>
                 <li>
-                  <strong>생활·건강·문서 분야:</strong> 국제단위계(SI), 대한민국 법정공휴일, 한국전력공사 주택용 전력 요금표, Mifflin-St Jeor 기초대사량 공식, 90분 수면 주기·반려동물 비선형 연령 가이드(참고용)를 반영하며, PDF 병합·분할·이미지 변환, 문서 작성, CSV·엑셀(.xlsx) 변환은 100% 브라우저 메모리 내에서만 처리됩니다.
+                  <strong>생활·건강·문서·편의 분야:</strong> 국제단위계(SI), 대한민국 법정공휴일, 한국전력공사 주택용 전력 요금표, Mifflin-St Jeor 기초대사량 공식, 90분 수면 주기·반려동물 비선형 연령 가이드(참고용), 더치페이 단수 보존 정산 및 100g·100ml·1개 단위가격 비교 기준을 반영합니다. 이미지 압축, PDF 병합·분할·이미지 변환, 문서 작성, CSV·엑셀(.xlsx) 변환, 암호화 난수(CSPRNG) 랜덤 추첨은 100% 브라우저 메모리 내에서만 처리됩니다.
                 </li>
                 <li>
-                  <strong>텍스트·개발 분야:</strong> QR코드, 암호화 난수(CSPRNG) 비밀번호 생성, 텍스트 비교(Diff), JSON 정렬·검사, UTF-8 퍼센트 URL 인코딩·디코딩은 모두 사용자 브라우저 메모리에서만 처리되며 서버로 전송·저장되지 않습니다.
+                  <strong>텍스트·개발 분야:</strong> QR코드(URL·텍스트·전화번호·이메일·명함), 암호화 난수(CSPRNG) 비밀번호 생성, 텍스트 비교(Diff), JSON 정렬·검사, UTF-8 퍼센트 URL 인코딩·디코딩은 모두 사용자 브라우저 메모리에서만 처리되며 서버로 전송·저장되지 않습니다.
                 </li>
               </ul>
             </section>

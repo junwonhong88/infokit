@@ -55,13 +55,18 @@ export type CalculatorId =
   | 'pdf-split'
   | 'image-to-pdf'
   | 'document-generator'
-  | 'csv-excel-converter';
+  | 'csv-excel-converter'
+  | 'image-compressor'
+  | 'split-bill-calculator'
+  | 'random-picker'
+  | 'unit-price-calculator';
 
 export * from './expandedCalculators';
 export * from './lifeUtilityCalculators';
 export * from './stage1LifeHealth';
 export * from './stage2FinanceAuto';
 export * from './stage3DocWork';
+export * from './newTools2026';
 
 export type CompanySizeOption = '5_or_more' | 'under_5' | 'unknown';
 

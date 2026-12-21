@@ -62,6 +62,10 @@ import {PdfSplitTool} from './PdfSplitTool';
 import {ImageToPdfTool} from './ImageToPdfTool';
 import {DocumentGeneratorTool} from './DocumentGeneratorTool';
 import {CsvExcelConverterTool} from './CsvExcelConverterTool';
+import {ImageCompressorTool} from './ImageCompressorTool';
+import {SplitBillCalculator} from './SplitBillCalculator';
+import {RandomPickerTool} from './RandomPickerTool';
+import {UnitPriceCalculator} from './UnitPriceCalculator';
 import {sanitizeExternalUrl} from '../utils/security';
 
 interface CalculatorDetailPageProps {
@@ -238,6 +242,10 @@ export function CalculatorDetailPage({
         {calc.id === 'image-to-pdf' && <ImageToPdfTool />}
         {calc.id === 'document-generator' && <DocumentGeneratorTool />}
         {calc.id === 'csv-excel-converter' && <CsvExcelConverterTool />}
+        {calc.id === 'image-compressor' && <ImageCompressorTool />}
+        {calc.id === 'split-bill-calculator' && <SplitBillCalculator />}
+        {calc.id === 'random-picker' && <RandomPickerTool />}
+        {calc.id === 'unit-price-calculator' && <UnitPriceCalculator />}
       </section>
 
       {/* 3. 사용 목적·상황 및 입력 항목 안내 */}
@@ -511,7 +519,9 @@ export function CalculatorDetailPage({
                 size="sm"
                 className="group-hover:scale-105"
               />
-              <p className="text-xs font-semibold text-[#438B96]">안내 문서</p>
+              <p className={`text-xs font-semibold ${CATEGORY_COLOR_THEME['info-docs'].textClass}`}>
+                안내 문서
+              </p>
             </div>
             <p className="mt-3 text-sm font-bold text-[#273444] group-hover:text-[#263B53]">
               계산 기준 및 면책 안내

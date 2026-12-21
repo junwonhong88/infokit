@@ -20,6 +20,8 @@ import {
   type AppRoute,
 } from './config/routes';
 import {buildStructuredDataForRoute} from './config/structuredData';
+import {CategoryIconBadge, CATEGORY_COLOR_THEME, ToolIconBadge} from './components/CategoryIcon';
+import {ClockWeatherWidget} from './components/ClockWeatherWidget';
 import {SiteHeader} from './components/SiteHeader';
 import {CategoryDirectoryPage} from './components/CategoryDirectoryPage';
 import {CalculatorDetailPage} from './components/CalculatorDetailPage';
@@ -89,10 +91,21 @@ const HOME_CATEGORIES = [
   {
     id: 'life-calc',
     label: '생활·도구',
-    description: '퍼센트·할인·날짜·전기요금·글자 수 및 QR·JSON·비밀번호 도구',
+    description: '퍼센트·더치페이·단위당 가격·이미지 압축·랜덤 추첨·QR·PDF 도구',
     path: '/category/life-calc',
     Icon: Calculator,
   },
+] as const;
+
+const HOME_FEATURED_TOOL_PATHS = [
+  '/social-insurance',
+  '/salary-after-tax',
+  '/severance-pay',
+  '/loan-interest',
+  '/tools/split-bill-calculator',
+  '/tools/unit-price-calculator',
+  '/tools/image-compressor',
+  '/tools/random-picker',
 ] as const;
 
 export default function App({initialPath}: AppProps) {
@@ -362,140 +375,155 @@ export default function App({initialPath}: AppProps) {
 
         {currentRoute.type === 'home' && (
           <div className="space-y-14 sm:space-y-16">
-            {/* ① 간결한 검색 중심 히어로 */}
-            <section
-              aria-labelledby="main-page-heading"
-              className="mx-auto max-w-2xl pt-4 pb-2 text-center sm:pt-8"
-            >
-              <h1
-                id="main-page-heading"
-                className="text-3xl font-extrabold tracking-tight text-[#1E334A] sm:text-[40px] sm:leading-[1.22]"
+            {/* ① 간결한 검색 중심 히어로 + 오늘 날짜·시계·날씨 위젯 */}
+            <div className="space-y-6">
+              <section
+                aria-labelledby="main-page-heading"
+                className="mx-auto max-w-2xl pt-2 pb-1 text-center sm:pt-6"
               >
-                필요한 도구를, 더 간편하게.
-              </h1>
-              <p className="mt-3 text-sm leading-relaxed text-[#64748B] sm:text-base">
-                생활 속 계산과 유용한 도구를 한곳에서 이용하세요.
-              </p>
-
-              {/* 중앙 통합 검색 입력창 + 실시간 자동완성 */}
-              <div ref={searchBoxRef} className="relative mt-8 text-left">
-                <label htmlFor="infokit-global-search" className="sr-only">
-                  계산기 및 유틸리티 도구 검색
-                </label>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const topMatch = homeSearchResults[0];
-                    if (topMatch?.path) {
-                      setHomeSearchQuery('');
-                      setSearchFocused(false);
-                      handleNavigate(topMatch.path);
-                    }
-                  }}
+                <h1
+                  id="main-page-heading"
+                  className="text-3xl font-extrabold tracking-tight text-[#1E334A] sm:text-[40px] sm:leading-[1.22]"
                 >
-                  <div className="relative">
-                    <Search
-                      className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#64748B]"
-                      aria-hidden="true"
-                    />
-                    <input
-                      id="infokit-global-search"
-                      type="search"
-                      maxLength={80}
-                      autoComplete="off"
-                      value={homeSearchQuery}
-                      onFocus={() => setSearchFocused(true)}
-                      onChange={(e) => {
-                        setHomeSearchQuery(e.target.value);
-                        setSearchFocused(true);
-                      }}
-                      placeholder="4대보험, 월급 실수령액, DSR, 전월세 비교, 글자 수, QR코드 검색"
-                      className="w-full rounded-xl border border-[#CBD5E1] bg-white py-3.5 pl-12 pr-11 text-base text-[#1E293B] shadow-[0_2px_10px_rgba(30,51,74,0.04)] transition-colors placeholder:text-[#94A3B8] focus:border-[#3975C6] focus:outline-none focus:ring-4 focus:ring-[#3975C6]/12"
-                    />
-                    {homeSearchQuery && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setHomeSearchQuery('');
-                          setSearchFocused(false);
-                        }}
-                        aria-label="검색어 지우기"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#1E293B]"
-                      >
-                        <X className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
-                </form>
+                  필요한 도구를, 더 간편하게.
+                </h1>
+                <p className="mt-3 text-sm leading-relaxed text-[#64748B] sm:text-base">
+                  생활 속 계산과 유용한 도구를 회원가입 없이 브라우저에서 바로 이용하세요.
+                </p>
 
-                {/* 실시간 자동완성 드롭다운 */}
-                {normalizedHomeQuery && searchFocused && (
-                  <div
-                    role="region"
-                    aria-label="검색 자동완성 결과"
-                    className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_12px_28px_-8px_rgba(30,51,74,0.14)]"
+                {/* 중앙 통합 검색 입력창 + 실시간 자동완성 */}
+                <div ref={searchBoxRef} className="relative mt-7 text-left">
+                  <label htmlFor="infokit-global-search" className="sr-only">
+                    계산기 및 유틸리티 도구 검색
+                  </label>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const topMatch = homeSearchResults[0];
+                      if (topMatch?.path) {
+                        setHomeSearchQuery('');
+                        setSearchFocused(false);
+                        handleNavigate(topMatch.path);
+                      }
+                    }}
                   >
-                    {homeSearchResults.length > 0 ? (
-                      <ul className="max-h-80 divide-y divide-[#F1F5F9] overflow-y-auto">
-                        {homeSearchResults.map((tool) => (
-                          <li key={tool.id}>
-                            <a
-                              href={tool.path ?? '/tools'}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                if (tool.path) {
-                                  setHomeSearchQuery('');
-                                  setSearchFocused(false);
-                                  handleNavigate(tool.path);
-                                }
-                              }}
-                              className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-[#F8FAFC]"
-                            >
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-sm font-bold text-[#1E334A]">
-                                    {tool.name}
-                                  </span>
-                                  <span className="text-xs font-medium text-[#3975C6]">
-                                    {getCategoryLabel(tool.categoryId)}
-                                  </span>
-                                </div>
-                                <p className="mt-0.5 truncate text-xs text-[#64748B]">
-                                  {tool.description}
-                                </p>
-                              </div>
-                              <ArrowRight
-                                className="h-4 w-4 shrink-0 text-[#94A3B8]"
-                                aria-hidden="true"
-                              />
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <div className="px-4 py-6 text-center">
-                        <p className="text-sm font-semibold text-[#1E293B]">
-                          일치하는 도구를 찾지 못했습니다.
-                        </p>
+                    <div className="relative">
+                      <Search
+                        className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#64748B]"
+                        aria-hidden="true"
+                      />
+                      <input
+                        id="infokit-global-search"
+                        type="search"
+                        maxLength={80}
+                        autoComplete="off"
+                        value={homeSearchQuery}
+                        onFocus={() => setSearchFocused(true)}
+                        onChange={(e) => {
+                          setHomeSearchQuery(e.target.value);
+                          setSearchFocused(true);
+                        }}
+                        placeholder="4대보험, 월급 실수령액, 더치페이, 이미지 압축, 단위당 가격, QR코드 검색"
+                        className="w-full rounded-xl border border-[#CBD5E1] bg-white py-3.5 pl-12 pr-11 text-base text-[#1E293B] shadow-[0_2px_10px_rgba(30,51,74,0.04)] transition-colors placeholder:text-[#94A3B8] focus:border-[#2B63B8] focus:outline-none focus:ring-4 focus:ring-[#2B63B8]/12"
+                      />
+                      {homeSearchQuery && (
                         <button
                           type="button"
                           onClick={() => {
                             setHomeSearchQuery('');
                             setSearchFocused(false);
-                            handleNavigate('/tools');
                           }}
-                          className="mt-2 text-xs font-semibold text-[#3975C6] hover:underline"
+                          aria-label="검색어 지우기"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#1E293B]"
                         >
-                          전체 {availableToolsCount}종 도구 목록에서 찾아보기
+                          <X className="h-4 w-4" aria-hidden="true" />
                         </button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            </section>
+                      )}
+                    </div>
+                  </form>
 
-            {/* ② 핵심 6개 카테고리 그리드 (PC 3열 / 모바일 2열) */}
+                  {/* 실시간 자동완성 드롭다운 */}
+                  {normalizedHomeQuery && searchFocused && (
+                    <div
+                      role="region"
+                      aria-label="검색 자동완성 결과"
+                      className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_12px_28px_-8px_rgba(30,51,74,0.14)]"
+                    >
+                      {homeSearchResults.length > 0 ? (
+                        <ul className="max-h-80 divide-y divide-[#F1F5F9] overflow-y-auto">
+                          {homeSearchResults.map((tool) => {
+                            const theme = CATEGORY_COLOR_THEME[tool.categoryId];
+                            return (
+                              <li key={tool.id}>
+                                <a
+                                  href={tool.path ?? '/tools'}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    if (tool.path) {
+                                      setHomeSearchQuery('');
+                                      setSearchFocused(false);
+                                      handleNavigate(tool.path);
+                                    }
+                                  }}
+                                  className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-[#F8FAFC]"
+                                >
+                                  <div className="flex min-w-0 items-center gap-3">
+                                    <ToolIconBadge
+                                      toolId={tool.id}
+                                      calculatorId={tool.calculatorId}
+                                      categoryId={tool.categoryId}
+                                      size="sm"
+                                    />
+                                    <div className="min-w-0">
+                                      <div className="flex items-center gap-2">
+                                        <span className="text-sm font-bold text-[#1E334A]">
+                                          {tool.name}
+                                        </span>
+                                        <span className={`text-xs font-semibold ${theme.textClass}`}>
+                                          {getCategoryLabel(tool.categoryId)}
+                                        </span>
+                                      </div>
+                                      <p className="mt-0.5 truncate text-xs text-[#64748B]">
+                                        {tool.description}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <ArrowRight
+                                    className="h-4 w-4 shrink-0 text-[#94A3B8]"
+                                    aria-hidden="true"
+                                  />
+                                </a>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : (
+                        <div className="px-4 py-6 text-center">
+                          <p className="text-sm font-semibold text-[#1E293B]">
+                            일치하는 도구를 찾지 못했습니다.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setHomeSearchQuery('');
+                              setSearchFocused(false);
+                              handleNavigate('/tools');
+                            }}
+                            className="mt-2 text-xs font-semibold text-[#2B63B8] hover:underline"
+                          >
+                            전체 {availableToolsCount}종 도구 목록에서 찾아보기
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              <ClockWeatherWidget />
+            </div>
+
+            {/* ② 핵심 6개 카테고리 그리드 (파스텔 컬러 시스템 적용) */}
             <section id="home-categories" aria-labelledby="home-categories-heading" className="scroll-mt-24">
               <div className="flex items-baseline justify-between gap-4 border-b border-[#E2E8F0] pb-3.5">
                 <h2
@@ -510,7 +538,7 @@ export default function App({initialPath}: AppProps) {
                     e.preventDefault();
                     handleNavigate('/tools');
                   }}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#3975C6] hover:underline whitespace-nowrap shrink-0 sm:text-sm"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#2B63B8] hover:underline whitespace-nowrap shrink-0 sm:text-sm"
                 >
                   <span>전체 {availableToolsCount}종 보기</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -518,42 +546,112 @@ export default function App({initialPath}: AppProps) {
               </div>
 
               <div className="mt-5 grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-3">
-                {HOME_CATEGORIES.map(({id, label, description, path, Icon}) => (
-                  <a
-                    key={id}
-                    href={path}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleNavigate(path);
-                    }}
-                    className="group flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-4 text-left transition-colors hover:border-[#3975C6]/50 hover:bg-[#FFFFFF] sm:p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3975C6]/40"
-                  >
-                    <div>
-                      <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#263B53] transition-colors group-hover:border-[#3975C6]/30 group-hover:text-[#3975C6]">
-                        <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                {HOME_CATEGORIES.map(({id, label, description, path}) => {
+                  const theme = CATEGORY_COLOR_THEME[id];
+                  return (
+                    <a
+                      key={id}
+                      href={path}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavigate(path);
+                      }}
+                      className="group flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_10px_24px_-10px_rgba(30,51,74,0.10)] sm:p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B63B8]/40"
+                    >
+                      <div>
+                        <CategoryIconBadge
+                          categoryId={id}
+                          size="md"
+                          className="transition-transform duration-200 group-hover:scale-105"
+                        />
+                        <h3 className={`mt-4 text-base font-bold text-[#1E334A] sm:text-lg`}>
+                          {label}
+                        </h3>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#64748B] line-clamp-2 sm:text-sm">
+                          {description}
+                        </p>
                       </div>
-                      <h3 className="mt-4 text-base font-bold text-[#1E334A] group-hover:text-[#3975C6] sm:text-lg">
-                        {label}
-                      </h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#64748B] line-clamp-2 sm:text-sm">
-                        {description}
-                      </p>
-                    </div>
-                  </a>
-                ))}
+                      <span className={`mt-3 inline-flex items-center gap-1 text-xs font-semibold ${theme.textClass}`}>
+                        <span>살펴보기</span>
+                        <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      </span>
+                    </a>
+                  );
+                })}
               </div>
+            </section>
 
-              {/* 주요 허브 연결 링크 (단정하고 간결한 텍스트 내비게이션) */}
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-[#E2E8F0] pt-6 text-xs font-medium text-[#64748B] sm:text-sm">
+            {/* ③ 바로 쓰는 인기 · 신규 생활 도구 */}
+            <section aria-labelledby="home-featured-heading">
+              <div className="flex items-baseline justify-between gap-4 border-b border-[#E2E8F0] pb-3.5">
+                <h2
+                  id="home-featured-heading"
+                  className="text-lg font-bold text-[#1E334A] sm:text-xl"
+                >
+                  자주 찾는 인기·신규 도구
+                </h2>
                 <a
                   href="/category/text-dev"
                   onClick={(e) => {
                     e.preventDefault();
                     handleNavigate('/category/text-dev');
                   }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D6A96] hover:underline whitespace-nowrap shrink-0 sm:text-sm"
+                >
+                  <span>QR·텍스트·개발 도구</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {HOME_FEATURED_TOOL_PATHS.map((toolPath) => {
+                  const tool = TOOLS_CATALOG.find((item) => item.path === toolPath);
+                  if (!tool) return null;
+                  const theme = CATEGORY_COLOR_THEME[tool.categoryId];
+                  return (
+                    <a
+                      key={tool.id}
+                      href={tool.path}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (tool.path) handleNavigate(tool.path);
+                      }}
+                      className="group flex items-start gap-3 rounded-xl border border-[#E2E8F0] bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_8px_18px_-8px_rgba(30,51,74,0.10)]"
+                    >
+                      <ToolIconBadge
+                        toolId={tool.id}
+                        calculatorId={tool.calculatorId}
+                        categoryId={tool.categoryId}
+                        size="sm"
+                        className="mt-0.5 group-hover:scale-105"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className={`text-[11px] font-semibold ${theme.textClass}`}>
+                          {getCategoryLabel(tool.categoryId)}
+                        </p>
+                        <h3 className="mt-0.5 truncate text-sm font-bold text-[#1E334A] group-hover:text-[#2B63B8]">
+                          {tool.name}
+                        </h3>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#64748B]">
+                          {tool.description}
+                        </p>
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+
+              {/* 주요 허브 연결 링크 */}
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-[#E2E8F0] pt-6 text-xs font-medium text-[#64748B] sm:text-sm">
+                <a
+                  href="/qr-generator"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigate('/qr-generator');
+                  }}
                   className="hover:text-[#1E334A] hover:underline"
                 >
-                  텍스트·개발 도구 모음
+                  QR코드 생성기
                 </a>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
                 <a
@@ -576,6 +674,17 @@ export default function App({initialPath}: AppProps) {
                   className="hover:text-[#1E334A] hover:underline"
                 >
                   자주 묻는 질문(FAQ)
+                </a>
+                <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
+                <a
+                  href="/sitemap"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigate('/sitemap');
+                  }}
+                  className="hover:text-[#1E334A] hover:underline"
+                >
+                  전체 사이트맵
                 </a>
               </div>
             </section>

@@ -73,8 +73,59 @@ function replaceMetaContent(
   });
 }
 
+function buildSitemapXml(): string {
+  const siteOrigin = 'https://infokit.site';
+  const lastmod = '2026-12-20';
+  const indexableTargets = PRERENDER_TARGETS.filter((t) => {
+    if (t.routePath === '/404') return false;
+    const seo = getSeoForRoute(resolveRoute(t.routePath));
+    return Boolean(seo.canonicalUrl && seo.robots.startsWith('index'));
+  });
+
+  const urlNodes = indexableTargets.map((target) => {
+    const route = resolveRoute(target.routePath);
+    const seo = getSeoForRoute(route);
+    const loc = seo.canonicalUrl ?? `${siteOrigin}${target.routePath}`;
+    let changefreq = 'monthly';
+    let priority = '0.7';
+    if (route.type === 'home') {
+      changefreq = 'weekly';
+      priority = '1.0';
+    } else if (route.type === 'calculator') {
+      changefreq = 'weekly';
+      priority = '0.9';
+    } else if (route.type === 'category' || route.type === 'guide' || route.type === 'faq') {
+      changefreq = 'weekly';
+      priority = '0.8';
+    } else if (route.type === 'sitemap') {
+      changefreq = 'weekly';
+      priority = '0.6';
+    } else if (route.type === 'info') {
+      changefreq = 'yearly';
+      priority = '0.4';
+    }
+    return [
+      '  <url>',
+      `    <loc>${escapeHtmlText(loc)}</loc>`,
+      `    <lastmod>${lastmod}</lastmod>`,
+      `    <changefreq>${changefreq}</changefreq>`,
+      `    <priority>${priority}</priority>`,
+      '  </url>',
+    ].join('\n');
+  });
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urlNodes,
+    '</urlset>',
+    '',
+  ].join('\n');
+}
+
 function main(): void {
   const distDir = path.resolve(import.meta.dirname, '../dist');
+  const publicDir = path.resolve(import.meta.dirname, '../public');
   const templatePath = path.join(distDir, 'index.html');
 
   if (!fs.existsSync(templatePath)) {
@@ -132,7 +183,13 @@ function main(): void {
     fs.writeFileSync(outputPath, pageHtml, 'utf-8');
   }
 
-  console.log(`Prerendered ${PRERENDER_TARGETS.length} targets into dist/.`);
+  const sitemapXml = buildSitemapXml();
+  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+  if (fs.existsSync(publicDir)) {
+    fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+  }
+
+  console.log(`Prerendered ${PRERENDER_TARGETS.length} targets and synced sitemap.xml.`);
 }
 
 main();

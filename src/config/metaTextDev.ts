@@ -9,12 +9,12 @@ export const TEXT_DEV_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: '텍스트·개발',
     navLabel: 'QR코드 생성기',
     tabTitle: 'QR코드 생성기',
-    shortDesc: 'URL·텍스트·이메일·연락처용 QR코드를 즉시 생성하고 PNG·SVG로 저장합니다.',
+    shortDesc: 'URL·텍스트·전화번호·이메일·연락처용 QR코드를 즉시 생성하고 PNG·SVG로 저장합니다.',
     intro:
-      '웹사이트 링크, 안내 텍스트, 이메일, 명함 연락처(vCard)를 브라우저 내부에서 즉시 QR코드 이미지로 생성하고 원하는 해상도(PNG)나 벡터 코드(SVG)로 저장할 수 있습니다.',
-    seoTitle: '무료 QR코드 생성기 (URL·텍스트·연락처 PNG/SVG 저장) | 인포킷',
+      '웹사이트 링크, 안내 텍스트, 전화번호(tel), 이메일, 명함 연락처(vCard)를 브라우저 내부에서 즉시 QR코드 이미지로 생성하고 원하는 해상도(PNG)나 벡터 코드(SVG)로 저장할 수 있습니다.',
+    seoTitle: '무료 QR코드 생성기 (URL·텍스트·전화·연락처 PNG/SVG 저장) | 인포킷',
     seoDescription:
-      '인포킷 무료 QR코드 생성기로 웹사이트 URL, 텍스트, 이메일, 연락처를 회원가입이나 워터마크 없이 즉시 QR코드로 만들고 PNG·SVG로 다운로드하세요.',
+      '인포킷 무료 QR코드 생성기로 웹사이트 URL, 텍스트, 전화번호, 이메일, 연락처를 회원가입이나 워터마크 없이 즉시 QR코드로 만들고 PNG·SVG로 다운로드하세요.',
     referenceDate: 'ISO/IEC 18004 QR Code 표준 (오류 복원 L/M/Q/H 등급)',
     lastUpdated: '2026-12-20',
     guide: {
@@ -28,16 +28,16 @@ export const TEXT_DEV_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
       ],
       useCases: [
         '매장 안내, 메뉴판, 행사 포스터, 명함에 넣을 영구적인 웹사이트 링크 QR코드를 워터마크 없이 만들 때',
-        '명함 교환 시 상대방이 스마트폰 카메라로 바로 연락처를 저장할 수 있는 vCard QR코드를 제작할 때',
+        '고객이 스캔 즉시 매장에 전화를 걸 수 있는 전화번호(tel) QR코드나 명함 vCard QR코드를 제작할 때',
         '디자인 편집이나 고해상도 인쇄를 위해 PNG 이미지 또는 SVG 벡터 코드가 필요할 때',
       ],
       inputGuide: [
-        {field: '데이터 유형 탭', description: '웹사이트 URL, 일반 텍스트, 이메일, 명함 연락처(vCard) 중 인코딩할 형식을 고릅니다.'},
-        {field: '내용 입력칸', description: '연결할 주소나 텍스트, 연락처 정보를 입력하면 즉시 QR 격자가 생성됩니다.'},
+        {field: '데이터 유형 탭', description: '웹사이트 URL, 일반 텍스트, 전화번호(tel), 이메일, 명함 연락처(vCard) 중 인코딩할 형식을 고릅니다.'},
+        {field: '내용 입력칸', description: '연결할 주소나 텍스트, 전화번호, 연락처 정보를 입력하면 즉시 QR 격자가 생성됩니다.'},
         {field: '해상도 · 오류 복원 등급 · 색상', description: '이미지 크기(200~480px), 복원 등급(L~H), 전경 색상을 용도에 맞게 선택합니다.'},
       ],
       howToUse: [
-        '1. 상단 탭에서 웹사이트 URL, 일반 텍스트, 이메일, 연락처(명함) 중 원하는 유형을 선택합니다.',
+        '1. 상단 탭에서 웹사이트 URL, 일반 텍스트, 전화번호, 이메일, 연락처(명함) 중 원하는 유형을 선택합니다.',
         '2. 변환할 주소나 내용을 입력하면 아래 미리보기 영역에 QR코드가 실시간으로 생성됩니다.',
         '3. 필요에 따라 이미지 해상도(200px·300px·480px), 오류 복원 등급, 전경 색상을 조정합니다.',
         '4. PNG 이미지 다운로드 또는 SVG 벡터 복사 버튼을 눌러 문서나 인쇄물에 바로 활용하세요.',

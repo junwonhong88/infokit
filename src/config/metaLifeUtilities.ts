@@ -91,6 +91,11 @@ export const LIFE_UTILITY_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
           answer:
             '인상 시 기준값은 100이지만 인하 시 기준값은 110으로 커졌기 때문에 110의 10%(11)가 빠져 99가 됩니다.',
         },
+        {
+          question: '퍼센트(%)와 퍼센트포인트(%p)는 어떻게 다르게 쓰나요?',
+          answer:
+            '예를 들어 금리가 3.0%에서 3.6%로 오르면 절대적인 차이는 "0.6%p 상승"이고, 원래 값 3.0 대비 비율 변화(증감률)는 "20% 상승"입니다.',
+        },
       ],
       references: [
         {
@@ -192,6 +197,11 @@ export const LIFE_UTILITY_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
           answer:
             '판매가를 (1 - 할인율)로 나누면 원래 정가를 역산할 수 있으며, 예를 들어 30% 할인 후 70,000원이라면 정가는 70,000 ÷ 0.7 = 100,000원입니다.',
         },
+        {
+          question: '금액 할인(예: 5,000원 쿠폰)과 퍼센트 할인(10%)이 같이 있으면 무엇이 먼저인가요?',
+          answer:
+            '쇼핑몰마다 순서가 다르므로 먼저 정액 쿠폰을 차감할지, 퍼센트 할인을 먼저 적용한 뒤 정액 쿠폰을 뺄지 결제창 최종 금액과 대조해 확인하는 것이 정확합니다.',
+        },
       ],
       references: [
         {
@@ -292,6 +302,11 @@ export const LIFE_UTILITY_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
           question: '오늘 만난 날을 1일로 치면 100일은 몇 일을 더해야 하나요?',
           answer:
             '당일을 1일째로 포함하는 기념일은 기준일에 99일을 더한 날짜가 100일이며, 상단 "초일 포함" 옵션을 켜면 자동으로 99일 뒤 날짜를 찾아줍니다.',
+        },
+        {
+          question: '윤년(2월 29일)이 끼어 있는 기간도 정확하게 계산되나요?',
+          answer:
+            '네. 그레고리력 윤년 규칙(4의 배수이면서 100의 배수가 아닌 해, 또는 400의 배수)을 자동 반영하므로 2024년·2028년 같은 윤년이 포함된 장기 기간도 오차 없이 계산됩니다.',
         },
       ],
       references: [
@@ -395,6 +410,11 @@ export const LIFE_UTILITY_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
           answer:
             '네. 2026년 제9회 전국동시지방선거일(6/3), 제헌절(7/17) 공휴일 지정 및 3·1절·부처님오신날·광복절·개천절 대체공휴일까지 모두 내장되어 있습니다.',
         },
+        {
+          question: '회사 창립기념일이나 자체 휴무일도 빼고 계산할 수 있나요?',
+          answer:
+            '네. "추가 휴무일" 입력칸에 YYYY-MM-DD 형식으로 날짜를 쉼표나 줄바꿈으로 넣으면 주말·법정공휴일과 함께 영업일 산정에서 제외됩니다.',
+        },
       ],
       references: [
         {
@@ -494,6 +514,11 @@ export const LIFE_UTILITY_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
           question: '고기 1근은 몇 그램(g)으로 계산되나요?',
           answer:
             '대한민국 법정 계량 관행 및 정육 표준 기준인 1근 = 600g을 적용해 kg 및 파운드와 함께 환산해 드립니다.',
+        },
+        {
+          question: '데이터 용량 1,024 기준과 1,000 기준 중 언제 무엇을 고르나요?',
+          answer:
+            'SSD·HDD·USB 제조사 제품 표기 용량을 비교할 때는 1,000배수(SI)를, Windows·macOS 탐색기나 실제 메모리 크기를 확인할 때는 1,024배수(이진법)를 선택하세요.',
         },
       ],
       references: [
@@ -598,6 +623,11 @@ export const LIFE_UTILITY_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
           answer:
             '법령 개정에 따라 2024년 7월 3.2% 인하에 이어 2025년 7월부터 2.7%로 추가 인하되어 2026년 현재도 2.7%가 적용됩니다.',
         },
+        {
+          question: 'TV수신료나 아파트 공동전기료도 이 계산 결과에 포함되어 있나요?',
+          answer:
+            '아닙니다. 본 계산기는 순수 세대별 전력 사용량에 따른 전기요금 기준이며, TV수신료(2,500원)와 아파트 공동전기료·승강기 전력료는 관리비 고지서에 별도로 합산됩니다.',
+        },
       ],
       references: [
         {
@@ -697,6 +727,11 @@ export const LIFE_UTILITY_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
           question: '풀투풀 실연비를 측정할 때 주의할 점이 있나요?',
           answer:
             '주유기마다 자동 멈춤(오토컷) 시점이 조금씩 다를 수 있으므로 2~3회 주유 누적 거리와 주유량을 합산해 나누면 오차가 훨씬 줄어듭니다.',
+        },
+        {
+          question: '동승자와 여행 후 기름값을 나눌 때도 쓸 수 있나요?',
+          answer:
+            '네. 인원수 입력칸에 탑승 인원을 넣으면 1인당 유류비 분담금이 즉시 계산되며, 100원·1,000원 단위 절사 및 추가 비용이 있는 회식·여행 정산은 더치페이 계산기와 함께 활용하세요.',
         },
       ],
       references: [
@@ -798,6 +833,11 @@ export const LIFE_UTILITY_CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
           question: 'UTF-8 바이트와 EUC-KR 바이트 중 채용 사이트에서는 어느 것을 쓰나요?',
           answer:
             '최신 웹 서비스는 UTF-8(한글 3바이트)을 많이 쓰지만, 구형 관공서·대기업 공채 양식은 한글 2바이트(EUC-KR/CP949) 기준을 유지하는 경우가 있어 두 가지를 모두 보여드립니다.',
+        },
+        {
+          question: '200자 원고지 매수는 어떻게 계산되나요?',
+          answer:
+            '공백 포함 전체 글자 수를 200자로 나눈 환산 수치입니다. 실제 인쇄용 원고지에서는 문단 바꿈 시 빈 칸이 생기므로 약 5~10% 정도 여유를 두고 가늠하시면 정확합니다.',
         },
       ],
       references: [
