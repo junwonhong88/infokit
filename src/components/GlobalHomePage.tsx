@@ -22,44 +22,18 @@ import {
   getGlobalToolsByCountry,
   type GlobalToolDefinition,
 } from '../config/globalToolsCatalog';
-import {
-  COMMON_TOOLS_CATALOG,
-  type CommonToolDefinition,
-} from '../config/commonToolsCatalog';
+import {type CommonToolDefinition} from '../config/commonToolsCatalog';
 import {
   getUiDictionary,
   type GlobalToolCategoryKey,
 } from '../config/globalTranslations';
+import {
+  getSharedSectionCopy,
+  searchSharedTools,
+} from '../config/sharedToolsI18n';
 import {saveCountryPreference} from '../utils/geoDetection';
 import {ClockWeatherWidget} from './ClockWeatherWidget';
-
-const COMMON_SECTION_COPY: Record<
-  GlobalLocaleCode,
-  {title: string; subtitle: string; viewAll: string; badge: string}
-> = {
-  'ko-KR': {title: '글로벌 공통 계산기·유틸리티', subtitle: '환율·단위·날짜·텍스트·PDF·이미지·개발·QR 등 108종 브라우저 도구', viewAll: '전체 108종 보기', badge: '공통'},
-  'en-US': {title: 'Global Calculators & Utilities', subtitle: '108 universal tools for currency, math, dates, text, PDF, images, dev, QR, and time.', viewAll: 'View all 108 tools', badge: 'Universal'},
-  'en-GB': {title: 'Global Calculators & Utilities', subtitle: '108 universal tools for currency, maths, dates, text, PDF, images, dev, QR, and time.', viewAll: 'View all 108 tools', badge: 'Universal'},
-  'en-CA': {title: 'Global Calculators & Utilities', subtitle: '108 universal tools for currency, maths, dates, text, PDF, images, dev, QR, and time.', viewAll: 'View all 108 tools', badge: 'Universal'},
-  'en-AU': {title: 'Global Calculators & Utilities', subtitle: '108 universal tools for currency, maths, dates, text, PDF, images, dev, QR, and time.', viewAll: 'View all 108 tools', badge: 'Universal'},
-  'en-IN': {title: 'Global Calculators & Utilities', subtitle: '108 universal tools for currency, maths, dates, text, PDF, images, dev, QR, and time.', viewAll: 'View all 108 tools', badge: 'Universal'},
-  'fr-FR': {title: 'Calculateurs & Utilitaires universels', subtitle: '108 outils communs : devises, maths, texte, PDF, images, dev, QR et temps.', viewAll: 'Voir les 108 outils', badge: 'Universel'},
-  'fr-CA': {title: 'Calculateurs & Utilitaires universels', subtitle: '108 outils communs : devises, maths, texte, PDF, images, dev, QR et temps.', viewAll: 'Voir les 108 outils', badge: 'Universel'},
-  'de-DE': {title: 'Globale Rechner & Werkzeuge', subtitle: '108 universelle Tools für Währung, Mathematik, Text, PDF, Bilder, Dev, QR & Zeit.', viewAll: 'Alle 108 öffnen', badge: 'Universal'},
-  'ja-JP': {title: 'グローバル共通計算機・ユーティリティ', subtitle: '為替・単位・日付・テキスト・PDF・画像・開発・QRなど全108種類のツール。', viewAll: '全108種を見る', badge: '共通'},
-  'zh-CN': {title: '全球通用计算器与工具', subtitle: '108款通用工具：汇率、单位、日期、文本、PDF、图片、开发、二维码与时间。', viewAll: '查看全部108款', badge: '通用'},
-  'pt-BR': {title: 'Calculadoras e Utilitários Globais', subtitle: '108 ferramentas universais de câmbio, datas, texto, PDF, imagem, dev e QR.', viewAll: 'Ver todas as 108', badge: 'Global'},
-  'es-ES': {title: 'Calculadoras y Utilidades Globales', subtitle: '108 herramientas universales de divisas, fechas, texto, PDF, imagen, dev y QR.', viewAll: 'Ver las 108', badge: 'Global'},
-};
-
-const FEATURED_COMMON_SLUGS = [
-  'currency-converter',
-  'pdf-merge',
-  'image-compressor',
-  'json-formatter',
-  'qr-code-generator',
-  'word-counter',
-];
+import {GlobalSharedSections} from './GlobalSharedSections';
 
 interface GlobalHomePageProps {
   country: RegionalCountryCode;
@@ -154,10 +128,7 @@ export function GlobalHomePage({
     return () => document.removeEventListener('mousedown', onOutside);
   }, [searchFocused]);
 
-  const commonCopy = COMMON_SECTION_COPY[activeLocale] ?? COMMON_SECTION_COPY['en-US'];
-  const featuredCommonTools = FEATURED_COMMON_SLUGS.map((slug) =>
-    COMMON_TOOLS_CATALOG.find((t) => t.slug === slug)
-  ).filter((t): t is CommonToolDefinition => Boolean(t));
+  const commonCopy = getSharedSectionCopy(activeLocale);
 
   const trimmed = query.trim().toLowerCase();
   const toolMatches = trimmed
@@ -170,12 +141,7 @@ export function GlobalHomePage({
     : [];
 
   const commonMatches = trimmed
-    ? COMMON_TOOLS_CATALOG.filter(
-        (t) =>
-          t.name.toLowerCase().includes(trimmed) ||
-          t.shortDesc.toLowerCase().includes(trimmed) ||
-          t.keywords.some((kw) => kw.toLowerCase().includes(trimmed))
-      ).slice(0, 6)
+    ? searchSharedTools(query, activeLocale, 8)
     : [];
 
   const categoryMatches = trimmed
@@ -201,6 +167,7 @@ export function GlobalHomePage({
   const handleOpenCommonTool = (tool: CommonToolDefinition) => {
     setQuery('');
     setSearchFocused(false);
+    saveCountryPreference(country, activeLocale);
     onNavigate(tool.path);
   };
 
@@ -275,7 +242,7 @@ export function GlobalHomePage({
               onSubmit={(e) => {
                 e.preventDefault();
                 if (toolMatches[0]) handleOpenTool(toolMatches[0]);
-                else if (commonMatches[0]) handleOpenCommonTool(commonMatches[0]);
+                else if (commonMatches[0]) handleOpenCommonTool(commonMatches[0].tool);
               }}
             >
               <div className="relative">
@@ -316,67 +283,87 @@ export function GlobalHomePage({
             {trimmed && searchFocused && (
               <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_12px_28px_-8px_rgba(30,51,74,0.14)]">
                 {toolMatches.length > 0 || commonMatches.length > 0 || categoryMatches.length > 0 ? (
-                  <ul className="divide-y divide-[#F1F5F9]">
-                    {toolMatches.map((tool) => {
-                      const style = CATEGORY_STYLE[tool.categoryKey];
-                      return (
-                        <li key={tool.id}>
-                          <a
-                            href={tool.path}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              handleOpenTool(tool);
-                            }}
-                            className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[#F8FAFC]"
-                          >
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="text-sm font-bold text-[#1E334A]">
-                                  {tool.name}
-                                </span>
-                                <span className={`text-xs font-semibold ${style.text}`}>
-                                  {tool.status === 'available'
-                                    ? dict.sections.availableBadge
-                                    : dict.sections.comingSoonBadge}
-                                </span>
-                              </div>
-                              <p className="mt-0.5 truncate text-xs text-[#64748B]">
-                                {tool.shortDesc}
-                              </p>
-                            </div>
-                            <ArrowRight className="h-4 w-4 shrink-0 text-[#94A3B8]" aria-hidden="true" />
-                          </a>
-                        </li>
-                      );
-                    })}
-                    {commonMatches.map((tool) => (
-                      <li key={tool.id}>
-                        <a
-                          href={tool.path}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            handleOpenCommonTool(tool);
-                          }}
-                          className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[#F8FAFC]"
-                        >
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-bold text-[#1E334A]">
-                                {tool.name}
-                              </span>
-                              <span className="text-xs font-semibold text-[#2B63B8]">
-                                {commonCopy.badge}
-                              </span>
-                            </div>
-                            <p className="mt-0.5 truncate text-xs text-[#64748B]">
-                              {tool.shortDesc}
-                            </p>
-                          </div>
-                          <ArrowRight className="h-4 w-4 shrink-0 text-[#94A3B8]" aria-hidden="true" />
-                        </a>
-                      </li>
-                    ))}
-                    {categoryMatches.map((catKey) => {
+                  <div className="max-h-96 overflow-y-auto">
+                    {toolMatches.length > 0 && (
+                      <div>
+                        <p className="border-b border-[#F1F5F9] bg-[#F8FAFC] px-4 py-1.5 text-[11px] font-bold text-[#475569]">
+                          {commonCopy.regionalSearchHeading}
+                        </p>
+                        <ul className="divide-y divide-[#F1F5F9]">
+                          {toolMatches.map((tool) => {
+                            const style = CATEGORY_STYLE[tool.categoryKey];
+                            return (
+                              <li key={tool.id}>
+                                <a
+                                  href={tool.path}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    handleOpenTool(tool);
+                                  }}
+                                  className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[#F8FAFC]"
+                                >
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-2">
+                                      <span className="text-sm font-bold text-[#1E334A]">
+                                        {tool.name}
+                                      </span>
+                                      <span className={`text-xs font-semibold ${style.text}`}>
+                                        {tool.status === 'available'
+                                          ? dict.sections.availableBadge
+                                          : dict.sections.comingSoonBadge}
+                                      </span>
+                                    </div>
+                                    <p className="mt-0.5 truncate text-xs text-[#64748B]">
+                                      {tool.shortDesc}
+                                    </p>
+                                  </div>
+                                  <ArrowRight className="h-4 w-4 shrink-0 text-[#94A3B8]" aria-hidden="true" />
+                                </a>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    )}
+                    {commonMatches.length > 0 && (
+                      <div>
+                        <p className="border-y border-[#E2E8F0] bg-[#EEF4FC]/70 px-4 py-1.5 text-[11px] font-bold text-[#2B63B8]">
+                          {commonCopy.globalSearchHeading}
+                        </p>
+                        <ul className="divide-y divide-[#F1F5F9]">
+                          {commonMatches.map(({tool, name, shortDesc}) => (
+                            <li key={tool.id}>
+                              <a
+                                href={tool.path}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  handleOpenCommonTool(tool);
+                                }}
+                                className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[#F8FAFC]"
+                              >
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-sm font-bold text-[#1E334A]">
+                                      {name}
+                                    </span>
+                                    <span className="text-xs font-semibold text-[#2B63B8]">
+                                      {commonCopy.commonBadge}
+                                    </span>
+                                  </div>
+                                  <p className="mt-0.5 truncate text-xs text-[#64748B]">
+                                    {shortDesc}
+                                  </p>
+                                </div>
+                                <ArrowRight className="h-4 w-4 shrink-0 text-[#94A3B8]" aria-hidden="true" />
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {categoryMatches.length > 0 && (
+                      <ul className="divide-y divide-[#F1F5F9]">
+                        {categoryMatches.map((catKey) => {
                       const cat = dict.categories[catKey];
                       return (
                         <li key={catKey}>
@@ -407,8 +394,10 @@ export function GlobalHomePage({
                           </a>
                         </li>
                       );
-                    })}
-                  </ul>
+                        })}
+                      </ul>
+                    )}
+                  </div>
                 ) : (
                   <div className="px-4 py-5 text-center text-sm text-[#64748B]">
                     {dict.hero.noResults}
@@ -641,65 +630,12 @@ export function GlobalHomePage({
         </section>
       )}
 
-      {/* Global Common Calculators (35 universal tools at canonical /global/{slug}/) */}
-      <section aria-labelledby="global-common-heading" className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#E2E8F0] pb-3.5">
-          <div>
-            <h2
-              id="global-common-heading"
-              className="text-lg font-bold text-[#1E334A] sm:text-xl"
-            >
-              {commonCopy.title}
-            </h2>
-            <p className="mt-1 text-xs text-[#64748B] sm:text-sm">
-              {commonCopy.subtitle}
-            </p>
-          </div>
-          <a
-            href="/global/"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/global/');
-            }}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#2B63B8] hover:underline whitespace-nowrap shrink-0 sm:text-sm"
-          >
-            <span>{commonCopy.viewAll}</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredCommonTools.map((tool) => (
-            <a
-              key={tool.id}
-              href={tool.path}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(tool.path);
-              }}
-              className="group flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_10px_24px_-10px_rgba(30,51,74,0.10)]"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-[#2B63B8]">
-                    {commonCopy.badge}
-                  </span>
-                </div>
-                <h3 className="mt-2 text-base font-bold text-[#1E334A] group-hover:text-[#2B63B8]">
-                  {tool.name}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#64748B] sm:text-sm">
-                  {tool.shortDesc}
-                </p>
-              </div>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#2B63B8]">
-                <span>{dict.sections.openCalculator}</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </span>
-            </a>
-          ))}
-        </div>
-      </section>
+      {/* Shared Global Calculators, Text & Docs, Developer, Image & File, Time & Utilities */}
+      <GlobalSharedSections
+        country={country}
+        locale={activeLocale}
+        onNavigate={onNavigate}
+      />
 
       {/* Official Regional Agencies */}
       <section

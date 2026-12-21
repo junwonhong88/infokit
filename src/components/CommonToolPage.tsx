@@ -17,6 +17,7 @@ import {
 } from '../config/commonToolsCatalog';
 import {GLOBAL_LOCALES, type GlobalLocaleCode} from '../config/globalCountries';
 import {getUtilityUi, UTILITY_UI_DICT} from '../config/utilityI18n';
+import {getLocalizedSharedTool} from '../config/sharedToolsI18n';
 import {loadSavedLocalePreference, LOCALE_PREF_STORAGE_KEY} from '../utils/geoDetection';
 import {
   UNIT_GROUPS,
@@ -906,6 +907,7 @@ export function CommonToolPage({
   const [locale, setLocale] = useState<GlobalLocaleCode>('en-US');
   const [isFavorite, setIsFavorite] = useState(false);
   const ui = getUtilityUi(locale);
+  const localizedTool = getLocalizedSharedTool(tool, locale);
 
   useEffect(() => {
     const saved = loadSavedLocalePreference();
@@ -1020,10 +1022,10 @@ export function CommonToolPage({
         </div>
 
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#1E334A] sm:text-3xl">
-          {tool.name}
+          {localizedTool.name}
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#475569] sm:text-base">
-          {tool.shortDesc}
+          {localizedTool.shortDesc}
         </p>
       </div>
 
@@ -1084,7 +1086,9 @@ export function CommonToolPage({
         <section className="space-y-3">
           <h2 className="text-base font-bold text-[#1E334A]">{ui.relatedTitle}</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((rel) => (
+            {related.map((rel) => {
+              const relLoc = getLocalizedSharedTool(rel, locale);
+              return (
               <a
                 key={rel.id}
                 href={rel.path}
@@ -1095,14 +1099,15 @@ export function CommonToolPage({
                 className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-4 hover:border-[#CBD5E1]"
               >
                 <div>
-                  <h3 className="text-sm font-bold text-[#1E334A]">{rel.name}</h3>
-                  <p className="mt-1 line-clamp-2 text-xs text-[#64748B]">{rel.shortDesc}</p>
+                  <h3 className="text-sm font-bold text-[#1E334A]">{relLoc.name}</h3>
+                  <p className="mt-1 line-clamp-2 text-xs text-[#64748B]">{relLoc.shortDesc}</p>
                 </div>
                 <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#2B63B8]">
                   {ui.openTool} <ArrowRight className="h-3 w-3" />
                 </span>
               </a>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}

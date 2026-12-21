@@ -27,6 +27,10 @@ import {
   UTILITY_UI_DICT,
   type UnifiedGlobalCategoryId,
 } from '../config/utilityI18n';
+import {
+  getLocalizedSharedTool,
+  HUB_CATEGORY_REQUEST_KEY,
+} from '../config/sharedToolsI18n';
 import {loadSavedLocalePreference, LOCALE_PREF_STORAGE_KEY} from '../utils/geoDetection';
 
 const FAV_STORAGE_KEY = 'infokit_global_favs_v1';
@@ -59,6 +63,12 @@ export function GlobalCommonHubPage({onNavigate}: {onNavigate: (path: string) =>
     if (saved) setLocale(saved);
 
     try {
+      const requestedCat = window.sessionStorage.getItem(HUB_CATEGORY_REQUEST_KEY);
+      if (requestedCat && UNIFIED_CATEGORY_ORDER.includes(requestedCat as UnifiedGlobalCategoryId)) {
+        setActiveCategory(requestedCat as UnifiedGlobalCategoryId);
+        window.sessionStorage.removeItem(HUB_CATEGORY_REQUEST_KEY);
+      }
+
       const f = window.localStorage.getItem(FAV_STORAGE_KEY);
       if (f) {
         const parsed = JSON.parse(f);
@@ -116,7 +126,10 @@ export function GlobalCommonHubPage({onNavigate}: {onNavigate: (path: string) =>
   const filtered = COMMON_TOOLS_CATALOG.filter((t) => {
     if (activeCategory !== 'all' && t.unifiedCategory !== activeCategory) return false;
     if (!trimmed) return true;
+    const loc = getLocalizedSharedTool(t, locale);
     return (
+      loc.name.toLowerCase().includes(trimmed) ||
+      loc.shortDesc.toLowerCase().includes(trimmed) ||
       t.name.toLowerCase().includes(trimmed) ||
       t.shortDesc.toLowerCase().includes(trimmed) ||
       t.keywords.some((k) => k.toLowerCase().includes(trimmed))
@@ -300,6 +313,7 @@ export function GlobalCommonHubPage({onNavigate}: {onNavigate: (path: string) =>
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((tool) => {
                 const isFav = favSlugs.includes(tool.slug);
+                const loc = getLocalizedSharedTool(tool, locale);
                 return (
                   <div
                     key={tool.id}
@@ -326,10 +340,10 @@ export function GlobalCommonHubPage({onNavigate}: {onNavigate: (path: string) =>
                           {ui.categories[tool.unifiedCategory]}
                         </span>
                         <h3 className="mt-1.5 text-base font-bold text-[#1E334A] group-hover:text-[#2B63B8]">
-                          {tool.name}
+                          {loc.name}
                         </h3>
                         <p className="mt-1.5 text-xs leading-relaxed text-[#64748B] sm:text-sm">
-                          {tool.shortDesc}
+                          {loc.shortDesc}
                         </p>
                       </div>
                       <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#2B63B8]">

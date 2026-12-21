@@ -34,6 +34,7 @@ import {
 import {getGlobalToolById} from './config/globalToolsCatalog';
 import {getCommonToolBySlug} from './config/commonToolsCatalog';
 import {getUiDictionary} from './config/globalTranslations';
+import {getSharedSectionCopy, searchSharedTools} from './config/sharedToolsI18n';
 import {resolveInitialRootTarget, saveCountryPreference} from './utils/geoDetection';
 import {buildStructuredDataForRoute} from './config/structuredData';
 import {CategoryIconBadge, CATEGORY_COLOR_THEME, ToolIconBadge} from './components/CategoryIcon';
@@ -46,6 +47,7 @@ import {FaqPage} from './components/FaqPage';
 import {GlobalCommonHubPage} from './components/GlobalCommonHubPage';
 import {GlobalHomePage} from './components/GlobalHomePage';
 import {GlobalInfoPage} from './components/GlobalInfoPage';
+import {GlobalSharedSections} from './components/GlobalSharedSections';
 import {GlobalToolPage} from './components/GlobalToolPage';
 import {GuidePage} from './components/GuidePage';
 import {HtmlSitemapPage} from './components/HtmlSitemapPage';
@@ -360,8 +362,12 @@ export default function App({initialPath}: AppProps) {
 
   const normalizedHomeQuery = homeSearchQuery.trim();
   const homeSearchResults = normalizedHomeQuery
-    ? searchAvailableTools(normalizedHomeQuery).slice(0, 8)
+    ? searchAvailableTools(normalizedHomeQuery).slice(0, 6)
     : [];
+  const homeSharedSearchResults = normalizedHomeQuery
+    ? searchSharedTools(normalizedHomeQuery, 'ko-KR', 6)
+    : [];
+  const krSharedCopy = getSharedSectionCopy('ko-KR');
   const availableToolsCount = TOOLS_CATALOG.filter((tool) => tool.status === 'available').length;
 
   const activeCountry = getCountryForRoute(currentRoute);
@@ -522,10 +528,16 @@ export default function App({initialPath}: AppProps) {
                     onSubmit={(e) => {
                       e.preventDefault();
                       const topMatch = homeSearchResults[0];
+                      const topShared = homeSharedSearchResults[0];
                       if (topMatch?.path) {
                         setHomeSearchQuery('');
                         setSearchFocused(false);
                         handleNavigate(topMatch.path);
+                      } else if (topShared) {
+                        setHomeSearchQuery('');
+                        setSearchFocused(false);
+                        saveCountryPreference('kr', 'ko-KR');
+                        handleNavigate(topShared.tool.path);
                       }
                     }}
                   >
@@ -571,54 +583,105 @@ export default function App({initialPath}: AppProps) {
                       aria-label="검색 자동완성 결과"
                       className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_12px_28px_-8px_rgba(30,51,74,0.14)]"
                     >
-                      {homeSearchResults.length > 0 ? (
-                        <ul className="max-h-80 divide-y divide-[#F1F5F9] overflow-y-auto">
-                          {homeSearchResults.map((tool) => {
-                            const theme = CATEGORY_COLOR_THEME[tool.categoryId];
-                            return (
-                              <li key={tool.id}>
-                                <a
-                                  href={tool.path ?? '/tools'}
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    if (tool.path) {
-                                      setHomeSearchQuery('');
-                                      setSearchFocused(false);
-                                      handleNavigate(tool.path);
-                                    }
-                                  }}
-                                  className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-[#F8FAFC]"
-                                >
-                                  <div className="flex min-w-0 items-center gap-3">
-                                    <ToolIconBadge
-                                      toolId={tool.id}
-                                      calculatorId={tool.calculatorId}
-                                      categoryId={tool.categoryId}
-                                      size="sm"
-                                    />
-                                    <div className="min-w-0">
-                                      <div className="flex items-center gap-2">
-                                        <span className="text-sm font-bold text-[#1E334A]">
-                                          {tool.name}
-                                        </span>
-                                        <span className={`text-xs font-semibold ${theme.textClass}`}>
-                                          {getCategoryLabel(tool.categoryId)}
-                                        </span>
+                      {homeSearchResults.length > 0 || homeSharedSearchResults.length > 0 ? (
+                        <div className="max-h-96 overflow-y-auto">
+                          {homeSearchResults.length > 0 && (
+                            <div>
+                              <p className="border-b border-[#F1F5F9] bg-[#F8FAFC] px-4 py-1.5 text-[11px] font-bold text-[#475569]">
+                                {krSharedCopy.regionalSearchHeading}
+                              </p>
+                              <ul className="divide-y divide-[#F1F5F9]">
+                                {homeSearchResults.map((tool) => {
+                                  const theme = CATEGORY_COLOR_THEME[tool.categoryId];
+                                  return (
+                                    <li key={tool.id}>
+                                      <a
+                                        href={tool.path ?? '/tools'}
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          if (tool.path) {
+                                            setHomeSearchQuery('');
+                                            setSearchFocused(false);
+                                            handleNavigate(tool.path);
+                                          }
+                                        }}
+                                        className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-[#F8FAFC]"
+                                      >
+                                        <div className="flex min-w-0 items-center gap-3">
+                                          <ToolIconBadge
+                                            toolId={tool.id}
+                                            calculatorId={tool.calculatorId}
+                                            categoryId={tool.categoryId}
+                                            size="sm"
+                                          />
+                                          <div className="min-w-0">
+                                            <div className="flex items-center gap-2">
+                                              <span className="text-sm font-bold text-[#1E334A]">
+                                                {tool.name}
+                                              </span>
+                                              <span className={`text-xs font-semibold ${theme.textClass}`}>
+                                                {getCategoryLabel(tool.categoryId)}
+                                              </span>
+                                            </div>
+                                            <p className="mt-0.5 truncate text-xs text-[#64748B]">
+                                              {tool.description}
+                                            </p>
+                                          </div>
+                                        </div>
+                                        <ArrowRight
+                                          className="h-4 w-4 shrink-0 text-[#94A3B8]"
+                                          aria-hidden="true"
+                                        />
+                                      </a>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            </div>
+                          )}
+                          {homeSharedSearchResults.length > 0 && (
+                            <div>
+                              <p className="border-y border-[#E2E8F0] bg-[#EEF4FC]/70 px-4 py-1.5 text-[11px] font-bold text-[#2B63B8]">
+                                {krSharedCopy.globalSearchHeading}
+                              </p>
+                              <ul className="divide-y divide-[#F1F5F9]">
+                                {homeSharedSearchResults.map(({tool, name, shortDesc}) => (
+                                  <li key={tool.id}>
+                                    <a
+                                      href={tool.path}
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        setHomeSearchQuery('');
+                                        setSearchFocused(false);
+                                        saveCountryPreference('kr', 'ko-KR');
+                                        handleNavigate(tool.path);
+                                      }}
+                                      className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-[#F8FAFC]"
+                                    >
+                                      <div className="min-w-0">
+                                        <div className="flex items-center gap-2">
+                                          <span className="text-sm font-bold text-[#1E334A]">
+                                            {name}
+                                          </span>
+                                          <span className="text-xs font-semibold text-[#2B63B8]">
+                                            {krSharedCopy.commonBadge}
+                                          </span>
+                                        </div>
+                                        <p className="mt-0.5 truncate text-xs text-[#64748B]">
+                                          {shortDesc}
+                                        </p>
                                       </div>
-                                      <p className="mt-0.5 truncate text-xs text-[#64748B]">
-                                        {tool.description}
-                                      </p>
-                                    </div>
-                                  </div>
-                                  <ArrowRight
-                                    className="h-4 w-4 shrink-0 text-[#94A3B8]"
-                                    aria-hidden="true"
-                                  />
-                                </a>
-                              </li>
-                            );
-                          })}
-                        </ul>
+                                      <ArrowRight
+                                        className="h-4 w-4 shrink-0 text-[#94A3B8]"
+                                        aria-hidden="true"
+                                      />
+                                    </a>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
                       ) : (
                         <div className="px-4 py-6 text-center">
                           <p className="text-sm font-semibold text-[#1E293B]">
@@ -762,9 +825,17 @@ export default function App({initialPath}: AppProps) {
                   );
                 })}
               </div>
+            </section>
 
-              {/* 주요 허브 연결 링크 */}
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-[#E2E8F0] pt-6 text-xs font-medium text-[#64748B] sm:text-sm">
+            {/* ④ 글로벌 공통 계산기 · 텍스트/문서 · 개발자 · 이미지/파일 · 시간/생활 유틸리티 */}
+            <GlobalSharedSections
+              country="kr"
+              locale="ko-KR"
+              onNavigate={handleNavigate}
+            />
+
+            {/* 주요 허브 연결 링크 */}
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-[#E2E8F0] pt-6 text-xs font-medium text-[#64748B] sm:text-sm">
                 <a
                   href="/qr-generator"
                   onClick={(e) => {
@@ -809,7 +880,6 @@ export default function App({initialPath}: AppProps) {
                   전체 사이트맵
                 </a>
               </div>
-            </section>
           </div>
         )}
       </main>
