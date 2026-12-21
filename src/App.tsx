@@ -14,11 +14,24 @@ import {getCalculatorById} from './config/calculatorMeta';
 import {TOOLS_CATALOG, getCategoryLabel} from './config/catalog';
 import {
   INFO_PAGES,
+  getCountryForRoute,
+  getHreflangsForRoute,
+  getHtmlLangForRoute,
+  getOgLocaleForRoute,
   getSeoForRoute,
   normalizePathname,
   resolveRoute,
   type AppRoute,
 } from './config/routes';
+import {
+  GLOBAL_COUNTRIES,
+  GLOBAL_COUNTRY_ORDER,
+  getGlobalInfoPath,
+  type GlobalInfoPageId,
+} from './config/globalCountries';
+import {getGlobalToolById} from './config/globalToolsCatalog';
+import {GLOBAL_TRANSLATIONS} from './config/globalTranslations';
+import {resolveInitialRootCountry, saveCountryPreference} from './utils/geoDetection';
 import {buildStructuredDataForRoute} from './config/structuredData';
 import {CategoryIconBadge, CATEGORY_COLOR_THEME, ToolIconBadge} from './components/CategoryIcon';
 import {ClockWeatherWidget} from './components/ClockWeatherWidget';
@@ -26,6 +39,9 @@ import {SiteHeader} from './components/SiteHeader';
 import {CategoryDirectoryPage} from './components/CategoryDirectoryPage';
 import {CalculatorDetailPage} from './components/CalculatorDetailPage';
 import {FaqPage} from './components/FaqPage';
+import {GlobalHomePage} from './components/GlobalHomePage';
+import {GlobalInfoPage} from './components/GlobalInfoPage';
+import {GlobalToolPage} from './components/GlobalToolPage';
 import {GuidePage} from './components/GuidePage';
 import {HtmlSitemapPage} from './components/HtmlSitemapPage';
 import {InfoPolicyPage} from './components/InfoPolicyPage';
@@ -134,6 +150,23 @@ export default function App({initialPath}: AppProps) {
     setPreferencesLoaded(true);
   }, []);
 
+  // Bot-safe, one-shot auto country detection ONLY on exact root `/` (no popup, no loops)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (normalizePathname(window.location.pathname) !== '/') return;
+    let cancelled = false;
+    void resolveInitialRootCountry().then((detected) => {
+      if (cancelled || !detected || detected === 'kr') return;
+      if (normalizePathname(window.location.pathname) !== '/') return;
+      const targetPath = GLOBAL_COUNTRIES[detected].homePath;
+      window.history.replaceState({}, '', targetPath);
+      setCurrentRoute(resolveRoute(targetPath));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   useEffect(() => {
     if (!preferencesLoaded || currentRoute.type !== 'calculator') return;
     const tool = getAvailableToolByCalculatorId(currentRoute.calculatorId);
@@ -195,8 +228,13 @@ export default function App({initialPath}: AppProps) {
     upsertMeta('property', 'og:title', seo.title);
     upsertMeta('property', 'og:description', seo.description);
     upsertMeta('property', 'og:url', seo.canonicalUrl);
+    upsertMeta('property', 'og:locale', getOgLocaleForRoute(currentRoute));
     upsertMeta('name', 'twitter:title', seo.title);
     upsertMeta('name', 'twitter:description', seo.description);
+
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = getHtmlLangForRoute(currentRoute);
+    }
 
     const canonicalNodes = Array.from(document.head.querySelectorAll('link[rel="canonical"]'));
     if (seo.canonicalUrl) {
@@ -211,6 +249,19 @@ export default function App({initialPath}: AppProps) {
       }
     } else {
       canonicalNodes.forEach((node) => node.remove());
+    }
+
+    // Sync hreflang alternates cleanly per route
+    Array.from(document.head.querySelectorAll('link[rel="alternate"][hreflang]')).forEach((el) =>
+      el.remove()
+    );
+    const hreflangs = getHreflangsForRoute(currentRoute);
+    for (const alt of hreflangs) {
+      const linkEl = document.createElement('link');
+      linkEl.setAttribute('rel', 'alternate');
+      linkEl.setAttribute('hreflang', alt.hreflang);
+      linkEl.setAttribute('href', alt.href);
+      document.head.appendChild(linkEl);
     }
 
     const structuredDataScript = document.getElementById('structured-data');
@@ -241,7 +292,7 @@ export default function App({initialPath}: AppProps) {
 
     if (
       typeof window !== 'undefined' &&
-      normalizePathname(window.location.pathname) !== nextRoute.path
+      window.location.pathname !== nextRoute.path
     ) {
       window.history.pushState({}, '', nextRoute.path);
     }
@@ -249,9 +300,16 @@ export default function App({initialPath}: AppProps) {
     setCurrentRoute(nextRoute);
 
     if (typeof window !== 'undefined') {
-      if (hashPart === 'categories' && nextRoute.path === '/') {
+      if (hashPart === 'categories' && (nextRoute.path === '/' || nextRoute.path === '/kr/')) {
         window.requestAnimationFrame(() => {
           const targetEl = document.getElementById('home-categories');
+          if (targetEl) {
+            targetEl.scrollIntoView({behavior: 'smooth', block: 'start'});
+          }
+        });
+      } else if (hashPart === 'global-calculators' && nextRoute.type === 'global-home') {
+        window.requestAnimationFrame(() => {
+          const targetEl = document.getElementById('global-calculators');
           if (targetEl) {
             targetEl.scrollIntoView({behavior: 'smooth', block: 'start'});
           }
@@ -299,9 +357,25 @@ export default function App({initialPath}: AppProps) {
     : [];
   const availableToolsCount = TOOLS_CATALOG.filter((tool) => tool.status === 'available').length;
 
+  const activeCountry = getCountryForRoute(currentRoute);
+  const isRegional = activeCountry !== 'kr';
+  const regionalDict = GLOBAL_TRANSLATIONS[activeCountry];
+  const regionalInfoPageIds: GlobalInfoPageId[] = [
+    'about',
+    'contact',
+    'privacy',
+    'terms',
+    'disclaimer',
+  ];
+
   const activeCalculatorTool =
     currentRoute.type === 'calculator'
       ? getAvailableToolByCalculatorId(currentRoute.calculatorId)
+      : undefined;
+
+  const activeGlobalTool =
+    currentRoute.type === 'global-tool'
+      ? getGlobalToolById(currentRoute.toolId)
       : undefined;
 
   return (
@@ -309,6 +383,28 @@ export default function App({initialPath}: AppProps) {
       <SiteHeader currentRoute={currentRoute} onNavigate={handleNavigate} />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12 print:max-w-none print:p-0">
+        {currentRoute.type === 'global-home' && (
+          <GlobalHomePage
+            country={currentRoute.country}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {currentRoute.type === 'global-tool' && activeGlobalTool && (
+          <GlobalToolPage
+            tool={activeGlobalTool}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {currentRoute.type === 'global-info' && (
+          <GlobalInfoPage
+            country={currentRoute.country}
+            pageId={currentRoute.pageId}
+            onNavigate={handleNavigate}
+          />
+        )}
+
         {currentRoute.type === 'category' && (
           <CategoryDirectoryPage
             activeCategory={currentRoute.categoryId}
@@ -692,96 +788,224 @@ export default function App({initialPath}: AppProps) {
         )}
       </main>
 
-      {/* ③ 전문적이고 단정한 푸터 */}
+      {/* Footer (localized for regional editions; untouched Korean footer for KR) */}
       <footer className="mt-16 border-t border-[#E2E8F0] bg-white print:hidden">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-start">
-            <div className="max-w-md">
-              <a
-                href="/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavigate('/');
-                }}
-                className="inline-flex items-center gap-2 text-base font-bold text-[#1E334A]"
-              >
-                <img
-                  src="/favicon.svg"
-                  alt="인포킷(infokit) 로고"
-                  width={22}
-                  height={22}
-                  className="h-[22px] w-[22px] rounded-md"
-                />
-                <span>infokit · 인포킷</span>
-              </a>
-              <p className="mt-2.5 text-xs leading-relaxed text-[#64748B]">
-                인포킷(infokit)은 생활 속 급여·세금·금융·부동산·자동차 계산과 유틸리티 도구를 브라우저 내에서 즉시 처리하는 무료 온라인 플랫폼입니다. 입력한 수치는 외부 서버로 전송되거나 저장되지 않습니다.
-              </p>
-            </div>
+          {isRegional ? (
+            <>
+              <div className="flex flex-col justify-between gap-8 md:flex-row md:items-start">
+                <div className="max-w-md">
+                  <a
+                    href={`/${activeCountry}/`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate(`/${activeCountry}/`);
+                    }}
+                    className="inline-flex items-center gap-2 text-base font-bold text-[#1E334A]"
+                  >
+                    <img
+                      src="/favicon.svg"
+                      alt={`infokit ${regionalDict.brandSubtitle}`}
+                      width={22}
+                      height={22}
+                      className="h-[22px] w-[22px] rounded-md"
+                    />
+                    <span>infokit · {regionalDict.brandSubtitle}</span>
+                  </a>
+                  <p className="mt-2.5 text-xs leading-relaxed text-[#64748B]">
+                    {regionalDict.footer.description}
+                  </p>
+                </div>
 
-            <nav aria-label="푸터 안내 링크" className="grid grid-cols-2 gap-x-10 gap-y-2 text-xs font-medium text-[#475569] sm:grid-cols-3">
-              <a
-                href="/tools"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavigate('/tools');
-                }}
-                className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
-              >
-                전체 도구
-              </a>
-              <a
-                href="/guide"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavigate('/guide');
-                }}
-                className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
-              >
-                생활정보 가이드
-              </a>
-              <a
-                href="/faq"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavigate('/faq');
-                }}
-                className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
-              >
-                FAQ
-              </a>
-              {INFO_PAGES.map((page) => (
-                <a
-                  key={page.id}
-                  href={page.path}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate(page.path);
-                  }}
-                  className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
+                <nav
+                  aria-label={regionalDict.footer.linksAria}
+                  className="grid grid-cols-2 gap-x-10 gap-y-2 text-xs font-medium text-[#475569] sm:grid-cols-3"
                 >
-                  {page.id === 'about' ? '인포킷 소개' : page.label}
-                </a>
-              ))}
-              <a
-                href="/sitemap"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavigate('/sitemap');
-                }}
-                className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
-              >
-                사이트맵
-              </a>
-            </nav>
-          </div>
+                  <a
+                    href={`/${activeCountry}/`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate(`/${activeCountry}/`);
+                    }}
+                    className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
+                  >
+                    {regionalDict.footer.homeLink}
+                  </a>
+                  {regionalInfoPageIds.map((pid) => {
+                    const href = getGlobalInfoPath(activeCountry, pid);
+                    return (
+                      <a
+                        key={pid}
+                        href={href}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNavigate(href);
+                        }}
+                        className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
+                      >
+                        {regionalDict.footer.links[pid]}
+                      </a>
+                    );
+                  })}
+                  <a
+                    href="/kr/"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      saveCountryPreference('kr');
+                      handleNavigate('/kr/');
+                    }}
+                    className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
+                  >
+                    {regionalDict.footer.koreaEditionLink}
+                  </a>
+                </nav>
+              </div>
 
-          <div className="mt-8 border-t border-[#E2E8F0] pt-5 text-xs text-[#64748B]">
-            <p>
-              본 계산 결과는 일반적인 법령 및 공시 기준을 바탕으로 산출한 참고용 예상치이며, 실제 계약·신고·심사 시에는 관계 기관 또는 전문가의 공식 안내를 함께 확인해 주세요.
-            </p>
-            <p className="mt-2 text-[#475569]">© 2026 infokit · 인포킷. All rights reserved.</p>
-          </div>
+              <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#F1F5F9] pt-4 text-xs text-[#64748B]">
+                {GLOBAL_COUNTRY_ORDER.map((code) => {
+                  const item = GLOBAL_COUNTRIES[code];
+                  const href = code === 'kr' ? '/kr/' : item.homePath;
+                  return (
+                    <a
+                      key={code}
+                      href={href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        saveCountryPreference(code);
+                        handleNavigate(href);
+                      }}
+                      className={`inline-flex items-center gap-1 hover:text-[#1E334A] hover:underline ${
+                        code === activeCountry ? 'font-bold text-[#1E334A]' : ''
+                      }`}
+                    >
+                      <span aria-hidden="true">{item.flag}</span>
+                      <span>{item.nativeName}</span>
+                    </a>
+                  );
+                })}
+              </div>
+
+              <div className="mt-5 border-t border-[#E2E8F0] pt-5 text-xs text-[#64748B]">
+                <p>{regionalDict.footer.disclaimer}</p>
+                <p className="mt-2 text-[#475569]">{regionalDict.footer.copyright}</p>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex flex-col justify-between gap-8 md:flex-row md:items-start">
+                <div className="max-w-md">
+                  <a
+                    href="/"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate('/');
+                    }}
+                    className="inline-flex items-center gap-2 text-base font-bold text-[#1E334A]"
+                  >
+                    <img
+                      src="/favicon.svg"
+                      alt="인포킷(infokit) 로고"
+                      width={22}
+                      height={22}
+                      className="h-[22px] w-[22px] rounded-md"
+                    />
+                    <span>infokit · 인포킷</span>
+                  </a>
+                  <p className="mt-2.5 text-xs leading-relaxed text-[#64748B]">
+                    인포킷(infokit)은 생활 속 급여·세금·금융·부동산·자동차 계산과 유틸리티 도구를 브라우저 내에서 즉시 처리하는 무료 온라인 플랫폼입니다. 입력한 수치는 외부 서버로 전송되거나 저장되지 않습니다.
+                  </p>
+                </div>
+
+                <nav aria-label="푸터 안내 링크" className="grid grid-cols-2 gap-x-10 gap-y-2 text-xs font-medium text-[#475569] sm:grid-cols-3">
+                  <a
+                    href="/tools"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate('/tools');
+                    }}
+                    className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
+                  >
+                    전체 도구
+                  </a>
+                  <a
+                    href="/guide"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate('/guide');
+                    }}
+                    className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
+                  >
+                    생활정보 가이드
+                  </a>
+                  <a
+                    href="/faq"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate('/faq');
+                    }}
+                    className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
+                  >
+                    FAQ
+                  </a>
+                  {INFO_PAGES.map((page) => (
+                    <a
+                      key={page.id}
+                      href={page.path}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavigate(page.path);
+                      }}
+                      className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
+                    >
+                      {page.id === 'about' ? '인포킷 소개' : page.label}
+                    </a>
+                  ))}
+                  <a
+                    href="/sitemap"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate('/sitemap');
+                    }}
+                    className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
+                  >
+                    사이트맵
+                  </a>
+                </nav>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#F1F5F9] pt-4 text-xs text-[#64748B]">
+                <span className="font-semibold text-[#475569]">국가별 서비스</span>
+                {GLOBAL_COUNTRY_ORDER.map((code) => {
+                  const item = GLOBAL_COUNTRIES[code];
+                  const href = code === 'kr' ? '/kr/' : item.homePath;
+                  return (
+                    <a
+                      key={code}
+                      href={href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        saveCountryPreference(code);
+                        handleNavigate(href);
+                      }}
+                      className={`inline-flex items-center gap-1 hover:text-[#1E334A] hover:underline ${
+                        code === 'kr' ? 'font-bold text-[#1E334A]' : ''
+                      }`}
+                    >
+                      <span aria-hidden="true">{item.flag}</span>
+                      <span>{item.nativeName}</span>
+                    </a>
+                  );
+                })}
+              </div>
+
+              <div className="mt-5 border-t border-[#E2E8F0] pt-5 text-xs text-[#64748B]">
+                <p>
+                  본 계산 결과는 일반적인 법령 및 공시 기준을 바탕으로 산출한 참고용 예상치이며, 실제 계약·신고·심사 시에는 관계 기관 또는 전문가의 공식 안내를 함께 확인해 주세요.
+                </p>
+                <p className="mt-2 text-[#475569]">© 2026 infokit · 인포킷. All rights reserved.</p>
+              </div>
+            </>
+          )}
         </div>
       </footer>
     </div>

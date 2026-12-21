@@ -120,11 +120,12 @@ export function formatKoreanClockSnapshot(date: Date): {
   };
 }
 
-export function loadSavedWeatherRegion(): SavedWeatherRegion {
-  if (typeof window === 'undefined') return DEFAULT_WEATHER_REGION;
+export function loadSavedWeatherRegion(countryCode = 'kr', fallbackRegion: SavedWeatherRegion = DEFAULT_WEATHER_REGION): SavedWeatherRegion {
+  if (typeof window === 'undefined') return fallbackRegion;
+  const storageKey = countryCode === 'kr' ? REGION_STORAGE_KEY : `${REGION_STORAGE_KEY}_${countryCode}`;
   try {
-    const raw = window.localStorage.getItem(REGION_STORAGE_KEY);
-    if (!raw) return DEFAULT_WEATHER_REGION;
+    const raw = window.localStorage.getItem(storageKey);
+    if (!raw) return fallbackRegion;
     const parsed = JSON.parse(raw) as Partial<SavedWeatherRegion>;
     if (
       typeof parsed.id === 'string' &&
@@ -136,7 +137,7 @@ export function loadSavedWeatherRegion(): SavedWeatherRegion {
     ) {
       return {
         id: parsed.id,
-        label: parsed.label.slice(0, 24),
+        label: parsed.label.slice(0, 28),
         lat: parsed.lat,
         lon: parsed.lon,
       };
@@ -144,13 +145,14 @@ export function loadSavedWeatherRegion(): SavedWeatherRegion {
   } catch {
     // ignore corrupted localStorage
   }
-  return DEFAULT_WEATHER_REGION;
+  return fallbackRegion;
 }
 
-export function saveWeatherRegion(region: SavedWeatherRegion): void {
+export function saveWeatherRegion(region: SavedWeatherRegion, countryCode = 'kr'): void {
   if (typeof window === 'undefined') return;
+  const storageKey = countryCode === 'kr' ? REGION_STORAGE_KEY : `${REGION_STORAGE_KEY}_${countryCode}`;
   try {
-    window.localStorage.setItem(REGION_STORAGE_KEY, JSON.stringify(region));
+    window.localStorage.setItem(storageKey, JSON.stringify(region));
   } catch {
     // ignore storage quota failure
   }
@@ -189,10 +191,10 @@ function saveCachedWeather(snapshot: WeatherSnapshot): void {
     const store: Record<string, WeatherSnapshot> = raw ? (JSON.parse(raw) as Record<string, WeatherSnapshot>) : {};
     store[snapshot.regionKey] = snapshot;
     const keys = Object.keys(store);
-    if (keys.length > 10) {
+    if (keys.length > 15) {
       keys
         .sort((a, b) => (store[a]?.fetchedAt ?? 0) - (store[b]?.fetchedAt ?? 0))
-        .slice(0, keys.length - 10)
+        .slice(0, keys.length - 15)
         .forEach((oldestKey) => {
           delete store[oldestKey];
         });
@@ -205,14 +207,17 @@ function saveCachedWeather(snapshot: WeatherSnapshot): void {
 
 export async function fetchOpenMeteoWeather(
   region: SavedWeatherRegion,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  timezone = 'Asia/Seoul'
 ): Promise<WeatherSnapshot> {
   const regionKey = buildRegionCacheKey(region.lat, region.lon);
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(
     region.lat.toFixed(4)
   )}&longitude=${encodeURIComponent(
     region.lon.toFixed(4)
-  )}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day&timezone=Asia%2FSeoul`;
+  )}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day&timezone=${encodeURIComponent(
+    timezone
+  )}`;
 
   const response = await fetch(url, {
     method: 'GET',

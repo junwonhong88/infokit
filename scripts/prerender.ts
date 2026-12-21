@@ -7,18 +7,43 @@ import {CALCULATOR_DEFINITIONS} from '../src/config/calculatorMeta';
 import {ALL_CATEGORIES} from '../src/config/catalog';
 import {FAQ_CATEGORIES, FAQ_ITEMS} from '../src/config/faqContent';
 import {GUIDE_CATEGORIES} from '../src/config/guideContent';
-import {INFO_PAGES, getSeoForRoute, resolveRoute} from '../src/config/routes';
+import {GLOBAL_COUNTRIES, getGlobalInfoPath, type GlobalInfoPageId} from '../src/config/globalCountries';
+import {GLOBAL_TOOLS_CATALOG, type RegionalCountryCode} from '../src/config/globalToolsCatalog';
+import {
+  INFO_PAGES,
+  getHreflangsForRoute,
+  getHtmlLangForRoute,
+  getOgLocaleForRoute,
+  getSeoForRoute,
+  resolveRoute,
+} from '../src/config/routes';
 import {buildStructuredDataForRoute} from '../src/config/structuredData';
+
+const REGIONAL_COUNTRIES: RegionalCountryCode[] = ['us', 'uk', 'de', 'jp'];
+const GLOBAL_INFO_IDS: GlobalInfoPageId[] = ['about', 'contact', 'privacy', 'terms', 'disclaimer'];
 
 function toOutputRelPath(routePath: string): string {
   if (routePath === '/') return 'index.html';
   if (routePath === '/404') return '404.html';
-  return `${routePath.replace(/^\/+/, '')}/index.html`;
+  const cleaned = routePath.replace(/^\/+/, '').replace(/\/+$/, '');
+  return `${cleaned}/index.html`;
 }
 
 function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: string}> {
+  const globalHomePaths = [
+    '/kr/',
+    ...REGIONAL_COUNTRIES.map((code) => GLOBAL_COUNTRIES[code].homePath),
+  ];
+  const globalToolPaths = GLOBAL_TOOLS_CATALOG.map((t) => t.path);
+  const globalInfoPaths = REGIONAL_COUNTRIES.flatMap((code) =>
+    GLOBAL_INFO_IDS.map((pid) => getGlobalInfoPath(code, pid))
+  );
+
   const paths = [
     '/',
+    ...globalHomePaths,
+    ...globalToolPaths,
+    ...globalInfoPaths,
     ...CALCULATOR_DEFINITIONS.map((c) => c.path),
     ...ALL_CATEGORIES.map((c) => c.path),
     '/guide',
@@ -68,6 +93,12 @@ function replaceMetaContent(
     'i'
   );
   const escaped = escapeHtmlAttr(newContent);
+  if (!regex.test(html)) {
+    return html.replace(
+      /<\/head>/i,
+      `    <meta ${attrName}="${attrValue}" content="${escaped}" />\n  </head>`
+    );
+  }
   return html.replace(regex, (_match, prefix: string, quote: string, suffix: string) => {
     return `${prefix}${quote}${escaped}${quote}${suffix}`;
   });
@@ -88,10 +119,10 @@ function buildSitemapXml(): string {
     const loc = seo.canonicalUrl ?? `${siteOrigin}${target.routePath}`;
     let changefreq = 'monthly';
     let priority = '0.7';
-    if (route.type === 'home') {
+    if (route.type === 'home' || route.type === 'global-home') {
       changefreq = 'weekly';
-      priority = '1.0';
-    } else if (route.type === 'calculator') {
+      priority = route.path === '/' ? '1.0' : '0.9';
+    } else if (route.type === 'calculator' || route.type === 'global-tool') {
       changefreq = 'weekly';
       priority = '0.9';
     } else if (route.type === 'category' || route.type === 'guide' || route.type === 'faq') {
@@ -100,7 +131,7 @@ function buildSitemapXml(): string {
     } else if (route.type === 'sitemap') {
       changefreq = 'weekly';
       priority = '0.6';
-    } else if (route.type === 'info') {
+    } else if (route.type === 'info' || route.type === 'global-info') {
       changefreq = 'yearly';
       priority = '0.4';
     }
@@ -138,10 +169,18 @@ function main(): void {
     const {routePath, outputRelPath} = target;
     const route = resolveRoute(routePath);
     const seo = getSeoForRoute(route);
+    const htmlLang = getHtmlLangForRoute(route);
+    const ogLocale = getOgLocaleForRoute(route);
+    const hreflangs = getHreflangsForRoute(route);
     const structuredData = buildStructuredDataForRoute(route);
     const appHtml = renderToString(createElement(App, {initialPath: routePath}));
 
     let pageHtml = templateHtml;
+
+    pageHtml = pageHtml.replace(
+      /<html\s+lang=["'][^"']*["']/i,
+      `<html lang="${escapeHtmlAttr(htmlLang)}"`
+    );
 
     pageHtml = pageHtml.replace(
       /<title>[\s\S]*?<\/title>/i,
@@ -152,6 +191,7 @@ function main(): void {
     pageHtml = replaceMetaContent(pageHtml, 'name', 'robots', seo.robots);
     pageHtml = replaceMetaContent(pageHtml, 'property', 'og:title', seo.title);
     pageHtml = replaceMetaContent(pageHtml, 'property', 'og:description', seo.description);
+    pageHtml = replaceMetaContent(pageHtml, 'property', 'og:locale', ogLocale);
     pageHtml = replaceMetaContent(pageHtml, 'name', 'twitter:title', seo.title);
     pageHtml = replaceMetaContent(pageHtml, 'name', 'twitter:description', seo.description);
 
@@ -164,6 +204,18 @@ function main(): void {
     } else {
       pageHtml = pageHtml.replace(/<link\s+rel=["']canonical["'][^>]*>\s*/i, '');
       pageHtml = pageHtml.replace(/<meta\s+property=["']og:url["'][^>]*>\s*/i, '');
+    }
+
+    // Remove any existing hreflang links and inject route-specific alternates
+    pageHtml = pageHtml.replace(/<link\s+rel=["']alternate["'][^>]*hreflang=["'][^"']*["'][^>]*>\s*/gi, '');
+    if (hreflangs.length > 0) {
+      const altTags = hreflangs
+        .map(
+          (alt) =>
+            `    <link rel="alternate" hreflang="${escapeHtmlAttr(alt.hreflang)}" href="${escapeHtmlAttr(alt.href)}" />`
+        )
+        .join('\n');
+      pageHtml = pageHtml.replace(/<\/head>/i, `${altTags}\n  </head>`);
     }
 
     const safeJsonLd = JSON.stringify(structuredData, null, 2).replace(/<\//g, '<\\/');

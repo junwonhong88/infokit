@@ -13,13 +13,18 @@ import {
   RefreshCw,
   Sun,
 } from 'lucide-react';
+import {GLOBAL_COUNTRIES, type GlobalCountryCode} from '../config/globalCountries';
 import {
-  DEFAULT_WEATHER_REGION,
-  KOREA_WEATHER_REGIONS,
+  GLOBAL_TRANSLATIONS,
+  describeWmoWeatherForCountry,
+} from '../config/globalTranslations';
+import {
+  formatCountryClockSnapshot,
+  formatTemperatureForCountry,
+} from '../utils/globalFormat';
+import {
   buildRegionCacheKey,
-  describeWmoWeatherCode,
   fetchOpenMeteoWeather,
-  formatKoreanClockSnapshot,
   loadCachedWeather,
   loadSavedWeatherRegion,
   saveWeatherRegion,
@@ -52,13 +57,23 @@ function WeatherStatusIcon({visual}: {visual: WeatherVisualType}) {
   }
 }
 
-export function ClockWeatherWidget() {
+interface ClockWeatherWidgetProps {
+  countryCode?: GlobalCountryCode;
+}
+
+export function ClockWeatherWidget({countryCode = 'kr'}: ClockWeatherWidgetProps) {
+  const countryCfg = GLOBAL_COUNTRIES[countryCode];
+  const regions = countryCfg.weatherRegions;
+  const fallbackRegion: SavedWeatherRegion = regions[0];
+  const labels = GLOBAL_TRANSLATIONS[countryCode].weather;
+
   const [clockText, setClockText] = useState<{
     fullDate: string;
     shortDate: string;
-    time24: string;
+    timeText: string;
+    isoTime: string;
   } | null>(null);
-  const [region, setRegion] = useState<SavedWeatherRegion>(DEFAULT_WEATHER_REGION);
+  const [region, setRegion] = useState<SavedWeatherRegion>(fallbackRegion);
   const [weather, setWeather] = useState<WeatherSnapshot | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isStaleFallback, setIsStaleFallback] = useState<boolean>(false);
@@ -85,7 +100,11 @@ export function ClockWeatherWidget() {
       const timeoutId = window.setTimeout(() => controller.abort(), 8000);
 
       try {
-        const fresh = await fetchOpenMeteoWeather(targetRegion, controller.signal);
+        const fresh = await fetchOpenMeteoWeather(
+          targetRegion,
+          controller.signal,
+          countryCfg.defaultTimezone
+        );
         setWeather(fresh);
         setIsStaleFallback(false);
         setWeatherError(null);
@@ -97,21 +116,21 @@ export function ClockWeatherWidget() {
         } else {
           setWeather(null);
           setIsStaleFallback(false);
-          setWeatherError('날씨 정보를 불러올 수 없습니다');
+          setWeatherError(labels.error);
         }
       } finally {
         window.clearTimeout(timeoutId);
         setIsLoading(false);
       }
     },
-    []
+    [countryCfg.defaultTimezone, labels.error]
   );
 
-  // 기기 로컬 시간 분 단위 정밀 동기화 (초 단위 배제, SSR 시간 미고정)
+  // Local clock sync (client-only after mount to prevent SSR hydration mismatches)
   useEffect(() => {
     let intervalId: number | undefined;
     const syncClock = () => {
-      setClockText(formatKoreanClockSnapshot(new Date()));
+      setClockText(formatCountryClockSnapshot(new Date(), countryCode));
     };
 
     syncClock();
@@ -135,27 +154,30 @@ export function ClockWeatherWidget() {
       if (intervalId !== undefined) window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, []);
+  }, [countryCode]);
 
-  // 초기 지역 로드 및 날씨 조회
+  // Load saved city per country and fetch weather
   useEffect(() => {
-    const saved = loadSavedWeatherRegion();
+    const saved = loadSavedWeatherRegion(countryCode, fallbackRegion);
     setRegion(saved);
+    setWeather(null);
+    setWeatherError(null);
+    setGeoMessage(null);
     void loadWeatherForRegion(saved, false);
-  }, [loadWeatherForRegion]);
+  }, [countryCode, fallbackRegion, loadWeatherForRegion]);
 
   const handleSelectRegion = (nextRegionId: string) => {
     setGeoMessage(null);
-    const found = KOREA_WEATHER_REGIONS.find((r) => r.id === nextRegionId);
+    const found = regions.find((r) => r.id === nextRegionId);
     if (!found) return;
     setRegion(found);
-    saveWeatherRegion(found);
+    saveWeatherRegion(found, countryCode);
     void loadWeatherForRegion(found, false);
   };
 
   const handleRequestGeolocation = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setGeoMessage('이 브라우저에서는 위치 조회를 지원하지 않습니다.');
+      setGeoMessage(labels.geoUnsupported);
       return;
     }
     setGeoMessage(null);
@@ -164,31 +186,33 @@ export function ClockWeatherWidget() {
       (pos) => {
         const customRegion: SavedWeatherRegion = {
           id: 'geo',
-          label: '현재 위치',
+          label: labels.currentLocation,
           lat: pos.coords.latitude,
           lon: pos.coords.longitude,
         };
         setRegion(customRegion);
-        saveWeatherRegion(customRegion);
+        saveWeatherRegion(customRegion, countryCode);
         void loadWeatherForRegion(customRegion, true);
       },
       () => {
         setIsLoading(false);
-        setGeoMessage('위치 권한이 거부되었거나 확인할 수 없습니다.');
+        setGeoMessage(labels.geoDenied);
       },
       {enableHighAccuracy: false, timeout: 7000, maximumAge: 300_000}
     );
   };
 
-  const condition = weather ? describeWmoWeatherCode(weather.weatherCode, weather.isDay) : null;
+  const condition = weather
+    ? describeWmoWeatherForCountry(weather.weatherCode, weather.isDay, countryCode)
+    : null;
+  const placeholderUnit = countryCfg.temperatureUnit === 'F' ? '--°F' : countryCode === 'kr' ? '--℃' : '--°C';
 
   return (
     <section
-      aria-label="오늘 날짜·시간 및 현재 날씨"
+      aria-label={labels.sectionAria}
       className="mx-auto max-w-4xl rounded-2xl border border-[#E2E8F0] bg-white px-4 py-3 shadow-[0_1px_4px_rgba(30,51,74,0.03)] sm:px-5"
     >
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        {/* 날짜 및 실시간 시계 */}
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#D5E4F7] bg-[#EEF4FC] text-[#2B63B8]">
             <CalendarClock className="h-4 w-4" aria-hidden="true" />
@@ -205,21 +229,20 @@ export function ClockWeatherWidget() {
                 /
               </span>
               <time
-                dateTime={clockText.time24}
+                dateTime={clockText.isoTime}
                 className="font-mono-num text-sm font-bold text-[#1E334A] tabular-nums sm:text-base"
               >
-                {clockText.time24}
+                {clockText.timeText}
               </time>
             </div>
           ) : (
             <div className="flex items-center gap-2 text-xs text-[#64748B]">
-              <span>날짜·시간 확인 중</span>
+              <span>{labels.checkingTime}</span>
               <span className="font-mono-num font-semibold text-[#94A3B8]">--:--</span>
             </div>
           )}
         </div>
 
-        {/* 현재 날씨 및 지역 선택 */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F1F5F9] pt-2 sm:justify-end sm:border-t-0 sm:pt-0">
           <div className="flex items-center gap-2 min-w-0">
             {weather && condition ? (
@@ -229,14 +252,14 @@ export function ClockWeatherWidget() {
                 </span>
                 <div className="flex items-baseline gap-1.5">
                   <span className="font-mono-num font-bold text-[#1E334A] tabular-nums">
-                    {weather.temperatureC.toFixed(1)}℃
+                    {formatTemperatureForCountry(weather.temperatureC, countryCode)}
                   </span>
                   <span className="text-xs font-medium text-[#475569]">{condition.label}</span>
                   <span className="hidden text-xs text-[#64748B] md:inline tabular-nums">
-                    · 습도 {weather.humidityPercent}%
+                    · {labels.humidityLabel} {weather.humidityPercent}%
                   </span>
                   {isStaleFallback && (
-                    <span className="text-[11px] text-[#64748B]">(이전 조회)</span>
+                    <span className="text-[11px] text-[#64748B]">{labels.staleLabel}</span>
                   )}
                 </div>
               </div>
@@ -247,23 +270,25 @@ export function ClockWeatherWidget() {
                 <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#CBE6F6] bg-[#ECF6FC]">
                   <CloudSun className="h-4 w-4 text-[#1D6A96]" aria-hidden="true" />
                 </span>
-                <span className="tabular-nums">{isLoading ? '날씨 조회 중...' : `${region.label} --℃`}</span>
+                <span className="tabular-nums">
+                  {isLoading ? labels.loading : `${region.label} ${placeholderUnit}`}
+                </span>
               </div>
             )}
           </div>
 
           <div className="flex items-center gap-1.5">
-            <label htmlFor="infokit-weather-region" className="sr-only">
-              날씨 지역 선택
+            <label htmlFor={`infokit-weather-region-${countryCode}`} className="sr-only">
+              {labels.selectLabel}
             </label>
             <select
-              id="infokit-weather-region"
+              id={`infokit-weather-region-${countryCode}`}
               value={region.id === 'geo' ? 'geo' : region.id}
               onChange={(e) => handleSelectRegion(e.target.value)}
               className="min-h-[34px] rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#273444] focus:border-[#2B63B8] focus:outline-none"
             >
-              {region.id === 'geo' && <option value="geo">현재 위치</option>}
-              {KOREA_WEATHER_REGIONS.map((opt) => (
+              {region.id === 'geo' && <option value="geo">{labels.currentLocation}</option>}
+              {regions.map((opt) => (
                 <option key={opt.id} value={opt.id}>
                   {opt.label}
                 </option>
@@ -273,8 +298,8 @@ export function ClockWeatherWidget() {
             <button
               type="button"
               onClick={handleRequestGeolocation}
-              title="내 위치 날씨 조회"
-              aria-label="내 위치로 날씨 조회"
+              title={labels.geoButtonLabel}
+              aria-label={labels.geoButtonLabel}
               className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#1E334A]"
             >
               <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
@@ -284,8 +309,8 @@ export function ClockWeatherWidget() {
               type="button"
               onClick={() => void loadWeatherForRegion(region, true)}
               disabled={isLoading}
-              title="날씨 새로고침"
-              aria-label="날씨 새로고침"
+              title={labels.refreshLabel}
+              aria-label={labels.refreshLabel}
               className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#1E334A] disabled:opacity-50"
             >
               <RefreshCw

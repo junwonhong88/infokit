@@ -14,11 +14,31 @@ import {
   getFaqCategoryById,
 } from './faqContent';
 import type {CalculatorId} from '../types/calculator';
+import {
+  GLOBAL_COUNTRIES,
+  GLOBAL_COUNTRY_ORDER,
+  getGlobalInfoPath,
+  type GlobalCountryCode,
+  type GlobalInfoPageId,
+} from './globalCountries';
+import {
+  getGlobalToolByPath,
+  type RegionalCountryCode,
+} from './globalToolsCatalog';
+import {GLOBAL_TRANSLATIONS} from './globalTranslations';
 
 export type InfoPageId = 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer';
 
+export interface HreflangLink {
+  hreflang: string;
+  href: string;
+}
+
 export type AppRoute =
-  | {type: 'home'; path: '/'}
+  | {type: 'home'; path: '/' | '/kr/'}
+  | {type: 'global-home'; path: string; country: RegionalCountryCode}
+  | {type: 'global-tool'; path: string; country: RegionalCountryCode; toolId: string}
+  | {type: 'global-info'; path: string; country: RegionalCountryCode; pageId: GlobalInfoPageId}
   | {type: 'category'; path: string; categoryId: CategoryId}
   | {type: 'calculator'; path: string; calculatorId: CalculatorId}
   | {type: 'guide'; path: string; categoryId?: GuideCategoryId}
@@ -86,6 +106,31 @@ export const HOME_SEO = {
     '인포킷은 월급·시급·주휴수당·퇴직금·세금 등 생활에 필요한 무료 계산기와 실용 정보를 제공합니다.',
 };
 
+const REGIONAL_CODES: RegionalCountryCode[] = ['us', 'uk', 'de', 'jp'];
+
+const REGIONAL_HOME_SEO: Record<RegionalCountryCode, {title: string; description: string}> = {
+  us: {
+    title: 'infokit US | Free Sales Tax, Mortgage & Tip Calculators',
+    description:
+      'Free browser-based U.S. calculators for sales tax, mortgage monthly payments, and restaurant tipping—formatted in USD ($) with no sign-up required.',
+  },
+  uk: {
+    title: 'infokit UK | Free VAT & Mortgage Calculators',
+    description:
+      'Free UK calculators for HMRC VAT (20% / 5% / 0%) and repayment or interest-only mortgages—formatted in GBP (£) right in your browser.',
+  },
+  de: {
+    title: 'infokit Deutschland | Kostenlose MwSt.- & Gehaltsvergleich-Rechner',
+    description:
+      'Kostenlose Online-Rechner für Deutschland: Mehrwertsteuer (19 % / 7 %) und Brutto-Gehaltsvergleich in Euro (€) – direkt im Browser ohne Anmeldung.',
+  },
+  jp: {
+    title: 'infokit 日本 | 無料の消費税（10%・8%）・住宅ローン計算ツール',
+    description:
+      '日本円（¥）対応の無料ブラウザ計算ツール。消費税（10%・8%軽減税率）と住宅ローン返済額（元利均等・元金均等）を登録不要で即座に試算できます。',
+  },
+};
+
 export function normalizePathname(rawPathname: string): string {
   if (!rawPathname || rawPathname === '/') return '/';
   return rawPathname.replace(/\/+$/, '') || '/';
@@ -96,11 +141,60 @@ export function isCategoryIndexable(categoryId: CategoryId): boolean {
   return getToolsByCategory(categoryId).some((tool) => tool.status === 'available');
 }
 
+export function getCountryForRoute(route: AppRoute): GlobalCountryCode {
+  if (
+    route.type === 'global-home' ||
+    route.type === 'global-tool' ||
+    route.type === 'global-info'
+  ) {
+    return route.country;
+  }
+  return 'kr';
+}
+
 export function resolveRoute(rawPathname: string): AppRoute {
   const pathname = normalizePathname(rawPathname);
 
   if (pathname === '/') {
     return {type: 'home', path: '/'};
+  }
+
+  if (pathname === '/kr') {
+    return {type: 'home', path: '/kr/'};
+  }
+
+  // Regional country homepages: /us/, /uk/, /de/, /jp/
+  for (const code of REGIONAL_CODES) {
+    if (pathname === `/${code}`) {
+      return {type: 'global-home', path: `/${code}/`, country: code};
+    }
+    if (pathname.startsWith(`/${code}/`)) {
+      const rest = pathname.slice(code.length + 2);
+      if (
+        rest === 'about' ||
+        rest === 'contact' ||
+        rest === 'privacy' ||
+        rest === 'terms' ||
+        rest === 'disclaimer'
+      ) {
+        return {
+          type: 'global-info',
+          path: getGlobalInfoPath(code, rest),
+          country: code,
+          pageId: rest,
+        };
+      }
+      const matchedTool = getGlobalToolByPath(pathname);
+      if (matchedTool && matchedTool.country === code) {
+        return {
+          type: 'global-tool',
+          path: matchedTool.path,
+          country: code,
+          toolId: matchedTool.id,
+        };
+      }
+      return {type: 'not-found', path: pathname};
+    }
   }
 
   if (pathname === '/sitemap') {
@@ -181,12 +275,78 @@ export function resolveRoute(rawPathname: string): AppRoute {
   return {type: 'not-found', path: pathname};
 }
 
+export function getHreflangsForRoute(route: AppRoute): HreflangLink[] {
+  if (route.type === 'home' || route.type === 'global-home') {
+    const links: HreflangLink[] = GLOBAL_COUNTRY_ORDER.map((code) => ({
+      hreflang: GLOBAL_COUNTRIES[code].hreflang,
+      href: GLOBAL_COUNTRIES[code].canonicalHomeUrl,
+    }));
+    links.push({hreflang: 'x-default', href: `${SITE_ORIGIN}/`});
+    return links;
+  }
+
+  if (route.type === 'info' || route.type === 'global-info') {
+    const pageId = route.pageId;
+    const links: HreflangLink[] = [
+      {hreflang: 'ko-KR', href: `${SITE_ORIGIN}/${pageId}`},
+      ...REGIONAL_CODES.map((code) => ({
+        hreflang: GLOBAL_COUNTRIES[code].hreflang,
+        href: `${SITE_ORIGIN}${getGlobalInfoPath(code, pageId)}`,
+      })),
+      {hreflang: 'x-default', href: `${SITE_ORIGIN}/${pageId}`},
+    ];
+    return links;
+  }
+
+  return [];
+}
+
+export function getHtmlLangForRoute(route: AppRoute): string {
+  return GLOBAL_COUNTRIES[getCountryForRoute(route)].htmlLang;
+}
+
+export function getOgLocaleForRoute(route: AppRoute): string {
+  return GLOBAL_COUNTRIES[getCountryForRoute(route)].ogLocale;
+}
+
 export function getSeoForRoute(route: AppRoute): {
   title: string;
   description: string;
   canonicalUrl: string | null;
   robots: string;
 } {
+  if (route.type === 'global-home') {
+    const seo = REGIONAL_HOME_SEO[route.country];
+    return {
+      title: seo.title,
+      description: seo.description,
+      canonicalUrl: `${SITE_ORIGIN}${route.path}`,
+      robots: 'index, follow',
+    };
+  }
+
+  if (route.type === 'global-tool') {
+    const tool = getGlobalToolByPath(route.path);
+    if (tool) {
+      return {
+        title: tool.seoTitle,
+        description: tool.seoDescription,
+        canonicalUrl: `${SITE_ORIGIN}${tool.path}`,
+        robots: tool.status === 'available' ? 'index, follow' : 'noindex, follow',
+      };
+    }
+  }
+
+  if (route.type === 'global-info') {
+    const page = GLOBAL_TRANSLATIONS[route.country].infoPages[route.pageId];
+    return {
+      title: page.seoTitle,
+      description: page.seoDescription,
+      canonicalUrl: `${SITE_ORIGIN}${route.path}`,
+      robots: 'index, follow',
+    };
+  }
+
   if (route.type === 'calculator') {
     const calc = getCalculatorById(route.calculatorId);
     return {
@@ -281,6 +441,15 @@ export function getSeoForRoute(route: AppRoute): {
         '요청하신 페이지를 찾을 수 없습니다. 인포킷(infokit) 메인 페이지 또는 전체 도구 목록에서 원하시는 계산기를 찾아보세요.',
       canonicalUrl: null,
       robots: 'noindex, nofollow',
+    };
+  }
+
+  if (route.type === 'home' && route.path === '/kr/') {
+    return {
+      title: HOME_SEO.title,
+      description: HOME_SEO.description,
+      canonicalUrl: `${SITE_ORIGIN}/kr/`,
+      robots: 'index, follow',
     };
   }
 

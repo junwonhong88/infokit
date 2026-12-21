@@ -8,9 +8,106 @@ import {
   getFaqItemsByCategory,
 } from './faqContent';
 import {GUIDE_HUB_SEO, getGuideCategoryById} from './guideContent';
+import {GLOBAL_COUNTRIES} from './globalCountries';
+import {getGlobalToolByPath} from './globalToolsCatalog';
+import {GLOBAL_TRANSLATIONS} from './globalTranslations';
 import {INFO_PAGES, SITE_ORIGIN, type AppRoute} from './routes';
 
 export function buildStructuredDataForRoute(route: AppRoute): Record<string, unknown> {
+  if (route.type === 'global-home') {
+    const cfg = GLOBAL_COUNTRIES[route.country];
+    const dict = GLOBAL_TRANSLATIONS[route.country];
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          name: `infokit ${cfg.code.toUpperCase()}`,
+          url: cfg.canonicalHomeUrl,
+          inLanguage: cfg.htmlLang,
+          description: dict.hero.subtitle,
+        },
+        {
+          '@type': 'Organization',
+          name: 'infokit',
+          url: SITE_ORIGIN,
+          logo: `${SITE_ORIGIN}/apple-touch-icon.png`,
+        },
+      ],
+    };
+  }
+
+  if (route.type === 'global-tool') {
+    const cfg = GLOBAL_COUNTRIES[route.country];
+    const tool = getGlobalToolByPath(route.path);
+    if (tool) {
+      const graph: Record<string, unknown>[] = [
+        {
+          '@type': 'WebApplication',
+          name: tool.name,
+          url: `${SITE_ORIGIN}${tool.path}`,
+          applicationCategory: 'UtilitiesApplication',
+          operatingSystem: 'All',
+          inLanguage: cfg.htmlLang,
+          description: tool.seoDescription,
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: cfg.currency.code,
+          },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: `infokit ${cfg.code.toUpperCase()}`,
+              item: cfg.canonicalHomeUrl,
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: tool.name,
+              item: `${SITE_ORIGIN}${tool.path}`,
+            },
+          ],
+        },
+      ];
+      if (tool.faqs.length > 0 && tool.status === 'available') {
+        graph.push({
+          '@type': 'FAQPage',
+          mainEntity: tool.faqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: faq.answer,
+            },
+          })),
+        });
+      }
+      return {'@context': 'https://schema.org', '@graph': graph};
+    }
+  }
+
+  if (route.type === 'global-info') {
+    const cfg = GLOBAL_COUNTRIES[route.country];
+    const page = GLOBAL_TRANSLATIONS[route.country].infoPages[route.pageId];
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          name: page.title,
+          url: `${SITE_ORIGIN}${route.path}`,
+          inLanguage: cfg.htmlLang,
+          description: page.seoDescription,
+        },
+      ],
+    };
+  }
+
   if (route.type === 'calculator') {
     const calc = getCalculatorById(route.calculatorId);
     const graph: Record<string, unknown>[] = [
