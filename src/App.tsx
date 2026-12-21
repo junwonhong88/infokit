@@ -17,6 +17,7 @@ import {
   getCountryForRoute,
   getHreflangsForRoute,
   getHtmlLangForRoute,
+  getLocaleForRoute,
   getOgLocaleForRoute,
   getSeoForRoute,
   normalizePathname,
@@ -26,12 +27,13 @@ import {
 import {
   GLOBAL_COUNTRIES,
   GLOBAL_COUNTRY_ORDER,
+  getCountryHomePath,
   getGlobalInfoPath,
   type GlobalInfoPageId,
 } from './config/globalCountries';
 import {getGlobalToolById} from './config/globalToolsCatalog';
-import {GLOBAL_TRANSLATIONS} from './config/globalTranslations';
-import {resolveInitialRootCountry, saveCountryPreference} from './utils/geoDetection';
+import {getUiDictionary} from './config/globalTranslations';
+import {resolveInitialRootTarget, saveCountryPreference} from './utils/geoDetection';
 import {buildStructuredDataForRoute} from './config/structuredData';
 import {CategoryIconBadge, CATEGORY_COLOR_THEME, ToolIconBadge} from './components/CategoryIcon';
 import {ClockWeatherWidget} from './components/ClockWeatherWidget';
@@ -150,17 +152,16 @@ export default function App({initialPath}: AppProps) {
     setPreferencesLoaded(true);
   }, []);
 
-  // Bot-safe, one-shot auto country detection ONLY on exact root `/` (no popup, no loops)
+  // Bot-safe, one-shot auto country+locale detection ONLY on exact root `/` (no popup, no loops)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (normalizePathname(window.location.pathname) !== '/') return;
     let cancelled = false;
-    void resolveInitialRootCountry().then((detected) => {
-      if (cancelled || !detected || detected === 'kr') return;
+    void resolveInitialRootTarget().then((target) => {
+      if (cancelled || !target || target.country === 'kr') return;
       if (normalizePathname(window.location.pathname) !== '/') return;
-      const targetPath = GLOBAL_COUNTRIES[detected].homePath;
-      window.history.replaceState({}, '', targetPath);
-      setCurrentRoute(resolveRoute(targetPath));
+      window.history.replaceState({}, '', target.path);
+      setCurrentRoute(resolveRoute(target.path));
     });
     return () => {
       cancelled = true;
@@ -307,9 +308,12 @@ export default function App({initialPath}: AppProps) {
             targetEl.scrollIntoView({behavior: 'smooth', block: 'start'});
           }
         });
-      } else if (hashPart === 'global-calculators' && nextRoute.type === 'global-home') {
+      } else if (
+        (hashPart === 'global-calculators' || hashPart === 'global-categories') &&
+        nextRoute.type === 'global-home'
+      ) {
         window.requestAnimationFrame(() => {
-          const targetEl = document.getElementById('global-calculators');
+          const targetEl = document.getElementById(hashPart);
           if (targetEl) {
             targetEl.scrollIntoView({behavior: 'smooth', block: 'start'});
           }
@@ -358,8 +362,12 @@ export default function App({initialPath}: AppProps) {
   const availableToolsCount = TOOLS_CATALOG.filter((tool) => tool.status === 'available').length;
 
   const activeCountry = getCountryForRoute(currentRoute);
+  const activeLocale = getLocaleForRoute(currentRoute);
   const isRegional = activeCountry !== 'kr';
-  const regionalDict = GLOBAL_TRANSLATIONS[activeCountry];
+  const regionalDict = getUiDictionary(activeCountry, activeLocale);
+  const regionalHomePath = isRegional
+    ? getCountryHomePath(activeCountry, activeLocale)
+    : '/';
   const regionalInfoPageIds: GlobalInfoPageId[] = [
     'about',
     'contact',
@@ -386,6 +394,7 @@ export default function App({initialPath}: AppProps) {
         {currentRoute.type === 'global-home' && (
           <GlobalHomePage
             country={currentRoute.country}
+            locale={currentRoute.locale}
             onNavigate={handleNavigate}
           />
         )}
@@ -400,6 +409,7 @@ export default function App({initialPath}: AppProps) {
         {currentRoute.type === 'global-info' && (
           <GlobalInfoPage
             country={currentRoute.country}
+            locale={currentRoute.locale}
             pageId={currentRoute.pageId}
             onNavigate={handleNavigate}
           />
@@ -796,10 +806,10 @@ export default function App({initialPath}: AppProps) {
               <div className="flex flex-col justify-between gap-8 md:flex-row md:items-start">
                 <div className="max-w-md">
                   <a
-                    href={`/${activeCountry}/`}
+                    href={regionalHomePath}
                     onClick={(e) => {
                       e.preventDefault();
-                      handleNavigate(`/${activeCountry}/`);
+                      handleNavigate(regionalHomePath);
                     }}
                     className="inline-flex items-center gap-2 text-base font-bold text-[#1E334A]"
                   >
@@ -822,17 +832,17 @@ export default function App({initialPath}: AppProps) {
                   className="grid grid-cols-2 gap-x-10 gap-y-2 text-xs font-medium text-[#475569] sm:grid-cols-3"
                 >
                   <a
-                    href={`/${activeCountry}/`}
+                    href={regionalHomePath}
                     onClick={(e) => {
                       e.preventDefault();
-                      handleNavigate(`/${activeCountry}/`);
+                      handleNavigate(regionalHomePath);
                     }}
                     className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
                   >
                     {regionalDict.footer.homeLink}
                   </a>
                   {regionalInfoPageIds.map((pid) => {
-                    const href = getGlobalInfoPath(activeCountry, pid);
+                    const href = getGlobalInfoPath(activeCountry, pid, activeLocale);
                     return (
                       <a
                         key={pid}
@@ -851,7 +861,7 @@ export default function App({initialPath}: AppProps) {
                     href="/kr/"
                     onClick={(e) => {
                       e.preventDefault();
-                      saveCountryPreference('kr');
+                      saveCountryPreference('kr', 'ko-KR');
                       handleNavigate('/kr/');
                     }}
                     className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
@@ -866,21 +876,41 @@ export default function App({initialPath}: AppProps) {
                   const item = GLOBAL_COUNTRIES[code];
                   const href = code === 'kr' ? '/kr/' : item.homePath;
                   return (
-                    <a
-                      key={code}
-                      href={href}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        saveCountryPreference(code);
-                        handleNavigate(href);
-                      }}
-                      className={`inline-flex items-center gap-1 hover:text-[#1E334A] hover:underline ${
-                        code === activeCountry ? 'font-bold text-[#1E334A]' : ''
-                      }`}
-                    >
-                      <span aria-hidden="true">{item.flag}</span>
-                      <span>{item.nativeName}</span>
-                    </a>
+                    <span key={code} className="inline-flex items-center gap-1">
+                      <a
+                        href={href}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          saveCountryPreference(code, item.defaultLocale);
+                          handleNavigate(href);
+                        }}
+                        className={`inline-flex items-center gap-1 hover:text-[#1E334A] hover:underline ${
+                          code === activeCountry && activeLocale === item.defaultLocale
+                            ? 'font-bold text-[#1E334A]'
+                            : ''
+                        }`}
+                      >
+                        <span aria-hidden="true">{item.flag}</span>
+                        <span>{item.nativeName}</span>
+                      </a>
+                      {code === 'ca' && (
+                        <a
+                          href="/ca/fr/"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            saveCountryPreference('ca', 'fr-CA');
+                            handleNavigate('/ca/fr/');
+                          }}
+                          className={`text-[11px] hover:text-[#1E334A] hover:underline ${
+                            activeCountry === 'ca' && activeLocale === 'fr-CA'
+                              ? 'font-bold text-[#1E334A]'
+                              : 'text-[#64748B]'
+                          }`}
+                        >
+                          (FR)
+                        </a>
+                      )}
+                    </span>
                   );
                 })}
               </div>
@@ -979,21 +1009,35 @@ export default function App({initialPath}: AppProps) {
                   const item = GLOBAL_COUNTRIES[code];
                   const href = code === 'kr' ? '/kr/' : item.homePath;
                   return (
-                    <a
-                      key={code}
-                      href={href}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        saveCountryPreference(code);
-                        handleNavigate(href);
-                      }}
-                      className={`inline-flex items-center gap-1 hover:text-[#1E334A] hover:underline ${
-                        code === 'kr' ? 'font-bold text-[#1E334A]' : ''
-                      }`}
-                    >
-                      <span aria-hidden="true">{item.flag}</span>
-                      <span>{item.nativeName}</span>
-                    </a>
+                    <span key={code} className="inline-flex items-center gap-1">
+                      <a
+                        href={href}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          saveCountryPreference(code, item.defaultLocale);
+                          handleNavigate(href);
+                        }}
+                        className={`inline-flex items-center gap-1 hover:text-[#1E334A] hover:underline ${
+                          code === 'kr' ? 'font-bold text-[#1E334A]' : ''
+                        }`}
+                      >
+                        <span aria-hidden="true">{item.flag}</span>
+                        <span>{item.nativeName}</span>
+                      </a>
+                      {code === 'ca' && (
+                        <a
+                          href="/ca/fr/"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            saveCountryPreference('ca', 'fr-CA');
+                            handleNavigate('/ca/fr/');
+                          }}
+                          className="text-[11px] text-[#64748B] hover:text-[#1E334A] hover:underline"
+                        >
+                          (FR)
+                        </a>
+                      )}
+                    </span>
                   );
                 })}
               </div>

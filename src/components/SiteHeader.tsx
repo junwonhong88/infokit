@@ -1,8 +1,17 @@
 import {useState} from 'react';
 import {Menu, X} from 'lucide-react';
-import {getGlobalInfoPath, type GlobalCountryCode} from '../config/globalCountries';
-import {GLOBAL_TRANSLATIONS} from '../config/globalTranslations';
-import {getCountryForRoute, type AppRoute} from '../config/routes';
+import {
+  getCountryHomePath,
+  getGlobalInfoPath,
+  type GlobalCountryCode,
+  type GlobalLocaleCode,
+} from '../config/globalCountries';
+import {getUiDictionary} from '../config/globalTranslations';
+import {
+  getCountryForRoute,
+  getLocaleForRoute,
+  type AppRoute,
+} from '../config/routes';
 import {CountrySwitcher} from './CountrySwitcher';
 
 interface SiteHeaderProps {
@@ -20,31 +29,34 @@ const KR_PRIMARY_NAV_ITEMS = [
 export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const activeCountry: GlobalCountryCode = getCountryForRoute(currentRoute);
+  const activeLocale: GlobalLocaleCode = getLocaleForRoute(currentRoute);
   const isRegional = activeCountry !== 'kr';
-  const dict = GLOBAL_TRANSLATIONS[activeCountry];
+  const dict = getUiDictionary(activeCountry, activeLocale);
 
-  const brandHref = isRegional ? `/${activeCountry}/` : '/';
+  const brandHref = isRegional
+    ? getCountryHomePath(activeCountry, activeLocale)
+    : '/';
 
   const navItems = isRegional
     ? [
         {
           id: 'calculators',
           label: dict.nav.calculators,
-          path: `/${activeCountry}/#global-calculators`,
+          path: `${brandHref}#global-categories`,
           active:
             currentRoute.type === 'global-home' || currentRoute.type === 'global-tool',
         },
         {
           id: 'about',
           label: dict.nav.about,
-          path: getGlobalInfoPath(activeCountry, 'about'),
+          path: getGlobalInfoPath(activeCountry, 'about', activeLocale),
           active:
             currentRoute.type === 'global-info' && currentRoute.pageId === 'about',
         },
         {
           id: 'contact',
           label: dict.nav.contact,
-          path: getGlobalInfoPath(activeCountry, 'contact'),
+          path: getGlobalInfoPath(activeCountry, 'contact', activeLocale),
           active:
             currentRoute.type === 'global-info' && currentRoute.pageId === 'contact',
         },
@@ -133,7 +145,8 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
 
           <CountrySwitcher
             activeCountry={activeCountry}
-            onSelectCountry={(_code, targetPath) => handleNavClick(targetPath)}
+            activeLocale={activeLocale}
+            onSelectCountry={(_code, _locale, targetPath) => handleNavClick(targetPath)}
           />
 
           <button
@@ -211,7 +224,8 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
           <CountrySwitcher
             variant="mobile"
             activeCountry={activeCountry}
-            onSelectCountry={(_code, targetPath) => handleNavClick(targetPath)}
+            activeLocale={activeLocale}
+            onSelectCountry={(_code, _locale, targetPath) => handleNavClick(targetPath)}
           />
         </nav>
       )}

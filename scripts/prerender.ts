@@ -7,8 +7,15 @@ import {CALCULATOR_DEFINITIONS} from '../src/config/calculatorMeta';
 import {ALL_CATEGORIES} from '../src/config/catalog';
 import {FAQ_CATEGORIES, FAQ_ITEMS} from '../src/config/faqContent';
 import {GUIDE_CATEGORIES} from '../src/config/guideContent';
-import {GLOBAL_COUNTRIES, getGlobalInfoPath, type GlobalInfoPageId} from '../src/config/globalCountries';
-import {GLOBAL_TOOLS_CATALOG, type RegionalCountryCode} from '../src/config/globalToolsCatalog';
+import {
+  GLOBAL_COUNTRIES,
+  GLOBAL_COUNTRY_ORDER,
+  REGIONAL_COUNTRY_ORDER,
+  getCountryHomePath,
+  getGlobalInfoPath,
+  type GlobalInfoPageId,
+} from '../src/config/globalCountries';
+import {GLOBAL_TOOLS_CATALOG} from '../src/config/globalToolsCatalog';
 import {
   INFO_PAGES,
   getHreflangsForRoute,
@@ -19,7 +26,6 @@ import {
 } from '../src/config/routes';
 import {buildStructuredDataForRoute} from '../src/config/structuredData';
 
-const REGIONAL_COUNTRIES: RegionalCountryCode[] = ['us', 'uk', 'de', 'jp'];
 const GLOBAL_INFO_IDS: GlobalInfoPageId[] = ['about', 'contact', 'privacy', 'terms', 'disclaimer'];
 
 function toOutputRelPath(routePath: string): string {
@@ -30,13 +36,16 @@ function toOutputRelPath(routePath: string): string {
 }
 
 function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: string}> {
-  const globalHomePaths = [
-    '/kr/',
-    ...REGIONAL_COUNTRIES.map((code) => GLOBAL_COUNTRIES[code].homePath),
-  ];
+  const globalHomePaths = GLOBAL_COUNTRY_ORDER.flatMap((code) =>
+    GLOBAL_COUNTRIES[code].supportedLocales.map((locale) =>
+      getCountryHomePath(code, locale)
+    )
+  );
   const globalToolPaths = GLOBAL_TOOLS_CATALOG.map((t) => t.path);
-  const globalInfoPaths = REGIONAL_COUNTRIES.flatMap((code) =>
-    GLOBAL_INFO_IDS.map((pid) => getGlobalInfoPath(code, pid))
+  const globalInfoPaths = REGIONAL_COUNTRY_ORDER.flatMap((code) =>
+    GLOBAL_COUNTRIES[code].supportedLocales.flatMap((locale) =>
+      GLOBAL_INFO_IDS.map((pid) => getGlobalInfoPath(code, pid, locale))
+    )
   );
 
   const paths = [

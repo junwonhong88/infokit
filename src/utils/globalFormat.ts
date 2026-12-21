@@ -1,4 +1,10 @@
-import {GLOBAL_COUNTRIES, type GlobalCountryCode} from '../config/globalCountries';
+import {
+  GLOBAL_COUNTRIES,
+  GLOBAL_LOCALES,
+  resolveLocaleForCountry,
+  type GlobalCountryCode,
+  type GlobalLocaleCode,
+} from '../config/globalCountries';
 
 /**
  * Display-only currency formatting using native Intl.NumberFormat.
@@ -7,14 +13,20 @@ import {GLOBAL_COUNTRIES, type GlobalCountryCode} from '../config/globalCountrie
 export function formatCountryCurrency(
   amount: number,
   countryCode: GlobalCountryCode,
-  options?: {minimumFractionDigits?: number; maximumFractionDigits?: number}
+  options?: {
+    minimumFractionDigits?: number;
+    maximumFractionDigits?: number;
+    locale?: GlobalLocaleCode;
+  }
 ): string {
   const country = GLOBAL_COUNTRIES[countryCode];
+  const resolvedLocale = resolveLocaleForCountry(countryCode, options?.locale);
+  const intlLocale = GLOBAL_LOCALES[resolvedLocale].intlLocale;
   const safe = Number.isFinite(amount) ? amount : 0;
   const maxFrac = options?.maximumFractionDigits ?? country.currency.decimals;
   const minFrac = options?.minimumFractionDigits ?? Math.min(country.currency.decimals, maxFrac);
 
-  return new Intl.NumberFormat(country.intlLocale, {
+  return new Intl.NumberFormat(intlLocale, {
     style: 'currency',
     currency: country.currency.code,
     minimumFractionDigits: minFrac,
@@ -25,11 +37,13 @@ export function formatCountryCurrency(
 export function formatCountryNumber(
   value: number,
   countryCode: GlobalCountryCode,
-  maxFractionDigits = 2
+  maxFractionDigits = 2,
+  locale?: GlobalLocaleCode
 ): string {
-  const country = GLOBAL_COUNTRIES[countryCode];
+  const resolvedLocale = resolveLocaleForCountry(countryCode, locale);
+  const intlLocale = GLOBAL_LOCALES[resolvedLocale].intlLocale;
   const safe = Number.isFinite(value) ? value : 0;
-  return new Intl.NumberFormat(country.intlLocale, {
+  return new Intl.NumberFormat(intlLocale, {
     maximumFractionDigits: maxFractionDigits,
   }).format(safe);
 }
@@ -37,11 +51,13 @@ export function formatCountryNumber(
 export function formatCountryPercent(
   percentValue: number,
   countryCode: GlobalCountryCode,
-  maxFractionDigits = 2
+  maxFractionDigits = 2,
+  locale?: GlobalLocaleCode
 ): string {
-  const country = GLOBAL_COUNTRIES[countryCode];
+  const resolvedLocale = resolveLocaleForCountry(countryCode, locale);
+  const intlLocale = GLOBAL_LOCALES[resolvedLocale].intlLocale;
   const safe = Number.isFinite(percentValue) ? percentValue : 0;
-  return `${new Intl.NumberFormat(country.intlLocale, {
+  return `${new Intl.NumberFormat(intlLocale, {
     maximumFractionDigits: maxFractionDigits,
   }).format(safe)}%`;
 }
@@ -53,6 +69,13 @@ export function formatCountryPercent(
  * - UK: DD/MM/YYYY
  * - DE: DD.MM.YYYY
  * - JP: YYYY/MM/DD
+ * - CN: YYYY-MM-DD
+ * - FR: DD/MM/YYYY
+ * - CA: YYYY-MM-DD
+ * - AU: DD/MM/YYYY
+ * - IN: DD-MM-YYYY
+ * - BR: DD/MM/YYYY
+ * - ES: DD/MM/YYYY
  */
 export function formatCountryDate(date: Date, countryCode: GlobalCountryCode): string {
   const yyyy = String(date.getFullYear());
@@ -62,12 +85,21 @@ export function formatCountryDate(date: Date, countryCode: GlobalCountryCode): s
   switch (countryCode) {
     case 'us':
       return `${mm}/${dd}/${yyyy}`;
-    case 'uk':
-      return `${dd}/${mm}/${yyyy}`;
     case 'de':
       return `${dd}.${mm}.${yyyy}`;
     case 'jp':
       return `${yyyy}/${mm}/${dd}`;
+    case 'cn':
+    case 'ca':
+      return `${yyyy}-${mm}-${dd}`;
+    case 'in':
+      return `${dd}-${mm}-${yyyy}`;
+    case 'uk':
+    case 'fr':
+    case 'au':
+    case 'br':
+    case 'es':
+      return `${dd}/${mm}/${yyyy}`;
     case 'kr':
     default:
       return `${yyyy}.${mm}.${dd}`;
@@ -76,14 +108,16 @@ export function formatCountryDate(date: Date, countryCode: GlobalCountryCode): s
 
 export function formatCountryClockSnapshot(
   date: Date,
-  countryCode: GlobalCountryCode
+  countryCode: GlobalCountryCode,
+  locale?: GlobalLocaleCode
 ): {
   fullDate: string;
   shortDate: string;
   timeText: string;
   isoTime: string;
 } {
-  const country = GLOBAL_COUNTRIES[countryCode];
+  const resolvedLocale = resolveLocaleForCountry(countryCode, locale);
+  const intlLocale = GLOBAL_LOCALES[resolvedLocale].intlLocale;
   const hh = String(date.getHours()).padStart(2, '0');
   const min = String(date.getMinutes()).padStart(2, '0');
 
@@ -101,14 +135,17 @@ export function formatCountryClockSnapshot(
     };
   }
 
-  const weekdayLong = new Intl.DateTimeFormat(country.intlLocale, {weekday: 'long'}).format(date);
-  const weekdayShort = new Intl.DateTimeFormat(country.intlLocale, {weekday: 'short'}).format(date);
+  const weekdayLong = new Intl.DateTimeFormat(intlLocale, {weekday: 'long'}).format(date);
+  const weekdayShort = new Intl.DateTimeFormat(intlLocale, {weekday: 'short'}).format(date);
   const numericDate = formatCountryDate(date, countryCode);
 
-  const timeText = new Intl.DateTimeFormat(country.intlLocale, {
+  const use12Hour =
+    countryCode === 'us' || countryCode === 'au' || countryCode === 'in';
+
+  const timeText = new Intl.DateTimeFormat(intlLocale, {
     hour: '2-digit',
     minute: '2-digit',
-    hour12: countryCode === 'us',
+    hour12: use12Hour,
   }).format(date);
 
   return {

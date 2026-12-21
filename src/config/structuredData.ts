@@ -8,23 +8,25 @@ import {
   getFaqItemsByCategory,
 } from './faqContent';
 import {GUIDE_HUB_SEO, getGuideCategoryById} from './guideContent';
-import {GLOBAL_COUNTRIES} from './globalCountries';
+import {GLOBAL_COUNTRIES, GLOBAL_LOCALES, getCountryHomePath} from './globalCountries';
 import {getGlobalToolByPath} from './globalToolsCatalog';
-import {GLOBAL_TRANSLATIONS} from './globalTranslations';
+import {getUiDictionary} from './globalTranslations';
 import {INFO_PAGES, SITE_ORIGIN, type AppRoute} from './routes';
 
 export function buildStructuredDataForRoute(route: AppRoute): Record<string, unknown> {
   if (route.type === 'global-home') {
     const cfg = GLOBAL_COUNTRIES[route.country];
-    const dict = GLOBAL_TRANSLATIONS[route.country];
+    const locMeta = GLOBAL_LOCALES[route.locale];
+    const dict = getUiDictionary(route.country, route.locale);
+    const homeUrl = `${SITE_ORIGIN}${getCountryHomePath(route.country, route.locale)}`;
     return {
       '@context': 'https://schema.org',
       '@graph': [
         {
           '@type': 'WebSite',
           name: `infokit ${cfg.code.toUpperCase()}`,
-          url: cfg.canonicalHomeUrl,
-          inLanguage: cfg.htmlLang,
+          url: homeUrl,
+          inLanguage: locMeta.htmlLang,
           description: dict.hero.subtitle,
         },
         {
@@ -39,6 +41,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
 
   if (route.type === 'global-tool') {
     const cfg = GLOBAL_COUNTRIES[route.country];
+    const locMeta = GLOBAL_LOCALES[route.locale];
     const tool = getGlobalToolByPath(route.path);
     if (tool) {
       const graph: Record<string, unknown>[] = [
@@ -48,7 +51,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
           url: `${SITE_ORIGIN}${tool.path}`,
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
-          inLanguage: cfg.htmlLang,
+          inLanguage: locMeta.htmlLang,
           description: tool.seoDescription,
           offers: {
             '@type': 'Offer',
@@ -63,7 +66,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
               '@type': 'ListItem',
               position: 1,
               name: `infokit ${cfg.code.toUpperCase()}`,
-              item: cfg.canonicalHomeUrl,
+              item: `${SITE_ORIGIN}${getCountryHomePath(route.country, route.locale)}`,
             },
             {
               '@type': 'ListItem',
@@ -92,8 +95,8 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
   }
 
   if (route.type === 'global-info') {
-    const cfg = GLOBAL_COUNTRIES[route.country];
-    const page = GLOBAL_TRANSLATIONS[route.country].infoPages[route.pageId];
+    const locMeta = GLOBAL_LOCALES[route.locale];
+    const page = getUiDictionary(route.country, route.locale).infoPages[route.pageId];
     return {
       '@context': 'https://schema.org',
       '@graph': [
@@ -101,7 +104,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
           '@type': 'WebPage',
           name: page.title,
           url: `${SITE_ORIGIN}${route.path}`,
-          inLanguage: cfg.htmlLang,
+          inLanguage: locMeta.htmlLang,
           description: page.seoDescription,
         },
       ],

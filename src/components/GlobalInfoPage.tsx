@@ -1,30 +1,41 @@
 import {ArrowLeft} from 'lucide-react';
 import {
   GLOBAL_COUNTRIES,
+  getCountryHomePath,
+  resolveLocaleForCountry,
   type GlobalInfoPageId,
+  type GlobalLocaleCode,
+  type RegionalCountryCode,
 } from '../config/globalCountries';
-import type {RegionalCountryCode} from '../config/globalToolsCatalog';
-import {GLOBAL_TRANSLATIONS} from '../config/globalTranslations';
+import {getUiDictionary} from '../config/globalTranslations';
 
 interface GlobalInfoPageProps {
   country: RegionalCountryCode;
+  locale?: GlobalLocaleCode;
   pageId: GlobalInfoPageId;
   onNavigate: (path: string) => void;
 }
 
-export function GlobalInfoPage({country, pageId, onNavigate}: GlobalInfoPageProps) {
+export function GlobalInfoPage({
+  country,
+  locale,
+  pageId,
+  onNavigate,
+}: GlobalInfoPageProps) {
   const countryCfg = GLOBAL_COUNTRIES[country];
-  const dict = GLOBAL_TRANSLATIONS[country];
+  const activeLocale = resolveLocaleForCountry(country, locale);
+  const dict = getUiDictionary(country, activeLocale);
   const page = dict.infoPages[pageId];
+  const homePath = getCountryHomePath(country, activeLocale);
 
   return (
     <article className="mx-auto max-w-3xl space-y-8">
       <div>
         <a
-          href={countryCfg.homePath}
+          href={homePath}
           onClick={(e) => {
             e.preventDefault();
-            onNavigate(countryCfg.homePath);
+            onNavigate(homePath);
           }}
           className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[#475569] hover:text-[#1E334A]"
         >

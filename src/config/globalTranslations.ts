@@ -1,4 +1,10 @@
-import type {GlobalCountryCode, GlobalInfoPageId} from './globalCountries';
+import {
+  resolveLocaleForCountry,
+  type GlobalCountryCode,
+  type GlobalInfoPageId,
+  type GlobalLocaleCode,
+} from './globalCountries';
+import {EXTRA_TRANSLATIONS} from './globalTranslationsExtra';
 import type {WeatherVisualType} from '../utils/weatherWidget';
 
 export type GlobalToolCategoryKey = 'tax-salary' | 'vat-sales' | 'mortgage-loan' | 'everyday';
@@ -115,9 +121,10 @@ export interface GlobalUiDictionary {
 export function describeWmoWeatherForCountry(
   code: number,
   isDay: boolean,
-  countryCode: GlobalCountryCode
+  countryCode: GlobalCountryCode,
+  locale?: GlobalLocaleCode
 ): {label: string; visual: WeatherVisualType} {
-  const c = GLOBAL_TRANSLATIONS[countryCode].weather.conditions;
+  const c = getUiDictionary(countryCode, locale).weather.conditions;
   if (code === 0) return {label: c.clear, visual: isDay ? 'clear-day' : 'clear-night'};
   if (code === 1) return {label: c.mostlyClear, visual: isDay ? 'clear-day' : 'clear-night'};
   if (code === 2) return {label: c.partlyCloudy, visual: 'partly-cloudy'};
@@ -134,7 +141,10 @@ export function describeWmoWeatherForCountry(
   return {label: c.overcast, visual: 'cloudy'};
 }
 
-export const GLOBAL_TRANSLATIONS: Record<GlobalCountryCode, GlobalUiDictionary> = {
+const CORE_COUNTRY_TRANSLATIONS: Record<
+  Extract<GlobalCountryCode, 'kr' | 'us' | 'uk' | 'de' | 'jp'>,
+  GlobalUiDictionary
+> = {
   kr: {
     brandSubtitle: '인포킷',
     switcherAriaLabel: '국가 및 언어 선택',
@@ -1080,3 +1090,31 @@ export const GLOBAL_TRANSLATIONS: Record<GlobalCountryCode, GlobalUiDictionary> 
     },
   },
 };
+
+export const GLOBAL_TRANSLATIONS: Record<GlobalCountryCode, GlobalUiDictionary> = {
+  ...CORE_COUNTRY_TRANSLATIONS,
+  cn: EXTRA_TRANSLATIONS['zh-CN'],
+  fr: EXTRA_TRANSLATIONS['fr-FR'],
+  ca: EXTRA_TRANSLATIONS['en-CA'],
+  au: EXTRA_TRANSLATIONS['en-AU'],
+  in: EXTRA_TRANSLATIONS['en-IN'],
+  br: EXTRA_TRANSLATIONS['pt-BR'],
+  es: EXTRA_TRANSLATIONS['es-ES'],
+};
+
+export const LOCALE_TRANSLATIONS: Record<GlobalLocaleCode, GlobalUiDictionary> = {
+  'ko-KR': CORE_COUNTRY_TRANSLATIONS.kr,
+  'en-US': CORE_COUNTRY_TRANSLATIONS.us,
+  'en-GB': CORE_COUNTRY_TRANSLATIONS.uk,
+  'de-DE': CORE_COUNTRY_TRANSLATIONS.de,
+  'ja-JP': CORE_COUNTRY_TRANSLATIONS.jp,
+  ...EXTRA_TRANSLATIONS,
+};
+
+export function getUiDictionary(
+  countryCode: GlobalCountryCode,
+  locale?: GlobalLocaleCode | null
+): GlobalUiDictionary {
+  const resolved = resolveLocaleForCountry(countryCode, locale);
+  return LOCALE_TRANSLATIONS[resolved];
+}

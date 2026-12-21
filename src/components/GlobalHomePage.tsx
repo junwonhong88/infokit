@@ -10,22 +10,37 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import {GLOBAL_COUNTRIES} from '../config/globalCountries';
+import {
+  GLOBAL_COUNTRIES,
+  GLOBAL_LOCALES,
+  getCountryHomePath,
+  resolveLocaleForCountry,
+  type GlobalLocaleCode,
+  type RegionalCountryCode,
+} from '../config/globalCountries';
 import {
   getGlobalToolsByCountry,
   type GlobalToolDefinition,
-  type RegionalCountryCode,
 } from '../config/globalToolsCatalog';
 import {
-  GLOBAL_TRANSLATIONS,
+  getUiDictionary,
   type GlobalToolCategoryKey,
 } from '../config/globalTranslations';
+import {saveCountryPreference} from '../utils/geoDetection';
 import {ClockWeatherWidget} from './ClockWeatherWidget';
 
 interface GlobalHomePageProps {
   country: RegionalCountryCode;
+  locale?: GlobalLocaleCode;
   onNavigate: (path: string) => void;
 }
+
+const CATEGORY_ORDER: GlobalToolCategoryKey[] = [
+  'tax-salary',
+  'vat-sales',
+  'mortgage-loan',
+  'everyday',
+];
 
 const CATEGORY_STYLE: Record<
   GlobalToolCategoryKey,
@@ -61,9 +76,14 @@ function getRecentStorageKey(country: RegionalCountryCode): string {
   return `infokit_global_recent_${country}_v1`;
 }
 
-export function GlobalHomePage({country, onNavigate}: GlobalHomePageProps) {
+export function GlobalHomePage({
+  country,
+  locale,
+  onNavigate,
+}: GlobalHomePageProps) {
   const countryCfg = GLOBAL_COUNTRIES[country];
-  const dict = GLOBAL_TRANSLATIONS[country];
+  const activeLocale = resolveLocaleForCountry(country, locale);
+  const dict = getUiDictionary(country, activeLocale);
   const tools = getGlobalToolsByCountry(country);
   const availableTools = tools.filter((t) => t.status === 'available');
   const plannedTools = tools.filter((t) => t.status === 'coming_soon');
@@ -103,13 +123,23 @@ export function GlobalHomePage({country, onNavigate}: GlobalHomePageProps) {
   }, [searchFocused]);
 
   const trimmed = query.trim().toLowerCase();
-  const matches = trimmed
+  const toolMatches = trimmed
     ? tools.filter(
         (t) =>
           t.name.toLowerCase().includes(trimmed) ||
           t.shortDesc.toLowerCase().includes(trimmed) ||
           t.keywords.some((kw) => kw.toLowerCase().includes(trimmed))
       )
+    : [];
+
+  const categoryMatches = trimmed
+    ? CATEGORY_ORDER.filter((key) => {
+        const cat = dict.categories[key];
+        return (
+          cat.label.toLowerCase().includes(trimmed) ||
+          cat.description.toLowerCase().includes(trimmed)
+        );
+      })
     : [];
 
   const recentTools = recentIds
@@ -139,12 +169,42 @@ export function GlobalHomePage({country, onNavigate}: GlobalHomePageProps) {
           aria-labelledby="global-home-heading"
           className="mx-auto max-w-2xl pt-2 pb-1 text-center sm:pt-6"
         >
-          <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569]">
+          <p className="mb-2 inline-flex flex-wrap items-center justify-center gap-1.5 text-xs font-semibold text-[#475569]">
             <span aria-hidden="true">{countryCfg.flag}</span>
             <span>
-              {countryCfg.nativeName} · {countryCfg.currency.code} ({countryCfg.currency.symbol})
+              {countryCfg.nativeName} · {countryCfg.currency.code} ({countryCfg.currency.symbol}) · {countryCfg.dateFormatExample}
             </span>
           </p>
+
+          {countryCfg.supportedLocales.length > 1 && (
+            <div className="mb-3 flex items-center justify-center gap-2">
+              {countryCfg.supportedLocales.map((loc) => {
+                const locMeta = GLOBAL_LOCALES[loc];
+                const locPath = getCountryHomePath(country, loc);
+                const isActive = loc === activeLocale;
+                return (
+                  <a
+                    key={loc}
+                    href={locPath}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      saveCountryPreference(country, loc);
+                      onNavigate(locPath);
+                    }}
+                    aria-current={isActive ? 'true' : undefined}
+                    className={`inline-flex min-h-[34px] items-center rounded-lg border px-3 py-1 text-xs font-semibold transition-colors ${
+                      isActive
+                        ? 'border-[#2B63B8] bg-[#EEF4FC] text-[#1E334A]'
+                        : 'border-[#CBD5E1] bg-white text-[#475569] hover:border-[#94A3B8] hover:text-[#1E334A]'
+                    }`}
+                  >
+                    {locMeta.nativeLabel}
+                  </a>
+                );
+              })}
+            </div>
+          )}
+
           <h1
             id="global-home-heading"
             className="text-3xl font-extrabold tracking-tight text-[#1E334A] sm:text-[40px] sm:leading-[1.22]"
@@ -156,13 +216,13 @@ export function GlobalHomePage({country, onNavigate}: GlobalHomePageProps) {
           </p>
 
           <div ref={searchRef} className="relative mt-7 text-left">
-            <label htmlFor={`global-search-${country}`} className="sr-only">
+            <label htmlFor={`global-search-${country}-${activeLocale}`} className="sr-only">
               {dict.hero.searchLabel}
             </label>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                if (matches[0]) handleOpenTool(matches[0]);
+                if (toolMatches[0]) handleOpenTool(toolMatches[0]);
               }}
             >
               <div className="relative">
@@ -171,7 +231,7 @@ export function GlobalHomePage({country, onNavigate}: GlobalHomePageProps) {
                   aria-hidden="true"
                 />
                 <input
-                  id={`global-search-${country}`}
+                  id={`global-search-${country}-${activeLocale}`}
                   type="search"
                   maxLength={80}
                   autoComplete="off"
@@ -202,9 +262,9 @@ export function GlobalHomePage({country, onNavigate}: GlobalHomePageProps) {
 
             {trimmed && searchFocused && (
               <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_12px_28px_-8px_rgba(30,51,74,0.14)]">
-                {matches.length > 0 ? (
+                {toolMatches.length > 0 || categoryMatches.length > 0 ? (
                   <ul className="divide-y divide-[#F1F5F9]">
-                    {matches.map((tool) => {
+                    {toolMatches.map((tool) => {
                       const style = CATEGORY_STYLE[tool.categoryKey];
                       return (
                         <li key={tool.id}>
@@ -236,6 +296,38 @@ export function GlobalHomePage({country, onNavigate}: GlobalHomePageProps) {
                         </li>
                       );
                     })}
+                    {categoryMatches.map((catKey) => {
+                      const cat = dict.categories[catKey];
+                      return (
+                        <li key={catKey}>
+                          <a
+                            href="#global-categories"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setSearchFocused(false);
+                              const el = document.getElementById('global-categories');
+                              el?.scrollIntoView({behavior: 'smooth', block: 'start'});
+                            }}
+                            className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[#F8FAFC]"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="text-sm font-bold text-[#1E334A]">
+                                  {cat.label}
+                                </span>
+                                <span className="text-xs font-semibold text-[#64748B]">
+                                  {dict.sections.comingSoonBadge}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 truncate text-xs text-[#64748B]">
+                                {cat.description}
+                              </p>
+                            </div>
+                            <ArrowRight className="h-4 w-4 shrink-0 text-[#94A3B8]" aria-hidden="true" />
+                          </a>
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : (
                   <div className="px-4 py-5 text-center text-sm text-[#64748B]">
@@ -247,8 +339,60 @@ export function GlobalHomePage({country, onNavigate}: GlobalHomePageProps) {
           </div>
         </section>
 
-        <ClockWeatherWidget countryCode={country} />
+        <ClockWeatherWidget countryCode={country} localeCode={activeLocale} />
       </div>
+
+      {/* Category Grid (Unified across all 11 regional editions) */}
+      <section id="global-categories" aria-labelledby="global-categories-heading" className="scroll-mt-24">
+        <div className="border-b border-[#E2E8F0] pb-3.5">
+          <h2
+            id="global-categories-heading"
+            className="text-lg font-bold text-[#1E334A] sm:text-xl"
+          >
+            {dict.sections.categories}
+          </h2>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          {CATEGORY_ORDER.map((catKey) => {
+            const cat = dict.categories[catKey];
+            const style = CATEGORY_STYLE[catKey];
+            const Icon = style.Icon;
+            const liveInCat = availableTools.filter((t) => t.categoryKey === catKey).length;
+            return (
+              <div
+                key={catKey}
+                className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-5"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border ${style.border} ${style.bg} ${style.text}`}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span
+                      className={`text-[11px] font-semibold ${
+                        liveInCat > 0 ? 'text-[#247A59]' : 'text-[#64748B]'
+                      }`}
+                    >
+                      {liveInCat > 0
+                        ? `${liveInCat} · ${dict.sections.availableBadge}`
+                        : dict.sections.comingSoonBadge}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 text-base font-bold text-[#1E334A]">
+                    {cat.label}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#64748B] sm:text-sm">
+                    {cat.description}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Recently used (if any) */}
       {recentTools.length > 0 && (
@@ -288,67 +432,69 @@ export function GlobalHomePage({country, onNavigate}: GlobalHomePageProps) {
         </section>
       )}
 
-      {/* Available Working Calculators */}
-      <section id="global-calculators" aria-labelledby="global-available-heading" className="scroll-mt-24">
-        <div className="flex items-baseline justify-between gap-4 border-b border-[#E2E8F0] pb-3.5">
-          <h2
-            id="global-available-heading"
-            className="text-lg font-bold text-[#1E334A] sm:text-xl"
-          >
-            {dict.sections.availableTools}
-          </h2>
-          <span className="text-xs font-semibold text-[#247A59]">
-            {availableTools.length} · {dict.sections.availableBadge}
-          </span>
-        </div>
+      {/* Available Working Calculators (US/UK/DE/JP) */}
+      {availableTools.length > 0 && (
+        <section id="global-calculators" aria-labelledby="global-available-heading" className="scroll-mt-24">
+          <div className="flex items-baseline justify-between gap-4 border-b border-[#E2E8F0] pb-3.5">
+            <h2
+              id="global-available-heading"
+              className="text-lg font-bold text-[#1E334A] sm:text-xl"
+            >
+              {dict.sections.availableTools}
+            </h2>
+            <span className="text-xs font-semibold text-[#247A59]">
+              {availableTools.length} · {dict.sections.availableBadge}
+            </span>
+          </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {availableTools.map((tool) => {
-            const style = CATEGORY_STYLE[tool.categoryKey];
-            const Icon = style.Icon;
-            return (
-              <a
-                key={tool.id}
-                href={tool.path}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(tool.path);
-                }}
-                className="group flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_10px_24px_-10px_rgba(30,51,74,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B63B8]/40"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border ${style.border} ${style.bg} ${style.text}`}
-                    >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <span className="text-[11px] font-semibold text-[#247A59]">
-                      {dict.sections.availableBadge}
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {availableTools.map((tool) => {
+              const style = CATEGORY_STYLE[tool.categoryKey];
+              const Icon = style.Icon;
+              return (
+                <a
+                  key={tool.id}
+                  href={tool.path}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(tool.path);
+                  }}
+                  className="group flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_10px_24px_-10px_rgba(30,51,74,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B63B8]/40"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border ${style.border} ${style.bg} ${style.text}`}
+                      >
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="text-[11px] font-semibold text-[#247A59]">
+                        {dict.sections.availableBadge}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 text-base font-bold text-[#1E334A] group-hover:text-[#2B63B8] sm:text-lg">
+                      {tool.name}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#64748B]">
+                      {tool.shortDesc}
+                    </p>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between border-t border-[#F1F5F9] pt-3">
+                    <span className="text-xs text-[#64748B]">{tool.referenceYear}</span>
+                    <span className={`inline-flex items-center gap-1 text-xs font-semibold ${style.text}`}>
+                      <span>{dict.sections.openCalculator}</span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                     </span>
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-[#1E334A] group-hover:text-[#2B63B8] sm:text-lg">
-                    {tool.name}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#64748B]">
-                    {tool.shortDesc}
-                  </p>
-                </div>
-                <div className="mt-4 flex items-center justify-between border-t border-[#F1F5F9] pt-3">
-                  <span className="text-xs text-[#64748B]">{tool.referenceYear}</span>
-                  <span className={`inline-flex items-center gap-1 text-xs font-semibold ${style.text}`}>
-                    <span>{dict.sections.openCalculator}</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                  </span>
-                </div>
-              </a>
-            );
-          })}
-        </div>
-      </section>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Planned / Verification-Pending Statutory Tax & Payroll Tools */}
-      {plannedTools.length > 0 && (
+      {plannedTools.length > 0 ? (
         <section id="global-planned" aria-labelledby="global-planned-heading" className="scroll-mt-24">
           <div className="border-b border-[#E2E8F0] pb-3.5">
             <h2
@@ -396,6 +542,22 @@ export function GlobalHomePage({country, onNavigate}: GlobalHomePageProps) {
               </a>
             ))}
           </div>
+        </section>
+      ) : (
+        <section
+          id="global-calculators"
+          aria-labelledby="global-phase2-heading"
+          className="rounded-2xl border border-dashed border-[#CBD5E1] bg-white p-6 sm:p-8 scroll-mt-24"
+        >
+          <p className="text-xs font-semibold text-[#64748B]">
+            {dict.sections.comingSoonBadge}
+          </p>
+          <h2 id="global-phase2-heading" className="mt-2 text-lg font-bold text-[#1E334A]">
+            {dict.sections.plannedTools}
+          </h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#475569]">
+            {dict.sections.plannedNotice}
+          </p>
         </section>
       )}
 

@@ -1,6 +1,15 @@
-import type {GlobalCountryCode} from '../config/globalCountries';
+import {
+  GLOBAL_COUNTRIES,
+  getCountryHomePath,
+  isGlobalCountryCode,
+  isGlobalLocaleCode,
+  resolveLocaleForCountry,
+  type GlobalCountryCode,
+  type GlobalLocaleCode,
+} from '../config/globalCountries';
 
 export const COUNTRY_PREF_STORAGE_KEY = 'infokit_country_pref_v1';
+export const LOCALE_PREF_STORAGE_KEY = 'infokit_lang_pref_v1';
 export const GEO_CHECK_SESSION_KEY = 'infokit_geo_checked_v1';
 
 const BOT_USER_AGENT_REGEX =
@@ -15,7 +24,20 @@ const ISO_TO_COUNTRY_CODE: Record<string, GlobalCountryCode> = {
   AT: 'de',
   CH: 'de',
   JP: 'jp',
+  CN: 'cn',
+  FR: 'fr',
+  CA: 'ca',
+  AU: 'au',
+  IN: 'in',
+  BR: 'br',
+  ES: 'es',
 };
+
+export interface GeoDetectionTarget {
+  country: GlobalCountryCode;
+  locale: GlobalLocaleCode;
+  path: string;
+}
 
 export function isSearchBot(userAgent?: string): boolean {
   const ua = userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
@@ -29,37 +51,6 @@ export function mapIsoCountryToSiteCountry(isoCode: string | null | undefined): 
   return ISO_TO_COUNTRY_CODE[upper] ?? null;
 }
 
-export function detectCountryFromBrowserSignals(
-  languages?: readonly string[],
-  timeZone?: string
-): GlobalCountryCode {
-  const langs =
-    languages ??
-    (typeof navigator !== 'undefined'
-      ? navigator.languages?.length
-        ? navigator.languages
-        : [navigator.language]
-      : []);
-
-  for (const rawLang of langs) {
-    if (!rawLang) continue;
-    const norm = rawLang.trim().toLowerCase();
-    if (norm.startsWith('ko')) return 'kr';
-    if (norm.startsWith('ja')) return 'jp';
-    if (norm.startsWith('de')) return 'de';
-    if (norm === 'en-gb' || norm.startsWith('en-gb')) return 'uk';
-    if (norm === 'en-us' || norm.startsWith('en-us')) return 'us';
-    if (norm.startsWith('en')) {
-      // Narrow generic English using timezone when available
-      const tzCountry = mapTimezoneToCountry(timeZone);
-      if (tzCountry === 'uk' || tzCountry === 'us') return tzCountry;
-      return 'us';
-    }
-  }
-
-  return mapTimezoneToCountry(timeZone) ?? 'kr';
-}
-
 export function mapTimezoneToCountry(timeZone?: string): GlobalCountryCode | null {
   const tz =
     timeZone ??
@@ -68,9 +59,17 @@ export function mapTimezoneToCountry(timeZone?: string): GlobalCountryCode | nul
       : '');
   if (!tz) return null;
   const lower = tz.toLowerCase();
+
   if (lower === 'asia/seoul') return 'kr';
   if (lower === 'asia/tokyo') return 'jp';
+  if (lower === 'asia/shanghai' || lower === 'asia/chongqing' || lower === 'asia/harbin' || lower === 'asia/urumqi') {
+    return 'cn';
+  }
+  if (lower === 'asia/kolkata' || lower === 'asia/calcutta') return 'in';
+  if (lower.startsWith('australia/')) return 'au';
   if (lower === 'europe/london' || lower === 'europe/belfast') return 'uk';
+  if (lower === 'europe/paris') return 'fr';
+  if (lower === 'europe/madrid' || lower === 'atlantic/canary') return 'es';
   if (
     lower === 'europe/berlin' ||
     lower === 'europe/busingen' ||
@@ -79,17 +78,96 @@ export function mapTimezoneToCountry(timeZone?: string): GlobalCountryCode | nul
   ) {
     return 'de';
   }
+  if (
+    lower === 'america/sao_paulo' ||
+    lower === 'america/fortaleza' ||
+    lower === 'america/recife' ||
+    lower === 'america/bahia' ||
+    lower === 'america/manaus' ||
+    lower === 'america/belem'
+  ) {
+    return 'br';
+  }
+  if (
+    lower === 'america/toronto' ||
+    lower === 'america/montreal' ||
+    lower === 'america/vancouver' ||
+    lower === 'america/edmonton' ||
+    lower === 'america/winnipeg' ||
+    lower === 'america/halifax' ||
+    lower === 'america/st_johns' ||
+    lower === 'america/regina'
+  ) {
+    return 'ca';
+  }
   if (lower.startsWith('america/') || lower.startsWith('us/') || lower === 'pacific/honolulu') {
     return 'us';
   }
   return null;
 }
 
+export function detectLocaleAndCountryFromBrowserSignals(
+  languages?: readonly string[],
+  timeZone?: string
+): {country: GlobalCountryCode; locale: GlobalLocaleCode} {
+  const langs =
+    languages ??
+    (typeof navigator !== 'undefined'
+      ? navigator.languages?.length
+        ? navigator.languages
+        : [navigator.language]
+      : []);
+
+  const tzCountry = mapTimezoneToCountry(timeZone);
+
+  for (const rawLang of langs) {
+    if (!rawLang) continue;
+    const norm = rawLang.trim().toLowerCase();
+
+    if (norm.startsWith('ko')) return {country: 'kr', locale: 'ko-KR'};
+    if (norm.startsWith('ja')) return {country: 'jp', locale: 'ja-JP'};
+    if (norm === 'zh-cn' || norm.startsWith('zh-hans') || norm === 'zh') {
+      return {country: 'cn', locale: 'zh-CN'};
+    }
+    if (norm.startsWith('de')) return {country: 'de', locale: 'de-DE'};
+    if (norm === 'fr-ca') return {country: 'ca', locale: 'fr-CA'};
+    if (norm.startsWith('fr')) {
+      if (tzCountry === 'ca') return {country: 'ca', locale: 'fr-CA'};
+      return {country: 'fr', locale: 'fr-FR'};
+    }
+    if (norm === 'pt-br' || norm.startsWith('pt-br')) return {country: 'br', locale: 'pt-BR'};
+    if (norm === 'es-es' || norm.startsWith('es-es')) return {country: 'es', locale: 'es-ES'};
+    if (norm === 'en-gb') return {country: 'uk', locale: 'en-GB'};
+    if (norm === 'en-ca') return {country: 'ca', locale: 'en-CA'};
+    if (norm === 'en-au') return {country: 'au', locale: 'en-AU'};
+    if (norm === 'en-in' || norm.startsWith('hi-in')) return {country: 'in', locale: 'en-IN'};
+    if (norm === 'en-us') return {country: 'us', locale: 'en-US'};
+    if (norm.startsWith('en')) {
+      if (tzCountry === 'uk' || tzCountry === 'ca' || tzCountry === 'au' || tzCountry === 'in' || tzCountry === 'us') {
+        return {country: tzCountry, locale: GLOBAL_COUNTRIES[tzCountry].defaultLocale};
+      }
+      return {country: 'us', locale: 'en-US'};
+    }
+  }
+
+  if (tzCountry) {
+    return {country: tzCountry, locale: GLOBAL_COUNTRIES[tzCountry].defaultLocale};
+  }
+  return {country: 'kr', locale: 'ko-KR'};
+}
+
+export function detectCountryFromBrowserSignals(
+  languages?: readonly string[],
+  timeZone?: string
+): GlobalCountryCode {
+  return detectLocaleAndCountryFromBrowserSignals(languages, timeZone).country;
+}
+
 export function loadSavedCountryPreference(): GlobalCountryCode | null {
   if (typeof window === 'undefined') return null;
   try {
     const val = window.localStorage.getItem(COUNTRY_PREF_STORAGE_KEY);
-    if (val === 'kr' || val === 'us' || val === 'uk' || val === 'de' || val === 'jp') {
+    if (val && isGlobalCountryCode(val)) {
       return val;
     }
   } catch {
@@ -98,10 +176,28 @@ export function loadSavedCountryPreference(): GlobalCountryCode | null {
   return null;
 }
 
-export function saveCountryPreference(country: GlobalCountryCode): void {
+export function loadSavedLocalePreference(): GlobalLocaleCode | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const val = window.localStorage.getItem(LOCALE_PREF_STORAGE_KEY);
+    if (val && isGlobalLocaleCode(val)) {
+      return val;
+    }
+  } catch {
+    // ignore storage access issues
+  }
+  return null;
+}
+
+export function saveCountryPreference(
+  country: GlobalCountryCode,
+  locale?: GlobalLocaleCode
+): void {
   if (typeof window === 'undefined') return;
   try {
+    const resolvedLocale = resolveLocaleForCountry(country, locale);
     window.localStorage.setItem(COUNTRY_PREF_STORAGE_KEY, country);
+    window.localStorage.setItem(LOCALE_PREF_STORAGE_KEY, resolvedLocale);
     window.sessionStorage.setItem(GEO_CHECK_SESSION_KEY, '1');
   } catch {
     // ignore storage access issues
@@ -128,7 +224,7 @@ export function markGeoCheckedThisSession(): void {
 
 /**
  * Optional keyless client-side HTTPS country lookup for static hosting (GitHub Pages).
- * Requests only the 2-letter ISO country code, stores nothing on any server, and times out quickly.
+ * Requests only the 2-letter ISO country code, stores no IP address, and fails gracefully.
  */
 export async function lookupCountryByIp(timeoutMs = 2500): Promise<GlobalCountryCode | null> {
   if (typeof window === 'undefined' || typeof fetch !== 'function') return null;
@@ -151,34 +247,52 @@ export async function lookupCountryByIp(timeoutMs = 2500): Promise<GlobalCountry
 }
 
 /**
- * Resolves the target country ONLY for the initial visit to `/` when:
+ * Resolves the target country + locale ONLY on initial root `/` visit when:
  * - Visitor is not a search engine bot
- * - Auto-detection hasn't already run in this session (prevents loops)
+ * - Auto-detection hasn't already run in this session (prevents redirect loops)
  * Priority:
- * 1. Explicit URL country path (handled before calling this)
- * 2. Saved localStorage preference
- * 3. IP country lookup (optional keyless HTTPS fallback)
+ * 1. Explicit URL path (handled before calling this)
+ * 2. Saved localStorage country & language preference
+ * 3. Optional keyless HTTPS IP lookup (GeoJS, country code only)
  * 4. Browser language + timezone heuristic
- * 5. Default Korean ('kr')
+ * 5. Default Korean ('kr' at `/`)
  */
-export async function resolveInitialRootCountry(): Promise<GlobalCountryCode | null> {
+export async function resolveInitialRootTarget(): Promise<GeoDetectionTarget | null> {
   if (typeof window === 'undefined') return null;
   if (isSearchBot()) return null;
 
-  const saved = loadSavedCountryPreference();
-  if (saved) {
+  const savedCountry = loadSavedCountryPreference();
+  const savedLocale = loadSavedLocalePreference();
+  if (savedCountry) {
     markGeoCheckedThisSession();
-    return saved === 'kr' ? null : saved;
+    if (savedCountry === 'kr') return null;
+    const resolvedLocale = resolveLocaleForCountry(savedCountry, savedLocale);
+    return {
+      country: savedCountry,
+      locale: resolvedLocale,
+      path: getCountryHomePath(savedCountry, resolvedLocale),
+    };
   }
 
   if (hasCheckedGeoThisSession()) return null;
   markGeoCheckedThisSession();
 
+  const browserSignal = detectLocaleAndCountryFromBrowserSignals();
   const ipCountry = await lookupCountryByIp(2500);
+
   if (ipCountry) {
-    return ipCountry === 'kr' ? null : ipCountry;
+    if (ipCountry === 'kr') return null;
+    // If IP says Canada and browser prefers French, pick fr-CA cleanly
+    const preferredForIp =
+      ipCountry === 'ca' && browserSignal.locale === 'fr-CA' ? 'fr-CA' : undefined;
+    const locale = resolveLocaleForCountry(ipCountry, preferredForIp);
+    return {country: ipCountry, locale, path: getCountryHomePath(ipCountry, locale)};
   }
 
-  const browserCountry = detectCountryFromBrowserSignals();
-  return browserCountry === 'kr' ? null : browserCountry;
+  if (browserSignal.country === 'kr') return null;
+  return {
+    country: browserSignal.country,
+    locale: browserSignal.locale,
+    path: getCountryHomePath(browserSignal.country, browserSignal.locale),
+  };
 }

@@ -17,15 +17,17 @@ import type {CalculatorId} from '../types/calculator';
 import {
   GLOBAL_COUNTRIES,
   GLOBAL_COUNTRY_ORDER,
+  GLOBAL_LOCALES,
+  REGIONAL_COUNTRY_ORDER,
+  getCountryHomePath,
   getGlobalInfoPath,
   type GlobalCountryCode,
   type GlobalInfoPageId,
-} from './globalCountries';
-import {
-  getGlobalToolByPath,
+  type GlobalLocaleCode,
   type RegionalCountryCode,
-} from './globalToolsCatalog';
-import {GLOBAL_TRANSLATIONS} from './globalTranslations';
+} from './globalCountries';
+import {getGlobalToolByPath} from './globalToolsCatalog';
+import {getUiDictionary} from './globalTranslations';
 
 export type InfoPageId = 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer';
 
@@ -36,9 +38,9 @@ export interface HreflangLink {
 
 export type AppRoute =
   | {type: 'home'; path: '/' | '/kr/'}
-  | {type: 'global-home'; path: string; country: RegionalCountryCode}
-  | {type: 'global-tool'; path: string; country: RegionalCountryCode; toolId: string}
-  | {type: 'global-info'; path: string; country: RegionalCountryCode; pageId: GlobalInfoPageId}
+  | {type: 'global-home'; path: string; country: RegionalCountryCode; locale: GlobalLocaleCode}
+  | {type: 'global-tool'; path: string; country: RegionalCountryCode; locale: GlobalLocaleCode; toolId: string}
+  | {type: 'global-info'; path: string; country: RegionalCountryCode; locale: GlobalLocaleCode; pageId: GlobalInfoPageId}
   | {type: 'category'; path: string; categoryId: CategoryId}
   | {type: 'calculator'; path: string; calculatorId: CalculatorId}
   | {type: 'guide'; path: string; categoryId?: GuideCategoryId}
@@ -106,28 +108,69 @@ export const HOME_SEO = {
     '인포킷은 월급·시급·주휴수당·퇴직금·세금 등 생활에 필요한 무료 계산기와 실용 정보를 제공합니다.',
 };
 
-const REGIONAL_CODES: RegionalCountryCode[] = ['us', 'uk', 'de', 'jp'];
-
-const REGIONAL_HOME_SEO: Record<RegionalCountryCode, {title: string; description: string}> = {
-  us: {
+const REGIONAL_HOME_SEO: Record<
+  Exclude<GlobalLocaleCode, 'ko-KR'>,
+  {title: string; description: string}
+> = {
+  'en-US': {
     title: 'infokit US | Free Sales Tax, Mortgage & Tip Calculators',
     description:
       'Free browser-based U.S. calculators for sales tax, mortgage monthly payments, and restaurant tipping—formatted in USD ($) with no sign-up required.',
   },
-  uk: {
+  'en-GB': {
     title: 'infokit UK | Free VAT & Mortgage Calculators',
     description:
       'Free UK calculators for HMRC VAT (20% / 5% / 0%) and repayment or interest-only mortgages—formatted in GBP (£) right in your browser.',
   },
-  de: {
+  'de-DE': {
     title: 'infokit Deutschland | Kostenlose MwSt.- & Gehaltsvergleich-Rechner',
     description:
       'Kostenlose Online-Rechner für Deutschland: Mehrwertsteuer (19 % / 7 %) und Brutto-Gehaltsvergleich in Euro (€) – direkt im Browser ohne Anmeldung.',
   },
-  jp: {
+  'ja-JP': {
     title: 'infokit 日本 | 無料の消費税（10%・8%）・住宅ローン計算ツール',
     description:
       '日本円（¥）対応の無料ブラウザ計算ツール。消費税（10%・8%軽減税率）と住宅ローン返済額（元利均等・元金均等）を登録不要で即座に試算できます。',
+  },
+  'zh-CN': {
+    title: 'infokit 中国 | 区域实用工具与官方资讯门户',
+    description:
+      '面向中国用户的 infokit 区域门户：支持人民币（¥）与 YYYY-MM-DD 日期格式、本地时间天气及国家税务总局等官方参考入口，本地化计算器正在筹备中。',
+  },
+  'fr-FR': {
+    title: 'infokit France | Portail régional et ressources pratiques',
+    description:
+      'Édition française d’infokit : format euro (€) et date JJ/MM/AAAA, heure et météo locales, liens officiels impots.gouv.fr et URSSAF. Calculateurs locaux prévus en phase 2.',
+  },
+  'en-CA': {
+    title: 'infokit Canada | Regional Utility Hub & Official Resources',
+    description:
+      'infokit Canada (English): formatted in CAD ($) and YYYY-MM-DD with local time, weather, and official CRA links. Bilingual EN/FR support; regional calculators planned for Phase 2.',
+  },
+  'fr-CA': {
+    title: 'infokit Canada (Français) | Portail régional et ressources officielles',
+    description:
+      'infokit Canada en français : affichage en CAD ($), format AAAA-MM-JJ, heure et météo locales, liens officiels ARC/CRA. Calculateurs locaux prévus en phase 2.',
+  },
+  'en-AU': {
+    title: 'infokit Australia | Regional Utility Hub & Official Resources',
+    description:
+      'infokit Australia: formatted in AUD ($) and DD/MM/YYYY with local time, weather, and official ATO & Moneysmart links. Regional calculators planned for Phase 2.',
+  },
+  'en-IN': {
+    title: 'infokit India | Regional Utility Hub & Official Resources',
+    description:
+      'infokit India: formatted in INR (₹) and DD-MM-YYYY with local time, weather, and official Income Tax Department & GST Council links. Regional calculators planned for Phase 2.',
+  },
+  'pt-BR': {
+    title: 'infokit Brasil | Portal Regional e Recursos Oficiais',
+    description:
+      'Edição brasileira do infokit: formato em reais (R$) e data DD/MM/AAAA, hora e clima locais e links oficiais da Receita Federal e Banco Central. Calculadoras locais previstas para a Fase 2.',
+  },
+  'es-ES': {
+    title: 'infokit España | Portal regional y recursos oficiales',
+    description:
+      'Edición española de infokit: formato en euros (€) y fecha DD/MM/AAAA, hora y clima locales y enlaces oficiales a la Agencia Tributaria y Seguridad Social. Calculadoras locales previstas para la Fase 2.',
   },
 };
 
@@ -152,6 +195,27 @@ export function getCountryForRoute(route: AppRoute): GlobalCountryCode {
   return 'kr';
 }
 
+export function getLocaleForRoute(route: AppRoute): GlobalLocaleCode {
+  if (
+    route.type === 'global-home' ||
+    route.type === 'global-tool' ||
+    route.type === 'global-info'
+  ) {
+    return route.locale;
+  }
+  return 'ko-KR';
+}
+
+function isGlobalInfoSegment(value: string): value is GlobalInfoPageId {
+  return (
+    value === 'about' ||
+    value === 'contact' ||
+    value === 'privacy' ||
+    value === 'terms' ||
+    value === 'disclaimer'
+  );
+}
+
 export function resolveRoute(rawPathname: string): AppRoute {
   const pathname = normalizePathname(rawPathname);
 
@@ -163,24 +227,38 @@ export function resolveRoute(rawPathname: string): AppRoute {
     return {type: 'home', path: '/kr/'};
   }
 
-  // Regional country homepages: /us/, /uk/, /de/, /jp/
-  for (const code of REGIONAL_CODES) {
+  // Bilingual Canada French routes: /ca/fr/ and /ca/fr/{info}/
+  if (pathname === '/ca/fr') {
+    return {type: 'global-home', path: '/ca/fr/', country: 'ca', locale: 'fr-CA'};
+  }
+  if (pathname.startsWith('/ca/fr/')) {
+    const rest = pathname.slice('/ca/fr/'.length);
+    if (isGlobalInfoSegment(rest)) {
+      return {
+        type: 'global-info',
+        path: getGlobalInfoPath('ca', rest, 'fr-CA'),
+        country: 'ca',
+        locale: 'fr-CA',
+        pageId: rest,
+      };
+    }
+    return {type: 'not-found', path: pathname};
+  }
+
+  // Regional country homepages & pages: /us/, /uk/, /de/, /jp/, /cn/, /fr/, /ca/, /au/, /in/, /br/, /es/
+  for (const code of REGIONAL_COUNTRY_ORDER) {
+    const defaultLocale = GLOBAL_COUNTRIES[code].defaultLocale;
     if (pathname === `/${code}`) {
-      return {type: 'global-home', path: `/${code}/`, country: code};
+      return {type: 'global-home', path: `/${code}/`, country: code, locale: defaultLocale};
     }
     if (pathname.startsWith(`/${code}/`)) {
       const rest = pathname.slice(code.length + 2);
-      if (
-        rest === 'about' ||
-        rest === 'contact' ||
-        rest === 'privacy' ||
-        rest === 'terms' ||
-        rest === 'disclaimer'
-      ) {
+      if (isGlobalInfoSegment(rest)) {
         return {
           type: 'global-info',
-          path: getGlobalInfoPath(code, rest),
+          path: getGlobalInfoPath(code, rest, defaultLocale),
           country: code,
+          locale: defaultLocale,
           pageId: rest,
         };
       }
@@ -190,6 +268,7 @@ export function resolveRoute(rawPathname: string): AppRoute {
           type: 'global-tool',
           path: matchedTool.path,
           country: code,
+          locale: defaultLocale,
           toolId: matchedTool.id,
         };
       }
@@ -277,10 +356,15 @@ export function resolveRoute(rawPathname: string): AppRoute {
 
 export function getHreflangsForRoute(route: AppRoute): HreflangLink[] {
   if (route.type === 'home' || route.type === 'global-home') {
-    const links: HreflangLink[] = GLOBAL_COUNTRY_ORDER.map((code) => ({
-      hreflang: GLOBAL_COUNTRIES[code].hreflang,
-      href: GLOBAL_COUNTRIES[code].canonicalHomeUrl,
-    }));
+    const links: HreflangLink[] = [];
+    for (const code of GLOBAL_COUNTRY_ORDER) {
+      for (const locale of GLOBAL_COUNTRIES[code].supportedLocales) {
+        links.push({
+          hreflang: GLOBAL_LOCALES[locale].hreflang,
+          href: `${SITE_ORIGIN}${getCountryHomePath(code, locale)}`,
+        });
+      }
+    }
     links.push({hreflang: 'x-default', href: `${SITE_ORIGIN}/`});
     return links;
   }
@@ -289,12 +373,16 @@ export function getHreflangsForRoute(route: AppRoute): HreflangLink[] {
     const pageId = route.pageId;
     const links: HreflangLink[] = [
       {hreflang: 'ko-KR', href: `${SITE_ORIGIN}/${pageId}`},
-      ...REGIONAL_CODES.map((code) => ({
-        hreflang: GLOBAL_COUNTRIES[code].hreflang,
-        href: `${SITE_ORIGIN}${getGlobalInfoPath(code, pageId)}`,
-      })),
-      {hreflang: 'x-default', href: `${SITE_ORIGIN}/${pageId}`},
     ];
+    for (const code of REGIONAL_COUNTRY_ORDER) {
+      for (const locale of GLOBAL_COUNTRIES[code].supportedLocales) {
+        links.push({
+          hreflang: GLOBAL_LOCALES[locale].hreflang,
+          href: `${SITE_ORIGIN}${getGlobalInfoPath(code, pageId, locale)}`,
+        });
+      }
+    }
+    links.push({hreflang: 'x-default', href: `${SITE_ORIGIN}/${pageId}`});
     return links;
   }
 
@@ -302,11 +390,11 @@ export function getHreflangsForRoute(route: AppRoute): HreflangLink[] {
 }
 
 export function getHtmlLangForRoute(route: AppRoute): string {
-  return GLOBAL_COUNTRIES[getCountryForRoute(route)].htmlLang;
+  return GLOBAL_LOCALES[getLocaleForRoute(route)].htmlLang;
 }
 
 export function getOgLocaleForRoute(route: AppRoute): string {
-  return GLOBAL_COUNTRIES[getCountryForRoute(route)].ogLocale;
+  return GLOBAL_LOCALES[getLocaleForRoute(route)].ogLocale;
 }
 
 export function getSeoForRoute(route: AppRoute): {
@@ -316,7 +404,9 @@ export function getSeoForRoute(route: AppRoute): {
   robots: string;
 } {
   if (route.type === 'global-home') {
-    const seo = REGIONAL_HOME_SEO[route.country];
+    const seoKey =
+      route.locale === 'ko-KR' ? 'en-US' : route.locale;
+    const seo = REGIONAL_HOME_SEO[seoKey];
     return {
       title: seo.title,
       description: seo.description,
@@ -338,7 +428,7 @@ export function getSeoForRoute(route: AppRoute): {
   }
 
   if (route.type === 'global-info') {
-    const page = GLOBAL_TRANSLATIONS[route.country].infoPages[route.pageId];
+    const page = getUiDictionary(route.country, route.locale).infoPages[route.pageId];
     return {
       title: page.seoTitle,
       description: page.seoDescription,

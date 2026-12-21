@@ -13,10 +13,15 @@ import {
   RefreshCw,
   Sun,
 } from 'lucide-react';
-import {GLOBAL_COUNTRIES, type GlobalCountryCode} from '../config/globalCountries';
 import {
-  GLOBAL_TRANSLATIONS,
+  GLOBAL_COUNTRIES,
+  resolveLocaleForCountry,
+  type GlobalCountryCode,
+  type GlobalLocaleCode,
+} from '../config/globalCountries';
+import {
   describeWmoWeatherForCountry,
+  getUiDictionary,
 } from '../config/globalTranslations';
 import {
   formatCountryClockSnapshot,
@@ -59,13 +64,18 @@ function WeatherStatusIcon({visual}: {visual: WeatherVisualType}) {
 
 interface ClockWeatherWidgetProps {
   countryCode?: GlobalCountryCode;
+  localeCode?: GlobalLocaleCode;
 }
 
-export function ClockWeatherWidget({countryCode = 'kr'}: ClockWeatherWidgetProps) {
+export function ClockWeatherWidget({
+  countryCode = 'kr',
+  localeCode,
+}: ClockWeatherWidgetProps) {
   const countryCfg = GLOBAL_COUNTRIES[countryCode];
+  const activeLocale = resolveLocaleForCountry(countryCode, localeCode);
   const regions = countryCfg.weatherRegions;
   const fallbackRegion: SavedWeatherRegion = regions[0];
-  const labels = GLOBAL_TRANSLATIONS[countryCode].weather;
+  const labels = getUiDictionary(countryCode, activeLocale).weather;
 
   const [clockText, setClockText] = useState<{
     fullDate: string;
@@ -130,7 +140,7 @@ export function ClockWeatherWidget({countryCode = 'kr'}: ClockWeatherWidgetProps
   useEffect(() => {
     let intervalId: number | undefined;
     const syncClock = () => {
-      setClockText(formatCountryClockSnapshot(new Date(), countryCode));
+      setClockText(formatCountryClockSnapshot(new Date(), countryCode, activeLocale));
     };
 
     syncClock();
@@ -154,7 +164,7 @@ export function ClockWeatherWidget({countryCode = 'kr'}: ClockWeatherWidgetProps
       if (intervalId !== undefined) window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [countryCode]);
+  }, [countryCode, activeLocale]);
 
   // Load saved city per country and fetch weather
   useEffect(() => {
@@ -203,7 +213,7 @@ export function ClockWeatherWidget({countryCode = 'kr'}: ClockWeatherWidgetProps
   };
 
   const condition = weather
-    ? describeWmoWeatherForCountry(weather.weatherCode, weather.isDay, countryCode)
+    ? describeWmoWeatherForCountry(weather.weatherCode, weather.isDay, countryCode, activeLocale)
     : null;
   const placeholderUnit = countryCfg.temperatureUnit === 'F' ? '--°F' : countryCode === 'kr' ? '--℃' : '--°C';
 
