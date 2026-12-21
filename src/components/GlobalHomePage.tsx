@@ -37,28 +37,28 @@ const COMMON_SECTION_COPY: Record<
   GlobalLocaleCode,
   {title: string; subtitle: string; viewAll: string; badge: string}
 > = {
-  'ko-KR': {title: '글로벌 공통 계산기', subtitle: '환율·단위·날짜·퍼센트 등 35종 공통 유틸리티', viewAll: '전체 35종 보기', badge: '공통'},
-  'en-US': {title: 'Global Common Calculators', subtitle: '35 universal tools for currency, percentages, dates, units, and interest.', viewAll: 'View all 35 tools', badge: 'Universal'},
-  'en-GB': {title: 'Global Common Calculators', subtitle: '35 universal tools for currency, percentages, dates, units, and interest.', viewAll: 'View all 35 tools', badge: 'Universal'},
-  'en-CA': {title: 'Global Common Calculators', subtitle: '35 universal tools for currency, percentages, dates, units, and interest.', viewAll: 'View all 35 tools', badge: 'Universal'},
-  'en-AU': {title: 'Global Common Calculators', subtitle: '35 universal tools for currency, percentages, dates, units, and interest.', viewAll: 'View all 35 tools', badge: 'Universal'},
-  'en-IN': {title: 'Global Common Calculators', subtitle: '35 universal tools for currency, percentages, dates, units, and interest.', viewAll: 'View all 35 tools', badge: 'Universal'},
-  'fr-FR': {title: 'Calculateurs universels', subtitle: '35 outils communs : devises, pourcentages, dates, unités et intérêts.', viewAll: 'Voir les 35 outils', badge: 'Universel'},
-  'fr-CA': {title: 'Calculateurs universels', subtitle: '35 outils communs : devises, pourcentages, dates, unités et intérêts.', viewAll: 'Voir les 35 outils', badge: 'Universel'},
-  'de-DE': {title: 'Globale Standard-Rechner', subtitle: '35 universelle Rechner für Währung, Prozent, Datum, Einheiten & Zinsen.', viewAll: 'Alle 35 öffnen', badge: 'Universal'},
-  'ja-JP': {title: 'グローバル共通計算ツール', subtitle: '為替・割合・日付・単位変換・複利など35種類の共通ツール。', viewAll: '全35種を見る', badge: '共通'},
-  'zh-CN': {title: '全球通用计算器', subtitle: '35款通用工具：汇率、百分比、日期、单位换算与复利计算。', viewAll: '查看全部35款', badge: '通用'},
-  'pt-BR': {title: 'Calculadoras Globais Comuns', subtitle: '35 ferramentas universais de câmbio, porcentagem, datas, unidades e juros.', viewAll: 'Ver todas as 35', badge: 'Global'},
-  'es-ES': {title: 'Calculadoras Globales Comunes', subtitle: '35 herramientas universales de divisas, porcentajes, fechas, unidades e interés.', viewAll: 'Ver las 35', badge: 'Global'},
+  'ko-KR': {title: '글로벌 공통 계산기·유틸리티', subtitle: '환율·단위·날짜·텍스트·PDF·이미지·개발·QR 등 108종 브라우저 도구', viewAll: '전체 108종 보기', badge: '공통'},
+  'en-US': {title: 'Global Calculators & Utilities', subtitle: '108 universal tools for currency, math, dates, text, PDF, images, dev, QR, and time.', viewAll: 'View all 108 tools', badge: 'Universal'},
+  'en-GB': {title: 'Global Calculators & Utilities', subtitle: '108 universal tools for currency, maths, dates, text, PDF, images, dev, QR, and time.', viewAll: 'View all 108 tools', badge: 'Universal'},
+  'en-CA': {title: 'Global Calculators & Utilities', subtitle: '108 universal tools for currency, maths, dates, text, PDF, images, dev, QR, and time.', viewAll: 'View all 108 tools', badge: 'Universal'},
+  'en-AU': {title: 'Global Calculators & Utilities', subtitle: '108 universal tools for currency, maths, dates, text, PDF, images, dev, QR, and time.', viewAll: 'View all 108 tools', badge: 'Universal'},
+  'en-IN': {title: 'Global Calculators & Utilities', subtitle: '108 universal tools for currency, maths, dates, text, PDF, images, dev, QR, and time.', viewAll: 'View all 108 tools', badge: 'Universal'},
+  'fr-FR': {title: 'Calculateurs & Utilitaires universels', subtitle: '108 outils communs : devises, maths, texte, PDF, images, dev, QR et temps.', viewAll: 'Voir les 108 outils', badge: 'Universel'},
+  'fr-CA': {title: 'Calculateurs & Utilitaires universels', subtitle: '108 outils communs : devises, maths, texte, PDF, images, dev, QR et temps.', viewAll: 'Voir les 108 outils', badge: 'Universel'},
+  'de-DE': {title: 'Globale Rechner & Werkzeuge', subtitle: '108 universelle Tools für Währung, Mathematik, Text, PDF, Bilder, Dev, QR & Zeit.', viewAll: 'Alle 108 öffnen', badge: 'Universal'},
+  'ja-JP': {title: 'グローバル共通計算機・ユーティリティ', subtitle: '為替・単位・日付・テキスト・PDF・画像・開発・QRなど全108種類のツール。', viewAll: '全108種を見る', badge: '共通'},
+  'zh-CN': {title: '全球通用计算器与工具', subtitle: '108款通用工具：汇率、单位、日期、文本、PDF、图片、开发、二维码与时间。', viewAll: '查看全部108款', badge: '通用'},
+  'pt-BR': {title: 'Calculadoras e Utilitários Globais', subtitle: '108 ferramentas universais de câmbio, datas, texto, PDF, imagem, dev e QR.', viewAll: 'Ver todas as 108', badge: 'Global'},
+  'es-ES': {title: 'Calculadoras y Utilidades Globales', subtitle: '108 herramientas universales de divisas, fechas, texto, PDF, imagen, dev y QR.', viewAll: 'Ver las 108', badge: 'Global'},
 };
 
 const FEATURED_COMMON_SLUGS = [
   'currency-converter',
-  'percentage-calculator',
-  'date-difference-calculator',
-  'length-converter',
-  'weight-converter',
-  'compound-interest-calculator',
+  'pdf-merge',
+  'image-compressor',
+  'json-formatter',
+  'qr-code-generator',
+  'word-counter',
 ];
 
 interface GlobalHomePageProps {

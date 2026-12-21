@@ -1,15 +1,24 @@
+import type {UnifiedGlobalCategoryId} from './utilityI18n';
+import {PHASE3_TOOLS_CATALOG} from './phase3ToolsCatalog';
+
 export type CommonToolCategory =
   | 'math'
   | 'date-time'
   | 'unit'
   | 'everyday-finance'
-  | 'currency';
+  | 'currency'
+  | 'text-docs'
+  | 'pdf-docs'
+  | 'image-files'
+  | 'developer'
+  | 'time-utilities';
 
 export interface CommonToolDefinition {
   id: string;
   slug: string;
   path: string;
   category: CommonToolCategory;
+  unifiedCategory: Exclude<UnifiedGlobalCategoryId, 'all'>;
   name: string;
   shortDesc: string;
   formulaSummary: string;
@@ -17,6 +26,8 @@ export interface CommonToolDefinition {
   seoTitle: string;
   seoDescription: string;
   faqs: Array<{question: string; answer: string}>;
+  howToSteps?: string[];
+  privacyNote?: string;
 }
 
 export const COMMON_TOOL_CATEGORIES: Array<{
@@ -49,6 +60,31 @@ export const COMMON_TOOL_CATEGORIES: Array<{
     label: 'Everyday & Finance',
     description: 'Tips, bill splitting, unit pricing, price comparison, tax, savings, and interest.',
   },
+  {
+    id: 'text-docs',
+    label: 'Text Tools',
+    description: 'Multilingual counters, line cleaners, diff compare, case converters, and safe Markdown preview.',
+  },
+  {
+    id: 'pdf-docs',
+    label: 'PDF & Document Tools',
+    description: 'Browser-local PDF merge, split, rotate, extract, delete, convert, metadata, and TXT/CSV/JSON viewers.',
+  },
+  {
+    id: 'image-files',
+    label: 'Image & File Tools',
+    description: 'Compress, resize, crop, convert JPG/PNG/WebP, inspect dimensions, and convert file sizes locally.',
+  },
+  {
+    id: 'developer',
+    label: 'Developer Tools',
+    description: 'JSON, Base64, URL, UUID, Unix timestamp, Regex, Color, formatters, Web Crypto hash, and password tools.',
+  },
+  {
+    id: 'time-utilities',
+    label: 'QR, Random & Time Utilities',
+    description: 'QR code generator/scanner, random pickers, team maker, color palettes, stopwatch, timer, and world clock.',
+  },
 ];
 
 const mk = (
@@ -59,19 +95,42 @@ const mk = (
   formulaSummary: string,
   keywords: string[],
   faqs: Array<{question: string; answer: string}>
-): CommonToolDefinition => ({
-  id: `common-${slug}`,
-  slug,
-  path: `/global/${slug}/`,
-  category,
-  name,
-  shortDesc,
-  formulaSummary,
-  keywords,
-  seoTitle: `${name} – Free Online Tool | infokit`,
-  seoDescription: `${shortDesc} Free browser-based calculator with instant results and no sign-up.`,
-  faqs,
-});
+): CommonToolDefinition => {
+  const unifiedCategory: Exclude<UnifiedGlobalCategoryId, 'all'> =
+    category === 'currency'
+      ? 'finance-loans'
+      : category === 'date-time'
+        ? 'time-utilities'
+        : category === 'unit'
+          ? slug === 'data-storage-converter'
+            ? 'image-files'
+            : 'daily-life'
+          : category === 'everyday-finance'
+            ? 'daily-life'
+            : category === 'math'
+              ? 'daily-life'
+              : category === 'text-docs' || category === 'pdf-docs'
+                ? 'text-docs'
+                : category === 'image-files'
+                  ? 'image-files'
+                  : category === 'developer'
+                    ? 'developer'
+                    : 'time-utilities';
+  return {
+    id: `common-${slug}`,
+    slug,
+    path: `/global/${slug}/`,
+    category,
+    unifiedCategory,
+    name,
+    shortDesc,
+    formulaSummary,
+    keywords,
+    seoTitle: `${name} – Free Online Tool | infokit`,
+    seoDescription: `${shortDesc} Free browser-based calculator with instant results and no sign-up.`,
+    faqs,
+  };
+};
 
 export const COMMON_TOOLS_CATALOG: CommonToolDefinition[] = [
   // Currency (1)
@@ -205,6 +264,21 @@ export const COMMON_TOOLS_CATALOG: CommonToolDefinition[] = [
   mk('compound-interest-calculator', 'everyday-finance', 'Compound Interest Calculator', 'Model long-term compounding across daily, monthly, quarterly, or annual schedules.', 'A = P(1 + r/n)^(nt) + monthly contributions', ['compound interest', 'investment growth', 'apy'], [
     {question: 'How does compounding frequency change the result?', answer: 'More frequent compounding (e.g., monthly vs annual) slightly increases effective annual yield.'},
   ]),
+  ...PHASE3_TOOLS_CATALOG,
+];
+
+export const UNIFIED_CATEGORY_ORDER: UnifiedGlobalCategoryId[] = [
+  'all',
+  'salary-employment',
+  'tax-insurance',
+  'finance-loans',
+  'real-estate',
+  'automotive',
+  'daily-life',
+  'text-docs',
+  'developer',
+  'image-files',
+  'time-utilities',
 ];
 
 export function getCommonToolBySlug(slug: string): CommonToolDefinition | undefined {
@@ -215,3 +289,4 @@ export function getCommonToolByPath(rawPath: string): CommonToolDefinition | und
   const withSlash = rawPath.endsWith('/') ? rawPath : `${rawPath}/`;
   return COMMON_TOOLS_CATALOG.find((t) => t.path === withSlash);
 }
+

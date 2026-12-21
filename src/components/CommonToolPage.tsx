@@ -5,13 +5,19 @@ import {
   Check,
   Copy,
   ExternalLink,
+  Globe,
   RefreshCw,
   RotateCcw,
+  ShieldCheck,
+  Star,
 } from 'lucide-react';
 import {
   COMMON_TOOLS_CATALOG,
   type CommonToolDefinition,
 } from '../config/commonToolsCatalog';
+import {GLOBAL_LOCALES, type GlobalLocaleCode} from '../config/globalCountries';
+import {getUtilityUi, UTILITY_UI_DICT} from '../config/utilityI18n';
+import {loadSavedLocalePreference, LOCALE_PREF_STORAGE_KEY} from '../utils/geoDetection';
 import {
   UNIT_GROUPS,
   calcAverageStats,
@@ -40,6 +46,14 @@ import {
   fetchLatestFxRates,
   type FxRatesSnapshot,
 } from '../utils/currencyRates';
+import {TextToolWidget} from './utilities/TextToolWidgets';
+import {PdfDocToolWidget} from './utilities/PdfDocToolWidgets';
+import {ImageToolWidget} from './utilities/ImageToolWidgets';
+import {DevToolWidget} from './utilities/DevToolWidgets';
+import {QrLifeToolWidget} from './utilities/QrLifeToolWidgets';
+
+const FAV_STORAGE_KEY = 'infokit_global_favs_v1';
+const RECENT_STORAGE_KEY = 'infokit_global_recent_common_v1';
 
 const INPUT_CLS =
   'mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm font-medium text-[#1E293B] tabular-nums focus:border-[#2B63B8] focus:outline-none focus:ring-2 focus:ring-[#2B63B8]/15';
@@ -208,7 +222,7 @@ function CurrencyConverterWidget() {
               )}
               <p className="mt-3 text-xs text-[#64748B]">
                 Source:{' '}
-                <a href={snapshot.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#2B63B8] hover:underline inline-flex items-center gap-1">
+                <a href={snapshot.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-[#2B63B8] hover:underline">
                   {snapshot.sourceName} <ExternalLink className="h-3 w-3" />
                 </a>
               </p>
@@ -305,7 +319,6 @@ function CommonWidgetRouter({slug}: {slug: string}) {
   const [fromUnit, setFromUnit] = useState(() => (linearGroup ? UNIT_GROUPS[linearGroup].units[0].id : slug === 'temperature-converter' ? 'C' : 'km/L'));
   const [toUnit, setToUnit] = useState(() => (linearGroup ? UNIT_GROUPS[linearGroup].units[1].id : slug === 'temperature-converter' ? 'F' : 'mpg_us'));
 
-  // Reset unit defaults when navigating between converters
   useEffect(() => {
     const g = SLUG_TO_LINEAR_GROUP[slug];
     if (g) {
@@ -846,7 +859,6 @@ function CommonWidgetRouter({slug}: {slug: string}) {
     );
   }
 
-  // savings-calculator & compound-interest-calculator
   const r = calcCompoundInterest({
     principal: nA,
     monthlyContribution: nB,
@@ -890,22 +902,123 @@ export function CommonToolPage({
   tool: CommonToolDefinition;
   onNavigate: (path: string) => void;
 }) {
+  // Default 'en-US' during SSR prerendering so static /global/ HTML has zero Korean leaks.
+  const [locale, setLocale] = useState<GlobalLocaleCode>('en-US');
+  const [isFavorite, setIsFavorite] = useState(false);
+  const ui = getUtilityUi(locale);
+
+  useEffect(() => {
+    const saved = loadSavedLocalePreference();
+    if (saved) setLocale(saved);
+
+    try {
+      const favRaw = window.localStorage.getItem(FAV_STORAGE_KEY);
+      const favs: string[] = favRaw ? JSON.parse(favRaw) : [];
+      setIsFavorite(Array.isArray(favs) && favs.includes(tool.slug));
+
+      const recRaw = window.localStorage.getItem(RECENT_STORAGE_KEY);
+      const rec: string[] = recRaw ? JSON.parse(recRaw) : [];
+      const next = [tool.slug, ...(Array.isArray(rec) ? rec : []).filter((s) => s !== tool.slug)].slice(0, 8);
+      window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+  }, [tool.slug]);
+
+  const toggleFavorite = () => {
+    setIsFavorite((prev) => {
+      const nextVal = !prev;
+      try {
+        const favRaw = window.localStorage.getItem(FAV_STORAGE_KEY);
+        const favs: string[] = favRaw ? JSON.parse(favRaw) : [];
+        const updated = nextVal
+          ? Array.from(new Set([tool.slug, ...(Array.isArray(favs) ? favs : [])]))
+          : (Array.isArray(favs) ? favs : []).filter((s) => s !== tool.slug);
+        window.localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(updated));
+      } catch {
+        // ignore storage errors
+      }
+      return nextVal;
+    });
+  };
+
+  const handleLocaleChange = (nextLocale: GlobalLocaleCode) => {
+    setLocale(nextLocale);
+    try {
+      window.localStorage.setItem(LOCALE_PREF_STORAGE_KEY, nextLocale);
+    } catch {
+      // ignore
+    }
+  };
+
   const related = COMMON_TOOLS_CATALOG.filter((t) => t.category === tool.category && t.id !== tool.id).slice(0, 6);
+  const isPhase3 =
+    tool.category === 'text-docs' ||
+    tool.category === 'pdf-docs' ||
+    tool.category === 'image-files' ||
+    tool.category === 'developer' ||
+    tool.category === 'time-utilities';
 
   return (
     <article className="space-y-8">
       <div>
-        <a
-          href="/global/"
-          onClick={(e) => {
-            e.preventDefault();
-            onNavigate('/global/');
-          }}
-          className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[#475569] hover:text-[#1E334A]"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to Global Calculators</span>
-        </a>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <a
+            href="/global/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/global/');
+            }}
+            className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[#475569] hover:text-[#1E334A]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>{ui.backToHub}</span>
+          </a>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#334155]">
+              <Globe className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+              <span className="sr-only">{ui.languageLabel}</span>
+              <select
+                value={locale}
+                onChange={(e) => handleLocaleChange(e.target.value as GlobalLocaleCode)}
+                className="bg-transparent text-xs font-semibold text-[#1E334A] focus:outline-none"
+              >
+                {(Object.keys(UTILITY_UI_DICT) as GlobalLocaleCode[]).map((code) => (
+                  <option key={code} value={code}>
+                    {GLOBAL_LOCALES[code].nativeLabel} ({code})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              onClick={toggleFavorite}
+              aria-pressed={isFavorite}
+              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                isFavorite
+                  ? 'border-[#2B63B8] bg-[#EEF4FC] text-[#2B63B8]'
+                  : 'border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F8FAFC]'
+              }`}
+            >
+              <Star className={`h-3.5 w-3.5 ${isFavorite ? 'fill-current' : ''}`} aria-hidden="true" />
+              <span>{isFavorite ? ui.removeFavorite : ui.addFavorite}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+          <span className="rounded-md bg-[#EEF4FC] px-2.5 py-1 text-[11px] font-bold text-[#2B63B8]">
+            {ui.categories[tool.unifiedCategory]}
+          </span>
+          {isPhase3 && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-[#EAF6F1] px-2.5 py-1 text-[11px] font-semibold text-[#247A59]">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              {ui.privacyBadge}
+            </span>
+          )}
+        </div>
+
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#1E334A] sm:text-3xl">
           {tool.name}
         </h1>
@@ -914,10 +1027,40 @@ export function CommonToolPage({
         </p>
       </div>
 
-      <CommonWidgetRouter slug={tool.slug} />
+      {tool.category === 'text-docs' ? (
+        <TextToolWidget key={tool.slug} slug={tool.slug} locale={locale} ui={ui} />
+      ) : tool.category === 'pdf-docs' ? (
+        <PdfDocToolWidget key={tool.slug} slug={tool.slug} ui={ui} />
+      ) : tool.category === 'image-files' ? (
+        <ImageToolWidget key={tool.slug} slug={tool.slug} ui={ui} />
+      ) : tool.category === 'developer' ? (
+        <DevToolWidget key={tool.slug} slug={tool.slug} ui={ui} />
+      ) : tool.category === 'time-utilities' ? (
+        <QrLifeToolWidget key={tool.slug} slug={tool.slug} ui={ui} />
+      ) : (
+        <CommonWidgetRouter slug={tool.slug} />
+      )}
+
+      {(tool.privacyNote || isPhase3) && (
+        <p className="flex items-start gap-2 rounded-xl border border-[#CBE9DC] bg-[#EAF6F1] p-4 text-xs leading-relaxed text-[#247A59]">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{tool.privacyNote ?? ui.privacyNote}</span>
+        </p>
+      )}
+
+      {tool.howToSteps && tool.howToSteps.length > 0 && (
+        <section className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <h2 className="text-sm font-bold text-[#1E334A]">{ui.howToTitle}</h2>
+          <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-[#475569]">
+            {tool.howToSteps.map((step, i) => (
+              <li key={i}>{step}</li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <section className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-        <h2 className="text-sm font-bold text-[#1E334A]">Formula & Method</h2>
+        <h2 className="text-sm font-bold text-[#1E334A]">Method &amp; Notes</h2>
         <p className="mt-2 font-mono-num text-xs leading-relaxed text-[#334155] sm:text-sm">
           {tool.formulaSummary}
         </p>
@@ -925,7 +1068,7 @@ export function CommonToolPage({
 
       {tool.faqs.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#1E334A]">Frequently Asked Questions</h2>
+          <h2 className="text-lg font-bold text-[#1E334A]">{ui.faqTitle}</h2>
           <div className="divide-y divide-[#E2E8F0] rounded-2xl border border-[#E2E8F0] bg-white">
             {tool.faqs.map((faq) => (
               <div key={faq.question} className="p-5">
@@ -939,7 +1082,7 @@ export function CommonToolPage({
 
       {related.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-[#1E334A]">Related Global Calculators</h2>
+          <h2 className="text-base font-bold text-[#1E334A]">{ui.relatedTitle}</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((rel) => (
               <a
@@ -953,10 +1096,10 @@ export function CommonToolPage({
               >
                 <div>
                   <h3 className="text-sm font-bold text-[#1E334A]">{rel.name}</h3>
-                  <p className="mt-1 text-xs text-[#64748B] line-clamp-2">{rel.shortDesc}</p>
+                  <p className="mt-1 line-clamp-2 text-xs text-[#64748B]">{rel.shortDesc}</p>
                 </div>
                 <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#2B63B8]">
-                  Open <ArrowRight className="h-3 w-3" />
+                  {ui.openTool} <ArrowRight className="h-3 w-3" />
                 </span>
               </a>
             ))}
