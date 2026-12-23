@@ -39,7 +39,6 @@ import {getSharedSectionCopy, searchSharedTools} from './config/sharedToolsI18n'
 import {resolveInitialRootTarget, saveCountryPreference} from './utils/geoDetection';
 import {buildStructuredDataForRoute} from './config/structuredData';
 import {CATEGORY_COLOR_THEME, ToolIconBadge} from './components/CategoryIcon';
-import {ClockWeatherWidget} from './components/ClockWeatherWidget';
 import {SiteHeader} from './components/SiteHeader';
 import {CategoryDirectoryPage} from './components/CategoryDirectoryPage';
 import {CalculatorDetailPage} from './components/CalculatorDetailPage';
@@ -55,13 +54,13 @@ import {HtmlSitemapPage} from './components/HtmlSitemapPage';
 import {InfoPolicyPage} from './components/InfoPolicyPage';
 import {NotFoundPage} from './components/NotFoundPage';
 import {PlatformCategoryPage} from './components/PlatformCategoryPage';
-import {PlatformPreviewSections} from './components/PlatformPreviewSections';
 import {ExcelSuitePage} from './components/excel/ExcelSuitePage';
 import {DocsSuitePage} from './components/docs/DocsSuitePage';
 import {
   getLivePlatformTools,
   getLocalizedPlatformTool,
   getMain6Categories,
+  getUniqueKrLiveToolCount,
   searchPlatformTools,
   type PlatformIconKey,
 } from './config/platformRegistry';
@@ -371,6 +370,7 @@ export default function App({initialPath}: AppProps) {
   const availableToolsCount = TOOLS_CATALOG.filter((tool) => tool.status === 'available').length;
   const main6Categories = getMain6Categories('kr', 'ko-KR');
   const allKrLivePlatformTools = getLivePlatformTools({country: 'kr'});
+  const uniqueKrToolCount = getUniqueKrLiveToolCount();
   const homeFavoriteTools = favoriteToolIds
     .map((id) => getAvailableToolById(id))
     .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool && tool.path))
@@ -533,13 +533,12 @@ export default function App({initialPath}: AppProps) {
         )}
 
         {currentRoute.type === 'home' && (
-          <div className="space-y-14 sm:space-y-16">
-            {/* ① 간결한 검색 중심 히어로 + 오늘 날짜·시계·날씨 위젯 */}
-            <div className="space-y-6">
-              <section
-                aria-labelledby="main-page-heading"
-                className="mx-auto max-w-2xl pt-2 pb-1 text-center sm:pt-6"
-              >
+          <div className="space-y-12 sm:space-y-14">
+            {/* 검색 중심 히어로 */}
+            <section
+              aria-labelledby="main-page-heading"
+              className="mx-auto max-w-2xl pt-2 pb-1 text-center sm:pt-6"
+            >
                 <h1
                   id="main-page-heading"
                   className="text-3xl font-extrabold tracking-tight text-[#1E334A] [text-wrap:balance] sm:text-[40px] sm:leading-[1.22]"
@@ -824,18 +823,20 @@ export default function App({initialPath}: AppProps) {
                 </div>
               </section>
 
-              <ClockWeatherWidget />
-            </div>
-
-            {/* ② 핵심 6대 메인 카테고리 */}
+            {/* ① 주요 카테고리 (6개) */}
             <section id="home-categories" aria-labelledby="home-categories-heading" className="scroll-mt-24">
-              <div className="flex items-baseline justify-between gap-4 border-b border-[#E2E8F0] pb-3.5">
-                <h2
-                  id="home-categories-heading"
-                  className="text-lg font-bold text-[#1E334A] sm:text-xl"
-                >
-                  주요 카테고리
-                </h2>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-[#E2E8F0] pb-3.5">
+                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                  <h2
+                    id="home-categories-heading"
+                    className="text-lg font-bold text-[#1E334A] sm:text-xl"
+                  >
+                    주요 카테고리
+                  </h2>
+                  <span className="text-xs text-[#64748B] tabular-nums">
+                    고유 도구 {uniqueKrToolCount}종 · 일부 도구는 관련 카테고리에 함께 표시됩니다
+                  </span>
+                </div>
                 <a
                   href="/tools"
                   onClick={(e) => {
@@ -890,7 +891,7 @@ export default function App({initialPath}: AppProps) {
               </div>
             </section>
 
-            {/* ③ 추천 도구 (계산 · 문서 · 엑셀 · PDF) */}
+            {/* ② 추천 도구 (균형 구성 8종) */}
             <section aria-labelledby="home-featured-heading">
               <div className="flex items-baseline justify-between gap-4 border-b border-[#E2E8F0] pb-3.5">
                 <h2
@@ -992,15 +993,22 @@ export default function App({initialPath}: AppProps) {
               </div>
             </section>
 
-            {/* ③-1 즐겨찾기 · 최근 사용 도구 */}
+            {/* ③ 즐겨찾기 */}
             <section
               id="home-saved"
-              aria-labelledby="home-saved-heading"
+              aria-labelledby="home-favorites-heading"
               className="scroll-mt-24 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#F1F5F9] pb-3">
-                <h2 id="home-saved-heading" className="text-base font-bold text-[#1E334A] sm:text-lg">
-                  즐겨찾기 · 최근 사용 도구
+                <h2
+                  id="home-favorites-heading"
+                  className="flex items-center gap-1.5 text-base font-bold text-[#1E334A] sm:text-lg"
+                >
+                  <Star className="h-4 w-4 text-amber-500" aria-hidden="true" />
+                  <span>즐겨찾기</span>
+                  <span className="text-xs font-medium text-[#64748B] tabular-nums">
+                    ({homeFavoriteTools.length})
+                  </span>
                 </h2>
                 <a
                   href="/tools"
@@ -1010,134 +1018,128 @@ export default function App({initialPath}: AppProps) {
                   }}
                   className="text-xs font-semibold text-[#2B63B8] hover:underline"
                 >
-                  전체 목록에서 관리 &rarr;
+                  전체 도구에서 관리 &rarr;
                 </a>
               </div>
-              <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
-                <div>
-                  <h3 className="flex items-center gap-1.5 text-xs font-bold text-[#475569]">
-                    <Star className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
-                    <span>즐겨찾기</span>
-                    <span className="font-normal text-[#64748B] tabular-nums">
-                      · {homeFavoriteTools.length}
-                    </span>
-                  </h3>
-                  {homeFavoriteTools.length > 0 ? (
-                    <div className="mt-2.5 flex flex-wrap gap-2">
-                      {homeFavoriteTools.map((tool) => (
-                        <a
-                          key={tool.id}
-                          href={tool.path}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            if (tool.path) handleNavigate(tool.path);
-                          }}
-                          className="inline-flex min-h-[36px] items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#1E334A] transition-colors hover:border-[#CBD5E1] hover:bg-white"
-                        >
-                          {tool.name}
-                        </a>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
-                      자주 찾는 계산기 상세 화면에서 별(★) 버튼을 누르면 여기에 표시됩니다.
-                    </p>
-                  )}
-                </div>
 
-                <div>
-                  <h3 className="flex items-center gap-1.5 text-xs font-bold text-[#475569]">
-                    <Clock className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
-                    <span>최근 사용</span>
-                    <span className="font-normal text-[#64748B] tabular-nums">
-                      · {homeRecentTools.length}
-                    </span>
-                  </h3>
-                  {homeRecentTools.length > 0 ? (
-                    <div className="mt-2.5 flex flex-wrap gap-2">
-                      {homeRecentTools.map((tool) => (
-                        <a
-                          key={tool.id}
-                          href={tool.path}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            if (tool.path) handleNavigate(tool.path);
-                          }}
-                          className="inline-flex min-h-[36px] items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#1E334A] transition-colors hover:border-[#CBD5E1] hover:bg-white"
-                        >
-                          {tool.name}
-                        </a>
-                      ))}
+              {homeFavoriteTools.length > 0 ? (
+                <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {homeFavoriteTools.map((tool) => (
+                    <div
+                      key={tool.id}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1] hover:bg-white"
+                    >
+                      <a
+                        href={tool.path}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (tool.path) handleNavigate(tool.path);
+                        }}
+                        className="min-w-0 flex-1 truncate text-sm font-semibold text-[#1E334A] hover:text-[#2B63B8]"
+                      >
+                        {tool.name}
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleFavorite(tool.id)}
+                        aria-label={`${tool.name} 즐겨찾기 해제`}
+                        title="즐겨찾기 해제"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-[#FEE2E2] hover:text-[#B91C1C]"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
                     </div>
-                  ) : (
-                    <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
-                      최근에 열어 본 계산기·도구가 브라우저에 자동으로 기록됩니다.
-                    </p>
-                  )}
+                  ))}
                 </div>
-              </div>
+              ) : (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3.5">
+                  <p className="text-xs leading-relaxed text-[#64748B] sm:text-sm">
+                    아직 즐겨찾기한 도구가 없습니다. 도구 화면에서 별(★) 버튼을 누르면 여기에 저장됩니다.
+                  </p>
+                  <a
+                    href="/tools"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate('/tools');
+                    }}
+                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#1E334A] hover:border-[#2B63B8] hover:text-[#2B63B8]"
+                  >
+                    <span>도구 찾아보기</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </div>
+              )}
             </section>
 
-            {/* ③-2 플랫폼 확장 영역 (엑셀·데이터 · 문서·서식 · PDF·파일 · 생활 도구 간략 보기) */}
-            <PlatformPreviewSections
-              country="kr"
-              locale="ko-KR"
-              onNavigate={handleNavigate}
-            />
+            {/* ④ 최근 사용 도구 */}
+            <section
+              aria-labelledby="home-recent-heading"
+              className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#F1F5F9] pb-3">
+                <h2
+                  id="home-recent-heading"
+                  className="flex items-center gap-1.5 text-base font-bold text-[#1E334A] sm:text-lg"
+                >
+                  <Clock className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
+                  <span>최근 사용 도구</span>
+                  <span className="text-xs font-medium text-[#64748B] tabular-nums">
+                    ({homeRecentTools.length})
+                  </span>
+                </h2>
+                {homeRecentTools.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleClearRecent}
+                    className="text-xs font-medium text-[#64748B] hover:text-[#1E334A] hover:underline"
+                  >
+                    기록 비우기
+                  </button>
+                )}
+              </div>
 
-            {/* ④ 글로벌 유틸리티 (전 국가 공통 간소화 8종) */}
+              {homeRecentTools.length > 0 ? (
+                <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {homeRecentTools.map((tool) => (
+                    <div
+                      key={tool.id}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1] hover:bg-white"
+                    >
+                      <a
+                        href={tool.path}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (tool.path) handleNavigate(tool.path);
+                        }}
+                        className="min-w-0 flex-1 truncate text-sm font-semibold text-[#1E334A] hover:text-[#2B63B8]"
+                      >
+                        {tool.name}
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveRecent(tool.id)}
+                        aria-label={`${tool.name} 최근 기록 삭제`}
+                        title="기록 삭제"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-[#E2E8F0] hover:text-[#1E334A]"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-4 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3.5 text-xs leading-relaxed text-[#64748B] sm:text-sm">
+                  최근에 열어 본 계산기와 도구가 이 브라우저에 자동으로 기록됩니다.
+                </p>
+              )}
+            </section>
+
+            {/* ⑤ 글로벌 유틸리티 (전 국가 공통 간소화 8종) */}
             <GlobalSharedSections
               country="kr"
               locale="ko-KR"
               onNavigate={handleNavigate}
             />
-
-            {/* 주요 허브 연결 링크 */}
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-[#E2E8F0] pt-6 text-xs font-medium text-[#64748B] sm:text-sm">
-                <a
-                  href="/qr-generator"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate('/qr-generator');
-                  }}
-                  className="hover:text-[#1E334A] hover:underline"
-                >
-                  QR코드 생성기
-                </a>
-                <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                <a
-                  href="/guide"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate('/guide');
-                  }}
-                  className="hover:text-[#1E334A] hover:underline"
-                >
-                  생활정보 가이드
-                </a>
-                <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                <a
-                  href="/faq"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate('/faq');
-                  }}
-                  className="hover:text-[#1E334A] hover:underline"
-                >
-                  자주 묻는 질문(FAQ)
-                </a>
-                <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                <a
-                  href="/sitemap"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate('/sitemap');
-                  }}
-                  className="hover:text-[#1E334A] hover:underline"
-                >
-                  전체 사이트맵
-                </a>
-              </div>
           </div>
         )}
       </main>

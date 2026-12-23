@@ -263,4 +263,45 @@ export const PHASE3_TOOLS_CATALOG: CommonToolDefinition[] = [
   mk('file-size-converter', 'image-files', 'image-files', 'File Size Converter', 'Convert file sizes between decimal SI units (KB/MB/GB/TB) and binary IEC units (KiB/MiB/GiB/TiB) plus bits.', 'SI (1000^n) ↔ IEC (1024^n) ↔ bits', ['file size converter', 'kb to mb', 'mb to gb', 'bytes'], [
     {question: 'What is the difference between MB and MiB?', answer: '1 MB = 1,000,000 bytes (decimal SI), whereas 1 MiB = 1,048,576 bytes (binary IEC).' },
   ]),
+
+  // ==================== STAGE 4 EXPANSION TOOLS (12) ====================
+  mk('pdf-watermark', 'pdf-docs', 'text-docs', 'PDF Watermark', 'Stamp customizable text watermarks (diagonal or centered) across all or selected PDF pages locally.', 'pdf-lib drawText() with opacity, angle, and page range', ['pdf watermark', 'add watermark to pdf', 'stamp pdf', 'confidential pdf'], [
+    {question: 'Are my PDFs uploaded to stamp a watermark?', answer: 'No. Watermarking runs 100% locally in your browser using pdf-lib.'},
+    {question: 'Can I apply a watermark only to specific pages?', answer: 'Yes, specify a page range like "1-3, 5" or leave blank to stamp every page.'},
+  ]),
+  mk('pdf-page-editor', 'pdf-docs', 'text-docs', 'PDF Page Editor', 'Reorder, rotate, duplicate, or remove PDF pages visually and download the rebuilt document.', 'pdf-lib copyPages() with per-page rotation metadata', ['pdf page editor', 'reorder pdf pages', 'organize pdf', 'delete rotate pdf'], [
+    {question: 'Does editing page order reduce text quality?', answer: 'No. Vector text and embedded fonts are copied intact without rasterizing.'},
+  ]),
+  mk('image-rotate-flip', 'image-files', 'image-files', 'Image Rotate & Flip', 'Rotate images by 90°, 180°, 270°, or flip horizontally/vertically in browser memory.', 'Canvas 2D transform + matching MIME export', ['rotate image', 'flip image', 'mirror photo', 'turn picture'], [
+    {question: 'Does rotating preserve transparency for PNG and WebP?', answer: 'Yes, transparent pixels remain intact when exporting as PNG or WebP.'},
+  ]),
+  mk('image-batch-converter', 'image-files', 'image-files', 'Image Batch Converter', 'Convert multiple images to JPG, PNG, or WebP at once with optional max-width resize and download as a ZIP archive.', 'Canvas 2D batch pipeline + dependency-free PKZIP (STORE)', ['batch image converter', 'bulk convert images', 'zip download images', 'webp batch'], [
+    {question: 'Are batch-converted files truly zipped locally?', answer: 'Yes, a standard ZIP file containing all converted images is assembled directly in browser memory.'},
+    {question: 'What is the maximum file size per image?', answer: 'Up to 25 MB per image file to keep browser memory responsive.'},
+  ]),
+  mk('text-cleaner', 'text-docs', 'text-docs', 'Text Cleaner', 'Clean raw text in one pass with toggles for extra spaces, empty lines, duplicate lines, line breaks, and trimming.', 'Sequential deterministic string normalization pipeline', ['text cleaner', 'clean text', 'strip whitespace', 'remove duplicates'], [
+    {question: 'Can I apply multiple cleanup steps at the same time?', answer: 'Yes, toggle any combination of trim, collapse spaces, remove empty lines, remove duplicates, and join lines.'},
+  ]),
+  mk('text-converter', 'text-docs', 'text-docs', 'Text Delimiter Converter', 'Convert lists between newlines, commas, semicolons, tabs, and pipes, or strip surrounding CSV quotes safely.', 'RFC-safe delimiter parser & formatter', ['text converter', 'comma to newline', 'csv delimiter', 'list converter'], [
+    {question: 'Does it execute code or convert via eval()?', answer: 'Never. All conversions use safe, pure string splitting and joining.'},
+  ]),
+  mk('barcode-generator', 'time-utilities', 'time-utilities', 'Barcode Generator', 'Generate crisp ISO/IEC 15417 Code 128B and EAN-13 barcodes with instant SVG and PNG downloads.', 'Pure TypeScript Code 128B / EAN-13 encoder + SVG/Canvas export', ['barcode generator', 'code 128', 'ean-13', 'barcode svg png'], [
+    {question: 'Does EAN-13 validate check digits?', answer: 'Yes. Enter 12 digits to compute the check digit automatically, or 13 digits to verify validity.'},
+  ]),
+  mk('barcode-scanner', 'time-utilities', 'time-utilities', 'Barcode Scanner', 'Scan barcodes from uploaded images or camera streams where the browser supports the BarcodeDetector API.', 'Native BarcodeDetector feature check (honest fallback notice)', ['barcode scanner', 'read barcode', 'scan ean', 'code 128 reader'], [
+    {question: 'What if my browser does not support BarcodeDetector?', answer: 'The tool clearly informs you when native BarcodeDetector is unavailable rather than showing fake scan results.'},
+  ]),
+  mk('dday-calculator', 'time-utilities', 'time-utilities', 'D-Day Calculator', 'Track multiple upcoming or past countdown dates (D-N / D+N) saved locally in your browser.', 'Exact local calendar-day delta + localStorage persistence', ['d-day calculator', 'countdown days', 'days until', 'anniversary counter'], [
+    {question: 'Are my saved D-Day events uploaded anywhere?', answer: 'No. Events are stored only in your browser localStorage under your device.'},
+  ]),
+  mk('meeting-time-finder', 'time-utilities', 'time-utilities', 'Meeting Time Finder', 'Compare working hours across multiple global IANA time zones to spot overlapping meeting slots automatically.', 'Intl.DateTimeFormat DST-aware 24-hour overlap matrix', ['meeting time finder', 'timezone overlap', 'world meeting planner', 'dst meeting'], [
+    {question: 'Does it automatically account for Daylight Saving Time?', answer: 'Yes. It uses the exact chosen meeting date with browser IANA timezone rules.'},
+  ]),
+  mk('time-unit-converter', 'unit', 'daily-life', 'Time Unit Converter', 'Convert precisely between milliseconds, seconds, minutes, hours, days, weeks, months (30.4375 d), and years.', 'Exact linear factor conversion anchored in seconds (SI)', ['time unit converter', 'hours to minutes', 'seconds to days', 'ms to s'], [
+    {question: 'What length is used for months and years?', answer: 'Standard average Gregorian values are used: 1 year = 365.25 days (Julian avg) and 1 month = 30.4375 days.'},
+  ]),
+  mk('power-converter', 'unit', 'daily-life', 'Power Converter', 'Convert power values across watts (W), kilowatts (kW), megawatts (MW), horsepower (hp/PS), and BTU/h.', 'Linear power conversion anchored in watts (W)', ['power converter', 'kw to hp', 'watts to kilowatts', 'btu per hour'], [
+    {question: 'Is mechanical horsepower (hp) different from metric PS?', answer: 'Yes. Mechanical hp ≈ 745.7 W, while metric PS ≈ 735.5 W.'},
+  ]),
 ];
+

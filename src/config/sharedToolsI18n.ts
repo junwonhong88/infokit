@@ -117,7 +117,7 @@ const EN_COPY: SharedSectionCopy = {
   regionalSearchHeading: 'Country-specific calculators',
   globalSearchHeading: 'Global common tools',
   openTool: 'Open tool',
-  viewAllInHub: 'View all 108 global tools',
+  viewAllInHub: 'View all 120 global tools',
   totalToolsSuffix: 'tools',
   sections: {
     'global-calculators': {
@@ -195,7 +195,7 @@ export const SHARED_SECTION_COPY: Record<GlobalLocaleCode, SharedSectionCopy> = 
     regionalSearchHeading: '한국 전용 계산기',
     globalSearchHeading: '글로벌 공통 도구',
     openTool: '도구 열기',
-    viewAllInHub: '전체 108종 글로벌 도구 보기',
+    viewAllInHub: '전체 120종 글로벌 도구 보기',
     totalToolsSuffix: '종',
     sections: {
       'global-calculators': {
@@ -230,7 +230,7 @@ export const SHARED_SECTION_COPY: Record<GlobalLocaleCode, SharedSectionCopy> = 
     regionalSearchHeading: '日本専用計算ツール',
     globalSearchHeading: 'グローバル共通ツール',
     openTool: '開く',
-    viewAllInHub: '全108種の共通ツールを見る',
+    viewAllInHub: '全120種の共通ツールを見る',
     totalToolsSuffix: '件',
     sections: {
       'global-calculators': {
@@ -265,7 +265,7 @@ export const SHARED_SECTION_COPY: Record<GlobalLocaleCode, SharedSectionCopy> = 
     regionalSearchHeading: 'Länderspezifische Rechner',
     globalSearchHeading: 'Globale Standard-Tools',
     openTool: 'Öffnen',
-    viewAllInHub: 'Alle 108 globalen Tools',
+    viewAllInHub: 'Alle 120 globalen Tools',
     totalToolsSuffix: 'Tools',
     sections: {
       'global-calculators': {
@@ -300,7 +300,7 @@ export const SHARED_SECTION_COPY: Record<GlobalLocaleCode, SharedSectionCopy> = 
     regionalSearchHeading: '地区专属计算器',
     globalSearchHeading: '全球通用工具',
     openTool: '打开',
-    viewAllInHub: '查看全部108款通用工具',
+    viewAllInHub: '查看全部120款通用工具',
     totalToolsSuffix: '款',
     sections: {
       'global-calculators': {
@@ -335,7 +335,7 @@ export const SHARED_SECTION_COPY: Record<GlobalLocaleCode, SharedSectionCopy> = 
     regionalSearchHeading: 'Calculateurs régionaux',
     globalSearchHeading: 'Outils communs universels',
     openTool: 'Ouvrir',
-    viewAllInHub: 'Voir les 108 outils globaux',
+    viewAllInHub: 'Voir les 120 outils globaux',
     totalToolsSuffix: 'outils',
     sections: {
       'global-calculators': {
@@ -370,7 +370,7 @@ export const SHARED_SECTION_COPY: Record<GlobalLocaleCode, SharedSectionCopy> = 
     regionalSearchHeading: 'Calculateurs régionaux',
     globalSearchHeading: 'Outils communs universels',
     openTool: 'Ouvrir',
-    viewAllInHub: 'Voir les 108 outils globaux',
+    viewAllInHub: 'Voir les 120 outils globaux',
     totalToolsSuffix: 'outils',
     sections: {
       'global-calculators': {
@@ -405,7 +405,7 @@ export const SHARED_SECTION_COPY: Record<GlobalLocaleCode, SharedSectionCopy> = 
     regionalSearchHeading: 'Calculadoras do país',
     globalSearchHeading: 'Ferramentas globais comuns',
     openTool: 'Abrir',
-    viewAllInHub: 'Ver todas as 108 ferramentas',
+    viewAllInHub: 'Ver todas as 120 ferramentas',
     totalToolsSuffix: 'itens',
     sections: {
       'global-calculators': {
@@ -440,7 +440,7 @@ export const SHARED_SECTION_COPY: Record<GlobalLocaleCode, SharedSectionCopy> = 
     regionalSearchHeading: 'Calculadoras del país',
     globalSearchHeading: 'Herramientas globales comunes',
     openTool: 'Abrir',
-    viewAllInHub: 'Ver las 108 herramientas',
+    viewAllInHub: 'Ver las 120 herramientas',
     totalToolsSuffix: 'herramientas',
     sections: {
       'global-calculators': {
@@ -507,6 +507,8 @@ const TOOL_LOCALIZATIONS: Partial<Record<GlobalLocaleCode, Record<string, Locali
     'color-palette-generator': ['색상 팔레트 생성기', '기준 색상으로 유사·보색·삼각·단색 조화 팔레트를 생성합니다.'],
     'stopwatch': ['스톱워치', '랩 기록 기능을 갖춘 정밀 타이머(밀리초 단위).'],
     'world-clock': ['세계 시계', '주요 글로벌 도시의 현재 시각과 날짜를 한눈에 확인합니다.'],
+    'text-cleaner': ['텍스트 정리기', '공백·빈 줄·중복 줄·줄바꿈을 옵션별로 한 번에 깔끔히 정리합니다.'],
+    'time-zone-converter': ['시간대 변환기', '전 세계 주요 IANA 시간대와 서머타임(DST)을 반영해 시각을 비교합니다.'],
   },
   'ja-JP': {
     'currency-converter': ['為替計算ツール', 'ECB参照レートで主要通貨をリアルタイム換算。'],
@@ -539,6 +541,8 @@ const TOOL_LOCALIZATIONS: Partial<Record<GlobalLocaleCode, Record<string, Locali
     'color-palette-generator': ['配色パレット生成', '基準色から類似色・補色・モノクローム配色を生成。'],
     'stopwatch': ['ストップウォッチ', 'ラップ記録対応の高精度ストップウォッチ。'],
     'world-clock': ['世界時計', '世界の主要都市の現在時刻と日付をリアルタイム表示。'],
+    'text-cleaner': ['テキスト整理', '余分な空白・空行・重複行・改行を一括でクリーンアップ。'],
+    'time-zone-converter': ['タイムゾーン変換', 'IANAタイムゾーンと夏時間(DST)を考慮して世界時刻を比較。'],
   },
   'de-DE': {
     'currency-converter': ['Währungsrechner', 'Aktuelle EZB-Referenzkurse für wichtige Währungen.'],
@@ -571,6 +575,8 @@ const TOOL_LOCALIZATIONS: Partial<Record<GlobalLocaleCode, Record<string, Locali
     'color-palette-generator': ['Farbpaletten-Generator', 'Harmonische Farbschemata aus einer Basisfarbe erstellen.'],
     'stopwatch': ['Stoppuhr', 'Präzise Stoppuhr mit Rundenzeiten im Browser.'],
     'world-clock': ['Weltzeituhr', 'Aktuelle Uhrzeit und Datum ausgewählter Städte weltweit.'],
+    'text-cleaner': ['Textbereiniger', 'Leerzeichen, Leerzeilen, Duplikate und Umbrüche in einem Schritt bereinigen.'],
+    'time-zone-converter': ['Zeitzonen-Umrechner', 'Uhrzeiten weltweit inkl. Sommerzeit (DST) nach IANA-Zeitzonen vergleichen.'],
   },
   'zh-CN': {
     'currency-converter': ['汇率换算器', '基于欧洲央行(ECB)参考汇率实时换算主要货币。'],
@@ -603,6 +609,8 @@ const TOOL_LOCALIZATIONS: Partial<Record<GlobalLocaleCode, Record<string, Locali
     'color-palette-generator': ['配色方案生成器', '根据主色生成类似色、互补色与单色配色。'],
     'stopwatch': ['秒表', '高精度计时器，支持分圈记录。'],
     'world-clock': ['世界时钟', '实时查看全球主要城市的当前时间与日期。'],
+    'text-cleaner': ['文本清理器', '一键清理多余空格、空行、重复行与换行符。'],
+    'time-zone-converter': ['时区换算器', '按IANA标准时区与夏令时(DST)精准对比全球时间。'],
   },
   'fr-FR': {
     'currency-converter': ['Convertisseur de devises', 'Taux de référence BCE en direct pour les principales devises.'],
@@ -635,6 +643,8 @@ const TOOL_LOCALIZATIONS: Partial<Record<GlobalLocaleCode, Record<string, Locali
     'color-palette-generator': ['Palette de couleurs', 'Créez des harmonies analogues, complémentaires ou monochromes.'],
     'stopwatch': ['Chronomètre', 'Chronomètre précis avec gestion des tours.'],
     'world-clock': ['Horloge mondiale', 'Heure et date en direct dans les grandes villes du monde.'],
+    'text-cleaner': ['Nettoyeur de texte', 'Supprimez espaces, lignes vides, doublons et sauts de ligne en une passe.'],
+    'time-zone-converter': ['Convertisseur de fuseaux', 'Comparez les heures mondiales selon les fuseaux IANA et l’heure d’été.'],
   },
   'pt-BR': {
     'currency-converter': ['Conversor de Moedas', 'Taxas de referência do BCE em tempo real para moedas globais.'],
@@ -667,6 +677,8 @@ const TOOL_LOCALIZATIONS: Partial<Record<GlobalLocaleCode, Record<string, Locali
     'color-palette-generator': ['Paleta de Cores', 'Gere combinações análogas, complementares e monocromáticas.'],
     'stopwatch': ['Cronômetro', 'Cronômetro preciso com marcação de voltas.'],
     'world-clock': ['Relógio Mundial', 'Hora e data atualizadas nas principais cidades do mundo.'],
+    'text-cleaner': ['Limpador de texto', 'Remova espaços extras, linhas vazias, duplicatas e quebras de linha.'],
+    'time-zone-converter': ['Conversor de fusos', 'Compare horários globais com fusos IANA e horário de verão automático.'],
   },
   'es-ES': {
     'currency-converter': ['Conversor de Divisas', 'Tipos de referencia del BCE en directo para divisas principales.'],
@@ -699,6 +711,8 @@ const TOOL_LOCALIZATIONS: Partial<Record<GlobalLocaleCode, Record<string, Locali
     'color-palette-generator': ['Paleta de Colores', 'Genera armonías análogas, complementarias o monocromáticas.'],
     'stopwatch': ['Cronómetro', 'Cronómetro preciso con registro de vueltas.'],
     'world-clock': ['Reloj Mundial', 'Hora y fecha en directo en las principales ciudades.'],
+    'text-cleaner': ['Limpiador de texto', 'Elimina espacios sobrantes, líneas vacías, duplicados y saltos de línea.'],
+    'time-zone-converter': ['Conversor horario', 'Compara horas mundiales con zonas IANA y horario de verano (DST).'],
   },
 };
 
@@ -748,24 +762,24 @@ export function searchSharedTools(
 export const HUB_CATEGORY_REQUEST_KEY = 'infokit_global_hub_cat_req_v1';
 
 export type CompactUtilitySlug =
-  | 'percentage-calculator'
-  | 'date-difference-calculator'
-  | 'time-calculator'
-  | 'length-converter'
-  | 'currency-converter'
   | 'qr-code-generator'
-  | 'character-counter'
-  | 'json-formatter';
+  | 'image-format-converter'
+  | 'pdf-merge'
+  | 'text-cleaner'
+  | 'json-formatter'
+  | 'length-converter'
+  | 'date-difference-calculator'
+  | 'time-zone-converter';
 
 export const COMPACT_GLOBAL_UTILITY_SLUGS: CompactUtilitySlug[] = [
-  'percentage-calculator',
-  'date-difference-calculator',
-  'time-calculator',
-  'length-converter',
-  'currency-converter',
   'qr-code-generator',
-  'character-counter',
+  'image-format-converter',
+  'pdf-merge',
+  'text-cleaner',
   'json-formatter',
+  'length-converter',
+  'date-difference-calculator',
+  'time-zone-converter',
 ];
 
 export interface CompactGlobalUtilitiesCopy {
@@ -777,17 +791,17 @@ export interface CompactGlobalUtilitiesCopy {
 
 const EN_COMPACT_COPY: CompactGlobalUtilitiesCopy = {
   title: 'Global Utilities',
-  subtitle: 'Handy tools you can use anywhere in the world',
+  subtitle: 'Browser-local tools ready to use anywhere in the world',
   viewAll: 'View All Global Tools',
   labels: {
-    'percentage-calculator': 'Percentage Calculator',
-    'date-difference-calculator': 'Date Calculator',
-    'time-calculator': 'Time Calculator',
-    'length-converter': 'Unit Converter',
-    'currency-converter': 'Currency Converter',
     'qr-code-generator': 'QR Code Generator',
-    'character-counter': 'Character Counter',
-    'json-formatter': 'JSON Tools',
+    'image-format-converter': 'Image Converter',
+    'pdf-merge': 'PDF Merge',
+    'text-cleaner': 'Text Cleaner',
+    'json-formatter': 'JSON Formatter',
+    'length-converter': 'Unit Converter',
+    'date-difference-calculator': 'Date Calculator',
+    'time-zone-converter': 'Time Zone Converter',
   },
 };
 
@@ -797,17 +811,17 @@ const COMPACT_GLOBAL_UTILITIES_COPY: Record<
 > = {
   'ko-KR': {
     title: '글로벌 유틸리티',
-    subtitle: '전 세계 어디서나 사용하는 간편 도구',
+    subtitle: '별도 설치 없이 브라우저에서 바로 쓰는 공통 도구',
     viewAll: '전체 글로벌 도구 보기',
     labels: {
-      'percentage-calculator': '퍼센트 계산기',
-      'date-difference-calculator': '날짜 계산기',
-      'time-calculator': '시간 계산기',
+      'qr-code-generator': 'QR코드 생성기',
+      'image-format-converter': '이미지 포맷 변환',
+      'pdf-merge': 'PDF 합치기',
+      'text-cleaner': '텍스트 정리기',
+      'json-formatter': 'JSON 포맷터',
       'length-converter': '단위 변환기',
-      'currency-converter': '환율 계산기',
-      'qr-code-generator': 'QR 코드 생성기',
-      'character-counter': '글자 수 세기',
-      'json-formatter': 'JSON 도구',
+      'date-difference-calculator': '날짜 계산기',
+      'time-zone-converter': '시간대 변환기',
     },
   },
   'en-US': EN_COMPACT_COPY,
@@ -817,107 +831,107 @@ const COMPACT_GLOBAL_UTILITIES_COPY: Record<
   'en-IN': EN_COMPACT_COPY,
   'de-DE': {
     title: 'Globale Tools',
-    subtitle: 'Praktische Werkzeuge für den Alltag weltweit',
+    subtitle: 'Lokale Browser-Werkzeuge für den Alltag weltweit',
     viewAll: 'Alle globalen Tools anzeigen',
     labels: {
-      'percentage-calculator': 'Prozentrechner',
-      'date-difference-calculator': 'Datumsrechner',
-      'time-calculator': 'Zeitrechner',
-      'length-converter': 'Einheitenrechner',
-      'currency-converter': 'Währungsrechner',
       'qr-code-generator': 'QR-Code-Generator',
-      'character-counter': 'Zeichenzähler',
-      'json-formatter': 'JSON-Tools',
+      'image-format-converter': 'Bildkonverter',
+      'pdf-merge': 'PDF zusammenfügen',
+      'text-cleaner': 'Textbereiniger',
+      'json-formatter': 'JSON-Formatter',
+      'length-converter': 'Einheitenrechner',
+      'date-difference-calculator': 'Datumsrechner',
+      'time-zone-converter': 'Zeitzonen-Umrechner',
     },
   },
   'ja-JP': {
     title: 'グローバルユーティリティ',
-    subtitle: '世界中で使える便利なオンラインツール',
+    subtitle: 'ブラウザ内で完結する便利な共通ツール',
     viewAll: 'グローバルツールをすべて見る',
     labels: {
-      'percentage-calculator': 'パーセント計算',
-      'date-difference-calculator': '日数・日付計算',
-      'time-calculator': '時間計算',
+      'qr-code-generator': 'QRコード作成',
+      'image-format-converter': '画像形式変換',
+      'pdf-merge': 'PDF結合',
+      'text-cleaner': 'テキスト整理',
+      'json-formatter': 'JSON整形',
       'length-converter': '単位変換',
-      'currency-converter': '為替換算',
-      'qr-code-generator': 'QRコード生成',
-      'character-counter': '文字数カウント',
-      'json-formatter': 'JSONツール',
+      'date-difference-calculator': '日数・日付計算',
+      'time-zone-converter': 'タイムゾーン変換',
     },
   },
   'zh-CN': {
     title: '全球实用工具',
-    subtitle: '随时随地使用的便捷在线工具',
+    subtitle: '无需安装，在浏览器本地直接使用的通用工具',
     viewAll: '查看全部全球工具',
     labels: {
-      'percentage-calculator': '百分比计算器',
-      'date-difference-calculator': '日期计算器',
-      'time-calculator': '时间计算器',
-      'length-converter': '单位换算器',
-      'currency-converter': '汇率换算器',
       'qr-code-generator': '二维码生成器',
-      'character-counter': '字数统计',
-      'json-formatter': 'JSON 工具',
+      'image-format-converter': '图片格式转换',
+      'pdf-merge': 'PDF合并',
+      'text-cleaner': '文本清理器',
+      'json-formatter': 'JSON 格式化',
+      'length-converter': '单位换算器',
+      'date-difference-calculator': '日期计算器',
+      'time-zone-converter': '时区换算器',
     },
   },
   'fr-FR': {
     title: 'Utilitaires mondiaux',
-    subtitle: 'Outils pratiques à utiliser partout dans le monde',
+    subtitle: 'Outils locaux dans le navigateur, accessibles partout',
     viewAll: 'Voir tous les outils mondiaux',
     labels: {
-      'percentage-calculator': 'Calcul de pourcentage',
-      'date-difference-calculator': 'Calculateur de dates',
-      'time-calculator': 'Calculateur d’heures',
-      'length-converter': 'Convertisseur d’unités',
-      'currency-converter': 'Convertisseur de devises',
       'qr-code-generator': 'Générateur de QR code',
-      'character-counter': 'Compteur de caractères',
-      'json-formatter': 'Outils JSON',
+      'image-format-converter': 'Convertisseur d’image',
+      'pdf-merge': 'Fusionner des PDF',
+      'text-cleaner': 'Nettoyeur de texte',
+      'json-formatter': 'Formateur JSON',
+      'length-converter': 'Convertisseur d’unités',
+      'date-difference-calculator': 'Calculateur de dates',
+      'time-zone-converter': 'Fuseaux horaires',
     },
   },
   'fr-CA': {
     title: 'Utilitaires mondiaux',
-    subtitle: 'Outils pratiques à utiliser partout dans le monde',
+    subtitle: 'Outils locaux dans le navigateur, accessibles partout',
     viewAll: 'Voir tous les outils mondiaux',
     labels: {
-      'percentage-calculator': 'Calcul de pourcentage',
-      'date-difference-calculator': 'Calculateur de dates',
-      'time-calculator': 'Calculateur d’heures',
-      'length-converter': 'Convertisseur d’unités',
-      'currency-converter': 'Convertisseur de devises',
       'qr-code-generator': 'Générateur de code QR',
-      'character-counter': 'Compteur de caractères',
-      'json-formatter': 'Outils JSON',
+      'image-format-converter': 'Convertisseur d’image',
+      'pdf-merge': 'Fusionner des PDF',
+      'text-cleaner': 'Nettoyeur de texte',
+      'json-formatter': 'Formateur JSON',
+      'length-converter': 'Convertisseur d’unités',
+      'date-difference-calculator': 'Calculateur de dates',
+      'time-zone-converter': 'Fuseaux horaires',
     },
   },
   'pt-BR': {
     title: 'Utilitários globais',
-    subtitle: 'Ferramentas práticas para usar em qualquer lugar',
+    subtitle: 'Ferramentas locais no navegador para usar em qualquer lugar',
     viewAll: 'Ver todas as ferramentas globais',
     labels: {
-      'percentage-calculator': 'Porcentagem',
-      'date-difference-calculator': 'Calculadora de datas',
-      'time-calculator': 'Calculadora de horas',
-      'length-converter': 'Conversor de unidades',
-      'currency-converter': 'Conversor de moedas',
       'qr-code-generator': 'Gerador de QR Code',
-      'character-counter': 'Contador de caracteres',
-      'json-formatter': 'Ferramentas JSON',
+      'image-format-converter': 'Conversor de imagem',
+      'pdf-merge': 'Juntar PDF',
+      'text-cleaner': 'Limpador de texto',
+      'json-formatter': 'Formatador JSON',
+      'length-converter': 'Conversor de unidades',
+      'date-difference-calculator': 'Calculadora de datas',
+      'time-zone-converter': 'Conversor de fusos',
     },
   },
   'es-ES': {
     title: 'Utilidades globales',
-    subtitle: 'Herramientas prácticas para usar en cualquier lugar',
+    subtitle: 'Herramientas locales en el navegador para usar en cualquier lugar',
     viewAll: 'Ver todas las herramientas globales',
     labels: {
-      'percentage-calculator': 'Porcentajes',
-      'date-difference-calculator': 'Calculadora de fechas',
-      'time-calculator': 'Calculadora de tiempo',
-      'length-converter': 'Conversor de unidades',
-      'currency-converter': 'Conversor de divisas',
       'qr-code-generator': 'Generador de QR',
-      'character-counter': 'Contador de caracteres',
-      'json-formatter': 'Herramientas JSON',
+      'image-format-converter': 'Conversor de imagen',
+      'pdf-merge': 'Unir PDF',
+      'text-cleaner': 'Limpiador de texto',
+      'json-formatter': 'Formateador JSON',
+      'length-converter': 'Conversor de unidades',
+      'date-difference-calculator': 'Calculadora de fechas',
+      'time-zone-converter': 'Conversor horario',
     },
   },
 };

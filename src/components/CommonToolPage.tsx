@@ -265,34 +265,98 @@ const WORLD_TIMEZONES = [
 
 function TimeZoneWidget() {
   const [now, setNow] = useState(() => new Date());
+  const [useCustom, setUseCustom] = useState(false);
+  const [customDateTime, setCustomDateTime] = useState(() => new Date().toISOString().slice(0, 16));
+  const [enabledZones, setEnabledZones] = useState<string[]>(() => WORLD_TIMEZONES.map((z) => z.tz));
+
   useEffect(() => {
+    if (useCustom) return;
     const id = window.setInterval(() => setNow(new Date()), 10_000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [useCustom]);
+
+  const refDate = (() => {
+    if (!useCustom || !customDateTime) return now;
+    const parsed = new Date(customDateTime);
+    return Number.isNaN(parsed.getTime()) ? now : parsed;
+  })();
+
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {WORLD_TIMEZONES.map((item) => {
-        const timeStr = new Intl.DateTimeFormat('en-GB', {
-          timeZone: item.tz,
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false,
-        }).format(now);
-        const dateStr = new Intl.DateTimeFormat('en-CA', {
-          timeZone: item.tz,
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-          weekday: 'short',
-        }).format(now);
-        return (
-          <div key={item.tz} className="rounded-xl border border-[#E2E8F0] bg-white p-4">
-            <p className="text-xs font-semibold text-[#64748B]">{item.label}</p>
-            <p className="mt-1 font-mono-num text-2xl font-extrabold text-[#1E334A] tabular-nums">{timeStr}</p>
-            <p className="mt-0.5 text-xs text-[#64748B]">{dateStr}</p>
+    <div className="space-y-4">
+      <div className="space-y-3 rounded-2xl border border-[#E2E8F0] bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#334155]">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-[#1E334A]">
+              <input type="checkbox" checked={useCustom} onChange={(e) => setUseCustom(e.target.checked)} />
+              Compare a custom reference date &amp; time (local)
+            </label>
+            {useCustom && (
+              <input
+                type="datetime-local"
+                value={customDateTime}
+                onChange={(e) => setCustomDateTime(e.target.value)}
+                className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1E293B]"
+              />
+            )}
           </div>
-        );
-      })}
+          <span className="text-[11px] text-[#64748B]">DST-aware via IANA Intl.DateTimeFormat</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {WORLD_TIMEZONES.map((item) => {
+            const active = enabledZones.includes(item.tz);
+            return (
+              <button
+                key={item.tz}
+                type="button"
+                onClick={() =>
+                  setEnabledZones((prev) =>
+                    prev.includes(item.tz)
+                      ? prev.length > 1 ? prev.filter((t) => t !== item.tz) : prev
+                      : [...prev, item.tz]
+                  )
+                }
+                className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${
+                  active ? 'border-[#2B63B8] bg-[#EEF4FC] text-[#1E334A]' : 'border-[#CBD5E1] text-[#64748B]'
+                }`}
+              >
+                {item.label.split(' (')[0]}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {WORLD_TIMEZONES.filter((item) => enabledZones.includes(item.tz)).map((item) => {
+          const timeStr = new Intl.DateTimeFormat('en-GB', {
+            timeZone: item.tz,
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          }).format(refDate);
+          const dateStr = new Intl.DateTimeFormat('en-CA', {
+            timeZone: item.tz,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            weekday: 'short',
+          }).format(refDate);
+          const tzName =
+            new Intl.DateTimeFormat('en-US', {timeZone: item.tz, timeZoneName: 'shortOffset'})
+              .formatToParts(refDate)
+              .find((p) => p.type === 'timeZoneName')?.value ?? item.tz;
+          return (
+            <div key={item.tz} className="rounded-xl border border-[#E2E8F0] bg-white p-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-[#64748B]">{item.label.split(' (')[0]}</p>
+                <span className="font-mono text-[11px] font-semibold text-[#2B63B8]">{tzName}</span>
+              </div>
+              <p className="mt-1 font-mono-num text-2xl font-extrabold text-[#1E334A] tabular-nums">{timeStr}</p>
+              <p className="mt-0.5 text-xs text-[#64748B]">{dateStr}</p>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -306,6 +370,8 @@ const SLUG_TO_LINEAR_GROUP: Record<string, LinearUnitGroupKey> = {
   'data-storage-converter': 'data',
   'pressure-converter': 'pressure',
   'energy-converter': 'energy',
+  'time-unit-converter': 'time',
+  'power-converter': 'power',
 };
 
 function CommonWidgetRouter({slug}: {slug: string}) {

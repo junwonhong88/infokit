@@ -372,6 +372,34 @@ export const UNIT_GROUPS = {
       {id: 'BTU', label: 'BTU (IT)', toBase: 1055.05585262},
     ] satisfies UnitSpec[],
   },
+  time: {
+    base: 's',
+    units: [
+      {id: 'ns', label: 'Nanoseconds (ns)', toBase: 1e-9},
+      {id: 'us', label: 'Microseconds (µs)', toBase: 1e-6},
+      {id: 'ms', label: 'Milliseconds (ms)', toBase: 0.001},
+      {id: 's', label: 'Seconds (s)', toBase: 1},
+      {id: 'min', label: 'Minutes (min)', toBase: 60},
+      {id: 'h', label: 'Hours (h)', toBase: 3600},
+      {id: 'd', label: 'Days (d)', toBase: 86_400},
+      {id: 'wk', label: 'Weeks (wk)', toBase: 604_800},
+      {id: 'mo', label: 'Months (avg 30.4375 d)', toBase: 2_629_800},
+      {id: 'yr', label: 'Years (avg 365.2425 d)', toBase: 31_556_952},
+    ] satisfies UnitSpec[],
+  },
+  power: {
+    base: 'W',
+    units: [
+      {id: 'W', label: 'Watts (W)', toBase: 1},
+      {id: 'kW', label: 'Kilowatts (kW)', toBase: 1000},
+      {id: 'MW', label: 'Megawatts (MW)', toBase: 1_000_000},
+      {id: 'GW', label: 'Gigawatts (GW)', toBase: 1_000_000_000},
+      {id: 'hp', label: 'Horsepower (mechanical, hp)', toBase: 745.6998715822702},
+      {id: 'ps', label: 'Metric Horsepower (PS)', toBase: 735.49875},
+      {id: 'btu_h', label: 'BTU / hour (BTU/h)', toBase: 1055.05585262 / 3600},
+      {id: 'kcal_h', label: 'kcal / hour (kcal/h)', toBase: 4184 / 3600},
+    ] satisfies UnitSpec[],
+  },
 } as const;
 
 export type LinearUnitGroupKey = keyof typeof UNIT_GROUPS;

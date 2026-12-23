@@ -1044,7 +1044,7 @@ function classifyCommonTool(tool: CommonToolDefinition): {
     return {topCategory: 'life-tools', subCategory: 'text', icon: 'type'};
   }
   if (tool.category === 'time-utilities') {
-    if (tool.slug.startsWith('qr-code-')) {
+    if (tool.slug.startsWith('qr-code-') || tool.slug.startsWith('barcode-')) {
       return {topCategory: 'life-tools', subCategory: 'qr-barcode', icon: 'qr-code'};
     }
     if (
@@ -1433,6 +1433,12 @@ export function getLivePlatformTools(options?: {
     return true;
   }).sort((a, b) => a.sortOrder - b.sortOrder);
 }
+
+/** Returns unique live tool count for the Korean platform (no cross-category double counting). */
+export function getUniqueKrLiveToolCount(): number {
+  return getLivePlatformTools({country: 'kr'}).length;
+}
+
 
 export function getMain6Categories(
   country: GlobalCountryCode,

@@ -1,5 +1,5 @@
-import {useEffect, useState} from 'react';
-import {Check, Copy, RefreshCw, RotateCcw} from 'lucide-react';
+import {useEffect, useState, type ReactNode} from 'react';
+import {Check, Copy, FileUp, RefreshCw, RotateCcw} from 'lucide-react';
 import type {UtilityUiStrings} from '../../config/utilityI18n';
 import {
   base64ToUtf8,
@@ -98,6 +98,9 @@ export function DevToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}) 
   // Hash state
   const [hashAlg, setHashAlg] = useState<'SHA-256' | 'SHA-384' | 'SHA-512' | 'SHA-1'>('SHA-256');
   const [hashOut, setHashOut] = useState('');
+  const [hashFileInfo, setHashFileInfo] = useState('');
+  const [hashError, setHashError] = useState('');
+  const [hashMode, setHashMode] = useState<'text' | 'file'>('text');
 
   // Password state (never persisted to localStorage)
   const [pwLen, setPwLen] = useState(16);
@@ -111,8 +114,9 @@ export function DevToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}) 
   );
 
   useEffect(() => {
-    if (slug !== 'hash-generator') return;
+    if (slug !== 'hash-generator' || hashMode !== 'text') return;
     let active = true;
+    setHashError('');
     void computeWebCryptoHash(input, hashAlg)
       .then((digest) => {
         if (active) setHashOut(digest);
@@ -123,7 +127,7 @@ export function DevToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}) 
     return () => {
       active = false;
     };
-  }, [slug, input, hashAlg]);
+  }, [slug, input, hashAlg, hashMode]);
 
   // JSON Formatter / Validator / Minifier
   if (slug === 'json-formatter' || slug === 'json-validator' || slug === 'json-minifier') {
@@ -327,9 +331,30 @@ export function DevToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}) 
     );
   }
 
-  // Regex Tester
+  // Regex Tester (safe inline <mark> highlighting — zero dangerouslySetInnerHTML)
   if (slug === 'regex-tester') {
-    const res = testRegexSafe(regexPattern, regexFlags, input);
+    const cappedInput = input.slice(0, 10000);
+    const wasCapped = input.length > 10000;
+    const res = testRegexSafe(regexPattern, regexFlags, cappedInput);
+
+    const buildHighlightedNodes = (): ReactNode[] => {
+      if (res.error || res.matches.length === 0) return [cappedInput];
+      const nodes: ReactNode[] = [];
+      let cursor = 0;
+      res.matches.forEach((m, i) => {
+        if (m.match.length === 0 || m.index < cursor) return;
+        if (m.index > cursor) nodes.push(cappedInput.slice(cursor, m.index));
+        nodes.push(
+          <mark key={`${m.index}-${i}`} className="rounded bg-[#FEF08A] px-0.5 text-[#1E293B]">
+            {m.match}
+          </mark>
+        );
+        cursor = m.index + m.match.length;
+      });
+      if (cursor < cappedInput.length) nodes.push(cappedInput.slice(cursor));
+      return nodes;
+    };
+
     return (
       <div className="space-y-4">
         <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:grid-cols-12">
@@ -342,10 +367,23 @@ export function DevToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}) 
             <input type="text" value={regexFlags} onChange={(e) => setRegexFlags(e.target.value)} className={`${INPUT_CLS} font-mono`} />
           </div>
           <div className="sm:col-span-12">
-            <label className="text-xs font-semibold text-[#1E334A]">Test text</label>
+            <label className="text-xs font-semibold text-[#1E334A]">Test text (max 10,000 chars analyzed)</label>
             <textarea rows={5} value={input} onChange={(e) => setInput(e.target.value)} className={TEXTAREA_CLS} />
+            {wasCapped && (
+              <p className="mt-1.5 text-[11px] font-semibold text-[#B64758]">
+                Input truncated to first 10,000 characters to prevent browser slowdown.
+              </p>
+            )}
           </div>
         </div>
+        {!res.error && res.matches.length > 0 && (
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
+            <p className="mb-2 text-xs font-bold text-[#1E334A]">Highlighted Matches Preview</p>
+            <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-[#F8FAFC] p-3 font-mono text-xs leading-relaxed text-[#334155]">
+              {buildHighlightedNodes()}
+            </pre>
+          </div>
+        )}
         <div className="rounded-2xl border border-[#D5E4F7] bg-[#F8FBFF] p-5">
           <h2 className="text-sm font-bold text-[#1E334A]">
             Matches ({res.matches.length}{res.truncated ? '+' : ''})
@@ -447,13 +485,54 @@ export function DevToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}) 
     );
   }
 
-  // Hash Generator (Web Crypto API)
+  // Hash Generator (Web Crypto API — text or local file <= 50 MB)
   if (slug === 'hash-generator') {
+    const hashFile = async (file: File | undefined) => {
+      if (!file) return;
+      setHashError('');
+      setHashOut('');
+      if (file.size > 50 * 1024 * 1024) {
+        setHashError('File exceeds the 50 MB local browser hashing limit.');
+        return;
+      }
+      setHashMode('file');
+      setHashFileInfo(`${file.name} (${(file.size / 1024).toFixed(1)} KB)`);
+      try {
+        const buffer = await file.arrayBuffer();
+        const digestBuf = await globalThis.crypto.subtle.digest(hashAlg, buffer);
+        const hex = Array.from(new Uint8Array(digestBuf))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+        setHashOut(hex);
+      } catch {
+        setHashError('Web Crypto API unavailable in this browser context.');
+      }
+    };
+
     return (
       <div className="space-y-4">
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
+        <div className="space-y-3 rounded-2xl border border-[#E2E8F0] bg-white p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="text-sm font-semibold text-[#1E334A]">Input text</label>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => { setHashMode('text'); setHashFileInfo(''); }}
+                className={`min-h-[34px] rounded-lg border px-3 text-xs font-semibold ${
+                  hashMode === 'text' ? 'border-[#2B63B8] bg-[#EEF4FC] text-[#1E334A]' : 'border-[#CBD5E1] text-[#475569]'
+                }`}
+              >
+                Text Input
+              </button>
+              <button
+                type="button"
+                onClick={() => setHashMode('file')}
+                className={`min-h-[34px] rounded-lg border px-3 text-xs font-semibold ${
+                  hashMode === 'file' ? 'border-[#2B63B8] bg-[#EEF4FC] text-[#1E334A]' : 'border-[#CBD5E1] text-[#475569]'
+                }`}
+              >
+                Local File (≤50 MB)
+              </button>
+            </div>
             <select value={hashAlg} onChange={(e) => setHashAlg(e.target.value as typeof hashAlg)} className="rounded-md border border-[#CBD5E1] px-3 py-1.5 text-xs font-semibold">
               <option value="SHA-256">SHA-256 (Recommended)</option>
               <option value="SHA-384">SHA-384</option>
@@ -461,15 +540,36 @@ export function DevToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}) 
               <option value="SHA-1">SHA-1 (Legacy checksum only)</option>
             </select>
           </div>
-          <textarea rows={5} value={input} onChange={(e) => setInput(e.target.value)} className={TEXTAREA_CLS} />
+          {hashMode === 'text' ? (
+            <textarea rows={5} value={input} onChange={(e) => setInput(e.target.value)} className={TEXTAREA_CLS} />
+          ) : (
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-7 text-center hover:border-[#2B63B8]">
+              <FileUp className="h-6 w-6 text-[#2B63B8]" aria-hidden="true" />
+              <span className="mt-2 text-xs font-bold text-[#1E334A]">
+                {hashFileInfo || 'Choose any local file to compute its digest (max 50 MB)'}
+              </span>
+              <input
+                type="file"
+                className="sr-only"
+                onChange={(e) => {
+                  void hashFile(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+          )}
         </div>
         <div className="space-y-3 rounded-2xl border border-[#D5E4F7] bg-[#F8FBFF] p-5">
           <p className="text-xs font-bold text-[#1E334A]">{hashAlg} Hex Digest</p>
-          <p className="break-all rounded-lg border border-[#CBD5E1] bg-white p-3 font-mono text-xs text-[#1E293B]">
-            {hashOut}
-          </p>
-          <p className="text-[11px] text-[#64748B]">Computed locally using Web Crypto SubtleCrypto. MD5 is intentionally omitted because it is cryptographically broken.</p>
-          <CopyReset value={hashOut} onReset={() => setInput('')} ui={ui} />
+          {hashError ? (
+            <p className="rounded-lg border border-[#F5D0D6] bg-[#FFF5F6] p-3 text-xs font-semibold text-[#B64758]">{hashError}</p>
+          ) : (
+            <p className="break-all rounded-lg border border-[#CBD5E1] bg-white p-3 font-mono text-xs text-[#1E293B]">
+              {hashOut || 'Select a file or enter text to compute the hash.'}
+            </p>
+          )}
+          <p className="text-[11px] text-[#64748B]">Computed locally using Web Crypto SubtleCrypto. Files never leave your browser. MD5 is intentionally omitted because it is cryptographically broken.</p>
+          <CopyReset value={hashOut} onReset={() => { setInput(''); setHashOut(''); setHashFileInfo(''); setHashError(''); }} ui={ui} />
         </div>
       </div>
     );

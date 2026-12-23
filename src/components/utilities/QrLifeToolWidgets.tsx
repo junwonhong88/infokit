@@ -1,12 +1,19 @@
-import {useEffect, useRef, useState} from 'react';
-import {Camera, Check, Copy, Download, FileUp, Pause, Play, RefreshCw, RotateCcw} from 'lucide-react';
-import QRCode from 'qrcode';
-import jsQR from 'jsqr';
+import {useEffect, useMemo, useRef, useState} from 'react';
+import {Camera, Check, Copy, Download, ExternalLink, FileUp, Pause, Play, RefreshCw, RotateCcw, Trash2} from 'lucide-react';
 import type {UtilityUiStrings} from '../../config/utilityI18n';
 import {generatePaletteFromHex, hexToRgb, pickRandomItems, generateRandomTeams, rgbToHex, rgbToHsl} from '../../utils/devUtilities';
+import {buildBarcodeSvg, encodeCode128B, encodeEan13} from '../../utils/barcodeEncoder';
 
 const INPUT_CLS =
   'mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium text-[#1E293B] focus:border-[#2B63B8] focus:outline-none focus:ring-2 focus:ring-[#2B63B8]/15';
+
+const DDAY_STORAGE_KEY = 'infokit_dday_items_v1';
+
+interface DDayItem {
+  id: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+}
 
 const WORLD_CITIES = [
   {id: 'utc', label: 'UTC', tz: 'UTC'},
@@ -34,25 +41,95 @@ function formatStopwatch(ms: number): string {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
 }
 
+function getLocalHourMinuteInZone(utcMs: number, tz: string): {hour: number; minute: number; text: string; dateText: string} {
+  const dt = new Date(utcMs);
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: tz,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(dt);
+  const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? 0) % 24;
+  const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? 0);
+  const dateText = new Intl.DateTimeFormat('en-CA', {
+    timeZone: tz,
+    month: 'short',
+    day: '2-digit',
+  }).format(dt);
+  return {
+    hour,
+    minute,
+    text: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
+    dateText,
+  };
+}
+
+function safeHttpUrl(raw: string): string | null {
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}) {
   // QR Generator
-  const [qrType, setQrType] = useState<'text' | 'url' | 'email' | 'phone' | 'wifi'>('url');
+  const [qrType, setQrType] = useState<'url' | 'text' | 'email' | 'phone' | 'wifi' | 'vcard' | 'geo'>('url');
   const [qrText, setQrText] = useState('https://infokit.site/global/');
   const [wifiSsid, setWifiSsid] = useState('');
   const [wifiPass, setWifiPass] = useState('');
   const [wifiAuth, setWifiAuth] = useState<'WPA' | 'WEP' | 'nopass'>('WPA');
+  const [vcName, setVcName] = useState('');
+  const [vcOrg, setVcOrg] = useState('');
+  const [vcPhone, setVcPhone] = useState('');
+  const [vcEmail, setVcEmail] = useState('');
+  const [geoLat, setGeoLat] = useState('37.5665');
+  const [geoLng, setGeoLng] = useState('126.9780');
+  const [qrSize, setQrSize] = useState(320);
+  const [qrEcl, setQrEcl] = useState<'L' | 'M' | 'Q' | 'H'>('M');
+  const [qrFg, setQrFg] = useState('#1E334A');
+  const [qrBg, setQrBg] = useState('#FFFFFF');
   const [qrPngUrl, setQrPngUrl] = useState('');
   const [qrSvgText, setQrSvgText] = useState('');
   const [qrErr, setQrErr] = useState('');
 
-  // QR Scanner (explicit consent before camera access + image upload fallback)
+  // QR & Barcode Scanner (explicit consent before camera access + image upload fallback)
   const [cameraActive, setCameraActive] = useState(false);
   const [scanResult, setScanResult] = useState('');
+  const [scanFormat, setScanFormat] = useState('');
   const [scanError, setScanError] = useState('');
+  const [barcodeDetectorSupported, setBarcodeDetectorSupported] = useState<boolean | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
+
+  // Barcode Generator
+  const [bcType, setBcType] = useState<'code128' | 'ean13'>('code128');
+  const [bcValue, setBcValue] = useState('INFOKIT-2026');
+  const [bcHeight, setBcHeight] = useState(90);
+  const [bcBarW, setBcBarW] = useState(2);
+  const [bcShowLabel, setBcShowLabel] = useState(true);
+  const [bcFg, setBcFg] = useState('#111827');
+  const [bcBg, setBcBg] = useState('#FFFFFF');
+
+  // D-Day Calculator
+  const [ddayItems, setDdayItems] = useState<DDayItem[]>([]);
+  const [ddayTitle, setDdayTitle] = useState('');
+  const [ddayDate, setDdayDate] = useState(() => {
+    const dt = new Date(Date.now() + 30 * 86_400_000);
+    return dt.toISOString().slice(0, 10);
+  });
+
+  // Meeting Time Finder
+  const [meetDate, setMeetDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [meetZones, setMeetZones] = useState<string[]>(['sel', 'lon', 'nyc', 'lax']);
+  const [workStart, setWorkStart] = useState(9);
+  const [workEnd, setWorkEnd] = useState(18);
 
   // Random tools
   const [randMin, setRandMin] = useState(1);
@@ -78,17 +155,52 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
   const [laps, setLaps] = useState<number[]>([]);
   const swStartRef = useRef<number>(0);
 
-  // Countdown Timer
+  // Countdown Timer (with hours + chime mute toggle)
+  const [timerHour, setTimerHour] = useState(0);
   const [timerMin, setTimerMin] = useState(5);
   const [timerSec, setTimerSec] = useState(0);
   const [timerRemMs, setTimerRemMs] = useState(5 * 60 * 1000);
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerDone, setTimerDone] = useState(false);
+  const [timerMute, setTimerMute] = useState(false);
   const timerEndRef = useRef<number>(0);
+  const timerMuteRef = useRef<boolean>(false);
 
   // World Clock
   const [now, setNow] = useState(() => new Date());
   const [selectedCities, setSelectedCities] = useState<string[]>(['nyc', 'lon', 'ber', 'tyo', 'sel', 'syd']);
+
+  useEffect(() => {
+    timerMuteRef.current = timerMute;
+  }, [timerMute]);
+
+  useEffect(() => {
+    if (slug !== 'barcode-scanner') return;
+    setBarcodeDetectorSupported(typeof window !== 'undefined' && 'BarcodeDetector' in window);
+  }, [slug]);
+
+  useEffect(() => {
+    if (slug !== 'dday-calculator') return;
+    try {
+      const raw = window.localStorage.getItem(DDAY_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as unknown;
+        if (Array.isArray(parsed)) {
+          setDdayItems(
+            parsed.filter(
+              (item): item is DDayItem =>
+                Boolean(item) &&
+                typeof (item as DDayItem).id === 'string' &&
+                typeof (item as DDayItem).title === 'string' &&
+                typeof (item as DDayItem).date === 'string'
+            )
+          );
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [slug]);
 
   const copyText = async (val: string, key: string) => {
     try {
@@ -101,14 +213,30 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
   };
 
   // Build QR payload
-  const qrPayload =
-    qrType === 'wifi'
-      ? `WIFI:T:${wifiAuth};S:${wifiSsid.replace(/([;,:])/g, '\\$1')};P:${wifiPass.replace(/([;,:])/g, '\\$1')};;`
-      : qrType === 'email'
-        ? (qrText.startsWith('mailto:') ? qrText : `mailto:${qrText}`)
-        : qrType === 'phone'
-          ? (qrText.startsWith('tel:') ? qrText : `tel:${qrText}`)
-          : qrText;
+  const qrPayload = useMemo(() => {
+    if (qrType === 'wifi') {
+      return `WIFI:T:${wifiAuth};S:${wifiSsid.replace(/([;,:])/g, '\\$1')};P:${wifiPass.replace(/([;,:])/g, '\\$1')};;`;
+    }
+    if (qrType === 'email') return qrText.startsWith('mailto:') ? qrText : `mailto:${qrText}`;
+    if (qrType === 'phone') return qrText.startsWith('tel:') ? qrText : `tel:${qrText}`;
+    if (qrType === 'vcard') {
+      return [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        `FN:${vcName.trim()}`,
+        vcOrg.trim() ? `ORG:${vcOrg.trim()}` : '',
+        vcPhone.trim() ? `TEL:${vcPhone.trim()}` : '',
+        vcEmail.trim() ? `EMAIL:${vcEmail.trim()}` : '',
+        'END:VCARD',
+      ]
+        .filter(Boolean)
+        .join('\n');
+    }
+    if (qrType === 'geo') {
+      return `geo:${geoLat.trim()},${geoLng.trim()}`;
+    }
+    return qrText;
+  }, [qrType, qrText, wifiAuth, wifiSsid, wifiPass, vcName, vcOrg, vcPhone, vcEmail, geoLat, geoLng]);
 
   useEffect(() => {
     if (slug !== 'qr-code-generator') return;
@@ -119,10 +247,24 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
     }
     let active = true;
     setQrErr('');
-    void Promise.all([
-      QRCode.toDataURL(qrPayload, {width: 320, margin: 2}),
-      QRCode.toString(qrPayload, {type: 'svg', margin: 2}),
-    ])
+    void import('qrcode')
+      .then((QRCodeMod) => {
+        const QRCode = QRCodeMod.default ?? QRCodeMod;
+        return Promise.all([
+          QRCode.toDataURL(qrPayload, {
+            width: Math.max(200, Math.min(512, qrSize)),
+            margin: 2,
+            errorCorrectionLevel: qrEcl,
+            color: {dark: qrFg, light: qrBg},
+          }),
+          QRCode.toString(qrPayload, {
+            type: 'svg',
+            margin: 2,
+            errorCorrectionLevel: qrEcl,
+            color: {dark: qrFg, light: qrBg},
+          }),
+        ]);
+      })
       .then(([png, svg]) => {
         if (!active) return;
         setQrPngUrl(png);
@@ -135,7 +277,7 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
     return () => {
       active = false;
     };
-  }, [slug, qrPayload]);
+  }, [slug, qrPayload, qrSize, qrEcl, qrFg, qrBg]);
 
   // Stop camera helper
   const stopCamera = () => {
@@ -170,16 +312,18 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
       if (left <= 0) {
         setTimerRunning(false);
         setTimerDone(true);
-        try {
-          const ctx = new AudioContext();
-          const osc = ctx.createOscillator();
-          osc.type = 'sine';
-          osc.frequency.value = 880;
-          osc.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.35);
-        } catch {
-          // audio blocked or unsupported
+        if (!timerMuteRef.current) {
+          try {
+            const ctx = new AudioContext();
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.value = 880;
+            osc.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.35);
+          } catch {
+            // audio blocked or unsupported
+          }
         }
       }
     }, 100);
@@ -200,7 +344,7 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-6">
           <div className="flex flex-wrap gap-2">
-            {(['url', 'text', 'email', 'phone', 'wifi'] as const).map((t) => (
+            {(['url', 'text', 'email', 'phone', 'wifi', 'vcard', 'geo'] as const).map((t) => (
               <button
                 key={t}
                 type="button"
@@ -213,6 +357,7 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
               </button>
             ))}
           </div>
+
           {qrType === 'wifi' ? (
             <div className="space-y-3">
               <div><label className="text-xs font-semibold">Network Name (SSID)</label><input type="text" value={wifiSsid} onChange={(e) => setWifiSsid(e.target.value)} className={INPUT_CLS} /></div>
@@ -226,21 +371,57 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
                 </select>
               </div>
             </div>
+          ) : qrType === 'vcard' ? (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div><label className="text-xs font-semibold">Full Name</label><input type="text" value={vcName} onChange={(e) => setVcName(e.target.value)} className={INPUT_CLS} /></div>
+              <div><label className="text-xs font-semibold">Organization</label><input type="text" value={vcOrg} onChange={(e) => setVcOrg(e.target.value)} className={INPUT_CLS} /></div>
+              <div><label className="text-xs font-semibold">Phone</label><input type="tel" value={vcPhone} onChange={(e) => setVcPhone(e.target.value)} className={INPUT_CLS} /></div>
+              <div><label className="text-xs font-semibold">Email</label><input type="email" value={vcEmail} onChange={(e) => setVcEmail(e.target.value)} className={INPUT_CLS} /></div>
+            </div>
+          ) : qrType === 'geo' ? (
+            <div className="grid grid-cols-2 gap-3">
+              <div><label className="text-xs font-semibold">Latitude</label><input type="text" value={geoLat} onChange={(e) => setGeoLat(e.target.value)} className={INPUT_CLS} /></div>
+              <div><label className="text-xs font-semibold">Longitude</label><input type="text" value={geoLng} onChange={(e) => setGeoLng(e.target.value)} className={INPUT_CLS} /></div>
+            </div>
           ) : (
             <div>
               <label className="text-xs font-semibold text-[#1E334A]">Content ({qrType})</label>
               <textarea rows={4} value={qrText} onChange={(e) => setQrText(e.target.value)} className={INPUT_CLS} />
             </div>
           )}
+
+          <div className="grid grid-cols-2 gap-3 border-t border-[#F1F5F9] pt-4 sm:grid-cols-4">
+            <div className="col-span-2">
+              <div className="flex justify-between text-xs font-semibold text-[#1E334A]">
+                <span>Size</span><span className="tabular-nums">{qrSize} px</span>
+              </div>
+              <input type="range" min={200} max={512} step={16} value={qrSize} onChange={(e) => setQrSize(Number(e.target.value))} className="mt-2 w-full accent-[#2B63B8]" />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-[#1E334A]">ECC</label>
+              <select value={qrEcl} onChange={(e) => setQrEcl(e.target.value as typeof qrEcl)} className={INPUT_CLS}>
+                <option value="L">L (7%)</option>
+                <option value="M">M (15%)</option>
+                <option value="Q">Q (25%)</option>
+                <option value="H">H (30%)</option>
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div><label className="text-[11px] font-semibold">FG</label><input type="color" value={qrFg} onChange={(e) => setQrFg(e.target.value)} className="mt-1.5 h-9 w-full cursor-pointer rounded border border-[#CBD5E1]" /></div>
+              <div><label className="text-[11px] font-semibold">BG</label><input type="color" value={qrBg} onChange={(e) => setQrBg(e.target.value)} className="mt-1.5 h-9 w-full cursor-pointer rounded border border-[#CBD5E1]" /></div>
+            </div>
+          </div>
+
           {qrErr && <p className="text-xs font-semibold text-[#B64758]">{qrErr}</p>}
         </div>
+
         <div className="flex flex-col items-center justify-center space-y-4 rounded-2xl border border-[#D5E4F7] bg-[#F8FBFF] p-6 lg:col-span-6">
           {qrPngUrl ? (
             <>
-              <img src={qrPngUrl} alt="Generated QR code" className="h-56 w-56 rounded-xl border border-[#E2E8F0] bg-white p-2" />
+              <img src={qrPngUrl} alt="Generated QR code" className="h-56 w-56 rounded-xl border border-[#E2E8F0] bg-white p-2 object-contain" />
               <div className="flex flex-wrap gap-2">
                 <a href={qrPngUrl} download="infokit-qr.png" className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#2B63B8] px-4 text-xs font-semibold text-white hover:bg-[#1E4F96]">
-                  <Download className="h-3.5 w-3.5" /> PNG
+                  <Download className="h-3.5 w-3.5" /> PNG ({qrSize}px)
                 </a>
                 {svgBlobUrl && (
                   <a href={svgBlobUrl} download="infokit-qr.svg" className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#1E334A] hover:bg-[#F8FAFC]">
@@ -257,12 +438,14 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
     );
   }
 
-  // 2. QR Code Scanner (explicit consent + image upload fallback)
+  // 2. QR Code Scanner (explicit consent + image upload fallback + safe URL notice)
   if (slug === 'qr-code-scanner') {
     const startCamera = async () => {
       setScanError('');
       setScanResult('');
       try {
+        const jsQRMod = await import('jsqr');
+        const jsQR = jsQRMod.default ?? jsQRMod;
         const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}});
         streamRef.current = stream;
         setCameraActive(true);
@@ -303,6 +486,8 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
       setScanResult('');
       const url = URL.createObjectURL(file);
       try {
+        const jsQRMod = await import('jsqr');
+        const jsQR = jsQRMod.default ?? jsQRMod;
         const img = await new Promise<HTMLImageElement>((resolve, reject) => {
           const el = new Image();
           el.onload = () => resolve(el);
@@ -326,6 +511,8 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
       }
     };
 
+    const safeHref = scanResult ? safeHttpUrl(scanResult) : null;
+
     return (
       <div className="space-y-5">
         <div className="rounded-2xl border border-[#D5E4F7] bg-[#F8FBFF] p-5">
@@ -335,7 +522,7 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
           <div className="mt-4 flex flex-wrap gap-3">
             {!cameraActive ? (
               <button type="button" onClick={() => void startCamera()} className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#2B63B8] px-4 text-xs font-semibold text-white hover:bg-[#1E4F96]">
-                <Camera className="h-4 w-4" /> Enable Camera & Scan
+                <Camera className="h-4 w-4" /> Enable Camera &amp; Scan
               </button>
             ) : (
               <button type="button" onClick={stopCamera} className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#B64758] bg-white px-4 text-xs font-semibold text-[#B64758]">
@@ -357,12 +544,467 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
           <div className="space-y-3 rounded-2xl border border-[#CBE9DC] bg-[#EAF6F1] p-5">
             <p className="text-xs font-bold text-[#247A59]">Decoded QR Content</p>
             <p className="break-all rounded-lg bg-white p-3 font-mono text-sm text-[#1E334A]">{scanResult}</p>
-            <button type="button" onClick={() => void copyText(scanResult, 'qr')} className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#2B63B8] px-3.5 text-xs font-semibold text-white">
-              {copiedKey === 'qr' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copiedKey === 'qr' ? ui.copied : ui.copy}</span>
+            {safeHref && (
+              <p className="rounded-lg border border-[#F5D0D6] bg-[#FFF5F6] p-2.5 text-xs text-[#B64758]">
+                <strong>Link safety check:</strong> We never auto-open scanned URLs. Verify the domain above before visiting.
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => void copyText(scanResult, 'qr')} className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#2B63B8] px-3.5 text-xs font-semibold text-white">
+                {copiedKey === 'qr' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copiedKey === 'qr' ? ui.copied : ui.copy}</span>
+              </button>
+              {safeHref && (
+                <a
+                  href={safeHref}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#247A59] bg-white px-3.5 text-xs font-semibold text-[#247A59] hover:bg-[#EAF6F1]"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" /> Open Link Manually
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // 2b. Barcode Generator (Code 128B & EAN-13 pure TS encoder)
+  if (slug === 'barcode-generator') {
+    const encoded = bcType === 'code128' ? encodeCode128B(bcValue) : encodeEan13(bcValue);
+    const svgText = encoded.ok
+      ? buildBarcodeSvg(encoded, {barWidth: bcBarW, height: bcHeight, showLabel: bcShowLabel, fg: bcFg, bg: bcBg})
+      : '';
+    const svgUrl = svgText ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}` : '';
+
+    const downloadPng = () => {
+      if (!svgUrl) return;
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width * 2;
+        canvas.height = img.height * 2;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.scale(2, 2);
+        ctx.drawImage(img, 0, 0);
+        const pngUrl = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = pngUrl;
+        a.download = `barcode-${bcType}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      };
+      img.src = svgUrl;
+    };
+
+    return (
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-5">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => { setBcType('code128'); setBcValue('INFOKIT-2026'); }}
+              className={`min-h-[38px] flex-1 rounded-lg border text-xs font-semibold ${
+                bcType === 'code128' ? 'border-[#2B63B8] bg-[#EEF4FC] text-[#1E334A]' : 'border-[#CBD5E1] text-[#475569]'
+              }`}
+            >
+              Code 128B
+            </button>
+            <button
+              type="button"
+              onClick={() => { setBcType('ean13'); setBcValue('880123456789'); }}
+              className={`min-h-[38px] flex-1 rounded-lg border text-xs font-semibold ${
+                bcType === 'ean13' ? 'border-[#2B63B8] bg-[#EEF4FC] text-[#1E334A]' : 'border-[#CBD5E1] text-[#475569]'
+              }`}
+            >
+              EAN-13
+            </button>
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-[#1E334A]">
+              {bcType === 'ean13' ? '12 or 13 digits (auto check-digit)' : 'Printable ASCII text (Code 128B)'}
+            </label>
+            <input type="text" value={bcValue} onChange={(e) => setBcValue(e.target.value)} className={`${INPUT_CLS} font-mono`} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-semibold">Bar width ({bcBarW}px)</label>
+              <input type="range" min={1} max={4} step={0.5} value={bcBarW} onChange={(e) => setBcBarW(Number(e.target.value))} className="mt-2 w-full accent-[#2B63B8]" />
+            </div>
+            <div>
+              <label className="text-xs font-semibold">Height ({bcHeight}px)</label>
+              <input type="range" min={40} max={160} step={5} value={bcHeight} onChange={(e) => setBcHeight(Number(e.target.value))} className="mt-2 w-full accent-[#2B63B8]" />
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-xs">
+            <label className="inline-flex items-center gap-1.5 font-medium text-[#334155]">
+              <input type="checkbox" checked={bcShowLabel} onChange={(e) => setBcShowLabel(e.target.checked)} /> Show text label
+            </label>
+            <label className="inline-flex items-center gap-1.5">FG <input type="color" value={bcFg} onChange={(e) => setBcFg(e.target.value)} className="h-7 w-9 rounded border" /></label>
+            <label className="inline-flex items-center gap-1.5">BG <input type="color" value={bcBg} onChange={(e) => setBcBg(e.target.value)} className="h-7 w-9 rounded border" /></label>
+          </div>
+        </div>
+        <div className="flex flex-col items-center justify-center space-y-4 rounded-2xl border border-[#D5E4F7] bg-[#F8FBFF] p-6 lg:col-span-7">
+          {encoded.ok && svgUrl ? (
+            <>
+              <img src={svgUrl} alt={`Generated ${bcType} barcode`} className="max-w-full rounded-xl border border-[#E2E8F0] bg-white p-3" />
+              <div className="flex flex-wrap gap-2">
+                <a href={svgUrl} download={`barcode-${bcType}.svg`} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#2B63B8] px-4 text-xs font-semibold text-white hover:bg-[#1E4F96]">
+                  <Download className="h-3.5 w-3.5" /> SVG
+                </a>
+                <button type="button" onClick={downloadPng} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#1E334A] hover:bg-[#F8FAFC]">
+                  <Download className="h-3.5 w-3.5" /> PNG
+                </button>
+              </div>
+              <p className="text-[11px] text-[#64748B]">Encoded value: <strong className="font-mono">{encoded.normalizedValue}</strong></p>
+            </>
+          ) : (
+            <p className="rounded-lg border border-[#F5D0D6] bg-[#FFF5F6] p-3 text-xs font-semibold text-[#B64758]">
+              {encoded.error ?? 'Invalid barcode input.'}
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // 2c. Barcode Scanner (honest BarcodeDetector feature detection)
+  if (slug === 'barcode-scanner') {
+    type DetectorInstance = {
+      detect: (src: HTMLImageElement | HTMLVideoElement) => Promise<Array<{rawValue?: string; format?: string}>>;
+    };
+    type DetectorCtor = new (opts?: {formats?: string[]}) => DetectorInstance;
+    const getDetector = (): DetectorInstance | null => {
+      const ctor = (window as unknown as {BarcodeDetector?: DetectorCtor}).BarcodeDetector;
+      if (!ctor) return null;
+      return new ctor({formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code']});
+    };
+
+    const startBcCamera = async () => {
+      setScanError('');
+      setScanResult('');
+      setScanFormat('');
+      const detector = getDetector();
+      if (!detector) {
+        setScanError('This browser does not expose the native BarcodeDetector API. Use a Chromium/Android browser or enter the barcode number manually.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}});
+        streamRef.current = stream;
+        setCameraActive(true);
+        const video = videoRef.current;
+        if (video) {
+          video.srcObject = stream;
+          await video.play();
+        }
+        const tick = async () => {
+          const v = videoRef.current;
+          if (v && v.readyState === v.HAVE_ENOUGH_DATA) {
+            try {
+              const found = await detector.detect(v);
+              if (found[0]?.rawValue) {
+                setScanResult(found[0].rawValue);
+                setScanFormat(found[0].format ?? 'barcode');
+                stopCamera();
+                return;
+              }
+            } catch {
+              // skip transient frame decode error
+            }
+          }
+          rafRef.current = requestAnimationFrame(() => void tick());
+        };
+        rafRef.current = requestAnimationFrame(() => void tick());
+      } catch (err) {
+        setScanError(err instanceof Error ? err.message : 'Camera permission denied or unavailable.');
+      }
+    };
+
+    const scanBcImage = async (file: File | undefined) => {
+      if (!file) return;
+      setScanError('');
+      setScanResult('');
+      setScanFormat('');
+      const detector = getDetector();
+      if (!detector) {
+        setScanError('Native BarcodeDetector API is not available in this browser (common on Safari/Firefox desktop). Please try Chrome on Android/macOS or check our QR Code Scanner for QR images.');
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error('Could not decode image.'));
+          el.src = url;
+        });
+        const found = await detector.detect(img);
+        if (found[0]?.rawValue) {
+          setScanResult(found[0].rawValue);
+          setScanFormat(found[0].format ?? 'barcode');
+        } else {
+          setScanError('No supported 1D/2D barcode detected in this image.');
+        }
+      } catch (err) {
+        setScanError(err instanceof Error ? err.message : 'Barcode image scan failed.');
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+
+    return (
+      <div className="space-y-5">
+        {barcodeDetectorSupported === false && (
+          <p className="rounded-xl border border-[#F5D0D6] bg-[#FFF5F6] p-4 text-xs leading-relaxed text-[#B64758]">
+            <strong>Browser support notice:</strong> Your current browser does not provide the native <code>BarcodeDetector</code> API (typically supported in Chrome/Edge on Android and macOS). For QR codes, use our cross-browser <a href="/global/qr-code-scanner/" className="font-bold underline">QR Code Scanner</a>.
+          </p>
+        )}
+        <div className="rounded-2xl border border-[#D5E4F7] bg-[#F8FBFF] p-5">
+          <p className="text-xs leading-relaxed text-[#475569]">
+            <strong>Camera permission notice:</strong> Frames are scanned strictly inside your browser via the native <code>BarcodeDetector</code> API and are never uploaded.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            {!cameraActive ? (
+              <button
+                type="button"
+                disabled={barcodeDetectorSupported === false}
+                onClick={() => void startBcCamera()}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#2B63B8] px-4 text-xs font-semibold text-white hover:bg-[#1E4F96] disabled:opacity-45"
+              >
+                <Camera className="h-4 w-4" /> Enable Camera &amp; Scan
+              </button>
+            ) : (
+              <button type="button" onClick={stopCamera} className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#B64758] bg-white px-4 text-xs font-semibold text-[#B64758]">
+                Stop Camera
+              </button>
+            )}
+            <label className={`inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#1E334A] ${barcodeDetectorSupported === false ? 'opacity-50' : 'cursor-pointer hover:bg-[#F8FAFC]'}`}>
+              <FileUp className="h-4 w-4 text-[#2B63B8]" /> Upload Barcode Image
+              <input type="file" accept="image/*" disabled={barcodeDetectorSupported === false} className="sr-only" onChange={(e) => { void scanBcImage(e.target.files?.[0]); e.target.value = ''; }} />
+            </label>
+          </div>
+        </div>
+        <div className={cameraActive ? 'overflow-hidden rounded-2xl border border-[#E2E8F0] bg-black' : 'hidden'}>
+          <video ref={videoRef} playsInline muted className="mx-auto max-h-80 w-full object-contain" />
+        </div>
+        {scanError && <p className="rounded-xl border border-[#F5D0D6] bg-[#FFF5F6] p-3 text-xs font-semibold text-[#B64758]">{scanError}</p>}
+        {scanResult && (
+          <div className="space-y-3 rounded-2xl border border-[#CBE9DC] bg-[#EAF6F1] p-5">
+            <p className="text-xs font-bold text-[#247A59]">Detected ({scanFormat || 'barcode'})</p>
+            <p className="break-all rounded-lg bg-white p-3 font-mono text-sm text-[#1E334A]">{scanResult}</p>
+            <button type="button" onClick={() => void copyText(scanResult, 'bc')} className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#2B63B8] px-3.5 text-xs font-semibold text-white">
+              {copiedKey === 'bc' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              <span>{copiedKey === 'bc' ? ui.copied : ui.copy}</span>
             </button>
           </div>
         )}
+      </div>
+    );
+  }
+
+  // 2d. D-Day Calculator (localStorage multi-event)
+  if (slug === 'dday-calculator') {
+    const todayUtc = (() => {
+      const n = new Date();
+      return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+    })();
+
+    const calcDiffDays = (isoDate: string): number => {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      if (!y || !m || !d) return 0;
+      const targetUtc = Date.UTC(y, m - 1, d);
+      return Math.round((targetUtc - todayUtc) / 86_400_000);
+    };
+
+    const persist = (next: DDayItem[]) => {
+      setDdayItems(next);
+      try {
+        window.localStorage.setItem(DDAY_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+    };
+
+    const addEvent = (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!ddayDate) return;
+      const item: DDayItem = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        title: ddayTitle.trim() || ddayDate,
+        date: ddayDate,
+      };
+      persist([item, ...ddayItems].slice(0, 30));
+      setDdayTitle('');
+    };
+
+    const previewDays = calcDiffDays(ddayDate);
+
+    return (
+      <div className="space-y-6">
+        <form onSubmit={addEvent} className="grid grid-cols-1 gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:grid-cols-12 sm:items-end">
+          <div className="sm:col-span-5">
+            <label className="text-xs font-semibold text-[#1E334A]">Event title</label>
+            <input type="text" value={ddayTitle} onChange={(e) => setDdayTitle(e.target.value)} placeholder="e.g. Launch day, Exam, Anniversary" maxLength={60} className={INPUT_CLS} />
+          </div>
+          <div className="sm:col-span-4">
+            <label className="text-xs font-semibold text-[#1E334A]">Target date</label>
+            <input type="date" value={ddayDate} onChange={(e) => setDdayDate(e.target.value)} className={INPUT_CLS} required />
+          </div>
+          <div className="sm:col-span-3">
+            <button type="submit" className="min-h-[42px] w-full rounded-lg bg-[#2B63B8] px-4 text-xs font-semibold text-white hover:bg-[#1E4F96]">
+              Save D-Day
+            </button>
+          </div>
+          <p className="text-xs text-[#64748B] sm:col-span-12">
+            Preview for {ddayDate}:{' '}
+            <strong className="font-mono-num text-[#1E334A]">
+              {previewDays === 0 ? 'D-Day (Today)' : previewDays > 0 ? `D-${previewDays} (${previewDays} day(s) left)` : `D+${Math.abs(previewDays)} (${Math.abs(previewDays)} day(s) passed)`}
+            </strong>
+          </p>
+        </form>
+
+        <div className="space-y-3">
+          <h2 className="text-sm font-bold text-[#1E334A]">Saved Events ({ddayItems.length})</h2>
+          {ddayItems.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-[#CBD5E1] bg-white p-6 text-center text-xs text-[#64748B]">
+              No saved D-Day events yet. Add an event above — items stay stored only inside your browser.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {ddayItems.map((item) => {
+                const diff = calcDiffDays(item.date);
+                const badge = diff === 0 ? 'D-DAY' : diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
+                return (
+                  <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white p-4">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-[#1E334A]">{item.title}</p>
+                      <p className="mt-0.5 text-xs text-[#64748B] tabular-nums">{item.date}</p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className={`font-mono-num text-base font-extrabold tabular-nums ${diff === 0 ? 'text-[#247A59]' : diff > 0 ? 'text-[#2B63B8]' : 'text-[#64748B]'}`}>
+                        {badge}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Delete ${item.title}`}
+                        onClick={() => persist(ddayItems.filter((x) => x.id !== item.id))}
+                        className="rounded p-1.5 text-[#94A3B8] hover:bg-[#FFF5F6] hover:text-[#B64758]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // 2e. Meeting Time Finder (IANA DST-aware working-hour overlap matrix)
+  if (slug === 'meeting-time-finder') {
+    const baseUtcMs = (() => {
+      const [y, m, d] = meetDate.split('-').map(Number);
+      if (!y || !m || !d) return Date.UTC(2026, 0, 1, 0, 0, 0);
+      return Date.UTC(y, m - 1, d, 0, 0, 0);
+    })();
+    const activeCities = WORLD_CITIES.filter((c) => meetZones.includes(c.id));
+    const hours = Array.from({length: 24}, (_, h) => h);
+
+    return (
+      <div className="space-y-5">
+        <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label className="text-xs font-semibold text-[#1E334A]">Reference Date (UTC day)</label>
+              <input type="date" value={meetDate} onChange={(e) => setMeetDate(e.target.value)} className={INPUT_CLS} />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-[#1E334A]">Working hours start</label>
+              <select value={workStart} onChange={(e) => setWorkStart(Number(e.target.value))} className={INPUT_CLS}>
+                {hours.slice(0, 23).map((h) => <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-[#1E334A]">Working hours end</label>
+              <select value={workEnd} onChange={(e) => setWorkEnd(Number(e.target.value))} className={INPUT_CLS}>
+                {hours.slice(1).map((h) => <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>)}
+              </select>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {WORLD_CITIES.map((city) => {
+              const active = meetZones.includes(city.id);
+              return (
+                <button
+                  key={city.id}
+                  type="button"
+                  onClick={() =>
+                    setMeetZones((prev) =>
+                      prev.includes(city.id) ? (prev.length > 1 ? prev.filter((id) => id !== city.id) : prev) : [...prev, city.id]
+                    )
+                  }
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                    active ? 'border-[#2B63B8] bg-[#EEF4FC] text-[#1E334A]' : 'border-[#CBD5E1] text-[#64748B]'
+                  }`}
+                >
+                  {city.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white">
+          <table className="w-full min-w-[640px] text-left text-xs">
+            <thead className="bg-[#F8FBFF]">
+              <tr>
+                <th className="border-b border-[#D5E4F7] px-3 py-2.5 font-bold text-[#1E334A]">UTC Slot</th>
+                {activeCities.map((c) => (
+                  <th key={c.id} className="border-b border-[#D5E4F7] px-3 py-2.5 font-bold text-[#1E334A]">
+                    {c.label}
+                  </th>
+                ))}
+                <th className="border-b border-[#D5E4F7] px-3 py-2.5 font-bold text-[#1E334A]">Overlap</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F1F5F9]">
+              {hours.map((utcH) => {
+                const slotMs = baseUtcMs + utcH * 3_600_000;
+                const cityTimes = activeCities.map((c) => {
+                  const info = getLocalHourMinuteInZone(slotMs, c.tz);
+                  const inWork = info.hour >= workStart && info.hour < workEnd;
+                  return {id: c.id, ...info, inWork};
+                });
+                const overlapCount = cityTimes.filter((t) => t.inWork).length;
+                const allOverlap = overlapCount === activeCities.length && activeCities.length > 1;
+                return (
+                  <tr key={utcH} className={allOverlap ? 'bg-[#EAF6F1]/70' : ''}>
+                    <td className="px-3 py-2 font-mono-num font-bold text-[#475569] tabular-nums">{String(utcH).padStart(2, '0')}:00</td>
+                    {cityTimes.map((t) => (
+                      <td key={t.id} className={`px-3 py-2 font-mono-num tabular-nums ${t.inWork ? 'font-bold text-[#247A59]' : 'text-[#94A3B8]'}`}>
+                        {t.text} <span className="text-[10px] font-normal opacity-75">({t.dateText})</span>
+                      </td>
+                    ))}
+                    <td className="px-3 py-2 font-semibold">
+                      <span className={allOverlap ? 'text-[#247A59]' : overlapCount > 0 ? 'text-[#2B63B8]' : 'text-[#94A3B8]'}>
+                        {overlapCount}/{activeCities.length}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-[#64748B]">All conversions use your browser’s IANA timezone database via <code>Intl.DateTimeFormat</code> (DST-aware, zero fixed offsets).</p>
       </div>
     );
   }
@@ -594,10 +1236,10 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
     );
   }
 
-  // 10. Countdown Timer
+  // 10. Countdown Timer (hours + minutes + seconds + chime toggle)
   if (slug === 'countdown-timer') {
     const startTimer = (ms?: number) => {
-      const dur = ms ?? (Math.max(0, timerMin) * 60 + Math.max(0, timerSec)) * 1000;
+      const dur = ms ?? (Math.max(0, timerHour) * 3600 + Math.max(0, timerMin) * 60 + Math.max(0, timerSec)) * 1000;
       if (dur <= 0) return;
       setTimerDone(false);
       setTimerRemMs(dur);
@@ -611,21 +1253,33 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
         </p>
         {timerDone && <p className="text-sm font-bold text-[#B64758]">Time is up!</p>}
         <div className="flex flex-wrap justify-center gap-2">
-          {[1, 5, 10, 25].map((m) => (
+          {[1, 5, 10, 25, 60].map((m) => (
             <button
               key={m}
               type="button"
-              onClick={() => { setTimerMin(m); setTimerSec(0); setTimerRunning(false); setTimerDone(false); setTimerRemMs(m * 60 * 1000); }}
+              onClick={() => {
+                setTimerHour(Math.floor(m / 60));
+                setTimerMin(m % 60);
+                setTimerSec(0);
+                setTimerRunning(false);
+                setTimerDone(false);
+                setTimerRemMs(m * 60 * 1000);
+              }}
               className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#1E334A] hover:bg-[#EEF4FC]"
             >
-              {m}m
+              {m === 60 ? '1h' : `${m}m`}
             </button>
           ))}
         </div>
-        <div className="mx-auto grid max-w-xs grid-cols-2 gap-3 text-left">
-          <div><label className="text-xs font-semibold">Minutes</label><input type="number" min={0} max={999} value={timerMin} onChange={(e) => setTimerMin(Number(e.target.value) || 0)} className={INPUT_CLS} /></div>
+        <div className="mx-auto grid max-w-sm grid-cols-3 gap-3 text-left">
+          <div><label className="text-xs font-semibold">Hours</label><input type="number" min={0} max={99} value={timerHour} onChange={(e) => setTimerHour(Number(e.target.value) || 0)} className={INPUT_CLS} /></div>
+          <div><label className="text-xs font-semibold">Minutes</label><input type="number" min={0} max={59} value={timerMin} onChange={(e) => setTimerMin(Number(e.target.value) || 0)} className={INPUT_CLS} /></div>
           <div><label className="text-xs font-semibold">Seconds</label><input type="number" min={0} max={59} value={timerSec} onChange={(e) => setTimerSec(Number(e.target.value) || 0)} className={INPUT_CLS} /></div>
         </div>
+        <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#334155]">
+          <input type="checkbox" checked={!timerMute} onChange={(e) => setTimerMute(!e.target.checked)} />
+          Play completion chime sound
+        </label>
         <div className="flex flex-wrap justify-center gap-3">
           {!timerRunning ? (
             <button type="button" onClick={() => startTimer(timerRemMs > 0 && !timerDone ? timerRemMs : undefined)} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#2B63B8] px-6 text-sm font-semibold text-white">
@@ -638,7 +1292,11 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
           )}
           <button
             type="button"
-            onClick={() => { setTimerRunning(false); setTimerDone(false); setTimerRemMs((timerMin * 60 + timerSec) * 1000); }}
+            onClick={() => {
+              setTimerRunning(false);
+              setTimerDone(false);
+              setTimerRemMs((Math.max(0, timerHour) * 3600 + Math.max(0, timerMin) * 60 + Math.max(0, timerSec)) * 1000);
+            }}
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-5 text-sm font-semibold text-[#475569]"
           >
             <RefreshCw className="h-4 w-4" /> {ui.reset}

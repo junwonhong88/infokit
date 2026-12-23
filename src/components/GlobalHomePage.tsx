@@ -34,7 +34,6 @@ import {
 import {saveCountryPreference} from '../utils/geoDetection';
 import {ClockWeatherWidget} from './ClockWeatherWidget';
 import {GlobalSharedSections} from './GlobalSharedSections';
-import {PlatformPreviewSections} from './PlatformPreviewSections';
 
 interface GlobalHomePageProps {
   country: RegionalCountryCode;
@@ -630,13 +629,6 @@ export function GlobalHomePage({
           </p>
         </section>
       )}
-
-      {/* Platform Expansion Previews (Excel & Data, Work Docs, Life & File Tools) */}
-      <PlatformPreviewSections
-        country={country}
-        locale={activeLocale}
-        onNavigate={onNavigate}
-      />
 
       {/* Shared Global Utilities (Compact 8 tools + View All link) */}
       <GlobalSharedSections

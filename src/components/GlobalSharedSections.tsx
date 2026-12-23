@@ -3,11 +3,11 @@ import {
   ArrowRight,
   Braces,
   CalendarDays,
-  Clock,
-  Coins,
-  Percent,
+  Eraser,
+  Files,
+  Globe,
+  Image as ImageIcon,
   QrCode,
-  Type,
 } from 'lucide-react';
 import {getCommonToolBySlug} from '../config/commonToolsCatalog';
 import type {GlobalCountryCode, GlobalLocaleCode} from '../config/globalCountries';
@@ -21,39 +21,39 @@ import {saveCountryPreference} from '../utils/geoDetection';
 
 const UTILITY_VISUALS: Record<
   CompactUtilitySlug,
-  {Icon: typeof Percent; badgeClass: string}
+  {Icon: typeof QrCode; badgeClass: string}
 > = {
-  'percentage-calculator': {
-    Icon: Percent,
-    badgeClass: 'bg-[#EEF4FC] text-[#2F6FB5]',
+  'qr-code-generator': {
+    Icon: QrCode,
+    badgeClass: 'bg-[#EDF7F9] text-[#1D6A7E]',
   },
-  'date-difference-calculator': {
-    Icon: CalendarDays,
-    badgeClass: 'bg-[#EEF8F3] text-[#237D58]',
+  'image-format-converter': {
+    Icon: ImageIcon,
+    badgeClass: 'bg-[#FDF3EC] text-[#9F5528]',
   },
-  'time-calculator': {
-    Icon: Clock,
+  'pdf-merge': {
+    Icon: Files,
+    badgeClass: 'bg-[#FDF1F4] text-[#B04565]',
+  },
+  'text-cleaner': {
+    Icon: Eraser,
     badgeClass: 'bg-[#F3F1FC] text-[#5B4BB7]',
+  },
+  'json-formatter': {
+    Icon: Braces,
+    badgeClass: 'bg-[#F1F5F9] text-[#3E5369]',
   },
   'length-converter': {
     Icon: ArrowLeftRight,
     badgeClass: 'bg-[#FFF5EB] text-[#B8611B]',
   },
-  'currency-converter': {
-    Icon: Coins,
-    badgeClass: 'bg-[#FEF6E6] text-[#9A6B12]',
+  'date-difference-calculator': {
+    Icon: CalendarDays,
+    badgeClass: 'bg-[#EEF8F3] text-[#237D58]',
   },
-  'qr-code-generator': {
-    Icon: QrCode,
-    badgeClass: 'bg-[#EDF7F9] text-[#1D6A7E]',
-  },
-  'character-counter': {
-    Icon: Type,
-    badgeClass: 'bg-[#FDF1F4] text-[#B04565]',
-  },
-  'json-formatter': {
-    Icon: Braces,
-    badgeClass: 'bg-[#F1F5F9] text-[#3E5369]',
+  'time-zone-converter': {
+    Icon: Globe,
+    badgeClass: 'bg-[#EEF4FC] text-[#2F6FB5]',
   },
 };
 
