@@ -29,6 +29,12 @@ import {
 import {getGlobalToolByPath} from './globalToolsCatalog';
 import {getCommonToolByPath} from './commonToolsCatalog';
 import {getUiDictionary} from './globalTranslations';
+import {
+  getPlatformCategoryById,
+  getPlatformCategoryCopy,
+  isLivePlatformCategoryId,
+  type LivePlatformCategoryId,
+} from './platformRegistry';
 
 export type InfoPageId = 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer';
 
@@ -44,6 +50,7 @@ export type AppRoute =
   | {type: 'global-info'; path: string; country: RegionalCountryCode; locale: GlobalLocaleCode; pageId: GlobalInfoPageId}
   | {type: 'global-common-hub'; path: '/global/'}
   | {type: 'global-common-tool'; path: string; slug: string}
+  | {type: 'platform-category'; path: string; platformCategoryId: LivePlatformCategoryId}
   | {type: 'category'; path: string; categoryId: CategoryId}
   | {type: 'calculator'; path: string; calculatorId: CalculatorId}
   | {type: 'guide'; path: string; categoryId?: GuideCategoryId}
@@ -242,6 +249,19 @@ export function resolveRoute(rawPathname: string): AppRoute {
         type: 'global-common-tool',
         path: matchedCommon.path,
         slug: matchedCommon.slug,
+      };
+    }
+    return {type: 'not-found', path: pathname};
+  }
+
+  // Stage 1 Platform Category Hubs (live categories only: excel, docs, life-tools)
+  if (pathname.startsWith('/platform/')) {
+    const seg = pathname.slice('/platform/'.length);
+    if (isLivePlatformCategoryId(seg)) {
+      return {
+        type: 'platform-category',
+        path: `/platform/${seg}`,
+        platformCategoryId: seg,
       };
     }
     return {type: 'not-found', path: pathname};
@@ -475,6 +495,19 @@ export function getSeoForRoute(route: AppRoute): {
         title: tool.seoTitle,
         description: tool.seoDescription,
         canonicalUrl: `${SITE_ORIGIN}${tool.path}`,
+        robots: 'index, follow',
+      };
+    }
+  }
+
+  if (route.type === 'platform-category') {
+    const cat = getPlatformCategoryById(route.platformCategoryId);
+    const copy = getPlatformCategoryCopy(route.platformCategoryId, 'ko-KR');
+    if (cat) {
+      return {
+        title: copy.seoTitle,
+        description: copy.seoDescription,
+        canonicalUrl: `${SITE_ORIGIN}${cat.path}`,
         robots: 'index, follow',
       };
     }

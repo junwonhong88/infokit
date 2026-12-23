@@ -53,6 +53,8 @@ import {GuidePage} from './components/GuidePage';
 import {HtmlSitemapPage} from './components/HtmlSitemapPage';
 import {InfoPolicyPage} from './components/InfoPolicyPage';
 import {NotFoundPage} from './components/NotFoundPage';
+import {PlatformCategoryPage} from './components/PlatformCategoryPage';
+import {PlatformPreviewSections} from './components/PlatformPreviewSections';
 import {
   getAvailableToolByCalculatorId,
   loadFavoriteToolIds,
@@ -435,6 +437,13 @@ export default function App({initialPath}: AppProps) {
 
         {currentRoute.type === 'global-common-tool' && activeCommonTool && (
           <CommonToolPage tool={activeCommonTool} onNavigate={handleNavigate} />
+        )}
+
+        {currentRoute.type === 'platform-category' && (
+          <PlatformCategoryPage
+            categoryId={currentRoute.platformCategoryId}
+            onNavigate={handleNavigate}
+          />
         )}
 
         {currentRoute.type === 'category' && (
@@ -826,6 +835,13 @@ export default function App({initialPath}: AppProps) {
                 })}
               </div>
             </section>
+
+            {/* ③-2 플랫폼 확장 영역 (엑셀 도구 · 업무 문서 · 생활 도구 간략 보기) */}
+            <PlatformPreviewSections
+              country="kr"
+              locale="ko-KR"
+              onNavigate={handleNavigate}
+            />
 
             {/* ④ 글로벌 유틸리티 (전 국가 공통 간소화 8종) */}
             <GlobalSharedSections

@@ -12,6 +12,10 @@ import {GLOBAL_COUNTRIES, GLOBAL_LOCALES, getCountryHomePath} from './globalCoun
 import {getGlobalToolByPath} from './globalToolsCatalog';
 import {getCommonToolByPath} from './commonToolsCatalog';
 import {getUiDictionary} from './globalTranslations';
+import {
+  getPlatformCategoryById,
+  getPlatformCategoryCopy,
+} from './platformRegistry';
 import {INFO_PAGES, SITE_ORIGIN, type AppRoute} from './routes';
 
 export function buildStructuredDataForRoute(route: AppRoute): Record<string, unknown> {
@@ -38,6 +42,42 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
         },
       ],
     };
+  }
+
+  if (route.type === 'platform-category') {
+    const cat = getPlatformCategoryById(route.platformCategoryId);
+    const copy = getPlatformCategoryCopy(route.platformCategoryId, 'ko-KR');
+    if (cat) {
+      return {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'CollectionPage',
+            name: copy.label,
+            url: `${SITE_ORIGIN}${cat.path}`,
+            inLanguage: 'ko',
+            description: copy.seoDescription,
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: '인포킷',
+                item: `${SITE_ORIGIN}/`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: copy.label,
+                item: `${SITE_ORIGIN}${cat.path}`,
+              },
+            ],
+          },
+        ],
+      };
+    }
   }
 
   if (route.type === 'global-tool') {

@@ -17,6 +17,7 @@ import {
 } from '../src/config/globalCountries';
 import {GLOBAL_TOOLS_CATALOG} from '../src/config/globalToolsCatalog';
 import {COMMON_TOOLS_CATALOG} from '../src/config/commonToolsCatalog';
+import {LIVE_PLATFORM_CATEGORY_IDS} from '../src/config/platformRegistry';
 import {
   INFO_PAGES,
   getHreflangsForRoute,
@@ -54,12 +55,15 @@ function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: strin
     ...COMMON_TOOLS_CATALOG.map((t) => t.path),
   ];
 
+  const platformCategoryPaths = LIVE_PLATFORM_CATEGORY_IDS.map((id) => `/platform/${id}`);
+
   const paths = [
     '/',
     ...globalHomePaths,
     ...globalToolPaths,
     ...globalInfoPaths,
     ...globalCommonPaths,
+    ...platformCategoryPaths,
     ...CALCULATOR_DEFINITIONS.map((c) => c.path),
     ...ALL_CATEGORIES.map((c) => c.path),
     '/guide',
@@ -147,6 +151,7 @@ function buildSitemapXml(): string {
       priority = '0.9';
     } else if (
       route.type === 'category' ||
+      route.type === 'platform-category' ||
       route.type === 'guide' ||
       route.type === 'faq' ||
       route.type === 'global-common-hub'
