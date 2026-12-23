@@ -35,6 +35,11 @@ import {
   isLivePlatformCategoryId,
   type LivePlatformCategoryId,
 } from './platformRegistry';
+import {
+  getExcelToolMetaBySlug,
+  isExcelToolSlug,
+  type ExcelToolSlug,
+} from './excelSuiteMeta';
 
 export type InfoPageId = 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer';
 
@@ -51,6 +56,7 @@ export type AppRoute =
   | {type: 'global-common-hub'; path: '/global/'}
   | {type: 'global-common-tool'; path: string; slug: string}
   | {type: 'platform-category'; path: string; platformCategoryId: LivePlatformCategoryId}
+  | {type: 'excel-tool'; path: string; slug: ExcelToolSlug}
   | {type: 'category'; path: string; categoryId: CategoryId}
   | {type: 'calculator'; path: string; calculatorId: CalculatorId}
   | {type: 'guide'; path: string; categoryId?: GuideCategoryId}
@@ -249,6 +255,19 @@ export function resolveRoute(rawPathname: string): AppRoute {
         type: 'global-common-tool',
         path: matchedCommon.path,
         slug: matchedCommon.slug,
+      };
+    }
+    return {type: 'not-found', path: pathname};
+  }
+
+  // Stage 2 Excel Productivity Suite routes: /platform/excel/{slug}
+  if (pathname.startsWith('/platform/excel/')) {
+    const slug = pathname.slice('/platform/excel/'.length);
+    if (isExcelToolSlug(slug)) {
+      return {
+        type: 'excel-tool',
+        path: `/platform/excel/${slug}`,
+        slug,
       };
     }
     return {type: 'not-found', path: pathname};
@@ -495,6 +514,18 @@ export function getSeoForRoute(route: AppRoute): {
         title: tool.seoTitle,
         description: tool.seoDescription,
         canonicalUrl: `${SITE_ORIGIN}${tool.path}`,
+        robots: 'index, follow',
+      };
+    }
+  }
+
+  if (route.type === 'excel-tool') {
+    const meta = getExcelToolMetaBySlug(route.slug);
+    if (meta) {
+      return {
+        title: meta.seoTitleKo,
+        description: meta.seoDescKo,
+        canonicalUrl: `${SITE_ORIGIN}${meta.path}`,
         robots: 'index, follow',
       };
     }

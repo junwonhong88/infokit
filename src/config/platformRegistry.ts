@@ -9,6 +9,12 @@ import {
 } from './globalCountries';
 import {GLOBAL_TOOLS_CATALOG, type GlobalToolDefinition} from './globalToolsCatalog';
 import {getLocalizedSharedTool} from './sharedToolsI18n';
+import {
+  EXCEL_SUITE_TOOLS,
+  getExcelSuiteStrings,
+  type ExcelToolMeta,
+  type ExcelToolSlug,
+} from './excelSuiteMeta';
 
 /**
  * 8-group long-term Infokit platform taxonomy.
@@ -29,7 +35,7 @@ export type LivePlatformCategoryId = 'excel' | 'docs' | 'life-tools';
 
 export type PlatformToolStatus = 'available' | 'coming_soon' | 'planned';
 
-export type PlatformToolSource = 'kr' | 'regional' | 'global';
+export type PlatformToolSource = 'kr' | 'regional' | 'global' | 'excel';
 
 export type PlatformIconKey =
   | 'calculator'
@@ -263,13 +269,13 @@ export const PLATFORM_TOP_CATEGORIES: PlatformTopCategoryDefinition[] = [
     accentBorder: 'border-[#CBE9DC]',
     accentText: 'text-[#247A59]',
     subCategories: [
-      {id: 'excel-functions', label: '엑셀 함수', description: '실무 핵심 함수 레퍼런스 및 예제 (준비 중)', status: 'planned', sortOrder: 10},
-      {id: 'formula-builder', label: '수식 생성', description: '조건별 엑셀 수식 생성 도구 (준비 중)', status: 'planned', sortOrder: 20},
-      {id: 'excel-practice', label: '엑셀 실습', description: '단계별 실습 시나리오 (준비 중)', status: 'planned', sortOrder: 30},
-      {id: 'data-editing', label: '데이터 편집', description: '표 데이터 정리·중복 제거·정렬 도구', status: 'available', sortOrder: 40},
-      {id: 'csv-conversion', label: 'CSV 및 파일 변환', description: '엑셀·CSV·JSON 데이터 변환 및 열람', status: 'available', sortOrder: 50},
-      {id: 'data-analysis', label: '데이터 분석', description: '평균·비율·마진 등 수치 분석 계산기', status: 'available', sortOrder: 60},
-      {id: 'excel-templates', label: '엑셀 템플릿', description: '업무·생활 엑셀 서식 라이브러리 (준비 중)', status: 'planned', sortOrder: 70},
+      {id: 'excel-functions', label: '엑셀 함수', description: '필수 엑셀 함수 40종 문법·예제 사전', status: 'available', sortOrder: 10},
+      {id: 'formula-builder', label: '수식 생성', description: '규칙 기반 자연어 엑셀 수식 생성기', status: 'available', sortOrder: 20},
+      {id: 'excel-practice', label: '엑셀 실습', description: '6종 실무 표 편집·함수 계산 실습실', status: 'available', sortOrder: 30},
+      {id: 'data-editing', label: '데이터 편집', description: 'CSV·TSV·XLSX 편집·정렬·필터·중복 제거', status: 'available', sortOrder: 40},
+      {id: 'csv-conversion', label: 'CSV 및 파일 변환', description: '엑셀·CSV·TSV·JSON 데이터 변환 및 병합', status: 'available', sortOrder: 50},
+      {id: 'data-analysis', label: '데이터 분석', description: '통계 요약·중앙값·유형 판별 및 차트', status: 'available', sortOrder: 60},
+      {id: 'excel-templates', label: '엑셀 템플릿', description: '14종 국가별 XLSX/CSV 서식 라이브러리', status: 'available', sortOrder: 70},
     ],
     labels: {
       'ko-KR': {
@@ -1052,11 +1058,36 @@ function adaptCommonTool(tool: CommonToolDefinition, idx: number): PlatformToolE
   };
 }
 
+function adaptExcelTool(tool: ExcelToolMeta, idx: number): PlatformToolEntry {
+  return {
+    id: `excel:${tool.slug}`,
+    name: tool.nameKo,
+    description: tool.descKo,
+    icon: tool.icon,
+    topCategory: 'excel',
+    subCategory: tool.subCategory,
+    url: tool.path,
+    supportedCountries: ALL_COUNTRIES,
+    supportedLocales: ALL_LOCALES,
+    visible: true,
+    showOnHome: true,
+    featured: true,
+    sortOrder: 50 + idx,
+    status: 'available',
+    seoTitle: tool.seoTitleKo,
+    seoDescription: tool.seoDescKo,
+    keywords: tool.keywords,
+    source: 'excel',
+    originalId: tool.slug,
+  };
+}
+
 /**
  * Unified, data-driven registry built from existing source-of-truth catalogs.
  * Zero tool logic duplicated; future tools added to catalogs appear automatically.
  */
 export const PLATFORM_TOOLS_REGISTRY: PlatformToolEntry[] = [
+  ...EXCEL_SUITE_TOOLS.map((t, i) => adaptExcelTool(t, i)),
   ...TOOLS_CATALOG.map((t, i) => adaptKrTool(t, i)),
   ...GLOBAL_TOOLS_CATALOG.map((t, i) => adaptRegionalTool(t, i)),
   ...COMMON_TOOLS_CATALOG.map((t, i) => adaptCommonTool(t, i)),
@@ -1068,14 +1099,16 @@ export const HOME_PREVIEW_TOOL_IDS: Record<
 > = {
   excel: {
     kr: [
-      'kr:tool-csv-excel-converter',
-      'global:csv-viewer',
-      'global:json-file-viewer',
+      'excel:functions',
+      'excel:formula-generator',
+      'excel:editor',
+      'excel:templates',
     ],
     global: [
-      'global:csv-viewer',
-      'global:json-file-viewer',
-      'global:average-calculator',
+      'excel:functions',
+      'excel:formula-generator',
+      'excel:editor',
+      'excel:templates',
     ],
   },
   docs: {
@@ -1183,6 +1216,14 @@ export function getLocalizedPlatformTool(
   entry: PlatformToolEntry,
   locale: GlobalLocaleCode
 ): {name: string; description: string} {
+  if (entry.source === 'excel') {
+    const ui = getExcelSuiteStrings(locale);
+    const slug = entry.originalId as ExcelToolSlug;
+    return {
+      name: ui.toolNames[slug] ?? entry.name,
+      description: ui.toolDescs[slug] ?? entry.description,
+    };
+  }
   if (entry.source === 'global') {
     const common = COMMON_TOOLS_CATALOG.find((t) => t.slug === entry.originalId);
     if (common) {

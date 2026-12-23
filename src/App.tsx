@@ -55,6 +55,7 @@ import {InfoPolicyPage} from './components/InfoPolicyPage';
 import {NotFoundPage} from './components/NotFoundPage';
 import {PlatformCategoryPage} from './components/PlatformCategoryPage';
 import {PlatformPreviewSections} from './components/PlatformPreviewSections';
+import {ExcelSuitePage} from './components/excel/ExcelSuitePage';
 import {
   getAvailableToolByCalculatorId,
   loadFavoriteToolIds,
@@ -442,6 +443,13 @@ export default function App({initialPath}: AppProps) {
         {currentRoute.type === 'platform-category' && (
           <PlatformCategoryPage
             categoryId={currentRoute.platformCategoryId}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {currentRoute.type === 'excel-tool' && (
+          <ExcelSuitePage
+            slug={currentRoute.slug}
             onNavigate={handleNavigate}
           />
         )}
