@@ -372,6 +372,18 @@ export function ExcelCsvEditorTool({
     onNavigate('/platform/excel/analyzer');
   };
 
+  const sendToQuotation = () => {
+    try {
+      window.sessionStorage.setItem(
+        EXCEL_EDITOR_HANDOFF_KEY,
+        JSON.stringify({fileName, headers, rows})
+      );
+    } catch {
+      // ignore storage errors
+    }
+    onNavigate('/platform/docs/quotation');
+  };
+
   const previewRows = displayedIndices.slice(0, SPREADSHEET_LIMITS.MAX_PREVIEW_ROWS);
 
   return (
@@ -430,6 +442,14 @@ export function ExcelCsvEditorTool({
             className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#2B63B8] bg-[#EEF4FC] px-3 text-xs font-semibold text-[#2B63B8]"
           >
             <span>{ui.openInAnalyzer}</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={sendToQuotation}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#DED4F5] bg-[#F0ECFB] px-3 text-xs font-semibold text-[#664FB2]"
+          >
+            <span>{isKo ? '견적서로 보내기' : 'Send to Quote'}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>

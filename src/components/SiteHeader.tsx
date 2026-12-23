@@ -22,8 +22,7 @@ interface SiteHeaderProps {
 const KR_PRIMARY_NAV_ITEMS = [
   {id: 'tools', label: '전체 도구', path: '/tools'},
   {id: 'categories', label: '카테고리', path: '/#categories'},
-  {id: 'guide', label: '생활정보', path: '/guide'},
-  {id: 'about', label: '소개', path: '/about'},
+  {id: 'favorites', label: '즐겨찾기', path: '/#saved'},
 ] as const;
 
 export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
@@ -68,10 +67,11 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
             ? currentRoute.type === 'category' && currentRoute.categoryId === 'all'
             : item.id === 'categories'
               ? (currentRoute.type === 'category' && currentRoute.categoryId !== 'all') ||
-                currentRoute.type === 'calculator'
-              : item.id === 'guide'
-                ? currentRoute.type === 'guide'
-                : currentRoute.type === 'info' && currentRoute.pageId === 'about',
+                currentRoute.type === 'calculator' ||
+                currentRoute.type === 'platform-category' ||
+                currentRoute.type === 'excel-tool' ||
+                currentRoute.type === 'docs-tool'
+              : false,
       }));
 
   const handleNavClick = (path: string) => {

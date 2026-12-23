@@ -1,7 +1,9 @@
 import {
   ArrowLeftRight,
   ArrowRight,
+  Briefcase,
   Calculator,
+  CheckSquare,
   Clock,
   Code2,
   Coins,
@@ -10,19 +12,21 @@ import {
   FileText,
   Image as ImageIcon,
   Layers,
+  LayoutTemplate,
   Percent,
   QrCode,
   Shuffle,
+  Sparkles,
   Table,
   Type,
 } from 'lucide-react';
 import type {GlobalCountryCode, GlobalLocaleCode} from '../config/globalCountries';
 import {
-  LIVE_PLATFORM_CATEGORY_IDS,
   getHomePreviewToolsForCategory,
   getLocalizedPlatformTool,
   getPlatformCategoryById,
   getPlatformCategoryCopy,
+  type LivePlatformCategoryId,
   type PlatformIconKey,
 } from '../config/platformRegistry';
 import {saveCountryPreference} from '../utils/geoDetection';
@@ -32,10 +36,10 @@ const ICON_MAP: Record<PlatformIconKey, typeof Calculator> = {
   sheet: FileSpreadsheet,
   'file-text': FileText,
   layers: Layers,
-  'check-square': FileText,
-  briefcase: FileText,
-  sparkles: FileText,
-  'layout-template': FileText,
+  'check-square': CheckSquare,
+  briefcase: Briefcase,
+  sparkles: Sparkles,
+  'layout-template': LayoutTemplate,
   'file-spreadsheet': FileSpreadsheet,
   database: Database,
   table: Table,
@@ -51,22 +55,28 @@ const ICON_MAP: Record<PlatformIconKey, typeof Calculator> = {
   coins: Coins,
 };
 
+const DEFAULT_HOME_PREVIEW_CATEGORIES: LivePlatformCategoryId[] = [
+  'excel',
+  'docs',
+  'pdf-files',
+  'life-tools',
+];
+
 interface PlatformPreviewSectionsProps {
   country: GlobalCountryCode;
   locale: GlobalLocaleCode;
   onNavigate: (path: string) => void;
+  categories?: LivePlatformCategoryId[];
 }
 
 /**
- * Compact preview rows for the 3 newly launched live platform areas:
- * Excel & Data Tools, Work Documents, and Life & File Tools.
- * Planned categories (productivity, business, ai-studio, templates) are
- * intentionally omitted until implemented.
+ * Compact preview rows for live platform workspaces across KR and regional homes.
  */
 export function PlatformPreviewSections({
   country,
   locale,
   onNavigate,
+  categories = DEFAULT_HOME_PREVIEW_CATEGORIES,
 }: PlatformPreviewSectionsProps) {
   const handleOpen = (path: string) => {
     saveCountryPreference(country, locale);
@@ -75,7 +85,7 @@ export function PlatformPreviewSections({
 
   return (
     <div className="space-y-8 border-t border-[#E6ECF2] pt-8 sm:space-y-9 sm:pt-10">
-      {LIVE_PLATFORM_CATEGORY_IDS.map((categoryId) => {
+      {categories.map((categoryId) => {
         const category = getPlatformCategoryById(categoryId);
         if (!category || category.status !== 'available') return null;
 

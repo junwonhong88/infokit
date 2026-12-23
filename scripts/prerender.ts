@@ -19,6 +19,7 @@ import {GLOBAL_TOOLS_CATALOG} from '../src/config/globalToolsCatalog';
 import {COMMON_TOOLS_CATALOG} from '../src/config/commonToolsCatalog';
 import {LIVE_PLATFORM_CATEGORY_IDS} from '../src/config/platformRegistry';
 import {EXCEL_SUITE_TOOLS} from '../src/config/excelSuiteMeta';
+import {DOCS_SUITE_TOOLS} from '../src/config/docsSuiteMeta';
 import {
   INFO_PAGES,
   getHreflangsForRoute,
@@ -58,6 +59,7 @@ function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: strin
 
   const platformCategoryPaths = LIVE_PLATFORM_CATEGORY_IDS.map((id) => `/platform/${id}`);
   const excelToolPaths = EXCEL_SUITE_TOOLS.map((t) => t.path);
+  const docsToolPaths = DOCS_SUITE_TOOLS.map((t) => t.path);
 
   const paths = [
     '/',
@@ -67,6 +69,7 @@ function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: strin
     ...globalCommonPaths,
     ...platformCategoryPaths,
     ...excelToolPaths,
+    ...docsToolPaths,
     ...CALCULATOR_DEFINITIONS.map((c) => c.path),
     ...ALL_CATEGORIES.map((c) => c.path),
     '/guide',
@@ -149,7 +152,8 @@ function buildSitemapXml(): string {
       route.type === 'calculator' ||
       route.type === 'global-tool' ||
       route.type === 'global-common-tool' ||
-      route.type === 'excel-tool'
+      route.type === 'excel-tool' ||
+      route.type === 'docs-tool'
     ) {
       changefreq = 'weekly';
       priority = '0.9';

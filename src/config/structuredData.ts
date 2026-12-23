@@ -17,6 +17,7 @@ import {
   getPlatformCategoryCopy,
 } from './platformRegistry';
 import {getExcelToolMetaBySlug} from './excelSuiteMeta';
+import {getDocsToolMetaBySlug} from './docsSuiteMeta';
 import {INFO_PAGES, SITE_ORIGIN, type AppRoute} from './routes';
 
 export function buildStructuredDataForRoute(route: AppRoute): Record<string, unknown> {
@@ -66,6 +67,43 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
             itemListElement: [
               {'@type': 'ListItem', position: 1, name: '인포킷', item: `${SITE_ORIGIN}/`},
               {'@type': 'ListItem', position: 2, name: '엑셀 도구', item: `${SITE_ORIGIN}/platform/excel`},
+              {'@type': 'ListItem', position: 3, name: meta.nameKo, item: `${SITE_ORIGIN}${meta.path}`},
+            ],
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: meta.faqsKo.map((f) => ({
+              '@type': 'Question',
+              name: f.q,
+              acceptedAnswer: {'@type': 'Answer', text: f.a},
+            })),
+          },
+        ],
+      };
+    }
+  }
+
+  if (route.type === 'docs-tool') {
+    const meta = getDocsToolMetaBySlug(route.slug);
+    if (meta) {
+      return {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebApplication',
+            name: meta.nameKo,
+            url: `${SITE_ORIGIN}${meta.path}`,
+            applicationCategory: 'BusinessApplication',
+            operatingSystem: 'All',
+            inLanguage: 'ko',
+            description: meta.seoDescKo,
+            offers: {'@type': 'Offer', price: '0', priceCurrency: 'KRW'},
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {'@type': 'ListItem', position: 1, name: '인포킷', item: `${SITE_ORIGIN}/`},
+              {'@type': 'ListItem', position: 2, name: '문서·서식', item: `${SITE_ORIGIN}/platform/docs`},
               {'@type': 'ListItem', position: 3, name: meta.nameKo, item: `${SITE_ORIGIN}${meta.path}`},
             ],
           },

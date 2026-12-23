@@ -40,6 +40,11 @@ import {
   isExcelToolSlug,
   type ExcelToolSlug,
 } from './excelSuiteMeta';
+import {
+  getDocsToolMetaBySlug,
+  isDocsToolSlug,
+  type DocsToolSlug,
+} from './docsSuiteMeta';
 
 export type InfoPageId = 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer';
 
@@ -57,6 +62,7 @@ export type AppRoute =
   | {type: 'global-common-tool'; path: string; slug: string}
   | {type: 'platform-category'; path: string; platformCategoryId: LivePlatformCategoryId}
   | {type: 'excel-tool'; path: string; slug: ExcelToolSlug}
+  | {type: 'docs-tool'; path: string; slug: DocsToolSlug}
   | {type: 'category'; path: string; categoryId: CategoryId}
   | {type: 'calculator'; path: string; calculatorId: CalculatorId}
   | {type: 'guide'; path: string; categoryId?: GuideCategoryId}
@@ -267,6 +273,19 @@ export function resolveRoute(rawPathname: string): AppRoute {
       return {
         type: 'excel-tool',
         path: `/platform/excel/${slug}`,
+        slug,
+      };
+    }
+    return {type: 'not-found', path: pathname};
+  }
+
+  // Stage 3 Work Documents Suite routes: /platform/docs/{slug}
+  if (pathname.startsWith('/platform/docs/')) {
+    const slug = pathname.slice('/platform/docs/'.length);
+    if (isDocsToolSlug(slug)) {
+      return {
+        type: 'docs-tool',
+        path: `/platform/docs/${slug}`,
         slug,
       };
     }
@@ -521,6 +540,18 @@ export function getSeoForRoute(route: AppRoute): {
 
   if (route.type === 'excel-tool') {
     const meta = getExcelToolMetaBySlug(route.slug);
+    if (meta) {
+      return {
+        title: meta.seoTitleKo,
+        description: meta.seoDescKo,
+        canonicalUrl: `${SITE_ORIGIN}${meta.path}`,
+        robots: 'index, follow',
+      };
+    }
+  }
+
+  if (route.type === 'docs-tool') {
+    const meta = getDocsToolMetaBySlug(route.slug);
     if (meta) {
       return {
         title: meta.seoTitleKo,

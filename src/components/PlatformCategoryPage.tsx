@@ -2,7 +2,9 @@ import {useEffect, useMemo, useState} from 'react';
 import {
   ArrowLeftRight,
   ArrowRight,
+  Briefcase,
   Calculator,
+  CheckSquare,
   ChevronRight,
   Clock,
   Code2,
@@ -12,10 +14,12 @@ import {
   FileText,
   Image as ImageIcon,
   Layers,
+  LayoutTemplate,
   Percent,
   QrCode,
   Search,
   Shuffle,
+  Sparkles,
   Star,
   Table,
   Type,
@@ -44,10 +48,10 @@ const ICON_MAP: Record<PlatformIconKey, typeof Calculator> = {
   sheet: FileSpreadsheet,
   'file-text': FileText,
   layers: Layers,
-  'check-square': FileText,
-  briefcase: FileText,
-  sparkles: FileText,
-  'layout-template': FileText,
+  'check-square': CheckSquare,
+  briefcase: Briefcase,
+  sparkles: Sparkles,
+  'layout-template': LayoutTemplate,
   'file-spreadsheet': FileSpreadsheet,
   database: Database,
   table: Table,
@@ -217,7 +221,7 @@ export function PlatformCategoryPage({
               <CategoryIcon className="h-6 w-6" aria-hidden="true" />
             </span>
             <div>
-              <p className={`text-xs font-semibold ${category.accentText}`}>
+              <p className={`text-xs font-semibold tabular-nums ${category.accentText}`}>
                 {ui.liveToolsCount(allLiveTools.length)}
               </p>
               <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#1E334A] sm:text-3xl">
@@ -228,9 +232,9 @@ export function PlatformCategoryPage({
               </p>
             </div>
           </div>
-          <span className="inline-flex w-fit shrink-0 items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-xs font-semibold text-[#475569]">
+          <p className="shrink-0 text-xs font-medium text-[#64748B]">
             {ui.localOnlyBadge}
-          </span>
+          </p>
         </div>
 
         {/* Search & Subcategory Filter */}

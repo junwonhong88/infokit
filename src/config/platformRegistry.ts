@@ -15,27 +15,34 @@ import {
   type ExcelToolMeta,
   type ExcelToolSlug,
 } from './excelSuiteMeta';
+import {
+  DOCS_SUITE_TOOLS,
+  getDocsSuiteStrings,
+  type DocsToolMeta,
+  type DocsToolSlug,
+} from './docsSuiteMeta';
 
 /**
- * 8-group long-term Infokit platform taxonomy.
+ * Long-term Infokit platform taxonomy.
  * Only categories with `status === 'available'` are rendered as interactive
- * navigation/routes; `planned` categories are schema-ready for Stage 2+.
+ * navigation/routes; `planned` categories are schema-ready for future stages.
  */
 export type PlatformTopCategoryId =
   | 'calculators'
   | 'excel'
   | 'docs'
+  | 'pdf-files'
   | 'life-tools'
   | 'productivity'
   | 'business'
   | 'ai-studio'
   | 'templates';
 
-export type LivePlatformCategoryId = 'excel' | 'docs' | 'life-tools';
+export type LivePlatformCategoryId = 'excel' | 'docs' | 'pdf-files' | 'life-tools' | 'productivity';
 
 export type PlatformToolStatus = 'available' | 'coming_soon' | 'planned';
 
-export type PlatformToolSource = 'kr' | 'regional' | 'global' | 'excel';
+export type PlatformToolSource = 'kr' | 'regional' | 'global' | 'excel' | 'docs-suite';
 
 export type PlatformIconKey =
   | 'calculator'
@@ -412,11 +419,12 @@ export const PLATFORM_TOP_CATEGORIES: PlatformTopCategoryDefinition[] = [
     accentBorder: 'border-[#DED4F5]',
     accentText: 'text-[#664FB2]',
     subCategories: [
-      {id: 'quotes-invoices', label: '견적서 및 청구서', description: '견적서·인보이스 서식 작성 (준비 중)', status: 'planned', sortOrder: 10},
-      {id: 'statements-receipts', label: '거래명세서 및 영수증', description: '거래명세서·간이영수증 작성 (준비 중)', status: 'planned', sortOrder: 20},
-      {id: 'contracts-forms', label: '계약서 및 업무 서식', description: '사직서·재직증명서·근로계약서 작성기', status: 'available', sortOrder: 30},
-      {id: 'minutes-logs', label: '회의록 및 업무일지', description: '회의록·업무일지 템플릿 (준비 중)', status: 'planned', sortOrder: 40},
-      {id: 'schedules-checklists', label: '일정표 및 체크리스트', description: '업무 일정·점검 체크리스트 (준비 중)', status: 'planned', sortOrder: 50},
+      {id: 'quotes-invoices', label: '견적서 및 청구서', description: '견적서·청구서(인보이스) 작성 및 PDF 저장', status: 'available', sortOrder: 10},
+      {id: 'statements-receipts', label: '거래명세서 및 영수증', description: '거래명세서·일반 업무용 영수증 작성', status: 'available', sortOrder: 20},
+      {id: 'contracts-forms', label: '계약서 및 업무 서식', description: '계약서 4종·사직서·경위서·재직증명서·확인서·제안서', status: 'available', sortOrder: 30},
+      {id: 'minutes-logs', label: '회의록 및 업무일지', description: '회의록·일일 업무일지 작성 및 PDF 출력', status: 'available', sortOrder: 40},
+      {id: 'schedules-checklists', label: '체크리스트', description: '카테고리별 점검표·진행률 관리·템플릿', status: 'available', sortOrder: 50},
+      {id: 'templates', label: '문서 템플릿', description: '18종 실전 업무 문서 템플릿 라이브러리', status: 'available', sortOrder: 55},
       {id: 'doc-conversion-pdf', label: '문서 변환 및 PDF', description: 'PDF 합치기·분할·변환·회전·압축·번호 매기기', status: 'available', sortOrder: 60},
     ],
     labels: {
@@ -708,39 +716,106 @@ export const PLATFORM_TOP_CATEGORIES: PlatformTopCategoryDefinition[] = [
       },
     },
   },
-  // Planned categories (schema only — NOT rendered as interactive menus or links yet)
+  // Active PDF & File Tools hub (dynamically maps live PDF, image, file & text tools)
+  {
+    id: 'pdf-files',
+    path: '/platform/pdf-files',
+    icon: 'file-pdf',
+    status: 'available',
+    showOnHome: true,
+    sortOrder: 35,
+    accentBg: 'bg-[#ECF6FC]',
+    accentBorder: 'border-[#CBE6F6]',
+    accentText: 'text-[#1D6A96]',
+    subCategories: [
+      {id: 'doc-conversion-pdf', label: 'PDF 편집 및 변환', description: 'PDF 병합·분할·회전·추출·번호 매기기', status: 'available', sortOrder: 10},
+      {id: 'pdf', label: 'PDF 관리', description: 'PDF 압축·이미지 변환·정보 확인', status: 'available', sortOrder: 20},
+      {id: 'image', label: '이미지 변환 및 압축', description: '이미지 압축·크기 조정·자르기·포맷 변환', status: 'available', sortOrder: 30},
+      {id: 'file-management', label: '파일 변환 및 뷰어', description: '파일 용량 변환·JSON·CSV·TXT 뷰어', status: 'available', sortOrder: 40},
+      {id: 'text', label: '텍스트 도구', description: '글자 수 세기·줄 정리·텍스트 비교·변환', status: 'available', sortOrder: 50},
+    ],
+    labels: {
+      'ko-KR': {
+        label: 'PDF·파일 도구',
+        shortDesc: 'PDF 병합·분할·변환, 이미지 압축, 파일 뷰어 및 텍스트 도구',
+        description:
+          '서버 업로드 없이 브라우저 안에서 PDF 병합·분할·변환, 이미지 압축·크기 조정, 파일 용량 변환, 텍스트 가공을 안전하게 처리합니다.',
+        viewAllLabel: 'PDF·파일 도구 전체 보기',
+        seoTitle: 'PDF·파일 도구 – 병합·분할·이미지 압축·텍스트 가공 | 인포킷',
+        seoDescription:
+          'PDF 합치기·분할·이미지 변환, 이미지 압축·리사이즈, 파일 용량 변환, 텍스트 비교·글자 수 도구를 무료로 이용하세요.',
+        subCategories: {
+          'doc-conversion-pdf': 'PDF 편집·변환',
+          pdf: 'PDF 관리',
+          image: '이미지 도구',
+          'file-management': '파일 변환·뷰어',
+          text: '텍스트 도구',
+        },
+      },
+      'en-US': PLANNED_EMPTY_COPY('PDF & File Tools', 'PDF merge/split, image compression, file & text utilities'),
+      'en-GB': PLANNED_EMPTY_COPY('PDF & File Tools', 'PDF merge/split, image compression, file & text utilities'),
+      'de-DE': PLANNED_EMPTY_COPY('PDF & Datei-Tools', 'PDF zusammenfügen/teilen, Bildkomprimierung & Text-Tools'),
+      'ja-JP': PLANNED_EMPTY_COPY('PDF・ファイルツール', 'PDF結合・分割、画像圧縮、ファイル・テキスト変換'),
+      'zh-CN': PLANNED_EMPTY_COPY('PDF 与文件工具', 'PDF 合并拆分、图片压缩、文件与文本工具'),
+      'fr-FR': PLANNED_EMPTY_COPY('PDF et fichiers', 'Fusion/découpe PDF, compression image, fichiers et texte'),
+      'en-CA': PLANNED_EMPTY_COPY('PDF & File Tools', 'PDF merge/split, image compression, file & text utilities'),
+      'fr-CA': PLANNED_EMPTY_COPY('PDF et fichiers', 'Fusion/découpe PDF, compression image, fichiers et texte'),
+      'en-AU': PLANNED_EMPTY_COPY('PDF & File Tools', 'PDF merge/split, image compression, file & text utilities'),
+      'en-IN': PLANNED_EMPTY_COPY('PDF & File Tools', 'PDF merge/split, image compression, file & text utilities'),
+      'pt-BR': PLANNED_EMPTY_COPY('PDF e Arquivos', 'Unir/dividir PDF, compressão de imagem e texto'),
+      'es-ES': PLANNED_EMPTY_COPY('PDF y Archivos', 'Unir/dividir PDF, compresión de imagen y texto'),
+    },
+  },
+  // Active Work & Productivity hub (shows ONLY live implemented tools; planned modules transparently labeled)
   {
     id: 'productivity',
     path: '/platform/productivity',
     icon: 'check-square',
-    status: 'planned',
-    showOnHome: false,
+    status: 'available',
+    showOnHome: true,
     sortOrder: 50,
     accentBg: 'bg-[#F1F5F9]',
     accentBorder: 'border-[#CBD5E1]',
-    accentText: 'text-[#475569]',
+    accentText: 'text-[#334155]',
     subCategories: [
-      {id: 'todo', label: '할 일 관리', description: '할 일 목록 및 우선순위 관리', status: 'planned', sortOrder: 10},
-      {id: 'schedule', label: '일정 관리', description: '개인 캘린더 및 마감 관리', status: 'planned', sortOrder: 20},
-      {id: 'ledger', label: '가계부', description: '월간 수입·지출 기록', status: 'planned', sortOrder: 30},
-      {id: 'habits', label: '습관 관리', description: '데일리 루틴 체크', status: 'planned', sortOrder: 40},
-      {id: 'goals', label: '목표 및 기록', description: '목표 진행률 및 회고 기록', status: 'planned', sortOrder: 50},
-      {id: 'personal-templates', label: '개인 템플릿', description: '개인 생활·학습 템플릿', status: 'planned', sortOrder: 60},
+      {id: 'schedules-checklists', label: '체크리스트', description: '업무·프로젝트·월말 정산 체크리스트', status: 'available', sortOrder: 10},
+      {id: 'minutes-logs', label: '회의록·업무일지', description: '회의록 및 일일 업무 기록 관리', status: 'available', sortOrder: 20},
+      {id: 'templates', label: '업무 템플릿', description: '문서·엑셀 실전 템플릿 모음', status: 'available', sortOrder: 30},
+      {id: 'todo', label: '할 일 관리', description: '추후 공개 예정', status: 'planned', sortOrder: 40},
+      {id: 'schedule', label: '일정 관리', description: '추후 공개 예정', status: 'planned', sortOrder: 50},
+      {id: 'ledger', label: '가계부', description: '추후 공개 예정', status: 'planned', sortOrder: 60},
+      {id: 'habits', label: '습관 관리', description: '추후 공개 예정', status: 'planned', sortOrder: 70},
+      {id: 'business', label: '사업 관리', description: '추후 공개 예정', status: 'planned', sortOrder: 80},
+      {id: 'ai-automation', label: '업무 자동화·AI', description: '추후 공개 예정', status: 'planned', sortOrder: 90},
     ],
     labels: {
-      'ko-KR': PLANNED_EMPTY_COPY('개인 생산성', '할 일·일정·가계부·습관·목표 관리 (추후 공개 예정)'),
-      'en-US': PLANNED_EMPTY_COPY('Personal Productivity', 'Tasks, schedules, budgets, habits, and goals (planned)'),
-      'en-GB': PLANNED_EMPTY_COPY('Personal Productivity', 'Tasks, schedules, budgets, habits, and goals (planned)'),
-      'de-DE': PLANNED_EMPTY_COPY('Produktivität', 'Aufgaben, Termine, Haushaltsbuch & Ziele (geplant)'),
-      'ja-JP': PLANNED_EMPTY_COPY('個人生産性', 'タスク・予定・家計簿・習慣・目標管理（予定）'),
-      'zh-CN': PLANNED_EMPTY_COPY('个人效率', '待办、日程、记账、习惯与目标管理（规划中）'),
-      'fr-FR': PLANNED_EMPTY_COPY('Productivité', 'Tâches, agendas, budget, habitudes et objectifs (prévu)'),
-      'en-CA': PLANNED_EMPTY_COPY('Personal Productivity', 'Tasks, schedules, budgets, habits, and goals (planned)'),
-      'fr-CA': PLANNED_EMPTY_COPY('Productivité', 'Tâches, agendas, budget, habitudes et objectifs (prévu)'),
-      'en-AU': PLANNED_EMPTY_COPY('Personal Productivity', 'Tasks, schedules, budgets, habits, and goals (planned)'),
-      'en-IN': PLANNED_EMPTY_COPY('Personal Productivity', 'Tasks, schedules, budgets, habits, and goals (planned)'),
-      'pt-BR': PLANNED_EMPTY_COPY('Produtividade', 'Tarefas, agenda, orçamento, hábitos e metas (planejado)'),
-      'es-ES': PLANNED_EMPTY_COPY('Productividad', 'Tareas, agenda, presupuesto, hábitos y metas (previsto)'),
+      'ko-KR': {
+        label: '업무·생산성',
+        shortDesc: '체크리스트, 회의록, 업무일지, 문서·엑셀 템플릿 및 생산성 도구',
+        description:
+          '현재 운영 중인 체크리스트, 회의록, 업무일지, 실전 템플릿을 한곳에 모았습니다. 할 일·일정·가계부·습관·사업 관리·AI 자동화 영역은 추후 순차 공개 예정입니다.',
+        viewAllLabel: '업무·생산성 전체 보기',
+        seoTitle: '업무·생산성 도구 – 체크리스트·회의록·업무일지·템플릿 | 인포킷',
+        seoDescription:
+          '체크리스트, 회의록, 업무일지, 엑셀·문서 템플릿 등 실무 생산성 도구를 브라우저에서 무료로 이용하세요.',
+        subCategories: {
+          'schedules-checklists': '체크리스트',
+          'minutes-logs': '회의록·업무일지',
+          templates: '업무 템플릿',
+        },
+      },
+      'en-US': PLANNED_EMPTY_COPY('Work & Productivity', 'Checklists, meeting minutes, work logs, and templates'),
+      'en-GB': PLANNED_EMPTY_COPY('Work & Productivity', 'Checklists, meeting minutes, work logs, and templates'),
+      'de-DE': PLANNED_EMPTY_COPY('Arbeit & Produktivität', 'Checklisten, Protokolle, Arbeitslogs & Vorlagen'),
+      'ja-JP': PLANNED_EMPTY_COPY('業務・生産性', 'チェックリスト・議事録・業務日報・テンプレート'),
+      'zh-CN': PLANNED_EMPTY_COPY('办公与效率', '清单、会议纪要、工作日志与模板'),
+      'fr-FR': PLANNED_EMPTY_COPY('Travail et productivité', 'Listes, comptes rendus, journaux et modèles'),
+      'en-CA': PLANNED_EMPTY_COPY('Work & Productivity', 'Checklists, meeting minutes, work logs, and templates'),
+      'fr-CA': PLANNED_EMPTY_COPY('Travail et productivité', 'Listes, comptes rendus, journaux et modèles'),
+      'en-AU': PLANNED_EMPTY_COPY('Work & Productivity', 'Checklists, meeting minutes, work logs, and templates'),
+      'en-IN': PLANNED_EMPTY_COPY('Work & Productivity', 'Checklists, meeting minutes, work logs, and templates'),
+      'pt-BR': PLANNED_EMPTY_COPY('Trabalho e Produtividade', 'Checklists, atas, diários e modelos'),
+      'es-ES': PLANNED_EMPTY_COPY('Trabajo y Productividad', 'Listas, actas, registros y plantillas'),
     },
   },
   {
@@ -849,11 +924,28 @@ export const PLATFORM_TOP_CATEGORIES: PlatformTopCategoryDefinition[] = [
 export const LIVE_PLATFORM_CATEGORY_IDS: LivePlatformCategoryId[] = [
   'excel',
   'docs',
+  'pdf-files',
   'life-tools',
+  'productivity',
+];
+
+export const MAIN_6_CATEGORY_IDS: PlatformTopCategoryId[] = [
+  'calculators',
+  'excel',
+  'docs',
+  'pdf-files',
+  'life-tools',
+  'productivity',
 ];
 
 export function isLivePlatformCategoryId(value: string): value is LivePlatformCategoryId {
-  return value === 'excel' || value === 'docs' || value === 'life-tools';
+  return (
+    value === 'excel' ||
+    value === 'docs' ||
+    value === 'pdf-files' ||
+    value === 'life-tools' ||
+    value === 'productivity'
+  );
 }
 
 export function getPlatformCategoryById(
@@ -1082,11 +1174,43 @@ function adaptExcelTool(tool: ExcelToolMeta, idx: number): PlatformToolEntry {
   };
 }
 
+function adaptDocsTool(tool: DocsToolMeta, idx: number): PlatformToolEntry {
+  return {
+    id: `docs:${tool.slug}`,
+    name: tool.nameKo,
+    description: tool.descKo,
+    icon:
+      tool.icon === 'file-spreadsheet'
+        ? 'file-spreadsheet'
+        : tool.icon === 'layout-template'
+          ? 'layout-template'
+          : tool.icon === 'clipboard-check'
+            ? 'check-square'
+            : 'file-text',
+    topCategory: 'docs',
+    subCategory: tool.subCategory,
+    url: tool.path,
+    supportedCountries: ALL_COUNTRIES,
+    supportedLocales: ALL_LOCALES,
+    visible: true,
+    showOnHome: true,
+    featured: true,
+    sortOrder: 40 + idx,
+    status: 'available',
+    seoTitle: tool.seoTitleKo,
+    seoDescription: tool.seoDescKo,
+    keywords: tool.keywords,
+    source: 'docs-suite',
+    originalId: tool.slug,
+  };
+}
+
 /**
  * Unified, data-driven registry built from existing source-of-truth catalogs.
  * Zero tool logic duplicated; future tools added to catalogs appear automatically.
  */
 export const PLATFORM_TOOLS_REGISTRY: PlatformToolEntry[] = [
+  ...DOCS_SUITE_TOOLS.map((t, i) => adaptDocsTool(t, i)),
   ...EXCEL_SUITE_TOOLS.map((t, i) => adaptExcelTool(t, i)),
   ...TOOLS_CATALOG.map((t, i) => adaptKrTool(t, i)),
   ...GLOBAL_TOOLS_CATALOG.map((t, i) => adaptRegionalTool(t, i)),
@@ -1113,30 +1237,58 @@ export const HOME_PREVIEW_TOOL_IDS: Record<
   },
   docs: {
     kr: [
-      'kr:tool-document-generator',
+      'docs:quotation',
+      'docs:invoice',
+      'docs:contracts',
+      'docs:templates',
+    ],
+    global: [
+      'docs:quotation',
+      'docs:invoice',
+      'docs:contracts',
+      'docs:templates',
+    ],
+  },
+  'pdf-files': {
+    kr: [
       'kr:tool-pdf-merge',
       'kr:tool-pdf-split',
-      'kr:tool-image-to-pdf',
+      'kr:tool-image-compressor',
+      'kr:tool-character-counter',
     ],
     global: [
       'global:pdf-merge',
       'global:pdf-split',
-      'global:image-to-pdf',
-      'global:pdf-to-image',
+      'global:image-compressor',
+      'global:character-counter',
     ],
   },
   'life-tools': {
     kr: [
-      'kr:tool-image-compressor',
       'kr:tool-qr-generator',
-      'kr:tool-character-counter',
+      'kr:tool-unit-converter',
+      'kr:tool-date-calculator',
       'kr:tool-random-picker',
     ],
     global: [
-      'global:image-compressor',
       'global:qr-code-generator',
-      'global:character-counter',
+      'global:unit-converter',
+      'global:date-calculator',
       'global:random-picker',
+    ],
+  },
+  productivity: {
+    kr: [
+      'docs:checklist',
+      'docs:meeting-minutes',
+      'docs:work-log',
+      'docs:templates',
+    ],
+    global: [
+      'docs:checklist',
+      'docs:meeting-minutes',
+      'docs:work-log',
+      'docs:templates',
     ],
   },
 };
@@ -1216,6 +1368,14 @@ export function getLocalizedPlatformTool(
   entry: PlatformToolEntry,
   locale: GlobalLocaleCode
 ): {name: string; description: string} {
+  if (entry.source === 'docs-suite') {
+    const ui = getDocsSuiteStrings(locale);
+    const slug = entry.originalId as DocsToolSlug;
+    return {
+      name: ui.toolNames[slug] ?? entry.name,
+      description: ui.toolDescs[slug] ?? entry.description,
+    };
+  }
   if (entry.source === 'excel') {
     const ui = getExcelSuiteStrings(locale);
     const slug = entry.originalId as ExcelToolSlug;
@@ -1238,6 +1398,16 @@ export function getLocalizedPlatformTool(
   return {name: entry.name, description: entry.description};
 }
 
+const PDF_FILE_SUBCATEGORIES = new Set(['doc-conversion-pdf', 'pdf', 'image', 'file-management', 'text']);
+const PRODUCTIVITY_TOOL_IDS = new Set([
+  'docs:checklist',
+  'docs:meeting-minutes',
+  'docs:work-log',
+  'docs:templates',
+  'excel:templates',
+  'excel:practice',
+]);
+
 export function getLivePlatformTools(options?: {
   country?: GlobalCountryCode;
   topCategory?: PlatformTopCategoryId;
@@ -1248,14 +1418,52 @@ export function getLivePlatformTools(options?: {
     if (options?.country && !entry.supportedCountries.includes(options.country)) {
       return false;
     }
-    if (options?.topCategory && entry.topCategory !== options.topCategory) {
-      return false;
+    if (options?.topCategory) {
+      if (options.topCategory === 'pdf-files') {
+        if (!PDF_FILE_SUBCATEGORIES.has(entry.subCategory)) return false;
+      } else if (options.topCategory === 'productivity') {
+        if (!PRODUCTIVITY_TOOL_IDS.has(entry.id)) return false;
+      } else if (entry.topCategory !== options.topCategory) {
+        return false;
+      }
     }
     if (options?.subCategory && entry.subCategory !== options.subCategory) {
       return false;
     }
     return true;
   }).sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
+export function getMain6Categories(
+  country: GlobalCountryCode,
+  locale: GlobalLocaleCode
+): Array<{
+  id: PlatformTopCategoryId;
+  path: string;
+  icon: PlatformIconKey;
+  label: string;
+  shortDesc: string;
+  liveCount: number;
+  accentBg: string;
+  accentBorder: string;
+  accentText: string;
+}> {
+  return MAIN_6_CATEGORY_IDS.map((id) => {
+    const def = getPlatformCategoryById(id)!;
+    const copy = getPlatformCategoryCopy(id, locale);
+    const liveCount = getLivePlatformTools({country, topCategory: id}).length;
+    return {
+      id,
+      path: def.path,
+      icon: def.icon,
+      label: copy.label,
+      shortDesc: copy.shortDesc,
+      liveCount,
+      accentBg: def.accentBg,
+      accentBorder: def.accentBorder,
+      accentText: def.accentText,
+    };
+  });
 }
 
 export function getHomePreviewToolsForCategory(
