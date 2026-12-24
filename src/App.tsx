@@ -56,6 +56,18 @@ import {NotFoundPage} from './components/NotFoundPage';
 import {PlatformCategoryPage} from './components/PlatformCategoryPage';
 import {ExcelSuitePage} from './components/excel/ExcelSuitePage';
 import {DocsSuitePage} from './components/docs/DocsSuitePage';
+import {ProductivityHubPage} from './components/productivity/ProductivityHubPage';
+import {ProductivitySuitePage} from './components/productivity/ProductivitySuitePage';
+import {getProductivityToolMetaBySlug} from './config/productivityMeta';
+import {getProductivityStrings} from './config/productivityI18n';
+import {
+  clearProdRecent,
+  loadProdFavorites,
+  loadProdRecent,
+  removeProdRecent,
+  toggleProdFavorite,
+  type ProdRecentEntry,
+} from './utils/productivityStore';
 import {
   getLocalizedPlatformTool,
   getMain6Categories,
@@ -207,12 +219,12 @@ const HOME_CATEGORY_REPRESENTATIVES: Record<
     {label: '스톱워치', path: '/global/stopwatch/'},
   ],
   productivity: [
+    {label: '할 일·업무 관리', path: '/platform/productivity/todo'},
+    {label: '일정·주간 계획표', path: '/platform/productivity/calendar'},
+    {label: '가계부·수입 지출 관리', path: '/platform/productivity/ledger'},
+    {label: '습관·목표 관리', path: '/platform/productivity/habits'},
+    {label: '집중력·시간 관리', path: '/platform/productivity/focus'},
     {label: '체크리스트 생성기', path: '/platform/docs/checklist'},
-    {label: '문서 템플릿 라이브러리', path: '/platform/docs/templates'},
-    {label: '엑셀 실습실', path: '/platform/excel/practice'},
-    {label: '엑셀 템플릿 라이브러리', path: '/platform/excel/templates'},
-    {label: '회의록 생성기', path: '/platform/docs/meeting-minutes'},
-    {label: '업무일지 생성기', path: '/platform/docs/work-log'},
   ],
 };
 
@@ -232,6 +244,8 @@ export default function App({initialPath}: AppProps) {
   const [searchFocused, setSearchFocused] = useState<boolean>(false);
   const [favoriteToolIds, setFavoriteToolIds] = useState<string[]>([]);
   const [recentEntries, setRecentEntries] = useState<RecentToolEntry[]>([]);
+  const [prodFavoriteSlugs, setProdFavoriteSlugs] = useState<string[]>([]);
+  const [prodRecentEntries, setProdRecentEntries] = useState<ProdRecentEntry[]>([]);
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   const lastTrackedPathRef = useRef<string | null>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
@@ -239,8 +253,16 @@ export default function App({initialPath}: AppProps) {
   useEffect(() => {
     setFavoriteToolIds(loadFavoriteToolIds());
     setRecentEntries(loadRecentToolEntries());
+    setProdFavoriteSlugs(loadProdFavorites());
+    setProdRecentEntries(loadProdRecent());
     setPreferencesLoaded(true);
   }, []);
+
+  useEffect(() => {
+    if (!preferencesLoaded || currentRoute.type !== 'home') return;
+    setProdFavoriteSlugs(loadProdFavorites());
+    setProdRecentEntries(loadProdRecent());
+  }, [preferencesLoaded, currentRoute.type]);
 
   // Bot-safe, one-shot auto country+locale detection ONLY on exact root `/` (no popup, no loops)
   useEffect(() => {
@@ -457,25 +479,80 @@ export default function App({initialPath}: AppProps) {
     ? searchPlatformTools(normalizedHomeQuery, {
         country: 'kr',
         locale: 'ko-KR',
-        limit: 12,
+        limit: 16,
       })
-        .filter((entry) => entry.source === 'excel' || entry.source === 'docs-suite')
+        .filter(
+          (entry) =>
+            entry.source === 'excel' ||
+            entry.source === 'docs-suite' ||
+            entry.source === 'productivity-suite'
+        )
         .slice(0, 6)
     : [];
   const homeSharedSearchResults = normalizedHomeQuery
     ? searchSharedTools(normalizedHomeQuery, 'ko-KR', 6)
     : [];
   const krSharedCopy = getSharedSectionCopy('ko-KR');
+  const krProdStrings = getProductivityStrings('ko-KR');
   const availableToolsCount = TOOLS_CATALOG.filter((tool) => tool.status === 'available').length;
   const main6Categories = getMain6Categories('kr', 'ko-KR');
   const uniqueKrToolCount = getUniqueKrLiveToolCount();
-  const homeFavoriteTools = favoriteToolIds
-    .map((id) => getAvailableToolById(id))
-    .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool && tool.path))
-    .slice(0, 6);
-  const homeRecentTools = recentEntries
-    .map((entry) => getAvailableToolById(entry.toolId))
-    .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool && tool.path))
+  const homeFavoriteTools = [
+    ...prodFavoriteSlugs
+      .map((slug) => {
+        const meta = getProductivityToolMetaBySlug(slug);
+        if (!meta) return null;
+        return {
+          key: `prod:${slug}`,
+          id: slug,
+          name: krProdStrings.tools[meta.slug].name,
+          path: meta.path,
+          isProd: true,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => Boolean(item)),
+    ...favoriteToolIds
+      .map((id) => getAvailableToolById(id))
+      .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool && tool.path))
+      .map((tool) => ({
+        key: tool.id,
+        id: tool.id,
+        name: tool.name,
+        path: tool.path!,
+        isProd: false,
+      })),
+  ].slice(0, 6);
+  const homeRecentTools = [
+    ...prodRecentEntries
+      .map((entry) => {
+        const meta = getProductivityToolMetaBySlug(entry.slug);
+        if (!meta) return null;
+        return {
+          key: `prod:${entry.slug}`,
+          id: entry.slug,
+          name: krProdStrings.tools[meta.slug].name,
+          path: meta.path,
+          visitedAt: entry.visitedAt,
+          isProd: true,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => Boolean(item)),
+    ...recentEntries
+      .map((entry) => {
+        const tool = getAvailableToolById(entry.toolId);
+        if (!tool || !tool.path) return null;
+        return {
+          key: tool.id,
+          id: tool.id,
+          name: tool.name,
+          path: tool.path,
+          visitedAt: entry.visitedAt,
+          isProd: false,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => Boolean(item)),
+  ]
+    .sort((a, b) => b.visitedAt - a.visitedAt)
     .slice(0, 6);
 
   const activeCountry = getCountryForRoute(currentRoute);
@@ -545,12 +622,18 @@ export default function App({initialPath}: AppProps) {
           <CommonToolPage tool={activeCommonTool} onNavigate={handleNavigate} />
         )}
 
-        {currentRoute.type === 'platform-category' && (
-          <PlatformCategoryPage
-            categoryId={currentRoute.platformCategoryId}
-            onNavigate={handleNavigate}
-          />
-        )}
+        {currentRoute.type === 'platform-category' &&
+          currentRoute.platformCategoryId === 'productivity' && (
+            <ProductivityHubPage onNavigate={handleNavigate} />
+          )}
+
+        {currentRoute.type === 'platform-category' &&
+          currentRoute.platformCategoryId !== 'productivity' && (
+            <PlatformCategoryPage
+              categoryId={currentRoute.platformCategoryId}
+              onNavigate={handleNavigate}
+            />
+          )}
 
         {currentRoute.type === 'excel-tool' && (
           <ExcelSuitePage
@@ -561,6 +644,13 @@ export default function App({initialPath}: AppProps) {
 
         {currentRoute.type === 'docs-tool' && (
           <DocsSuitePage
+            slug={currentRoute.slug}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {currentRoute.type === 'productivity-tool' && (
+          <ProductivitySuitePage
             slug={currentRoute.slug}
             onNavigate={handleNavigate}
           />
@@ -745,12 +835,13 @@ export default function App({initialPath}: AppProps) {
                           {homeWorkspaceSearchResults.length > 0 && (
                             <div>
                               <p className="border-b border-[#E2E8F0] bg-[#ECF6FC]/70 px-4 py-1.5 text-[11px] font-bold text-[#1D6A96]">
-                                업무 문서 · 엑셀 도구
+                                업무 문서 · 엑셀 · 생산성 도구
                               </p>
                               <ul className="divide-y divide-[#F1F5F9]">
                                 {homeWorkspaceSearchResults.map((entry) => {
                                   const loc = getLocalizedPlatformTool(entry, 'ko-KR');
                                   const isExcel = entry.source === 'excel';
+                                  const isProd = entry.source === 'productivity-suite';
                                   return (
                                     <li key={entry.id}>
                                       <a
@@ -766,12 +857,16 @@ export default function App({initialPath}: AppProps) {
                                         <div className="flex min-w-0 items-center gap-3">
                                           <span
                                             className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
-                                              isExcel
-                                                ? 'border-[#CBE9DC] bg-[#EAF6F1] text-[#247A59]'
-                                                : 'border-[#DED4F5] bg-[#F0ECFB] text-[#664FB2]'
+                                              isProd
+                                                ? 'border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
+                                                : isExcel
+                                                  ? 'border-[#CBE9DC] bg-[#EAF6F1] text-[#247A59]'
+                                                  : 'border-[#DED4F5] bg-[#F0ECFB] text-[#664FB2]'
                                             }`}
                                           >
-                                            {isExcel ? (
+                                            {isProd ? (
+                                              <CheckSquare className="h-4 w-4" aria-hidden="true" />
+                                            ) : isExcel ? (
                                               <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
                                             ) : (
                                               <FileText className="h-4 w-4" aria-hidden="true" />
@@ -784,10 +879,14 @@ export default function App({initialPath}: AppProps) {
                                               </span>
                                               <span
                                                 className={`text-xs font-semibold ${
-                                                  isExcel ? 'text-[#247A59]' : 'text-[#664FB2]'
+                                                  isProd
+                                                    ? 'text-[#0F766E]'
+                                                    : isExcel
+                                                      ? 'text-[#247A59]'
+                                                      : 'text-[#664FB2]'
                                                 }`}
                                               >
-                                                {isExcel ? '엑셀·데이터' : '문서·서식'}
+                                                {isProd ? '생산성' : isExcel ? '엑셀·데이터' : '문서·서식'}
                                               </span>
                                             </div>
                                             <p className="mt-0.5 truncate text-xs text-[#64748B]">
@@ -1083,7 +1182,7 @@ export default function App({initialPath}: AppProps) {
                 <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                   {homeFavoriteTools.map((tool) => (
                     <div
-                      key={tool.id}
+                      key={tool.key}
                       className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1] hover:bg-white"
                     >
                       <a
@@ -1098,7 +1197,13 @@ export default function App({initialPath}: AppProps) {
                       </a>
                       <button
                         type="button"
-                        onClick={() => handleToggleFavorite(tool.id)}
+                        onClick={() => {
+                          if (tool.isProd) {
+                            setProdFavoriteSlugs(toggleProdFavorite(tool.id));
+                          } else {
+                            handleToggleFavorite(tool.id);
+                          }
+                        }}
                         aria-label={`${tool.name} 즐겨찾기 해제`}
                         title="즐겨찾기 해제"
                         className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-[#FEE2E2] hover:text-[#B91C1C]"
@@ -1147,7 +1252,11 @@ export default function App({initialPath}: AppProps) {
                 {homeRecentTools.length > 0 && (
                   <button
                     type="button"
-                    onClick={handleClearRecent}
+                    onClick={() => {
+                      handleClearRecent();
+                      clearProdRecent();
+                      setProdRecentEntries([]);
+                    }}
                     className="text-xs font-medium text-[#64748B] hover:text-[#1E334A] hover:underline"
                   >
                     기록 비우기
@@ -1159,7 +1268,7 @@ export default function App({initialPath}: AppProps) {
                 <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                   {homeRecentTools.map((tool) => (
                     <div
-                      key={tool.id}
+                      key={tool.key}
                       className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1] hover:bg-white"
                     >
                       <a
@@ -1174,7 +1283,13 @@ export default function App({initialPath}: AppProps) {
                       </a>
                       <button
                         type="button"
-                        onClick={() => handleRemoveRecent(tool.id)}
+                        onClick={() => {
+                          if (tool.isProd) {
+                            setProdRecentEntries(removeProdRecent(tool.id));
+                          } else {
+                            handleRemoveRecent(tool.id);
+                          }
+                        }}
                         aria-label={`${tool.name} 최근 기록 삭제`}
                         title="기록 삭제"
                         className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-[#E2E8F0] hover:text-[#1E334A]"

@@ -21,6 +21,12 @@ import {
   type DocsToolMeta,
   type DocsToolSlug,
 } from './docsSuiteMeta';
+import {
+  PRODUCTIVITY_SUITE_TOOLS,
+  type ProductivityToolMeta,
+  type ProductivityToolSlug,
+} from './productivityMeta';
+import {getProductivityStrings} from './productivityI18n';
 
 /**
  * Long-term Infokit platform taxonomy.
@@ -42,7 +48,7 @@ export type LivePlatformCategoryId = 'excel' | 'docs' | 'pdf-files' | 'life-tool
 
 export type PlatformToolStatus = 'available' | 'coming_soon' | 'planned';
 
-export type PlatformToolSource = 'kr' | 'regional' | 'global' | 'excel' | 'docs-suite';
+export type PlatformToolSource = 'kr' | 'regional' | 'global' | 'excel' | 'docs-suite' | 'productivity-suite';
 
 export type PlatformIconKey =
   | 'calculator'
@@ -778,44 +784,48 @@ export const PLATFORM_TOP_CATEGORIES: PlatformTopCategoryDefinition[] = [
     accentBorder: 'border-[#CBD5E1]',
     accentText: 'text-[#334155]',
     subCategories: [
-      {id: 'schedules-checklists', label: '체크리스트', description: '업무·프로젝트·월말 정산 체크리스트', status: 'available', sortOrder: 10},
-      {id: 'minutes-logs', label: '회의록·업무일지', description: '회의록 및 일일 업무 기록 관리', status: 'available', sortOrder: 20},
-      {id: 'templates', label: '업무 템플릿', description: '문서·엑셀 실전 템플릿 모음', status: 'available', sortOrder: 30},
-      {id: 'todo', label: '할 일 관리', description: '추후 공개 예정', status: 'planned', sortOrder: 40},
-      {id: 'schedule', label: '일정 관리', description: '추후 공개 예정', status: 'planned', sortOrder: 50},
-      {id: 'ledger', label: '가계부', description: '추후 공개 예정', status: 'planned', sortOrder: 60},
-      {id: 'habits', label: '습관 관리', description: '추후 공개 예정', status: 'planned', sortOrder: 70},
-      {id: 'business', label: '사업 관리', description: '추후 공개 예정', status: 'planned', sortOrder: 80},
-      {id: 'ai-automation', label: '업무 자동화·AI', description: '추후 공개 예정', status: 'planned', sortOrder: 90},
+      {id: 'todo', label: '할 일 관리', description: '우선순위·마감일·반복·칸반 보드', status: 'available', sortOrder: 10},
+      {id: 'schedule', label: '일정 관리', description: '월간·주간 시간표·일간 캘린더', status: 'available', sortOrder: 20},
+      {id: 'ledger', label: '가계부', description: '수입·지출·월 예산·분류 통계', status: 'available', sortOrder: 30},
+      {id: 'habits', label: '습관·목표 관리', description: '습관 체크인·연속 달성·목표 진행률', status: 'available', sortOrder: 40},
+      {id: 'focus', label: '집중 타이머', description: '뽀모도로 타이머 및 집중 세션 기록', status: 'available', sortOrder: 50},
+      {id: 'schedules-checklists', label: '체크리스트', description: '업무·프로젝트·월말 정산 체크리스트', status: 'available', sortOrder: 60},
+      {id: 'minutes-logs', label: '회의록·업무일지', description: '회의록 및 일일 업무 기록 관리', status: 'available', sortOrder: 70},
+      {id: 'templates', label: '업무 템플릿', description: '문서·엑셀 실전 템플릿 모음', status: 'available', sortOrder: 80},
     ],
     labels: {
       'ko-KR': {
         label: '업무·생산성',
-        shortDesc: '체크리스트, 회의록, 업무일지, 문서·엑셀 템플릿 및 생산성 도구',
+        shortDesc: '할 일·일정·가계부·습관·집중 타이머 및 체크리스트·회의록·업무일지',
         description:
-          '현재 운영 중인 체크리스트, 회의록, 업무일지, 실전 템플릿을 한곳에 모았습니다. 할 일·일정·가계부·습관·사업 관리·AI 자동화 영역은 추후 순차 공개 예정입니다.',
+          '브라우저에 안전하게 저장되는 할 일·업무 관리, 일정·주간 계획표, 가계부, 습관·목표 관리, 집중 타이머와 기존 업무 서식 도구를 한곳에 모았습니다.',
         viewAllLabel: '업무·생산성 전체 보기',
-        seoTitle: '업무·생산성 도구 – 체크리스트·회의록·업무일지·템플릿 | 인포킷',
+        seoTitle: '개인·업무 생산성 작업실 – 할 일·일정·가계부·습관·집중 타이머 | 인포킷',
         seoDescription:
-          '체크리스트, 회의록, 업무일지, 엑셀·문서 템플릿 등 실무 생산성 도구를 브라우저에서 무료로 이용하세요.',
+          '할 일 칸반 보드, 주간 일정표, 가계부, 습관·목표 관리, 뽀모도로 집중 타이머를 가입 없이 브라우저에서 무료로 이용하세요.',
         subCategories: {
+          todo: '할 일 관리',
+          schedule: '일정 관리',
+          ledger: '가계부',
+          habits: '습관·목표 관리',
+          focus: '집중 타이머',
           'schedules-checklists': '체크리스트',
           'minutes-logs': '회의록·업무일지',
           templates: '업무 템플릿',
         },
       },
-      'en-US': PLANNED_EMPTY_COPY('Work & Productivity', 'Checklists, meeting minutes, work logs, and templates'),
-      'en-GB': PLANNED_EMPTY_COPY('Work & Productivity', 'Checklists, meeting minutes, work logs, and templates'),
-      'de-DE': PLANNED_EMPTY_COPY('Arbeit & Produktivität', 'Checklisten, Protokolle, Arbeitslogs & Vorlagen'),
-      'ja-JP': PLANNED_EMPTY_COPY('業務・生産性', 'チェックリスト・議事録・業務日報・テンプレート'),
-      'zh-CN': PLANNED_EMPTY_COPY('办公与效率', '清单、会议纪要、工作日志与模板'),
-      'fr-FR': PLANNED_EMPTY_COPY('Travail et productivité', 'Listes, comptes rendus, journaux et modèles'),
-      'en-CA': PLANNED_EMPTY_COPY('Work & Productivity', 'Checklists, meeting minutes, work logs, and templates'),
-      'fr-CA': PLANNED_EMPTY_COPY('Travail et productivité', 'Listes, comptes rendus, journaux et modèles'),
-      'en-AU': PLANNED_EMPTY_COPY('Work & Productivity', 'Checklists, meeting minutes, work logs, and templates'),
-      'en-IN': PLANNED_EMPTY_COPY('Work & Productivity', 'Checklists, meeting minutes, work logs, and templates'),
-      'pt-BR': PLANNED_EMPTY_COPY('Trabalho e Produtividade', 'Checklists, atas, diários e modelos'),
-      'es-ES': PLANNED_EMPTY_COPY('Trabajo y Productividad', 'Listas, actas, registros y plantillas'),
+      'en-US': PLANNED_EMPTY_COPY('Productivity', 'Tasks, calendar, budget, habits, focus timer & checklists'),
+      'en-GB': PLANNED_EMPTY_COPY('Productivity', 'Tasks, calendar, budget, habits, focus timer & checklists'),
+      'de-DE': PLANNED_EMPTY_COPY('Produktivität', 'Aufgaben, Kalender, Haushaltsbuch, Gewohnheiten & Fokus'),
+      'ja-JP': PLANNED_EMPTY_COPY('生産性・業務', 'タスク・予定表・家計簿・習慣・集中タイマー'),
+      'zh-CN': PLANNED_EMPTY_COPY('个人与办公效率', '待办、日程、记账、习惯目标与专注计时'),
+      'fr-FR': PLANNED_EMPTY_COPY('Productivité', 'Tâches, agenda, budget, habitudes & minuteur focus'),
+      'en-CA': PLANNED_EMPTY_COPY('Productivity', 'Tasks, calendar, budget, habits, focus timer & checklists'),
+      'fr-CA': PLANNED_EMPTY_COPY('Productivité', 'Tâches, agenda, budget, habitudes & minuterie focus'),
+      'en-AU': PLANNED_EMPTY_COPY('Productivity', 'Tasks, calendar, budget, habits, focus timer & checklists'),
+      'en-IN': PLANNED_EMPTY_COPY('Productivity', 'Tasks, calendar, budget, habits, focus timer & checklists'),
+      'pt-BR': PLANNED_EMPTY_COPY('Produtividade', 'Tarefas, agenda, finanças, hábitos & Pomodoro'),
+      'es-ES': PLANNED_EMPTY_COPY('Productividad', 'Tareas, agenda, gastos, hábitos & Pomodoro'),
     },
   },
   {
@@ -1205,11 +1215,40 @@ function adaptDocsTool(tool: DocsToolMeta, idx: number): PlatformToolEntry {
   };
 }
 
+function adaptProductivityTool(
+  tool: ProductivityToolMeta,
+  index: number
+): PlatformToolEntry {
+  const ko = getProductivityStrings('ko-KR').tools[tool.slug];
+  return {
+    id: `prod:${tool.slug}`,
+    name: ko.name,
+    description: ko.shortDesc,
+    topCategory: 'productivity',
+    subCategory: tool.subCategory,
+    icon: 'check-square',
+    url: tool.path,
+    supportedCountries: ALL_COUNTRIES,
+    supportedLocales: ALL_LOCALES,
+    status: 'available',
+    showOnHome: true,
+    featured: true,
+    visible: true,
+    sortOrder: 500 + index,
+    seoTitle: ko.seoTitle,
+    seoDescription: ko.seoDescription,
+    keywords: tool.keywords,
+    source: 'productivity-suite',
+    originalId: tool.slug,
+  };
+}
+
 /**
  * Unified, data-driven registry built from existing source-of-truth catalogs.
  * Zero tool logic duplicated; future tools added to catalogs appear automatically.
  */
 export const PLATFORM_TOOLS_REGISTRY: PlatformToolEntry[] = [
+  ...PRODUCTIVITY_SUITE_TOOLS.map((t, i) => adaptProductivityTool(t, i)),
   ...DOCS_SUITE_TOOLS.map((t, i) => adaptDocsTool(t, i)),
   ...EXCEL_SUITE_TOOLS.map((t, i) => adaptExcelTool(t, i)),
   ...TOOLS_CATALOG.map((t, i) => adaptKrTool(t, i)),
@@ -1279,16 +1318,16 @@ export const HOME_PREVIEW_TOOL_IDS: Record<
   },
   productivity: {
     kr: [
-      'docs:checklist',
-      'docs:meeting-minutes',
-      'docs:work-log',
-      'docs:templates',
+      'prod:todo',
+      'prod:calendar',
+      'prod:ledger',
+      'prod:habits',
     ],
     global: [
-      'docs:checklist',
-      'docs:meeting-minutes',
-      'docs:work-log',
-      'docs:templates',
+      'prod:todo',
+      'prod:calendar',
+      'prod:ledger',
+      'prod:habits',
     ],
   },
 };
@@ -1368,6 +1407,14 @@ export function getLocalizedPlatformTool(
   entry: PlatformToolEntry,
   locale: GlobalLocaleCode
 ): {name: string; description: string} {
+  if (entry.source === 'productivity-suite') {
+    const ui = getProductivityStrings(locale);
+    const slug = entry.originalId as ProductivityToolSlug;
+    return {
+      name: ui.tools[slug]?.name ?? entry.name,
+      description: ui.tools[slug]?.shortDesc ?? entry.description,
+    };
+  }
   if (entry.source === 'docs-suite') {
     const ui = getDocsSuiteStrings(locale);
     const slug = entry.originalId as DocsToolSlug;
@@ -1400,6 +1447,11 @@ export function getLocalizedPlatformTool(
 
 const PDF_FILE_SUBCATEGORIES = new Set(['doc-conversion-pdf', 'pdf', 'image', 'file-management', 'text']);
 const PRODUCTIVITY_TOOL_IDS = new Set([
+  'prod:todo',
+  'prod:calendar',
+  'prod:ledger',
+  'prod:habits',
+  'prod:focus',
   'docs:checklist',
   'docs:meeting-minutes',
   'docs:work-log',

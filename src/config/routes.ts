@@ -45,6 +45,12 @@ import {
   isDocsToolSlug,
   type DocsToolSlug,
 } from './docsSuiteMeta';
+import {
+  getProductivityToolMetaBySlug,
+  isProductivityToolSlug,
+  type ProductivityToolSlug,
+} from './productivityMeta';
+import {getProductivityStrings} from './productivityI18n';
 
 export type InfoPageId = 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer';
 
@@ -63,6 +69,7 @@ export type AppRoute =
   | {type: 'platform-category'; path: string; platformCategoryId: LivePlatformCategoryId}
   | {type: 'excel-tool'; path: string; slug: ExcelToolSlug}
   | {type: 'docs-tool'; path: string; slug: DocsToolSlug}
+  | {type: 'productivity-tool'; path: string; slug: ProductivityToolSlug}
   | {type: 'category'; path: string; categoryId: CategoryId}
   | {type: 'calculator'; path: string; calculatorId: CalculatorId}
   | {type: 'guide'; path: string; categoryId?: GuideCategoryId}
@@ -286,6 +293,19 @@ export function resolveRoute(rawPathname: string): AppRoute {
       return {
         type: 'docs-tool',
         path: `/platform/docs/${slug}`,
+        slug,
+      };
+    }
+    return {type: 'not-found', path: pathname};
+  }
+
+  // Stage 5 Personal & Work Productivity Suite routes: /platform/productivity/{slug}
+  if (pathname.startsWith('/platform/productivity/')) {
+    const slug = pathname.slice('/platform/productivity/'.length);
+    if (isProductivityToolSlug(slug)) {
+      return {
+        type: 'productivity-tool',
+        path: `/platform/productivity/${slug}`,
         slug,
       };
     }
@@ -556,6 +576,19 @@ export function getSeoForRoute(route: AppRoute): {
       return {
         title: meta.seoTitleKo,
         description: meta.seoDescKo,
+        canonicalUrl: `${SITE_ORIGIN}${meta.path}`,
+        robots: 'index, follow',
+      };
+    }
+  }
+
+  if (route.type === 'productivity-tool') {
+    const meta = getProductivityToolMetaBySlug(route.slug);
+    if (meta) {
+      const copy = getProductivityStrings('ko-KR').tools[route.slug];
+      return {
+        title: copy.seoTitle,
+        description: copy.seoDescription,
         canonicalUrl: `${SITE_ORIGIN}${meta.path}`,
         robots: 'index, follow',
       };
