@@ -1,5 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {Archive, Download, FileUp, FlipHorizontal, FlipVertical, RotateCcw, RotateCw} from 'lucide-react';
+import type {GlobalLocaleCode} from '../../config/globalCountries';
+import {getStage4UiStrings} from '../../config/stage4ToolsI18n';
 import type {UtilityUiStrings} from '../../config/utilityI18n';
 import {formatBytes} from '../../utils/textUtilities';
 import {createZipBlob, type ZipFileEntry} from '../../utils/zipBuilder';
@@ -40,7 +42,16 @@ function mimeToExt(mime: string): string {
   return 'png';
 }
 
-export function ImageToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}) {
+export function ImageToolWidget({
+  slug,
+  ui,
+  locale = 'en-US',
+}: {
+  slug: string;
+  ui: UtilityUiStrings;
+  locale?: GlobalLocaleCode;
+}) {
+  const stage4Ui = getStage4UiStrings(locale);
   const [files, setFiles] = useState<File[]>([]);
   const [dims, setDims] = useState<Array<{name: string; w: number; h: number; size: number; type: string; preview: string}>>([]);
   const [quality, setQuality] = useState(82);
@@ -72,6 +83,8 @@ export function ImageToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}
   const [results, setResults] = useState<ProcessedImage[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<{done: number; total: number; currentName: string} | null>(null);
+  const [failedFiles, setFailedFiles] = useState<Array<{name: string; reason: string}>>([]);
 
   // Bitmap / File Size converter state
   const [fsValue, setFsValue] = useState('1024');
@@ -87,6 +100,8 @@ export function ImageToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}
       return [];
     });
     setError('');
+    setProgress(null);
+    setFailedFiles([]);
   }, [slug]);
 
   useEffect(() => {
@@ -208,6 +223,8 @@ export function ImageToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}
   const handleSelect = async (incoming: FileList | null) => {
     if (!incoming || incoming.length === 0) return;
     setError('');
+    setProgress(null);
+    setFailedFiles([]);
     setResults((prev) => {
       prev.forEach((r) => URL.revokeObjectURL(r.url));
       return [];
@@ -327,109 +344,125 @@ export function ImageToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}
     if (files.length === 0) return;
     setBusy(true);
     setError('');
+    setFailedFiles([]);
     results.forEach((r) => URL.revokeObjectURL(r.url));
     const nextResults: ProcessedImage[] = [];
+    const failures: Array<{name: string; reason: string}> = [];
 
     try {
-      for (const f of files) {
-        const {img, url} = await loadImageElement(f);
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        setProgress({done: i, total: files.length, currentName: f.name});
         try {
-          const canvas = document.createElement('canvas');
-          let outW = img.naturalWidth;
-          let outH = img.naturalHeight;
-          let sx = 0;
-          let sy = 0;
-          let sw = img.naturalWidth;
-          let sh = img.naturalHeight;
+          const {img, url} = await loadImageElement(f);
+          try {
+            const canvas = document.createElement('canvas');
+            let outW = img.naturalWidth;
+            let outH = img.naturalHeight;
+            let sx = 0;
+            let sy = 0;
+            let sw = img.naturalWidth;
+            let sh = img.naturalHeight;
 
-          if (slug === 'image-resizer') {
-            outW = Math.max(1, Math.min(8000, Math.round(targetW)));
-            outH = Math.max(1, Math.min(8000, Math.round(targetH)));
-          } else if (slug === 'image-cropper') {
-            sx = Math.max(0, Math.min(img.naturalWidth - 1, Math.round(cropX)));
-            sy = Math.max(0, Math.min(img.naturalHeight - 1, Math.round(cropY)));
-            sw = Math.max(1, Math.min(img.naturalWidth - sx, Math.round(cropW)));
-            sh = Math.max(1, Math.min(img.naturalHeight - sy, Math.round(cropH)));
-            outW = sw;
-            outH = sh;
-          } else if (slug === 'image-batch-converter' && maxBatchWidth > 0 && img.naturalWidth > maxBatchWidth) {
-            const ratio = maxBatchWidth / img.naturalWidth;
-            outW = Math.max(1, Math.round(maxBatchWidth));
-            outH = Math.max(1, Math.round(img.naturalHeight * ratio));
-          } else if (slug === 'image-rotate-flip') {
-            const swap = rotDeg === 90 || rotDeg === 270;
-            outW = swap ? img.naturalHeight : img.naturalWidth;
-            outH = swap ? img.naturalWidth : img.naturalHeight;
+            if (slug === 'image-resizer') {
+              outW = Math.max(1, Math.min(8000, Math.round(targetW)));
+              outH = Math.max(1, Math.min(8000, Math.round(targetH)));
+            } else if (slug === 'image-cropper') {
+              sx = Math.max(0, Math.min(img.naturalWidth - 1, Math.round(cropX)));
+              sy = Math.max(0, Math.min(img.naturalHeight - 1, Math.round(cropY)));
+              sw = Math.max(1, Math.min(img.naturalWidth - sx, Math.round(cropW)));
+              sh = Math.max(1, Math.min(img.naturalHeight - sy, Math.round(cropH)));
+              outW = sw;
+              outH = sh;
+            } else if (slug === 'image-batch-converter' && maxBatchWidth > 0 && img.naturalWidth > maxBatchWidth) {
+              const ratio = maxBatchWidth / img.naturalWidth;
+              outW = Math.max(1, Math.round(maxBatchWidth));
+              outH = Math.max(1, Math.round(img.naturalHeight * ratio));
+            } else if (slug === 'image-rotate-flip') {
+              const swap = rotDeg === 90 || rotDeg === 270;
+              outW = swap ? img.naturalHeight : img.naturalWidth;
+              outH = swap ? img.naturalWidth : img.naturalHeight;
+            }
+
+            canvas.width = outW;
+            canvas.height = outH;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('Canvas 2D context unavailable.');
+
+            const defaultMime =
+              f.type === 'image/jpeg'
+                ? 'image/jpeg'
+                : f.type === 'image/webp'
+                  ? 'image/webp'
+                  : 'image/png';
+
+            const outMime =
+              slug === 'image-compressor'
+                ? f.type === 'image/png' || f.type === 'image/webp'
+                  ? 'image/webp'
+                  : 'image/jpeg'
+                : slug === 'image-cropper'
+                  ? cropFormat === 'original'
+                    ? defaultMime
+                    : cropFormat
+                  : slug === 'image-resizer' || slug === 'image-rotate-flip'
+                    ? defaultMime
+                    : format;
+
+            if (outMime === 'image/jpeg') {
+              ctx.fillStyle = bgColor;
+              ctx.fillRect(0, 0, outW, outH);
+            }
+
+            if (slug === 'image-rotate-flip') {
+              ctx.save();
+              ctx.translate(outW / 2, outH / 2);
+              ctx.rotate((rotDeg * Math.PI) / 180);
+              ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
+              ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+              ctx.restore();
+            } else {
+              ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+            }
+
+            const blob = await new Promise<Blob | null>((resolve) =>
+              canvas.toBlob(resolve, outMime, outMime === 'image/png' ? undefined : quality / 100)
+            );
+            if (!blob) throw new Error(`Encoding failed for ${f.name}`);
+
+            const bytes = new Uint8Array(await blob.arrayBuffer());
+            const ext = mimeToExt(blob.type || outMime);
+            const baseName = f.name.replace(/\.[^.]+$/, '');
+            nextResults.push({
+              name: f.name,
+              originalSize: f.size,
+              newSize: blob.size,
+              width: outW,
+              height: outH,
+              mime: blob.type || outMime,
+              url: URL.createObjectURL(blob),
+              bytes,
+              downloadName: `${baseName}-${slug}.${ext}`,
+            });
+          } finally {
+            URL.revokeObjectURL(url);
           }
-
-          canvas.width = outW;
-          canvas.height = outH;
-          const ctx = canvas.getContext('2d');
-          if (!ctx) throw new Error('Canvas 2D context unavailable.');
-
-          const defaultMime =
-            f.type === 'image/jpeg'
-              ? 'image/jpeg'
-              : f.type === 'image/webp'
-                ? 'image/webp'
-                : 'image/png';
-
-          const outMime =
-            slug === 'image-compressor'
-              ? f.type === 'image/png' || f.type === 'image/webp'
-                ? 'image/webp'
-                : 'image/jpeg'
-              : slug === 'image-cropper'
-                ? cropFormat === 'original'
-                  ? defaultMime
-                  : cropFormat
-                : slug === 'image-resizer' || slug === 'image-rotate-flip'
-                  ? defaultMime
-                  : format;
-
-          if (outMime === 'image/jpeg') {
-            ctx.fillStyle = bgColor;
-            ctx.fillRect(0, 0, outW, outH);
-          }
-
-          if (slug === 'image-rotate-flip') {
-            ctx.save();
-            ctx.translate(outW / 2, outH / 2);
-            ctx.rotate((rotDeg * Math.PI) / 180);
-            ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
-            ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
-            ctx.restore();
-          } else {
-            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
-          }
-
-          const blob = await new Promise<Blob | null>((resolve) =>
-            canvas.toBlob(resolve, outMime, outMime === 'image/png' ? undefined : quality / 100)
-          );
-          if (!blob) throw new Error(`Encoding failed for ${f.name}`);
-
-          const bytes = new Uint8Array(await blob.arrayBuffer());
-          const ext = mimeToExt(blob.type || outMime);
-          const baseName = f.name.replace(/\.[^.]+$/, '');
-          nextResults.push({
+        } catch (fileErr) {
+          failures.push({
             name: f.name,
-            originalSize: f.size,
-            newSize: blob.size,
-            width: outW,
-            height: outH,
-            mime: blob.type || outMime,
-            url: URL.createObjectURL(blob),
-            bytes,
-            downloadName: `${baseName}-${slug}.${ext}`,
+            reason: fileErr instanceof Error ? fileErr.message : 'Image processing error.',
           });
-        } finally {
-          URL.revokeObjectURL(url);
         }
       }
       setResults(nextResults);
+      setFailedFiles(failures);
+      if (nextResults.length === 0 && failures.length > 0) {
+        setError(failures[0].reason);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Image processing error.');
     } finally {
+      setProgress(null);
       setBusy(false);
     }
   };
@@ -696,18 +729,30 @@ export function ImageToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}
               type="button"
               disabled={busy}
               onClick={() => void processImages()}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#2B63B8] px-5 text-sm font-semibold text-white hover:bg-[#1E4F96] disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#2B63B8] px-5 text-sm font-semibold text-white hover:bg-[#1E4F96] disabled:opacity-50"
             >
               <span>{busy ? ui.processing : 'Process images'}</span>
             </button>
             <button
               type="button"
-              onClick={() => { setFiles([]); setDims([]); setResults([]); setError(''); }}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#475569]"
+              onClick={() => {
+                setFiles([]);
+                setDims([]);
+                setResults([]);
+                setError('');
+                setProgress(null);
+                setFailedFiles([]);
+              }}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#475569]"
             >
               <RotateCcw className="h-3.5 w-3.5" /> {ui.reset}
             </button>
           </div>
+          {busy && progress && (
+            <p className="rounded-lg border border-[#D5E4F7] bg-[#F8FBFF] px-3 py-2 text-xs font-medium text-[#1E334A] tabular-nums">
+              {stage4Ui.batchProgressLabel(progress.done, progress.total, progress.currentName)}
+            </p>
+          )}
         </div>
       )}
 
@@ -715,6 +760,19 @@ export function ImageToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}
         <p className="rounded-xl border border-[#F5D0D6] bg-[#FFF5F6] p-3 text-xs font-semibold text-[#B64758]">
           {ui.errorPrefix}: {error}
         </p>
+      )}
+
+      {failedFiles.length > 0 && (
+        <div role="alert" className="rounded-xl border border-[#F5D0D6] bg-[#FFF5F6] p-3.5 text-xs text-[#B64758]">
+          <p className="font-bold">{stage4Ui.batchFailedHeading(failedFiles.length)}</p>
+          <ul className="mt-1.5 list-disc space-y-1 pl-4">
+            {failedFiles.map((f, i) => (
+              <li key={`${f.name}-${i}`} className="break-all">
+                <strong>{f.name}</strong>: {f.reason}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {results.length > 0 && (
@@ -727,7 +785,7 @@ export function ImageToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}
               <button
                 type="button"
                 onClick={downloadAllZip}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#1E334A] px-4 text-xs font-semibold text-white hover:bg-[#0F172A]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#1E334A] px-4 text-xs font-semibold text-white hover:bg-[#0F172A]"
               >
                 <Archive className="h-3.5 w-3.5" /> Download All (ZIP)
               </button>
@@ -753,7 +811,7 @@ export function ImageToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}
                     <a
                       href={r.url}
                       download={r.downloadName}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#2B63B8] px-3.5 text-xs font-semibold text-white hover:bg-[#1E4F96]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#2B63B8] px-4 text-xs font-semibold text-white hover:bg-[#1E4F96]"
                     >
                       <Download className="h-3.5 w-3.5" /> {ui.download}
                     </a>

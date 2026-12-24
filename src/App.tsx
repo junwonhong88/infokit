@@ -57,7 +57,6 @@ import {PlatformCategoryPage} from './components/PlatformCategoryPage';
 import {ExcelSuitePage} from './components/excel/ExcelSuitePage';
 import {DocsSuitePage} from './components/docs/DocsSuitePage';
 import {
-  getLivePlatformTools,
   getLocalizedPlatformTool,
   getMain6Categories,
   getUniqueKrLiveToolCount,
@@ -95,27 +94,127 @@ const MAIN_CATEGORY_ICONS: Partial<Record<PlatformIconKey, typeof Calculator>> =
   'check-square': CheckSquare,
 };
 
-const HOME_SUGGESTED_KEYWORDS = [
-  '견적서',
-  '4대보험',
-  '엑셀 수식',
-  '월급 실수령액',
-  '청구서',
-  'PDF 병합',
-  'QR코드',
-  '퇴직금',
+const HOME_QUICK_SHORTCUTS = [
+  {label: '세전·세후 급여 계산기', path: '/salary-after-tax'},
+  {label: '4대보험 계산기', path: '/social-insurance'},
+  {label: '견적서 생성기', path: '/platform/docs/quotation'},
+  {label: '엑셀 수식 생성기', path: '/platform/excel/formula-generator'},
+  {label: 'PDF 합치기', path: '/pdf-merge'},
+  {label: 'QR코드 생성기', path: '/qr-generator'},
 ] as const;
 
-const HOME_RECOMMENDED_TOOL_PATHS = [
-  '/social-insurance',
-  '/salary-after-tax',
-  '/platform/docs/quotation',
-  '/platform/docs/invoice',
-  '/platform/excel/formula-generator',
-  '/pdf-merge',
-  '/tools/image-compressor',
-  '/severance-pay',
-] as const;
+interface HomeCategoryAccent {
+  bg: string;
+  border: string;
+  text: string;
+  hoverText: string;
+  hoverBg: string;
+  dot: string;
+}
+
+const HOME_CATEGORY_ACCENTS: Record<string, HomeCategoryAccent> = {
+  calculators: {
+    bg: 'bg-[#EEF4FC]',
+    border: 'border-[#D5E4F7]',
+    text: 'text-[#2B63B8]',
+    hoverText: 'hover:text-[#2B63B8]',
+    hoverBg: 'hover:bg-[#EEF4FC]/70',
+    dot: 'bg-[#2B63B8]',
+  },
+  excel: {
+    bg: 'bg-[#EAF6F1]',
+    border: 'border-[#CBE9DC]',
+    text: 'text-[#247A59]',
+    hoverText: 'hover:text-[#247A59]',
+    hoverBg: 'hover:bg-[#EAF6F1]/75',
+    dot: 'bg-[#247A59]',
+  },
+  docs: {
+    bg: 'bg-[#F0ECFB]',
+    border: 'border-[#DED4F5]',
+    text: 'text-[#664FB2]',
+    hoverText: 'hover:text-[#664FB2]',
+    hoverBg: 'hover:bg-[#F0ECFB]/75',
+    dot: 'bg-[#664FB2]',
+  },
+  'pdf-files': {
+    bg: 'bg-[#FEF2F2]',
+    border: 'border-[#FECACA]',
+    text: 'text-[#B91C1C]',
+    hoverText: 'hover:text-[#B91C1C]',
+    hoverBg: 'hover:bg-[#FEF2F2]/80',
+    dot: 'bg-[#B91C1C]',
+  },
+  'life-tools': {
+    bg: 'bg-[#FFF7ED]',
+    border: 'border-[#FED7AA]',
+    text: 'text-[#C2410C]',
+    hoverText: 'hover:text-[#C2410C]',
+    hoverBg: 'hover:bg-[#FFF7ED]/80',
+    dot: 'bg-[#C2410C]',
+  },
+  productivity: {
+    bg: 'bg-[#F0FDFA]',
+    border: 'border-[#99F6E4]',
+    text: 'text-[#0F766E]',
+    hoverText: 'hover:text-[#0F766E]',
+    hoverBg: 'hover:bg-[#F0FDFA]/80',
+    dot: 'bg-[#0F766E]',
+  },
+};
+
+const HOME_CATEGORY_REPRESENTATIVES: Record<
+  string,
+  Array<{label: string; path: string}>
+> = {
+  calculators: [
+    {label: '세전·세후 급여 계산기', path: '/salary-after-tax'},
+    {label: '주휴수당 계산기', path: '/weekly-allowance'},
+    {label: '퇴직금 계산기', path: '/severance-pay'},
+    {label: '연차수당 계산기', path: '/annual-leave'},
+    {label: '4대보험 계산기', path: '/social-insurance'},
+    {label: '최저임금 계산기', path: '/minimum-wage'},
+  ],
+  excel: [
+    {label: '엑셀·CSV 데이터 편집기', path: '/platform/excel/editor'},
+    {label: '엑셀 수식 생성기', path: '/platform/excel/formula-generator'},
+    {label: '엑셀 함수 사전', path: '/platform/excel/functions'},
+    {label: '데이터 분석실', path: '/platform/excel/analyzer'},
+    {label: '엑셀 템플릿 라이브러리', path: '/platform/excel/templates'},
+  ],
+  docs: [
+    {label: '견적서 생성기', path: '/platform/docs/quotation'},
+    {label: '거래명세서 생성기', path: '/platform/docs/transaction-statement'},
+    {label: '계약서·업무 서식 생성기', path: '/platform/docs/contracts'},
+    {label: '회의록 생성기', path: '/platform/docs/meeting-minutes'},
+    {label: '업무일지 생성기', path: '/platform/docs/work-log'},
+    {label: '영수증 생성기', path: '/platform/docs/receipt'},
+  ],
+  'pdf-files': [
+    {label: 'PDF 합치기', path: '/pdf-merge'},
+    {label: 'PDF 압축', path: '/global/pdf-compress/'},
+    {label: 'PDF 분할하기', path: '/pdf-split'},
+    {label: '이미지 포맷 변환', path: '/global/image-format-converter/'},
+    {label: '이미지 압축기', path: '/tools/image-compressor'},
+    {label: 'QR코드 생성기', path: '/qr-generator'},
+  ],
+  'life-tools': [
+    {label: '날짜 차이·디데이 계산기', path: '/date-calculator'},
+    {label: 'D-Day 계산기', path: '/global/dday-calculator/'},
+    {label: '생활 단위 변환기', path: '/unit-converter'},
+    {label: '글자 수·단어 수 계산기', path: '/character-counter'},
+    {label: '세계 시계', path: '/global/world-clock/'},
+    {label: '스톱워치', path: '/global/stopwatch/'},
+  ],
+  productivity: [
+    {label: '체크리스트 생성기', path: '/platform/docs/checklist'},
+    {label: '문서 템플릿 라이브러리', path: '/platform/docs/templates'},
+    {label: '엑셀 실습실', path: '/platform/excel/practice'},
+    {label: '엑셀 템플릿 라이브러리', path: '/platform/excel/templates'},
+    {label: '회의록 생성기', path: '/platform/docs/meeting-minutes'},
+    {label: '업무일지 생성기', path: '/platform/docs/work-log'},
+  ],
+};
 
 export default function App({initialPath}: AppProps) {
   const [currentRoute, setCurrentRoute] = useState<AppRoute>(() => {
@@ -369,7 +468,6 @@ export default function App({initialPath}: AppProps) {
   const krSharedCopy = getSharedSectionCopy('ko-KR');
   const availableToolsCount = TOOLS_CATALOG.filter((tool) => tool.status === 'available').length;
   const main6Categories = getMain6Categories('kr', 'ko-KR');
-  const allKrLivePlatformTools = getLivePlatformTools({country: 'kr'});
   const uniqueKrToolCount = getUniqueKrLiveToolCount();
   const homeFavoriteTools = favoriteToolIds
     .map((id) => getAvailableToolById(id))
@@ -611,21 +709,26 @@ export default function App({initialPath}: AppProps) {
                     </div>
                   </form>
 
-                  {/* 추천 검색어 */}
-                  <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
-                    {HOME_SUGGESTED_KEYWORDS.map((keyword) => (
-                      <button
-                        key={keyword}
-                        type="button"
-                        onClick={() => {
-                          setHomeSearchQuery(keyword);
-                          setSearchFocused(true);
-                        }}
-                        className="inline-flex min-h-[30px] items-center rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-medium text-[#475569] transition-colors hover:border-[#CBD5E1] hover:text-[#1E334A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B63B8]/40"
-                      >
-                        {keyword}
-                      </button>
-                    ))}
+                  {/* 자주 찾는 도구 바로가기 */}
+                  <div className="mt-4">
+                    <p className="mb-2 text-center text-[11px] font-semibold tracking-wide text-[#64748B]">
+                      자주 찾는 도구 바로가기
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      {HOME_QUICK_SHORTCUTS.map((item) => (
+                        <a
+                          key={item.path}
+                          href={item.path}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleNavigate(item.path);
+                          }}
+                          className="inline-flex min-h-[36px] items-center rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#334155] transition-colors hover:border-[#2B63B8] hover:bg-[#EEF4FC]/60 hover:text-[#2B63B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B63B8]/40"
+                        >
+                          {item.label}
+                        </a>
+                      ))}
+                    </div>
                   </div>
 
                   {/* 실시간 자동완성 드롭다운 */}
@@ -823,7 +926,7 @@ export default function App({initialPath}: AppProps) {
                 </div>
               </section>
 
-            {/* ① 주요 카테고리 (6개) */}
+            {/* ① 카테고리별 대표 도구 (6개 · 데스크톱 2×3 / 모바일 1열) */}
             <section id="home-categories" aria-labelledby="home-categories-heading" className="scroll-mt-24">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-[#E2E8F0] pb-3.5">
                 <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
@@ -831,7 +934,7 @@ export default function App({initialPath}: AppProps) {
                     id="home-categories-heading"
                     className="text-lg font-bold text-[#1E334A] sm:text-xl"
                   >
-                    주요 카테고리
+                    카테고리별 대표 도구
                   </h2>
                   <span className="text-xs text-[#64748B] tabular-nums">
                     고유 도구 {uniqueKrToolCount}종 · 일부 도구는 관련 카테고리에 함께 표시됩니다
@@ -850,150 +953,104 @@ export default function App({initialPath}: AppProps) {
                 </a>
               </div>
 
-              <div className="mt-5 grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-3">
+              <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
                 {main6Categories.map((cat) => {
                   const Icon = MAIN_CATEGORY_ICONS[cat.icon] ?? Layers;
+                  const accent = HOME_CATEGORY_ACCENTS[cat.id] ?? {
+                    bg: cat.accentBg,
+                    border: cat.accentBorder,
+                    text: cat.accentText,
+                    hoverText: 'hover:text-[#2B63B8]',
+                    hoverBg: 'hover:bg-[#F8FAFC]',
+                    dot: 'bg-[#64748B]',
+                  };
+                  const reps = HOME_CATEGORY_REPRESENTATIVES[cat.id] ?? [];
                   return (
-                    <a
+                    <article
                       key={cat.id}
-                      href={cat.path}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleNavigate(cat.path);
-                      }}
-                      className="group flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-4 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_10px_24px_-10px_rgba(30,51,74,0.10)] sm:p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B63B8]/40"
+                      className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 transition-shadow duration-150 hover:shadow-[0_10px_24px_-12px_rgba(30,51,74,0.10)] sm:p-6"
                     >
                       <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <span
-                            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${cat.accentBorder} ${cat.accentBg} ${cat.accentText} transition-transform duration-150 group-hover:scale-105 sm:h-11 sm:w-11`}
-                          >
-                            <Icon className="h-5 w-5" aria-hidden="true" />
-                          </span>
-                          <span className="text-xs font-medium text-[#64748B] tabular-nums">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex min-w-0 items-start gap-3">
+                            <span
+                              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${accent.border} ${accent.bg} ${accent.text}`}
+                            >
+                              <Icon className="h-5 w-5" aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                              <h3 className="text-base font-bold text-[#1E334A] sm:text-lg">
+                                <a
+                                  href={cat.path}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    handleNavigate(cat.path);
+                                  }}
+                                  className={`transition-colors ${accent.hoverText}`}
+                                >
+                                  {cat.label}
+                                </a>
+                              </h3>
+                              <p className="mt-0.5 line-clamp-1 text-xs text-[#64748B] sm:text-sm">
+                                {cat.shortDesc}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="shrink-0 pt-0.5 text-xs font-medium text-[#64748B] tabular-nums">
                             {cat.liveCount}개
                           </span>
                         </div>
-                        <h3 className="mt-3.5 text-base font-bold text-[#1E334A] group-hover:text-[#2B63B8] sm:mt-4 sm:text-lg">
-                          {cat.label}
-                        </h3>
-                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#64748B] sm:text-sm">
-                          {cat.shortDesc}
-                        </p>
-                      </div>
-                      <span className={`mt-3.5 inline-flex items-center gap-1 text-xs font-semibold ${cat.accentText}`}>
-                        <span>살펴보기</span>
-                        <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                      </span>
-                    </a>
-                  );
-                })}
-              </div>
-            </section>
 
-            {/* ② 추천 도구 (균형 구성 8종) */}
-            <section aria-labelledby="home-featured-heading">
-              <div className="flex items-baseline justify-between gap-4 border-b border-[#E2E8F0] pb-3.5">
-                <h2
-                  id="home-featured-heading"
-                  className="text-lg font-bold text-[#1E334A] sm:text-xl"
-                >
-                  추천 도구
-                </h2>
-                <a
-                  href="/platform/docs"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavigate('/platform/docs');
-                  }}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#664FB2] hover:underline whitespace-nowrap shrink-0 sm:text-sm"
-                >
-                  <span>문서·서식 작업실</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
-
-              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {HOME_RECOMMENDED_TOOL_PATHS.map((toolPath) => {
-                  const krTool = TOOLS_CATALOG.find((item) => item.path === toolPath);
-                  if (krTool) {
-                    const theme = CATEGORY_COLOR_THEME[krTool.categoryId];
-                    return (
-                      <a
-                        key={krTool.id}
-                        href={krTool.path}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          if (krTool.path) handleNavigate(krTool.path);
-                        }}
-                        className="group flex items-start gap-3 rounded-xl border border-[#E2E8F0] bg-white p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_8px_18px_-8px_rgba(30,51,74,0.10)]"
-                      >
-                        <ToolIconBadge
-                          toolId={krTool.id}
-                          calculatorId={krTool.calculatorId}
-                          categoryId={krTool.categoryId}
-                          size="sm"
-                          className="mt-0.5 group-hover:scale-105"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className={`text-[11px] font-semibold ${theme.textClass}`}>
-                            {getCategoryLabel(krTool.categoryId)}
-                          </p>
-                          <h3 className="mt-0.5 truncate text-sm font-bold text-[#1E334A] group-hover:text-[#2B63B8]">
-                            {krTool.name}
-                          </h3>
-                          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#64748B]">
-                            {krTool.description}
-                          </p>
-                        </div>
-                      </a>
-                    );
-                  }
-                  const platformTool = allKrLivePlatformTools.find((entry) => entry.url === toolPath);
-                  if (!platformTool) return null;
-                  const loc = getLocalizedPlatformTool(platformTool, 'ko-KR');
-                  const isExcel = platformTool.source === 'excel';
-                  return (
-                    <a
-                      key={platformTool.id}
-                      href={platformTool.url}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleNavigate(platformTool.url);
-                      }}
-                      className="group flex items-start gap-3 rounded-xl border border-[#E2E8F0] bg-white p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-[0_8px_18px_-8px_rgba(30,51,74,0.10)]"
-                    >
-                      <span
-                        className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-transform duration-150 group-hover:scale-105 ${
-                          isExcel
-                            ? 'border-[#CBE9DC] bg-[#EAF6F1] text-[#247A59]'
-                            : 'border-[#DED4F5] bg-[#F0ECFB] text-[#664FB2]'
-                        }`}
-                      >
-                        {isExcel ? (
-                          <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
-                        ) : (
-                          <FileText className="h-4 w-4" aria-hidden="true" />
+                        {reps.length > 0 && (
+                          <ul className="mt-4 grid grid-cols-1 gap-1.5 border-t border-[#F1F5F9] pt-3.5 sm:grid-cols-2">
+                            {reps.map((tool) => (
+                              <li key={`${cat.id}-${tool.path}`}>
+                                <a
+                                  href={tool.path}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    handleNavigate(tool.path);
+                                  }}
+                                  className={`group flex min-h-[40px] items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold text-[#334155] transition-colors sm:text-[13px] ${accent.hoverBg} ${accent.hoverText} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B63B8]/40`}
+                                >
+                                  <span className="flex min-w-0 items-center gap-2">
+                                    <span
+                                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${accent.dot} opacity-70`}
+                                      aria-hidden="true"
+                                    />
+                                    <span className="truncate">{tool.label}</span>
+                                  </span>
+                                  <ArrowRight
+                                    className="h-3.5 w-3.5 shrink-0 text-[#CBD5E1] transition-transform group-hover:translate-x-0.5 group-hover:text-current"
+                                    aria-hidden="true"
+                                  />
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
                         )}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className={`text-[11px] font-semibold ${isExcel ? 'text-[#247A59]' : 'text-[#664FB2]'}`}>
-                          {isExcel ? '엑셀·데이터' : '문서·서식'}
-                        </p>
-                        <h3 className="mt-0.5 truncate text-sm font-bold text-[#1E334A] group-hover:text-[#2B63B8]">
-                          {loc.name}
-                        </h3>
-                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#64748B]">
-                          {loc.description}
-                        </p>
                       </div>
-                    </a>
+
+                      <div className="mt-4 flex items-center justify-end border-t border-[#F1F5F9] pt-3">
+                        <a
+                          href={cat.path}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleNavigate(cat.path);
+                          }}
+                          className={`inline-flex min-h-[34px] items-center gap-1 text-xs font-bold ${accent.text} hover:underline sm:text-sm`}
+                        >
+                          <span>전체 보기</span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      </div>
+                    </article>
                   );
                 })}
               </div>
             </section>
 
-            {/* ③ 즐겨찾기 */}
+            {/* ② 즐겨찾기 */}
             <section
               id="home-saved"
               aria-labelledby="home-favorites-heading"

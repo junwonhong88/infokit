@@ -4,6 +4,7 @@ import {
 } from './commonToolsCatalog';
 import type {GlobalLocaleCode} from './globalCountries';
 import type {UnifiedGlobalCategoryId} from './utilityI18n';
+import {getStage4ToolLocalization} from './stage4ToolsI18n';
 
 export type SharedSectionId =
   | 'global-calculators'
@@ -727,6 +728,10 @@ export function getLocalizedSharedTool(
   tool: CommonToolDefinition,
   locale: GlobalLocaleCode
 ): {name: string; shortDesc: string} {
+  const stage4 = getStage4ToolLocalization(tool.slug, locale);
+  if (stage4) {
+    return {name: stage4.name, shortDesc: stage4.shortDesc};
+  }
   const dict = TOOL_LOCALIZATIONS[locale];
   const entry = dict?.[tool.slug];
   if (entry) {

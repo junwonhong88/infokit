@@ -1,4 +1,3 @@
-import QRCode from 'qrcode';
 
 export interface PasswordOptions {
   length: number;
@@ -417,6 +416,9 @@ export async function generateQrCodeDataUrl(params: {
     dark: params.darkColor ?? '#1D2E42',
     light: params.lightColor ?? '#FFFFFF',
   };
+
+  const QRCodeMod = await import('qrcode');
+  const QRCode = QRCodeMod.default ?? QRCodeMod;
 
   const [dataUrl, svgString] = await Promise.all([
     QRCode.toDataURL(content, {

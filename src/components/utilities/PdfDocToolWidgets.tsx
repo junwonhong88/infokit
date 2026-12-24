@@ -1,5 +1,7 @@
 import {useState} from 'react';
 import {ArrowDown, ArrowUp, Download, FileUp, RotateCcw, RotateCw, Trash2, Undo2} from 'lucide-react';
+import type {GlobalLocaleCode} from '../../config/globalCountries';
+import {getStage4UiStrings} from '../../config/stage4ToolsI18n';
 import type {UtilityUiStrings} from '../../config/utilityI18n';
 import {formatBytes} from '../../utils/textUtilities';
 import {processJson} from '../../utils/devUtilities';
@@ -143,7 +145,16 @@ async function imageFileToPngBytes(file: File): Promise<Uint8Array> {
   }
 }
 
-export function PdfDocToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}) {
+export function PdfDocToolWidget({
+  slug,
+  ui,
+  locale = 'en-US',
+}: {
+  slug: string;
+  ui: UtilityUiStrings;
+  locale?: GlobalLocaleCode;
+}) {
+  const stage4Ui = getStage4UiStrings(locale);
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -820,63 +831,71 @@ export function PdfDocToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
                   }))
                 )
               }
-              className="text-xs font-semibold text-[#64748B] hover:text-[#1E334A]"
+              className="min-h-[36px] rounded-lg px-2 text-xs font-semibold text-[#64748B] hover:text-[#1E334A]"
             >
               Restore original order
             </button>
           </div>
+          {pageItems.every((p) => p.deleted) && (
+            <p
+              role="alert"
+              className="mb-3 rounded-xl border border-[#F5D0D6] bg-[#FFF5F6] px-3.5 py-2.5 text-xs font-semibold text-[#B64758]"
+            >
+              {stage4Ui.allPagesDeletedWarning}
+            </p>
+          )}
           <ul className="divide-y divide-[#F1F5F9]">
             {pageItems.map((item, idx) => (
               <li
                 key={`${item.originalIndex}-${idx}`}
-                className={`flex flex-wrap items-center justify-between gap-3 py-2.5 text-xs ${
-                  item.deleted ? 'opacity-50 line-through' : ''
+                className={`flex flex-col gap-2.5 py-3 text-xs sm:flex-row sm:items-center sm:justify-between ${
+                  item.deleted ? 'opacity-55' : ''
                 }`}
               >
-                <span className="font-semibold text-[#1E334A] tabular-nums">
+                <span className={`font-semibold text-[#1E334A] tabular-nums ${item.deleted ? 'line-through' : ''}`}>
                   Pos {idx + 1} · Original page {item.originalIndex + 1}
                   {item.rotationDelta > 0 && (
                     <span className="ml-2 font-mono text-[#2B63B8]">+{item.rotationDelta}°</span>
                   )}
                 </span>
-                <span className="flex items-center gap-1">
+                <span className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => movePageItem(idx, -1)}
                     disabled={idx === 0}
                     aria-label="Move page up"
-                    className="rounded border border-[#E2E8F0] p-1.5 text-[#475569] hover:bg-[#F8FAFC] disabled:opacity-30"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#E2E8F0] text-[#475569] hover:bg-[#F8FAFC] disabled:opacity-30"
                   >
-                    <ArrowUp className="h-3.5 w-3.5" />
+                    <ArrowUp className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => movePageItem(idx, 1)}
                     disabled={idx === pageItems.length - 1}
                     aria-label="Move page down"
-                    className="rounded border border-[#E2E8F0] p-1.5 text-[#475569] hover:bg-[#F8FAFC] disabled:opacity-30"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#E2E8F0] text-[#475569] hover:bg-[#F8FAFC] disabled:opacity-30"
                   >
-                    <ArrowDown className="h-3.5 w-3.5" />
+                    <ArrowDown className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => rotatePageItem(idx)}
                     aria-label="Rotate page 90 degrees"
-                    className="inline-flex items-center gap-1 rounded border border-[#E2E8F0] px-2 py-1.5 text-[11px] font-semibold text-[#1E334A] hover:bg-[#EEF4FC]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] px-3 text-xs font-semibold text-[#1E334A] hover:bg-[#EEF4FC]"
                   >
-                    <RotateCw className="h-3 w-3" /> 90°
+                    <RotateCw className="h-3.5 w-3.5" /> 90°
                   </button>
                   <button
                     type="button"
                     onClick={() => toggleDeletePageItem(idx)}
                     aria-label={item.deleted ? 'Restore page' : 'Delete page'}
-                    className={`inline-flex items-center gap-1 rounded border px-2 py-1.5 text-[11px] font-semibold ${
+                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold ${
                       item.deleted
                         ? 'border-[#CBE9DC] bg-[#EAF6F1] text-[#247A59]'
                         : 'border-[#F5D0D6] bg-[#FFF5F6] text-[#B64758]'
                     }`}
                   >
-                    {item.deleted ? <Undo2 className="h-3 w-3" /> : <Trash2 className="h-3 w-3" />}
+                    {item.deleted ? <Undo2 className="h-3.5 w-3.5" /> : <Trash2 className="h-3.5 w-3.5" />}
                     {item.deleted ? 'Restore' : 'Delete'}
                   </button>
                 </span>
@@ -1057,7 +1076,11 @@ export function PdfDocToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
       {!['pdf-metadata-viewer', 'txt-file-viewer', 'csv-viewer', 'json-file-viewer'].includes(slug) && (
         <button
           type="button"
-          disabled={files.length === 0 || busy}
+          disabled={
+            files.length === 0 ||
+            busy ||
+            (slug === 'pdf-page-editor' && pageItems.length > 0 && pageItems.every((p) => p.deleted))
+          }
           onClick={() => void runAction()}
           className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#2B63B8] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1E4F96] disabled:cursor-not-allowed disabled:opacity-50"
         >

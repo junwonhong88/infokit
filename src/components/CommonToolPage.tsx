@@ -18,6 +18,7 @@ import {
 import {GLOBAL_LOCALES, type GlobalLocaleCode} from '../config/globalCountries';
 import {getUtilityUi, UTILITY_UI_DICT} from '../config/utilityI18n';
 import {getLocalizedSharedTool} from '../config/sharedToolsI18n';
+import {getStage4ToolLocalization, getStage4UiStrings} from '../config/stage4ToolsI18n';
 import {loadSavedLocalePreference, LOCALE_PREF_STORAGE_KEY} from '../utils/geoDetection';
 import {
   UNIT_GROUPS,
@@ -974,6 +975,8 @@ export function CommonToolPage({
   const [isFavorite, setIsFavorite] = useState(false);
   const ui = getUtilityUi(locale);
   const localizedTool = getLocalizedSharedTool(tool, locale);
+  const stage4Loc = getStage4ToolLocalization(tool.slug, locale);
+  const stage4Ui = getStage4UiStrings(locale);
 
   useEffect(() => {
     const saved = loadSavedLocalePreference();
@@ -992,6 +995,17 @@ export function CommonToolPage({
       // ignore storage errors
     }
   }, [tool.slug]);
+
+  useEffect(() => {
+    if (!stage4Loc || typeof document === 'undefined') return;
+    document.title = stage4Loc.seoTitle;
+    const descMeta = document.head.querySelector('meta[name="description"]');
+    if (descMeta) descMeta.setAttribute('content', stage4Loc.seoDescription);
+    const ogTitleMeta = document.head.querySelector('meta[property="og:title"]');
+    if (ogTitleMeta) ogTitleMeta.setAttribute('content', stage4Loc.seoTitle);
+    const ogDescMeta = document.head.querySelector('meta[property="og:description"]');
+    if (ogDescMeta) ogDescMeta.setAttribute('content', stage4Loc.seoDescription);
+  }, [stage4Loc]);
 
   const toggleFavorite = () => {
     setIsFavorite((prev) => {
@@ -1098,29 +1112,29 @@ export function CommonToolPage({
       {tool.category === 'text-docs' ? (
         <TextToolWidget key={tool.slug} slug={tool.slug} locale={locale} ui={ui} />
       ) : tool.category === 'pdf-docs' ? (
-        <PdfDocToolWidget key={tool.slug} slug={tool.slug} ui={ui} />
+        <PdfDocToolWidget key={tool.slug} slug={tool.slug} ui={ui} locale={locale} />
       ) : tool.category === 'image-files' ? (
-        <ImageToolWidget key={tool.slug} slug={tool.slug} ui={ui} />
+        <ImageToolWidget key={tool.slug} slug={tool.slug} ui={ui} locale={locale} />
       ) : tool.category === 'developer' ? (
         <DevToolWidget key={tool.slug} slug={tool.slug} ui={ui} />
       ) : tool.category === 'time-utilities' ? (
-        <QrLifeToolWidget key={tool.slug} slug={tool.slug} ui={ui} />
+        <QrLifeToolWidget key={tool.slug} slug={tool.slug} ui={ui} locale={locale} />
       ) : (
         <CommonWidgetRouter slug={tool.slug} />
       )}
 
-      {(tool.privacyNote || isPhase3) && (
+      {(stage4Loc?.privacyNote || tool.privacyNote || isPhase3) && (
         <p className="flex items-start gap-2 rounded-xl border border-[#CBE9DC] bg-[#EAF6F1] p-4 text-xs leading-relaxed text-[#247A59]">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{tool.privacyNote ?? ui.privacyNote}</span>
+          <span>{stage4Loc?.privacyNote ?? tool.privacyNote ?? ui.privacyNote}</span>
         </p>
       )}
 
-      {tool.howToSteps && tool.howToSteps.length > 0 && (
+      {(stage4Loc?.howToSteps ?? tool.howToSteps ?? []).length > 0 && (
         <section className="rounded-xl border border-[#E2E8F0] bg-white p-5">
           <h2 className="text-sm font-bold text-[#1E334A]">{ui.howToTitle}</h2>
           <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-[#475569]">
-            {tool.howToSteps.map((step, i) => (
+            {(stage4Loc?.howToSteps ?? tool.howToSteps ?? []).map((step, i) => (
               <li key={i}>{step}</li>
             ))}
           </ol>
@@ -1128,17 +1142,17 @@ export function CommonToolPage({
       )}
 
       <section className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-        <h2 className="text-sm font-bold text-[#1E334A]">Method &amp; Notes</h2>
+        <h2 className="text-sm font-bold text-[#1E334A]">{stage4Ui.methodNotesTitle}</h2>
         <p className="mt-2 font-mono-num text-xs leading-relaxed text-[#334155] sm:text-sm">
-          {tool.formulaSummary}
+          {stage4Loc?.methodNote ?? tool.formulaSummary}
         </p>
       </section>
 
-      {tool.faqs.length > 0 && (
+      {(stage4Loc?.faqs ?? tool.faqs).length > 0 && (
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-[#1E334A]">{ui.faqTitle}</h2>
           <div className="divide-y divide-[#E2E8F0] rounded-2xl border border-[#E2E8F0] bg-white">
-            {tool.faqs.map((faq) => (
+            {(stage4Loc?.faqs ?? tool.faqs).map((faq) => (
               <div key={faq.question} className="p-5">
                 <h3 className="text-sm font-bold text-[#1E334A]">{faq.question}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">{faq.answer}</p>

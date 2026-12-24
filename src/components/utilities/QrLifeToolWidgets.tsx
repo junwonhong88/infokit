@@ -1,5 +1,7 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {Camera, Check, Copy, Download, ExternalLink, FileUp, Pause, Play, RefreshCw, RotateCcw, Trash2} from 'lucide-react';
+import type {GlobalLocaleCode} from '../../config/globalCountries';
+import {getStage4UiStrings} from '../../config/stage4ToolsI18n';
 import type {UtilityUiStrings} from '../../config/utilityI18n';
 import {generatePaletteFromHex, hexToRgb, pickRandomItems, generateRandomTeams, rgbToHex, rgbToHsl} from '../../utils/devUtilities';
 import {buildBarcodeSvg, encodeCode128B, encodeEan13} from '../../utils/barcodeEncoder';
@@ -76,7 +78,16 @@ function safeHttpUrl(raw: string): string | null {
   }
 }
 
-export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}) {
+export function QrLifeToolWidget({
+  slug,
+  ui,
+  locale = 'en-US',
+}: {
+  slug: string;
+  ui: UtilityUiStrings;
+  locale?: GlobalLocaleCode;
+}) {
+  const stage4Ui = getStage4UiStrings(locale);
   // QR Generator
   const [qrType, setQrType] = useState<'url' | 'text' | 'email' | 'phone' | 'wifi' | 'vcard' | 'geo'>('url');
   const [qrText, setQrText] = useState('https://infokit.site/global/');
@@ -291,7 +302,14 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
   };
 
   useEffect(() => {
-    return () => stopCamera();
+    const handleVisibility = () => {
+      if (document.hidden) stopCamera();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      stopCamera();
+    };
   }, [slug]);
 
   // Stopwatch loop
@@ -690,7 +708,7 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
       setScanFormat('');
       const detector = getDetector();
       if (!detector) {
-        setScanError('This browser does not expose the native BarcodeDetector API. Use a Chromium/Android browser or enter the barcode number manually.');
+        setScanError(stage4Ui.unsupportedBarcodeBody);
         return;
       }
       try {
@@ -721,7 +739,14 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
         };
         rafRef.current = requestAnimationFrame(() => void tick());
       } catch (err) {
-        setScanError(err instanceof Error ? err.message : 'Camera permission denied or unavailable.');
+        const errName = (err as {name?: string} | null)?.name;
+        if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+          setScanError(stage4Ui.cameraPermissionDenied);
+        } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+          setScanError(stage4Ui.cameraNotFound);
+        } else {
+          setScanError(err instanceof Error ? err.message : stage4Ui.cameraPermissionDenied);
+        }
       }
     };
 
@@ -732,7 +757,7 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
       setScanFormat('');
       const detector = getDetector();
       if (!detector) {
-        setScanError('Native BarcodeDetector API is not available in this browser (common on Safari/Firefox desktop). Please try Chrome on Android/macOS or check our QR Code Scanner for QR images.');
+        setScanError(stage4Ui.unsupportedBarcodeBody);
         return;
       }
       const url = URL.createObjectURL(file);
@@ -757,16 +782,24 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
       }
     };
 
+    const safeHref = scanResult ? safeHttpUrl(scanResult) : null;
+
     return (
       <div className="space-y-5">
         {barcodeDetectorSupported === false && (
-          <p className="rounded-xl border border-[#F5D0D6] bg-[#FFF5F6] p-4 text-xs leading-relaxed text-[#B64758]">
-            <strong>Browser support notice:</strong> Your current browser does not provide the native <code>BarcodeDetector</code> API (typically supported in Chrome/Edge on Android and macOS). For QR codes, use our cross-browser <a href="/global/qr-code-scanner/" className="font-bold underline">QR Code Scanner</a>.
-          </p>
+          <div className="rounded-xl border border-[#F5D0D6] bg-[#FFF5F6] p-4 text-xs leading-relaxed text-[#B64758]">
+            <p className="font-bold">{stage4Ui.unsupportedBarcodeTitle}</p>
+            <p className="mt-1">
+              {stage4Ui.unsupportedBarcodeBody}{' '}
+              <a href="/global/qr-code-scanner/" className="font-bold underline">
+                QR Code Scanner
+              </a>
+            </p>
+          </div>
         )}
         <div className="rounded-2xl border border-[#D5E4F7] bg-[#F8FBFF] p-5">
           <p className="text-xs leading-relaxed text-[#475569]">
-            <strong>Camera permission notice:</strong> Frames are scanned strictly inside your browser via the native <code>BarcodeDetector</code> API and are never uploaded.
+            {stage4Ui.cameraPermissionNotice}
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             {!cameraActive ? (
@@ -774,18 +807,30 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
                 type="button"
                 disabled={barcodeDetectorSupported === false}
                 onClick={() => void startBcCamera()}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#2B63B8] px-4 text-xs font-semibold text-white hover:bg-[#1E4F96] disabled:opacity-45"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#2B63B8] px-4 text-xs font-semibold text-white hover:bg-[#1E4F96] disabled:opacity-45"
               >
                 <Camera className="h-4 w-4" /> Enable Camera &amp; Scan
               </button>
             ) : (
-              <button type="button" onClick={stopCamera} className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#B64758] bg-white px-4 text-xs font-semibold text-[#B64758]">
+              <button
+                type="button"
+                onClick={stopCamera}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#B64758] bg-white px-4 text-xs font-semibold text-[#B64758]"
+              >
                 Stop Camera
               </button>
             )}
-            <label className={`inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#1E334A] ${barcodeDetectorSupported === false ? 'opacity-50' : 'cursor-pointer hover:bg-[#F8FAFC]'}`}>
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#1E334A] hover:bg-[#F8FAFC]">
               <FileUp className="h-4 w-4 text-[#2B63B8]" /> Upload Barcode Image
-              <input type="file" accept="image/*" disabled={barcodeDetectorSupported === false} className="sr-only" onChange={(e) => { void scanBcImage(e.target.files?.[0]); e.target.value = ''; }} />
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(e) => {
+                  void scanBcImage(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
             </label>
           </div>
         </div>
@@ -797,10 +842,31 @@ export function QrLifeToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings
           <div className="space-y-3 rounded-2xl border border-[#CBE9DC] bg-[#EAF6F1] p-5">
             <p className="text-xs font-bold text-[#247A59]">Detected ({scanFormat || 'barcode'})</p>
             <p className="break-all rounded-lg bg-white p-3 font-mono text-sm text-[#1E334A]">{scanResult}</p>
-            <button type="button" onClick={() => void copyText(scanResult, 'bc')} className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#2B63B8] px-3.5 text-xs font-semibold text-white">
-              {copiedKey === 'bc' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copiedKey === 'bc' ? ui.copied : ui.copy}</span>
-            </button>
+            {safeHref && (
+              <p className="rounded-lg border border-[#F5D0D6] bg-[#FFF5F6] p-2.5 text-xs text-[#B64758]">
+                {stage4Ui.safeUrlWarning}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void copyText(scanResult, 'bc')}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#2B63B8] px-4 text-xs font-semibold text-white"
+              >
+                {copiedKey === 'bc' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copiedKey === 'bc' ? ui.copied : ui.copy}</span>
+              </button>
+              {safeHref && (
+                <a
+                  href={safeHref}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#247A59] bg-white px-4 text-xs font-semibold text-[#247A59] hover:bg-[#EAF6F1]"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" /> Open Link Manually
+                </a>
+              )}
+            </div>
           </div>
         )}
       </div>

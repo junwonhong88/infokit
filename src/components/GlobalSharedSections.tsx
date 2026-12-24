@@ -15,6 +15,7 @@ import {
   COMPACT_GLOBAL_UTILITY_SLUGS,
   HUB_CATEGORY_REQUEST_KEY,
   getCompactGlobalUtilitiesCopy,
+  getLocalizedSharedTool,
   type CompactUtilitySlug,
 } from '../config/sharedToolsI18n';
 import {saveCountryPreference} from '../utils/geoDetection';
@@ -108,11 +109,12 @@ export function GlobalSharedSections({
         </p>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+      <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4 sm:gap-3">
         {COMPACT_GLOBAL_UTILITY_SLUGS.map((slug) => {
           const tool = getCommonToolBySlug(slug);
           if (!tool) return null;
           const {Icon, badgeClass} = UTILITY_VISUALS[slug];
+          const localizedDesc = getLocalizedSharedTool(tool, locale).shortDesc;
           return (
             <a
               key={slug}
@@ -121,16 +123,21 @@ export function GlobalSharedSections({
                 e.preventDefault();
                 openSharedTool(tool.path);
               }}
-              className="group flex items-center gap-2.5 rounded-xl border border-[#E6ECF2] bg-[#FAFBFD] px-3 py-2.5 transition-all duration-150 hover:border-[#CBD5E1] hover:bg-white sm:px-3.5 sm:py-3"
+              className="group flex items-start gap-3 rounded-xl border border-[#E6ECF2] bg-white px-3.5 py-3 shadow-[0_1px_2px_rgba(30,51,74,0.03)] transition-colors duration-150 hover:border-[#CBD5E1] hover:bg-[#FAFBFD]"
             >
               <span
-                className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${badgeClass} transition-transform duration-150 group-hover:scale-105`}
+                className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${badgeClass}`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
-              <span className="truncate text-xs font-semibold text-[#334155] group-hover:text-[#1E334A] sm:text-[13px]">
-                {copy.labels[slug]}
-              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-bold text-[#1E334A] group-hover:text-[#2B63B8] sm:text-[13px]">
+                  {copy.labels[slug]}
+                </p>
+                <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-[#64748B]">
+                  {localizedDesc}
+                </p>
+              </div>
             </a>
           );
         })}
