@@ -646,7 +646,8 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
           {
             heading: 'Helpful details to include',
             paragraphs: [
-              'Please share the page URL and sample figures so we can reproduce any issue quickly without needing personal information.',
+              'Please share the page URL, browser used, and sample figures so we can reproduce any issue quickly without needing personal information. Do not include National Insurance numbers or private financial documents.',
+              'Reports on VAT rate changes, mortgage rounding behavior, and ideas for new UK calculators are welcome at any time; individual tax or financial advice cannot be provided.',
             ],
           },
         ],
@@ -677,6 +678,13 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
         seoDescription: 'Terms of use for infokit UK calculators and guides.',
         lead: 'infokit UK calculators are provided free of charge for general reference.',
         sections: [
+          {
+            heading: 'Permitted use & service changes',
+            paragraphs: [
+              'You may use infokit UK free of charge for personal and informational estimates directly in your browser without creating an account. Automated scraping or republishing of site layouts and copy for commercial resale is not permitted.',
+              'Calculators, reference text, and supported features may be updated or paused without prior notice as official HMRC rates or technical standards change.',
+            ],
+          },
           {
             heading: 'Limitation of liability',
             paragraphs: [
@@ -845,7 +853,8 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
           {
             heading: 'Hinweis zur Anfrage',
             paragraphs: [
-              'Bitte nennen Sie die URL des Rechners und Beispielwerte – senden Sie jedoch keine sensiblen persönlichen Dokumente.',
+              'Bitte nennen Sie die URL des Rechners, Ihren Browser und Beispielwerte – senden Sie jedoch keine Steuer-IDs, Gehaltsabrechnungen oder sensiblen persönlichen Dokumente.',
+              'Rückmeldungen zu Steuersätzen, Darstellungsfehlern sowie Vorschläge für weitere Werkzeuge auf infokit Deutschland sind jederzeit willkommen; eine individuelle Steuerberatung wird nicht angeboten.',
             ],
           },
         ],
@@ -871,6 +880,13 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
         seoDescription: 'Nutzungsbedingungen für die kostenlosen Rechner von infokit Deutschland.',
         lead: 'Die Nutzung der infokit-Rechner erfolgt kostenlos und auf eigene Verantwortung zu Informationszwecken.',
         sections: [
+          {
+            heading: 'Nutzungsumfang & Änderungen',
+            paragraphs: [
+              'Die Werkzeuge stehen ohne Registrierung kostenlos für private und allgemeine Informationszwecke direkt im Browser bereit. Eine automatisierte Massenabfrage oder kommerzielle Weiterverbreitung der Inhalte ohne Genehmigung ist untersagt.',
+              'Bei Gesetzesänderungen oder technischen Anpassungen können Berechnungslogik, Texte und Funktionsumfang jederzeit aktualisiert oder vorübergehend pausiert werden.',
+            ],
+          },
           {
             heading: 'Haftung',
             paragraphs: [
@@ -1028,6 +1044,18 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
               '消費税（10%・8%）や住宅ローン返済計算など数式・税率が明確なツールを先行公開しています。給与手取りや社会保険料など条件分岐が複雑なツールは、正確な基準を確認するまで「準備中」として明示しています。',
             ],
           },
+          {
+            heading: 'ブラウザ内処理とプライバシー',
+            paragraphs: [
+              '会員登録は不要で、入力した金額や条件はすべてご利用の端末ブラウザ内でのみ計算されます。計算データがinfokitのサーバーへ送信・保存されることはありません。通貨は日本円（¥）、日付は西暦表示に対応しています。',
+            ],
+          },
+          {
+            heading: '公式情報との併用について',
+            paragraphs: [
+              '各ツールの結果は一般的な数式および公表基準に基づく参考値です。実際の税務申告、給与計算、住宅ローン契約では、国税庁・日本年金機構・各金融機関の最新案内をあわせてご確認ください。',
+            ],
+          },
         ],
       },
       contact: {
@@ -1039,7 +1067,13 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
           {
             heading: 'ご連絡時のお願い',
             paragraphs: [
-              '対象ページのURLと入力値の例をご記載いただけると確認がスムーズです。個人情報や機密書類は送付しないでください。',
+              '対象ページのURL、入力値の例、表示された結果と想定される結果をご記載いただけると確認がスムーズです。マイナンバー、源泉徴収票、口座番号などの個人情報や機密書類は絶対に送付しないでください。',
+            ],
+          },
+          {
+            heading: '受付可能な内容',
+            paragraphs: [
+              '計算ロジックの誤り報告、スマートフォンや各ブラウザでの表示不具合、追加してほしい日本向け計算ツールのご提案などを受け付けております。個別の税務・法務・融資相談には回答いたしかねますのでご了承ください。',
             ],
           },
         ],
@@ -1054,7 +1088,7 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
             heading: '利用する外部サービスと保存情報',
             paragraphs: [
               'ブラウザのlocalStorageには地域設定・天気の都市・最近使ったツール履歴のみ保存されます。ルートページ初回アクセス時のみ、保存設定がない場合にGeoJSのHTTPS通信で国コードのみを判定します（IPアドレスの保存は行いません）。',
-              'アクセス解析（Google Analytics 4）、広告配信（Google AdSense）、天気情報（Open-Meteo）を利用しており、各サービス提供元のポリシーに従ってCookie等が利用される場合があります。',
+              'アクセス解析（Google Analytics 4）、広告配信（Google AdSense）、天気情報（Open-Meteo）を利用しており、各サービス提供元のポリシーに従ってCookie等が利用される場合があります。ブラウザ設定からCookieやローカルストレージをいつでも削除できます。',
             ],
           },
         ],
@@ -1063,12 +1097,18 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
         title: '利用規約',
         seoTitle: '利用規約 | infokit 日本',
         seoDescription: 'infokit 日本版の利用条件・免責に関する規約です。',
-        lead: '当サイトのツールは無料・情報提供目的で提供されます。',
+        lead: '当サイトのツールは無料・登録不要・情報提供目的で提供されます。',
         sections: [
           {
-            heading: '免責事項',
+            heading: '利用条件と禁止事項',
             paragraphs: [
-              '計算結果の正確性には努めておりますが、最終的な税務・契約・融資判断は必ず公的機関や専門家へご確認ください。',
+              '個人利用および一般的な参考計算のために自由にご利用いただけます。サイト運営を妨害する自動化された大量アクセスや、デザイン・文章の無断複製・商用再配布はご遠慮ください。',
+            ],
+          },
+          {
+            heading: 'サービス変更・免責事項',
+            paragraphs: [
+              '法令改正や技術改善に伴い、事前予告なく計算式・表示内容・提供ツールを変更または休止する場合があります。計算結果の正確性には努めておりますが、最終的な税務・契約・融資判断は必ず公的機関や専門家へご確認ください。',
             ],
           },
         ],
@@ -1083,6 +1123,12 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
             heading: '端数処理と住宅ローン条件',
             paragraphs: [
               '実際のインボイス制度での端数処理（切捨て・四捨五入・切上げ）は事業者設定により異なります。住宅ローン計算には諸費用・団体信用生命保険・ボーナス返済・金利変動リスク等は含まれていません。',
+            ],
+          },
+          {
+            heading: '専門的助言ではないこと',
+            paragraphs: [
+              '本サイトは税理士・社会保険労務士・弁護士・金融アドバイザーによる個別助言を提供するものではありません。確定申告、インボイス発行、融資審査に関する正確な判断は国税庁や各金融機関の公式案内をご参照ください。',
             ],
           },
         ],

@@ -132,12 +132,18 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         title: '关于 infokit 中国版',
         seoTitle: '关于我们 | infokit 中国',
         seoDescription: '了解 infokit 中国版的简体中文多语言架构、隐私优先原则及后续本地计算器发布计划。',
-        lead: 'infokit 中国版是 infokit 全球多语言平台第一阶段的区域站点，专注于清晰、无广告干扰的浏览器端工具体验。',
+        lead: 'infokit 中国版是 infokit 全球多语言平台第一阶段的区域站点，专注于清晰、无需注册的浏览器端工具体验。',
         sections: [
           {
             heading: '严谨的本地化发布策略',
             paragraphs: [
-              '本阶段重点完成简体中文界面、人民币与日期格式、城市天气与多国切换架构。中国个人所得税、五险一金等政策工具将在核验官方规定后于第二阶段推出，绝不提供虚假或未核实的估算数据。',
+              '本阶段重点完成简体中文界面、人民币（¥）与日期格式、城市天气与多国切换架构。中国个人所得税、五险一金等政策工具将在核验官方规定后于第二阶段推出，绝不提供虚假或未核实的估算数据。',
+            ],
+          },
+          {
+            heading: '本地计算与隐私保护',
+            paragraphs: [
+              '网站无需登录账号，通用工具和未来上线的本地计算器均在浏览器本地完成运算，您输入的数字不会上传或保存至 infokit 服务器。',
             ],
           },
         ],
@@ -150,7 +156,10 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         sections: [
           {
             heading: '反馈说明',
-            paragraphs: ['请在邮件中注明相关页面链接及建议内容，请勿发送身份证件或敏感财务文件。'],
+            paragraphs: [
+              '请在邮件中注明相关页面链接、使用的浏览器以及建议内容，以便我们快速定位问题。请勿在邮件中发送身份证件、银行卡信息或敏感财务文件。',
+              '我们欢迎错误反馈、显示问题报告以及对中国区实用工具的建议，但恕不提供一对一税务、法律或理财咨询。',
+            ],
           },
         ],
       },
@@ -163,8 +172,8 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
           {
             heading: '本地存储与第三方服务',
             paragraphs: [
-              '国家与语言偏好、天气城市选择仅保存在浏览器 localStorage 中，可随时清除。首次访问根域名且无已保存偏好时，系统可能通过 GeoJS 进行一次 HTTPS 国家代码查询（不保存 IP 地址）。',
-              '网站使用 Google Analytics 4 进行汇总访问统计、Google AdSense 展示广告，并使用 Open-Meteo 获取所选城市天气。我们遵循最小必要与透明告知原则。',
+              '国家与语言偏好、天气城市选择仅保存在浏览器 localStorage 中，您可随时通过浏览器设置清除。首次访问根域名且无已保存偏好时，系统可能通过 GeoJS 进行一次 HTTPS 国家代码查询（不保存 IP 地址）。',
+              '网站使用 Google Analytics 4 进行汇总访问统计、Google AdSense 展示广告，并使用 Open-Meteo 获取所选城市天气。上述第三方服务可能依据各自政策使用 Cookie 或处理必要的网络请求信息。',
             ],
           },
         ],
@@ -173,11 +182,19 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         title: '使用条款',
         seoTitle: '使用条款 | infokit 中国',
         seoDescription: 'infokit 中国版服务使用条款与责任范围说明。',
-        lead: 'infokit 中国版免费提供信息浏览与规划中的工具目录，仅供参考使用。',
+        lead: 'infokit 中国版免费提供信息浏览与通用在线工具入口，仅供参考使用。',
         sections: [
           {
+            heading: '使用范围与合规要求',
+            paragraphs: [
+              '您可出于个人学习、日常计算和信息参考目的免费访问本网站。请勿进行影响网站正常运行的自动化抓取，亦不得未经授权复制并商业转售站点页面与文案。',
+            ],
+          },
+          {
             heading: '免责与变更',
-            paragraphs: ['我们将持续完善区域内容与本地化体验，请以国家官方机构发布的最新规定为准。'],
+            paragraphs: [
+              '我们将持续完善区域内容与本地化体验，并根据政策变化调整页面信息。具体税务、社保及合同事项请以国家官方机构发布的最新规定为准。',
+            ],
           },
         ],
       },
@@ -189,7 +206,15 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         sections: [
           {
             heading: '不构成专业建议',
-            paragraphs: ['页面所列分类与外部官方链接仅用于信息参考，不构成税务、法律、会计或信贷建议。'],
+            paragraphs: [
+              '页面所列分类与外部官方链接仅用于信息参考，不构成税务、法律、会计或信贷建议。涉及个税申报、五险一金缴纳或贷款签约时，请核对国家税务总局、人社部门及金融机构的官方说明。',
+            ],
+          },
+          {
+            heading: '严谨发布原则',
+            paragraphs: [
+              '中国区专项计算器将在逐项核对适用年度的官方政策与公式后上线，不会展示未经验证的估算结果。',
+            ],
           },
         ],
       },
@@ -339,7 +364,10 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         sections: [
           {
             heading: 'Conseil avant envoi',
-            paragraphs: ['Indiquez l’URL concernée et évitez de transmettre des documents fiscaux ou données sensibles.'],
+            paragraphs: [
+              'Indiquez l’URL concernée, le navigateur utilisé et la description du problème ou de votre suggestion. Évitez de transmettre des documents fiscaux, pièces d’identité ou données sensibles.',
+              'Nous acceptons volontiers les signalements de bugs et les idées de nouveaux outils, sans fournir de conseil fiscal ou juridique personnalisé.',
+            ],
           },
         ],
       },
@@ -362,11 +390,14 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         title: 'Conditions d’utilisation',
         seoTitle: 'Conditions d’utilisation | infokit France',
         seoDescription: 'Conditions générales d’utilisation de l’édition française d’infokit.',
-        lead: 'Les contenus d’infokit France sont accessibles gratuitement à titre informatif.',
+        lead: 'Les contenus d’infokit France sont accessibles gratuitement et sans inscription à titre informatif.',
         sections: [
           {
-            heading: 'Responsabilité',
-            paragraphs: ['Vérifiez toujours vos obligations fiscales et sociales auprès des administrations françaises compétentes.'],
+            heading: 'Usage autorisé et responsabilité',
+            paragraphs: [
+              'Vous pouvez consulter infokit France pour un usage personnel et informatif directement dans votre navigateur. L’extraction automatisée massive ou la reproduction commerciale du contenu sans autorisation est interdite.',
+              'Les pages et outils peuvent évoluer à tout moment sans préavis. Vérifiez toujours vos obligations fiscales et sociales auprès des administrations françaises compétentes (impots.gouv.fr, URSSAF).',
+            ],
           },
         ],
       },
@@ -528,7 +559,10 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         sections: [
           {
             heading: 'Privacy tip',
-            paragraphs: ['Please avoid emailing SINs, tax returns, or sensitive personal documents.'],
+            paragraphs: [
+              'Please avoid emailing SINs, tax returns, or sensitive personal documents. Include the page URL and browser details if reporting an issue.',
+              'We welcome bug reports and suggestions for Canadian tools, though we cannot provide individual tax, legal, or financial advice.',
+            ],
           },
         ],
       },
@@ -551,11 +585,14 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         title: 'Terms of Use',
         seoTitle: 'Terms of Use | infokit Canada',
         seoDescription: 'Terms of use for infokit Canada.',
-        lead: 'infokit Canada is provided free of charge for general reference.',
+        lead: 'infokit Canada is provided free of charge without sign-up for general reference.',
         sections: [
           {
-            heading: 'No professional advice',
-            paragraphs: ['Always confirm official tax, payroll, and mortgage obligations with CRA or licensed professionals.'],
+            heading: 'Use & no professional advice',
+            paragraphs: [
+              'Pages are intended for personal informational reference directly in your browser. Automated scraping or unauthorized commercial republication is not permitted.',
+              'Always confirm official tax, payroll, and mortgage obligations with the Canada Revenue Agency (CRA) or licensed professionals.',
+            ],
           },
         ],
       },
@@ -567,7 +604,9 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         sections: [
           {
             heading: 'Verification before launch',
-            paragraphs: ['We never publish unverified provincial or federal tax formulas.'],
+            paragraphs: [
+              'We never publish unverified provincial or federal tax formulas. Official resources listed on the site are for reference only and do not constitute tax, legal, or financial advice.',
+            ],
           },
         ],
       },
@@ -717,7 +756,10 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         sections: [
           {
             heading: 'Protection des renseignements',
-            paragraphs: ['Ne transmettez aucun numéro d’assurance sociale ni document fiscal personnel.'],
+            paragraphs: [
+              'Ne transmettez aucun numéro d’assurance sociale ni document fiscal personnel. Indiquez l’URL de la page concernée pour faciliter la vérification.',
+              'Les suggestions d’outils canadiens et signalements de bogues sont les bienvenus; aucun conseil fiscal individuel n’est fourni.',
+            ],
           },
         ],
       },
@@ -740,11 +782,14 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         title: 'Conditions d’utilisation',
         seoTitle: 'Conditions d’utilisation | infokit Canada (FR)',
         seoDescription: 'Conditions d’utilisation d’infokit Canada en français.',
-        lead: 'infokit Canada (FR) est offert gratuitement à titre de référence.',
+        lead: 'infokit Canada (FR) est offert gratuitement et sans inscription à titre de référence.',
         sections: [
           {
-            heading: 'Limitation de responsabilité',
-            paragraphs: ['Consultez toujours l’ARC ou un professionnel qualifié pour vos décisions fiscales et financières.'],
+            heading: 'Utilisation et limitation de responsabilité',
+            paragraphs: [
+              'Les pages sont destinées à un usage personnel et informatif dans votre navigateur. La reproduction commerciale ou l’extraction automatisée sans autorisation est interdite.',
+              'Consultez toujours l’Agence du revenu du Canada (ARC), Revenu Québec ou un professionnel qualifié pour vos décisions fiscales et financières.',
+            ],
           },
         ],
       },
@@ -756,7 +801,9 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         sections: [
           {
             heading: 'Exactitude avant publication',
-            paragraphs: ['Aucune formule provinciale ou fédérale non vérifiée n’est affichée.'],
+            paragraphs: [
+              'Aucune formule provinciale ou fédérale non vérifiée n’est affichée. Les liens officiels servent uniquement de référence documentaire.',
+            ],
           },
         ],
       },
@@ -904,7 +951,10 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         sections: [
           {
             heading: 'Helpful note',
-            paragraphs: ['Please do not send TFNs or sensitive personal records by email.'],
+            paragraphs: [
+              'Please do not send TFNs or sensitive personal records by email. Sharing the relevant page URL and browser version helps us investigate issues faster.',
+              'Suggestions for Australian calculators and bug reports are welcome, though individual tax or financial advice cannot be provided.',
+            ],
           },
         ],
       },
@@ -927,11 +977,14 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         title: 'Terms of Use',
         seoTitle: 'Terms of Use | infokit Australia',
         seoDescription: 'Terms of use for infokit Australia.',
-        lead: 'Free informational platform without financial-advice warranties.',
+        lead: 'Free informational platform available without sign-up or financial-advice warranties.',
         sections: [
           {
-            heading: 'Official guidance',
-            paragraphs: ['Verify tax, super, and loan obligations via ATO and licensed advisers.'],
+            heading: 'Use & official guidance',
+            paragraphs: [
+              'Use infokit Australia for general browser-based reference only; automated scraping or unauthorized commercial redistribution is prohibited.',
+              'Always verify tax, super, and loan obligations via the ATO, Moneysmart, or licensed advisers.',
+            ],
           },
         ],
       },
@@ -943,7 +996,9 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         sections: [
           {
             heading: 'No unverified rates',
-            paragraphs: ['Tools will only launch after verifying current financial-year legislation.'],
+            paragraphs: [
+              'Tools will only launch after verifying current financial-year legislation. External official links are provided purely for general information and are not personal advice.',
+            ],
           },
         ],
       },
@@ -1091,7 +1146,10 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         sections: [
           {
             heading: 'Privacy reminder',
-            paragraphs: ['Please do not send PAN, Aadhaar, or sensitive financial documents.'],
+            paragraphs: [
+              'Please do not send PAN, Aadhaar, or sensitive financial documents. Include the page URL and browser details if reporting a bug or layout issue.',
+              'We welcome suggestions for Indian utilities and calculators, though individual tax or legal advice is not provided.',
+            ],
           },
         ],
       },
@@ -1113,11 +1171,14 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         title: 'Terms of Use',
         seoTitle: 'Terms of Use | infokit India',
         seoDescription: 'Terms of use for infokit India.',
-        lead: 'infokit India is provided free of charge for general reference.',
+        lead: 'infokit India is provided free of charge without registration for general reference.',
         sections: [
           {
-            heading: 'Official sources',
-            paragraphs: ['Always confirm final tax or GST filings with official government portals or a Chartered Accountant.'],
+            heading: 'Permitted use & official sources',
+            paragraphs: [
+              'Pages are intended for personal informational browsing directly in your browser. Automated scraping or unauthorized commercial republication is not permitted.',
+              'Always confirm final tax or GST filings with official government portals or a Chartered Accountant.',
+            ],
           },
         ],
       },
@@ -1129,7 +1190,9 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         sections: [
           {
             heading: 'No unverified tax slabs',
-            paragraphs: ['Every statutory formula will be verified against current official rules before release.'],
+            paragraphs: [
+              'Every statutory formula will be verified against current official rules before release. Links to external government portals are provided for informational convenience only.',
+            ],
           },
         ],
       },
@@ -1276,8 +1339,11 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         lead: 'Envie sua mensagem para business0808@naver.com.',
         sections: [
           {
-            heading: 'Segurança',
-            paragraphs: ['Não envie CPF ou documentos pessoais sensíveis por e-mail.'],
+            heading: 'Segurança e orientações',
+            paragraphs: [
+              'Não envie CPF, comprovantes ou documentos pessoais sensíveis por e-mail. Se reportar um problema, informe a URL da página e o navegador utilizado.',
+              'Sugestões de novas calculadoras para o Brasil são bem-vindas; não oferecemos consultoria contábil, jurídica ou financeira individual.',
+            ],
           },
         ],
       },
@@ -1300,11 +1366,14 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         title: 'Termos de Uso',
         seoTitle: 'Termos de Uso | infokit Brasil',
         seoDescription: 'Termos de uso do infokit Brasil.',
-        lead: 'Conteúdo gratuito destinado exclusivamente a consultas informativas.',
+        lead: 'Conteúdo gratuito e sem cadastro destinado exclusivamente a consultas informativas.',
         sections: [
           {
-            heading: 'Responsabilidade',
-            paragraphs: ['Confirme obrigações fiscais e trabalhistas junto aos órgãos oficiais ou profissional habilitado.'],
+            heading: 'Uso permitido e responsabilidade',
+            paragraphs: [
+              'O acesso é destinado ao uso pessoal e informativo diretamente no navegador. Não é permitido realizar coleta automatizada excessiva ou reprodução comercial sem autorização.',
+              'Confirme sempre obrigações fiscais e trabalhistas junto aos órgãos oficiais (Receita Federal, Banco Central) ou profissional habilitado.',
+            ],
           },
         ],
       },
@@ -1316,7 +1385,9 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         sections: [
           {
             heading: 'Transparência',
-            paragraphs: ['Não exibimos estimativas tributárias sem verificação prévia.'],
+            paragraphs: [
+              'Não exibimos estimativas tributárias sem verificação prévia. Os links oficiais exibidos no site servem apenas como referência informativa e não constituem aconselhamento profissional.',
+            ],
           },
         ],
       },
@@ -1452,7 +1523,9 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         sections: [
           {
             heading: 'Hoja de ruta transparente',
-            paragraphs: ['Las calculadoras de IRPF, IVA y sueldo neto se publicarán en la Fase 2 tras validar los tramos oficiales.'],
+            paragraphs: [
+              'Las calculadoras de IRPF, IVA y sueldo neto se publicarán en la Fase 2 tras validar los tramos oficiales vigentes. Mientras tanto, la plataforma ofrece la estructura en español, formato euro (€) y acceso a enlaces oficiales.',
+            ],
           },
         ],
       },
@@ -1464,7 +1537,10 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         sections: [
           {
             heading: 'Nota de privacidad',
-            paragraphs: ['Evita enviar DNI, declaraciones o documentos sensibles por correo electrónico.'],
+            paragraphs: [
+              'Evita enviar DNI, declaraciones o documentos sensibles por correo electrónico. Indica la URL de la página y el navegador utilizado para ayudarnos a revisar cualquier incidencia.',
+              'Aceptamos sugerencias de herramientas y avisos de errores, pero no prestamos asesoramiento fiscal o legal individual.',
+            ],
           },
         ],
       },
@@ -1487,11 +1563,14 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         title: 'Condiciones de Uso',
         seoTitle: 'Condiciones de uso | infokit España',
         seoDescription: 'Condiciones generales de uso de infokit España.',
-        lead: 'Acceso gratuito con fines exclusivamente informativos.',
+        lead: 'Acceso gratuito y sin registro con fines exclusivamente informativos.',
         sections: [
           {
-            heading: 'Responsabilidad',
-            paragraphs: ['Verifica cualquier cálculo fiscal o laboral en fuentes oficiales o con un asesor autorizado.'],
+            heading: 'Uso permitido y responsabilidad',
+            paragraphs: [
+              'El sitio puede utilizarse libremente para consulta personal en el navegador. No se permite la extracción automatizada masiva ni la reutilización comercial sin autorización.',
+              'Verifica cualquier cálculo fiscal o laboral en fuentes oficiales (Agencia Tributaria, Seguridad Social) o con un asesor autorizado.',
+            ],
           },
         ],
       },
@@ -1503,7 +1582,9 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         sections: [
           {
             heading: 'Rigor antes de publicar',
-            paragraphs: ['Todas las fórmulas oficiales se verificarán antes de habilitarse al público.'],
+            paragraphs: [
+              'Todas las fórmulas oficiales se verificarán antes de habilitarse al público. Los enlaces externos a organismos públicos son meramente informativos y no constituyen asesoramiento fiscal ni jurídico.',
+            ],
           },
         ],
       },

@@ -372,7 +372,7 @@ export function ContactFormSection({onNavigate}: ContactFormSectionProps) {
               <span>개인정보 수집 및 이용에 동의합니다 (필수)</span>
             </label>
             <a
-              href="/privacy"
+              href="/privacy/"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/privacy');
@@ -455,7 +455,7 @@ export function ContactFormSection({onNavigate}: ContactFormSectionProps) {
       <div className="flex flex-wrap items-center gap-3 border-t border-[#E2E8F0] pt-5 text-xs">
         <span className="font-semibold text-[#718096]">함께 확인하기:</span>
         <a
-          href="/about"
+          href="/about/"
           onClick={(e) => {
             e.preventDefault();
             onNavigate('/about');
@@ -466,7 +466,7 @@ export function ContactFormSection({onNavigate}: ContactFormSectionProps) {
         </a>
         <span className="text-[#CBD5E1]" aria-hidden="true">·</span>
         <a
-          href="/privacy"
+          href="/privacy/"
           onClick={(e) => {
             e.preventDefault();
             onNavigate('/privacy');
@@ -477,7 +477,7 @@ export function ContactFormSection({onNavigate}: ContactFormSectionProps) {
         </a>
         <span className="text-[#CBD5E1]" aria-hidden="true">·</span>
         <a
-          href="/disclaimer"
+          href="/disclaimer/"
           onClick={(e) => {
             e.preventDefault();
             onNavigate('/disclaimer');

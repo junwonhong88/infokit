@@ -20,14 +20,14 @@ import {getExcelToolMetaBySlug} from './excelSuiteMeta';
 import {getDocsToolMetaBySlug} from './docsSuiteMeta';
 import {getProductivityToolMetaBySlug} from './productivityMeta';
 import {getProductivityStrings} from './productivityI18n';
-import {INFO_PAGES, SITE_ORIGIN, type AppRoute} from './routes';
+import {INFO_PAGES, SITE_ORIGIN, toCanonicalUrl, type AppRoute} from './routes';
 
 export function buildStructuredDataForRoute(route: AppRoute): Record<string, unknown> {
   if (route.type === 'global-home') {
     const cfg = GLOBAL_COUNTRIES[route.country];
     const locMeta = GLOBAL_LOCALES[route.locale];
     const dict = getUiDictionary(route.country, route.locale);
-    const homeUrl = `${SITE_ORIGIN}${getCountryHomePath(route.country, route.locale)}`;
+    const homeUrl = toCanonicalUrl(getCountryHomePath(route.country, route.locale));
     return {
       '@context': 'https://schema.org',
       '@graph': [
@@ -57,7 +57,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
           {
             '@type': 'WebApplication',
             name: meta.nameKo,
-            url: `${SITE_ORIGIN}${meta.path}`,
+            url: toCanonicalUrl(meta.path),
             applicationCategory: 'BusinessApplication',
             operatingSystem: 'All',
             inLanguage: 'ko',
@@ -68,8 +68,8 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
             '@type': 'BreadcrumbList',
             itemListElement: [
               {'@type': 'ListItem', position: 1, name: '인포킷', item: `${SITE_ORIGIN}/`},
-              {'@type': 'ListItem', position: 2, name: '엑셀 도구', item: `${SITE_ORIGIN}/platform/excel`},
-              {'@type': 'ListItem', position: 3, name: meta.nameKo, item: `${SITE_ORIGIN}${meta.path}`},
+              {'@type': 'ListItem', position: 2, name: '엑셀 도구', item: toCanonicalUrl('/platform/excel')},
+              {'@type': 'ListItem', position: 3, name: meta.nameKo, item: toCanonicalUrl(meta.path)},
             ],
           },
           {
@@ -94,7 +94,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
           {
             '@type': 'WebApplication',
             name: meta.nameKo,
-            url: `${SITE_ORIGIN}${meta.path}`,
+            url: toCanonicalUrl(meta.path),
             applicationCategory: 'BusinessApplication',
             operatingSystem: 'All',
             inLanguage: 'ko',
@@ -105,8 +105,8 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
             '@type': 'BreadcrumbList',
             itemListElement: [
               {'@type': 'ListItem', position: 1, name: '인포킷', item: `${SITE_ORIGIN}/`},
-              {'@type': 'ListItem', position: 2, name: '문서·서식', item: `${SITE_ORIGIN}/platform/docs`},
-              {'@type': 'ListItem', position: 3, name: meta.nameKo, item: `${SITE_ORIGIN}${meta.path}`},
+              {'@type': 'ListItem', position: 2, name: '문서·서식', item: toCanonicalUrl('/platform/docs')},
+              {'@type': 'ListItem', position: 3, name: meta.nameKo, item: toCanonicalUrl(meta.path)},
             ],
           },
           {
@@ -133,7 +133,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
           {
             '@type': 'WebApplication',
             name: copy.name,
-            url: `${SITE_ORIGIN}${meta.path}`,
+            url: toCanonicalUrl(meta.path),
             applicationCategory: 'ProductivityApplication',
             operatingSystem: 'All',
             inLanguage: 'ko',
@@ -144,8 +144,8 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
             '@type': 'BreadcrumbList',
             itemListElement: [
               {'@type': 'ListItem', position: 1, name: '인포킷', item: `${SITE_ORIGIN}/`},
-              {'@type': 'ListItem', position: 2, name: ui.hubTitle, item: `${SITE_ORIGIN}/platform/productivity`},
-              {'@type': 'ListItem', position: 3, name: copy.name, item: `${SITE_ORIGIN}${meta.path}`},
+              {'@type': 'ListItem', position: 2, name: ui.hubTitle, item: toCanonicalUrl('/platform/productivity')},
+              {'@type': 'ListItem', position: 3, name: copy.name, item: toCanonicalUrl(meta.path)},
             ],
           },
           {
@@ -171,7 +171,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
           {
             '@type': 'CollectionPage',
             name: copy.label,
-            url: `${SITE_ORIGIN}${cat.path}`,
+            url: toCanonicalUrl(cat.path),
             inLanguage: 'ko',
             description: copy.seoDescription,
           },
@@ -188,7 +188,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
                 '@type': 'ListItem',
                 position: 2,
                 name: copy.label,
-                item: `${SITE_ORIGIN}${cat.path}`,
+                item: toCanonicalUrl(cat.path),
               },
             ],
           },
@@ -206,7 +206,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
         {
           '@type': 'WebApplication',
           name: tool.name,
-          url: `${SITE_ORIGIN}${tool.path}`,
+          url: toCanonicalUrl(tool.path),
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
           inLanguage: locMeta.htmlLang,
@@ -224,13 +224,13 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
               '@type': 'ListItem',
               position: 1,
               name: `infokit ${cfg.code.toUpperCase()}`,
-              item: `${SITE_ORIGIN}${getCountryHomePath(route.country, route.locale)}`,
+              item: toCanonicalUrl(getCountryHomePath(route.country, route.locale)),
             },
             {
               '@type': 'ListItem',
               position: 2,
               name: tool.name,
-              item: `${SITE_ORIGIN}${tool.path}`,
+              item: toCanonicalUrl(tool.path),
             },
           ],
         },
@@ -261,7 +261,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
         {
           '@type': 'WebPage',
           name: page.title,
-          url: `${SITE_ORIGIN}${route.path}`,
+          url: toCanonicalUrl(route.path),
           inLanguage: locMeta.htmlLang,
           description: page.seoDescription,
         },
@@ -309,7 +309,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
         {
           '@type': 'WebApplication',
           name: tool.name,
-          url: `${SITE_ORIGIN}${tool.path}`,
+          url: toCanonicalUrl(tool.path),
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
           inLanguage: 'en',
@@ -333,7 +333,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
               '@type': 'ListItem',
               position: 2,
               name: tool.name,
-              item: `${SITE_ORIGIN}${tool.path}`,
+              item: toCanonicalUrl(tool.path),
             },
           ],
         },
@@ -361,7 +361,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
       {
         '@type': 'WebApplication',
         name: calc.tabTitle,
-        url: `${SITE_ORIGIN}${calc.path}`,
+        url: toCanonicalUrl(calc.path),
         applicationCategory: 'UtilitiesApplication',
         operatingSystem: 'All',
         inLanguage: 'ko',
@@ -385,13 +385,13 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
             '@type': 'ListItem',
             position: 2,
             name: calc.categoryLabel,
-            item: `${SITE_ORIGIN}/category/${calc.categoryId}`,
+            item: toCanonicalUrl(`/category/${calc.categoryId}`),
           },
           {
             '@type': 'ListItem',
             position: 3,
             name: calc.tabTitle,
-            item: `${SITE_ORIGIN}${calc.path}`,
+            item: toCanonicalUrl(calc.path),
           },
         ],
       },
@@ -425,7 +425,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
         {
           '@type': 'CollectionPage',
           name: cat.label,
-          url: `${SITE_ORIGIN}${cat.path}`,
+          url: toCanonicalUrl(cat.path),
           inLanguage: 'ko',
           description: cat.seoDescription,
         },
@@ -442,7 +442,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
               '@type': 'ListItem',
               position: 2,
               name: cat.label,
-              item: `${SITE_ORIGIN}${cat.path}`,
+              item: toCanonicalUrl(cat.path),
             },
           ],
         },
@@ -460,7 +460,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
             '@type': 'Article',
             headline: guide.title,
             description: guide.seoDescription,
-            url: `${SITE_ORIGIN}${guide.path}`,
+            url: toCanonicalUrl(guide.path),
             dateModified: guide.lastUpdated,
             inLanguage: 'ko',
             publisher: {
@@ -483,13 +483,13 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
                 '@type': 'ListItem',
                 position: 2,
                 name: '생활정보 가이드',
-                item: `${SITE_ORIGIN}/guide`,
+                item: toCanonicalUrl('/guide'),
               },
               {
                 '@type': 'ListItem',
                 position: 3,
                 name: guide.categoryLabel,
-                item: `${SITE_ORIGIN}${guide.path}`,
+                item: toCanonicalUrl(guide.path),
               },
             ],
           },
@@ -503,7 +503,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
         {
           '@type': 'CollectionPage',
           name: '생활정보 가이드',
-          url: `${SITE_ORIGIN}/guide`,
+          url: toCanonicalUrl('/guide'),
           inLanguage: 'ko',
           description: GUIDE_HUB_SEO.description,
         },
@@ -520,7 +520,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
               '@type': 'ListItem',
               position: 2,
               name: '생활정보 가이드',
-              item: `${SITE_ORIGIN}/guide`,
+              item: toCanonicalUrl('/guide'),
             },
           ],
         },
@@ -553,7 +553,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
               '@type': 'Article',
               headline: item.question,
               description: item.seoDescription,
-              url: `${SITE_ORIGIN}${item.path}`,
+              url: toCanonicalUrl(item.path),
               dateModified: item.lastUpdated,
               inLanguage: 'ko',
               publisher: {
@@ -576,19 +576,19 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
                   '@type': 'ListItem',
                   position: 2,
                   name: '자주 묻는 질문',
-                  item: `${SITE_ORIGIN}/faq`,
+                  item: toCanonicalUrl('/faq'),
                 },
                 {
                   '@type': 'ListItem',
                   position: 3,
                   name: faqCat.label,
-                  item: `${SITE_ORIGIN}${faqCat.path}`,
+                  item: toCanonicalUrl(faqCat.path),
                 },
                 {
                   '@type': 'ListItem',
                   position: 4,
                   name: item.question,
-                  item: `${SITE_ORIGIN}${item.path}`,
+                  item: toCanonicalUrl(item.path),
                 },
               ],
             },
@@ -606,7 +606,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
           {
             '@type': 'CollectionPage',
             name: faqCat.label,
-            url: `${SITE_ORIGIN}${faqCat.path}`,
+            url: toCanonicalUrl(faqCat.path),
             inLanguage: 'ko',
             description: faqCat.seoDescription,
           },
@@ -634,13 +634,13 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
                 '@type': 'ListItem',
                 position: 2,
                 name: '자주 묻는 질문',
-                item: `${SITE_ORIGIN}/faq`,
+                item: toCanonicalUrl('/faq'),
               },
               {
                 '@type': 'ListItem',
                 position: 3,
                 name: faqCat.label,
-                item: `${SITE_ORIGIN}${faqCat.path}`,
+                item: toCanonicalUrl(faqCat.path),
               },
             ],
           },
@@ -654,7 +654,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
         {
           '@type': 'CollectionPage',
           name: '자주 묻는 질문 (FAQ)',
-          url: `${SITE_ORIGIN}/faq`,
+          url: toCanonicalUrl('/faq'),
           inLanguage: 'ko',
           description: FAQ_HUB_SEO.description,
         },
@@ -682,7 +682,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
               '@type': 'ListItem',
               position: 2,
               name: '자주 묻는 질문',
-              item: `${SITE_ORIGIN}/faq`,
+              item: toCanonicalUrl('/faq'),
             },
           ],
         },
@@ -697,7 +697,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
         {
           '@type': 'CollectionPage',
           name: '전체 사이트맵',
-          url: `${SITE_ORIGIN}/sitemap`,
+          url: toCanonicalUrl('/sitemap'),
           inLanguage: 'ko',
           description:
             '인포킷(infokit)에서 운영하는 모든 계산기·생활정보 가이드·자주 묻는 질문(FAQ) 페이지 안내입니다.',
@@ -715,7 +715,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
               '@type': 'ListItem',
               position: 2,
               name: '전체 사이트맵',
-              item: `${SITE_ORIGIN}/sitemap`,
+              item: toCanonicalUrl('/sitemap'),
             },
           ],
         },
@@ -731,7 +731,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
         {
           '@type': 'WebPage',
           name: page.label,
-          url: `${SITE_ORIGIN}${page.path}`,
+          url: toCanonicalUrl(page.path),
           inLanguage: 'ko',
           description: page.seoDescription,
         },
@@ -748,7 +748,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
               '@type': 'ListItem',
               position: 2,
               name: page.label,
-              item: `${SITE_ORIGIN}${page.path}`,
+              item: toCanonicalUrl(page.path),
             },
           ],
         },

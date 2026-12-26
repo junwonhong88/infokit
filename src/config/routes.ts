@@ -209,6 +209,30 @@ export function normalizePathname(rawPathname: string): string {
   return rawPathname.replace(/\/+$/, '') || '/';
 }
 
+/**
+ * Normalizes an internal path to end with a trailing slash so URLs match
+ * GitHub Pages static directory output (`dist/.../index.html`) directly.
+ */
+export function toTrailingSlashPath(rawPath: string): string {
+  if (!rawPath || rawPath === '/') return '/';
+  if (/^https?:\/\//i.test(rawPath) || rawPath.startsWith('#') || rawPath.startsWith('mailto:')) {
+    return rawPath;
+  }
+  const [withoutHash, hash] = rawPath.split('#');
+  const [pathOnly, query] = withoutHash.split('?');
+  if (!pathOnly || pathOnly === '/') {
+    return `/${query ? `?${query}` : ''}${hash ? `#${hash}` : ''}`;
+  }
+  const withLeading = pathOnly.startsWith('/') ? pathOnly : `/${pathOnly}`;
+  const isFile = /\.[a-z0-9]{1,8}$/i.test(withLeading);
+  const normalized = isFile || withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
+  return `${normalized}${query ? `?${query}` : ''}${hash ? `#${hash}` : ''}`;
+}
+
+export function toCanonicalUrl(rawPath: string): string {
+  return `${SITE_ORIGIN}${toTrailingSlashPath(rawPath)}`;
+}
+
 export function isCategoryIndexable(categoryId: CategoryId): boolean {
   if (categoryId === 'all') return true;
   return getToolsByCategory(categoryId).some((tool) => tool.status === 'available');
@@ -232,6 +256,9 @@ export function getLocaleForRoute(route: AppRoute): GlobalLocaleCode {
     route.type === 'global-info'
   ) {
     return route.locale;
+  }
+  if (route.type === 'global-common-hub' || route.type === 'global-common-tool') {
+    return 'en-US';
   }
   return 'ko-KR';
 }
@@ -457,9 +484,10 @@ export function getHreflangsForRoute(route: AppRoute): HreflangLink[] {
     const links: HreflangLink[] = [];
     for (const code of GLOBAL_COUNTRY_ORDER) {
       for (const locale of GLOBAL_COUNTRIES[code].supportedLocales) {
+        const hrefPath = code === 'kr' ? '/' : getCountryHomePath(code, locale);
         links.push({
           hreflang: GLOBAL_LOCALES[locale].hreflang,
-          href: `${SITE_ORIGIN}${getCountryHomePath(code, locale)}`,
+          href: toCanonicalUrl(hrefPath),
         });
       }
     }
@@ -470,17 +498,17 @@ export function getHreflangsForRoute(route: AppRoute): HreflangLink[] {
   if (route.type === 'info' || route.type === 'global-info') {
     const pageId = route.pageId;
     const links: HreflangLink[] = [
-      {hreflang: 'ko-KR', href: `${SITE_ORIGIN}/${pageId}`},
+      {hreflang: 'ko-KR', href: toCanonicalUrl(`/${pageId}`)},
     ];
     for (const code of REGIONAL_COUNTRY_ORDER) {
       for (const locale of GLOBAL_COUNTRIES[code].supportedLocales) {
         links.push({
           hreflang: GLOBAL_LOCALES[locale].hreflang,
-          href: `${SITE_ORIGIN}${getGlobalInfoPath(code, pageId, locale)}`,
+          href: toCanonicalUrl(getGlobalInfoPath(code, pageId, locale)),
         });
       }
     }
-    links.push({hreflang: 'x-default', href: `${SITE_ORIGIN}/${pageId}`});
+    links.push({hreflang: 'x-default', href: toCanonicalUrl(`/${pageId}`)});
     return links;
   }
 
@@ -488,10 +516,16 @@ export function getHreflangsForRoute(route: AppRoute): HreflangLink[] {
 }
 
 export function getHtmlLangForRoute(route: AppRoute): string {
+  if (route.type === 'global-common-hub' || route.type === 'global-common-tool') {
+    return 'en';
+  }
   return GLOBAL_LOCALES[getLocaleForRoute(route)].htmlLang;
 }
 
 export function getOgLocaleForRoute(route: AppRoute): string {
+  if (route.type === 'global-common-hub' || route.type === 'global-common-tool') {
+    return 'en_US';
+  }
   return GLOBAL_LOCALES[getLocaleForRoute(route)].ogLocale;
 }
 
@@ -509,7 +543,7 @@ export function getSeoForRoute(route: AppRoute): {
     return {
       title: seo.title,
       description: seo.description,
-      canonicalUrl: `${SITE_ORIGIN}${route.path}`,
+      canonicalUrl: toCanonicalUrl(route.path),
       robots: 'index, follow',
     };
   }
@@ -520,7 +554,7 @@ export function getSeoForRoute(route: AppRoute): {
       return {
         title: tool.seoTitle,
         description: tool.seoDescription,
-        canonicalUrl: `${SITE_ORIGIN}${tool.path}`,
+        canonicalUrl: toCanonicalUrl(tool.path),
         robots: tool.status === 'available' ? 'index, follow' : 'noindex, follow',
       };
     }
@@ -531,7 +565,7 @@ export function getSeoForRoute(route: AppRoute): {
     return {
       title: page.seoTitle,
       description: page.seoDescription,
-      canonicalUrl: `${SITE_ORIGIN}${route.path}`,
+      canonicalUrl: toCanonicalUrl(route.path),
       robots: 'index, follow',
     };
   }
@@ -541,7 +575,7 @@ export function getSeoForRoute(route: AppRoute): {
       title: 'Global Common Calculators (35 Free Universal Tools) | infokit',
       description:
         '35 free browser-based calculators for live ECB currency exchange, percentages, ratios, leap-year-safe dates, SI & Imperial unit conversions, and compound interest.',
-      canonicalUrl: `${SITE_ORIGIN}/global/`,
+      canonicalUrl: toCanonicalUrl('/global/'),
       robots: 'index, follow',
     };
   }
@@ -552,7 +586,7 @@ export function getSeoForRoute(route: AppRoute): {
       return {
         title: tool.seoTitle,
         description: tool.seoDescription,
-        canonicalUrl: `${SITE_ORIGIN}${tool.path}`,
+        canonicalUrl: toCanonicalUrl(tool.path),
         robots: 'index, follow',
       };
     }
@@ -564,7 +598,7 @@ export function getSeoForRoute(route: AppRoute): {
       return {
         title: meta.seoTitleKo,
         description: meta.seoDescKo,
-        canonicalUrl: `${SITE_ORIGIN}${meta.path}`,
+        canonicalUrl: toCanonicalUrl(meta.path),
         robots: 'index, follow',
       };
     }
@@ -576,7 +610,7 @@ export function getSeoForRoute(route: AppRoute): {
       return {
         title: meta.seoTitleKo,
         description: meta.seoDescKo,
-        canonicalUrl: `${SITE_ORIGIN}${meta.path}`,
+        canonicalUrl: toCanonicalUrl(meta.path),
         robots: 'index, follow',
       };
     }
@@ -589,7 +623,7 @@ export function getSeoForRoute(route: AppRoute): {
       return {
         title: copy.seoTitle,
         description: copy.seoDescription,
-        canonicalUrl: `${SITE_ORIGIN}${meta.path}`,
+        canonicalUrl: toCanonicalUrl(meta.path),
         robots: 'index, follow',
       };
     }
@@ -602,7 +636,7 @@ export function getSeoForRoute(route: AppRoute): {
       return {
         title: copy.seoTitle,
         description: copy.seoDescription,
-        canonicalUrl: `${SITE_ORIGIN}${cat.path}`,
+        canonicalUrl: toCanonicalUrl(cat.path),
         robots: 'index, follow',
       };
     }
@@ -613,7 +647,7 @@ export function getSeoForRoute(route: AppRoute): {
     return {
       title: calc.seoTitle,
       description: calc.seoDescription,
-      canonicalUrl: `${SITE_ORIGIN}${calc.path}`,
+      canonicalUrl: toCanonicalUrl(calc.path),
       robots: 'index, follow',
     };
   }
@@ -623,7 +657,7 @@ export function getSeoForRoute(route: AppRoute): {
     return {
       title: cat.seoTitle,
       description: cat.seoDescription,
-      canonicalUrl: `${SITE_ORIGIN}${cat.path}`,
+      canonicalUrl: toCanonicalUrl(cat.path),
       robots: isCategoryIndexable(route.categoryId) ? 'index, follow' : 'noindex, follow',
     };
   }
@@ -634,14 +668,14 @@ export function getSeoForRoute(route: AppRoute): {
       return {
         title: guide.seoTitle,
         description: guide.seoDescription,
-        canonicalUrl: `${SITE_ORIGIN}${guide.path}`,
+        canonicalUrl: toCanonicalUrl(guide.path),
         robots: 'index, follow',
       };
     }
     return {
       title: GUIDE_HUB_SEO.title,
       description: GUIDE_HUB_SEO.description,
-      canonicalUrl: `${SITE_ORIGIN}${GUIDE_HUB_SEO.path}`,
+      canonicalUrl: toCanonicalUrl(GUIDE_HUB_SEO.path),
       robots: 'index, follow',
     };
   }
@@ -653,7 +687,7 @@ export function getSeoForRoute(route: AppRoute): {
         return {
           title: item.seoTitle,
           description: item.seoDescription,
-          canonicalUrl: `${SITE_ORIGIN}${item.path}`,
+          canonicalUrl: toCanonicalUrl(item.path),
           robots: 'index, follow',
         };
       }
@@ -663,14 +697,14 @@ export function getSeoForRoute(route: AppRoute): {
       return {
         title: faqCat.seoTitle,
         description: faqCat.seoDescription,
-        canonicalUrl: `${SITE_ORIGIN}${faqCat.path}`,
+        canonicalUrl: toCanonicalUrl(faqCat.path),
         robots: 'index, follow',
       };
     }
     return {
       title: FAQ_HUB_SEO.title,
       description: FAQ_HUB_SEO.description,
-      canonicalUrl: `${SITE_ORIGIN}${FAQ_HUB_SEO.path}`,
+      canonicalUrl: toCanonicalUrl(FAQ_HUB_SEO.path),
       robots: 'index, follow',
     };
   }
@@ -680,7 +714,7 @@ export function getSeoForRoute(route: AppRoute): {
       title: '전체 사이트맵 – 계산기·생활정보·FAQ 안내 | 인포킷',
       description:
         '인포킷(infokit)에서 운영하는 61종 무료 계산기·생활·문서 도구와 분야별 생활정보 가이드, 자주 묻는 질문(FAQ) 24건, 정책 페이지를 한눈에 확인할 수 있습니다.',
-      canonicalUrl: `${SITE_ORIGIN}/sitemap`,
+      canonicalUrl: toCanonicalUrl('/sitemap'),
       robots: 'index, follow',
     };
   }
@@ -690,7 +724,7 @@ export function getSeoForRoute(route: AppRoute): {
     return {
       title: page.seoTitle,
       description: page.seoDescription,
-      canonicalUrl: `${SITE_ORIGIN}${page.path}`,
+      canonicalUrl: toCanonicalUrl(page.path),
       robots: 'index, follow',
     };
   }
@@ -705,16 +739,7 @@ export function getSeoForRoute(route: AppRoute): {
     };
   }
 
-  if (route.type === 'home' && route.path === '/kr/') {
-    return {
-      title: HOME_SEO.title,
-      ogTitle: HOME_SEO.ogTitle,
-      description: HOME_SEO.description,
-      canonicalUrl: `${SITE_ORIGIN}/kr/`,
-      robots: 'index, follow',
-    };
-  }
-
+  // Both `/` and `/kr/` consolidate to canonical `https://infokit.site/`
   return {
     title: HOME_SEO.title,
     ogTitle: HOME_SEO.ogTitle,

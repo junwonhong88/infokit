@@ -7,6 +7,7 @@ import {
 } from '../../config/excelSuiteMeta';
 import type {GlobalLocaleCode} from '../../config/globalCountries';
 import {loadSavedLocalePreference} from '../../utils/geoDetection';
+import {toTrailingSlashPath} from '../../config/routes';
 import {
   ExcelFormulaGeneratorTool,
   ExcelFunctionsTool,
@@ -42,7 +43,7 @@ export function ExcelSuitePage({slug, onNavigate}: ExcelSuitePageProps) {
     <div className="space-y-8">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-[#64748B] print:hidden">
         <a
-          href="/platform/excel"
+          href="/platform/excel/"
           onClick={(e) => {
             e.preventDefault();
             onNavigate('/platform/excel');
@@ -112,7 +113,7 @@ export function ExcelSuitePage({slug, onNavigate}: ExcelSuitePageProps) {
             return (
               <a
                 key={rSlug}
-                href={rel.path}
+                href={toTrailingSlashPath(rel.path)}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(rel.path);

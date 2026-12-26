@@ -10,6 +10,7 @@ import {getUiDictionary} from '../config/globalTranslations';
 import {
   getCountryForRoute,
   getLocaleForRoute,
+  toTrailingSlashPath,
   type AppRoute,
 } from '../config/routes';
 import {CountrySwitcher} from './CountrySwitcher';
@@ -120,7 +121,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
             {navItems.map((item) => (
               <a
                 key={item.id}
-                href={item.path}
+                href={toTrailingSlashPath(item.path)}
                 onClick={(e) => {
                   e.preventDefault();
                   handleNavClick(item.path);
@@ -176,7 +177,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
             {navItems.map((item) => (
               <li key={item.id}>
                 <a
-                  href={item.path}
+                  href={toTrailingSlashPath(item.path)}
                   onClick={(e) => {
                     e.preventDefault();
                     handleNavClick(item.path);
@@ -196,7 +197,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
               <>
                 <li>
                   <a
-                    href="/faq"
+                    href="/faq/"
                     onClick={(e) => {
                       e.preventDefault();
                       handleNavClick('/faq');
@@ -208,7 +209,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                 </li>
                 <li>
                   <a
-                    href="/contact"
+                    href="/contact/"
                     onClick={(e) => {
                       e.preventDefault();
                       handleNavClick('/contact');

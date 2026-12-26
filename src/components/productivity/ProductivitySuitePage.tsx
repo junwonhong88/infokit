@@ -19,6 +19,7 @@ import {
 import {getProductivityStrings} from '../../config/productivityI18n';
 import type {GlobalLocaleCode} from '../../config/globalCountries';
 import {loadSavedLocalePreference} from '../../utils/geoDetection';
+import {toTrailingSlashPath} from '../../config/routes';
 import {
   loadProdFavorites,
   recordProdRecentVisit,
@@ -92,7 +93,7 @@ export function ProductivitySuitePage({
         className="flex flex-wrap items-center gap-1.5 text-xs text-[#64748B] print:hidden"
       >
         <a
-          href="/platform/productivity"
+          href="/platform/productivity/"
           onClick={(e) => {
             e.preventDefault();
             onNavigate('/platform/productivity');
@@ -160,7 +161,7 @@ export function ProductivitySuitePage({
             return (
               <a
                 key={t.slug}
-                href={t.path}
+                href={toTrailingSlashPath(t.path)}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(t.path);
@@ -228,7 +229,7 @@ export function ProductivitySuitePage({
             return (
               <a
                 key={relSlug}
-                href={relMeta.path}
+                href={toTrailingSlashPath(relMeta.path)}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(relMeta.path);

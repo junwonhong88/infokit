@@ -279,14 +279,14 @@ export function GlobalCommonHubPage({onNavigate}: {onNavigate: (path: string) =>
           <p className="text-sm font-bold text-[#1E334A]">{ui.categories[activeCategory]}</p>
           <p className="mt-2 text-xs text-[#475569] sm:text-sm">{ui.regionalCalculatorsBanner}</p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {['/us/', '/uk/', '/de/', '/jp/', '/kr/', '/fr/', '/ca/', '/au/', '/in/', '/br/', '/es/', '/cn/'].map((p) => (
+            {['/us/', '/uk/', '/de/', '/jp/', '/', '/fr/', '/ca/', '/au/', '/in/', '/br/', '/es/', '/cn/'].map((p) => (
               <a
                 key={p}
                 href={p}
                 onClick={(e) => { e.preventDefault(); onNavigate(p); }}
                 className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold uppercase text-[#1E334A] hover:border-[#2B63B8] hover:text-[#2B63B8]"
               >
-                {p.replace(/\//g, '')}
+                {p === '/' ? 'kr' : p.replace(/\//g, '')}
               </a>
             ))}
           </div>

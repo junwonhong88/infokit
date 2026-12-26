@@ -67,6 +67,7 @@ import {SplitBillCalculator} from './SplitBillCalculator';
 import {RandomPickerTool} from './RandomPickerTool';
 import {UnitPriceCalculator} from './UnitPriceCalculator';
 import {sanitizeExternalUrl} from '../utils/security';
+import {toTrailingSlashPath} from '../config/routes';
 
 interface CalculatorDetailPageProps {
   calculatorId: CalculatorId;
@@ -118,7 +119,7 @@ export function CalculatorDetailPage({
           </a>
           <span aria-hidden="true">/</span>
           <a
-            href={categoryPath}
+            href={toTrailingSlashPath(categoryPath)}
             onClick={(e) => {
               e.preventDefault();
               onNavigate(categoryPath);
@@ -463,7 +464,7 @@ export function CalculatorDetailPage({
             함께 확인하면 좋은 계산기 및 안내
           </h2>
           <a
-            href={categoryPath}
+            href={toTrailingSlashPath(categoryPath)}
             onClick={(e) => {
               e.preventDefault();
               onNavigate(categoryPath);
@@ -479,7 +480,7 @@ export function CalculatorDetailPage({
             return (
               <a
                 key={item.id}
-                href={item.path}
+                href={toTrailingSlashPath(item.path)}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(item.path);
@@ -505,7 +506,7 @@ export function CalculatorDetailPage({
             );
           })}
           <a
-            href="/disclaimer"
+            href="/disclaimer/"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('/disclaimer');

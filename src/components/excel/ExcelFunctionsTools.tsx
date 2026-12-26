@@ -134,7 +134,7 @@ export function ExcelFunctionsTool({
             </button>
           )}
           <a
-            href="/platform/excel/formula-generator"
+            href="/platform/excel/formula-generator/"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('/platform/excel/formula-generator');

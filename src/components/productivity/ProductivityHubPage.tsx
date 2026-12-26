@@ -23,6 +23,7 @@ import {
 } from '../../config/platformRegistry';
 import {ProductivityDataPanel} from './ProductivityDataPanel';
 import {ProductivityIcon} from './ProductivitySuitePage';
+import {toTrailingSlashPath} from '../../config/routes';
 
 interface ProductivityHubPageProps {
   onNavigate: (path: string) => void;
@@ -214,7 +215,7 @@ export function ProductivityHubPage({onNavigate}: ProductivityHubPageProps) {
                 )}
 
                 <a
-                  href={tool.path}
+                  href={toTrailingSlashPath(tool.path)}
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate(tool.path);
@@ -252,7 +253,7 @@ export function ProductivityHubPage({onNavigate}: ProductivityHubPageProps) {
           {existingWorkTools.map(({entry, localized}) => (
             <a
               key={entry.id}
-              href={entry.url}
+              href={toTrailingSlashPath(entry.url)}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate(entry.url);

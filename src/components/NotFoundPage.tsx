@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {ArrowLeft, ArrowRight, Compass} from 'lucide-react';
 import {CALCULATOR_DEFINITIONS} from '../config/calculatorMeta';
+import {toTrailingSlashPath} from '../config/routes';
 import {ToolIconBadge} from './CategoryIcon';
 
 interface NotFoundPageProps {
@@ -52,7 +53,7 @@ export function NotFoundPage({requestedPath, onNavigate}: NotFoundPageProps) {
           </a>
 
           <a
-            href="/tools"
+            href="/tools/"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('/tools');
@@ -71,7 +72,7 @@ export function NotFoundPage({requestedPath, onNavigate}: NotFoundPageProps) {
           {CALCULATOR_DEFINITIONS.map((calc) => (
             <a
               key={calc.id}
-              href={calc.path}
+              href={toTrailingSlashPath(calc.path)}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate(calc.path);

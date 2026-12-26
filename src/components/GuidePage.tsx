@@ -8,6 +8,7 @@ import {
   type GuideCategoryId,
 } from '../config/guideContent';
 import {sanitizeExternalUrl} from '../utils/security';
+import {toTrailingSlashPath} from '../config/routes';
 import {CATEGORY_COLOR_THEME, CategoryIconBadge, ToolIconBadge} from './CategoryIcon';
 
 interface GuidePageProps {
@@ -41,7 +42,7 @@ export function GuidePage({categoryId, onNavigate}: GuidePageProps) {
             return (
               <a
                 key={guide.id}
-                href={guide.path}
+                href={toTrailingSlashPath(guide.path)}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(guide.path);
@@ -88,7 +89,7 @@ export function GuidePage({categoryId, onNavigate}: GuidePageProps) {
               </p>
             </div>
             <a
-              href="/faq"
+              href="/faq/"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/faq');
@@ -127,7 +128,7 @@ export function GuidePage({categoryId, onNavigate}: GuidePageProps) {
           </a>
           <span aria-hidden="true">/</span>
           <a
-            href="/guide"
+            href="/guide/"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('/guide');
@@ -229,7 +230,7 @@ export function GuidePage({categoryId, onNavigate}: GuidePageProps) {
                   return (
                     <a
                       key={calc.id}
-                      href={calc.path}
+                      href={toTrailingSlashPath(calc.path)}
                       onClick={(e) => {
                         e.preventDefault();
                         onNavigate(calc.path);
@@ -244,7 +245,7 @@ export function GuidePage({categoryId, onNavigate}: GuidePageProps) {
                 {sec.relatedFaqPaths.map((faqPath) => (
                   <a
                     key={faqPath}
-                    href={faqPath}
+                    href={toTrailingSlashPath(faqPath)}
                     onClick={(e) => {
                       e.preventDefault();
                       onNavigate(faqPath);
@@ -268,7 +269,7 @@ export function GuidePage({categoryId, onNavigate}: GuidePageProps) {
           {categoryCalcs.map((calc) => (
             <a
               key={calc.id}
-              href={calc.path}
+              href={toTrailingSlashPath(calc.path)}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate(calc.path);
@@ -293,7 +294,7 @@ export function GuidePage({categoryId, onNavigate}: GuidePageProps) {
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-bold text-[#273444]">{guide.categoryLabel} 자주 묻는 질문</h2>
             <a
-              href={`/faq/${guide.id}`}
+              href={`/faq/${guide.id}/`}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate(`/faq/${guide.id}`);
@@ -307,7 +308,7 @@ export function GuidePage({categoryId, onNavigate}: GuidePageProps) {
             {categoryFaqs.map((faq) => (
               <li key={faq.id} className="py-3.5 first:pt-0 last:pb-0">
                 <a
-                  href={faq.path}
+                  href={toTrailingSlashPath(faq.path)}
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate(faq.path);

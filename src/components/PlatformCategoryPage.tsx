@@ -42,6 +42,7 @@ import {
   loadSavedCountryPreference,
   loadSavedLocalePreference,
 } from '../utils/geoDetection';
+import {toTrailingSlashPath} from '../config/routes';
 
 const ICON_MAP: Record<PlatformIconKey, typeof Calculator> = {
   calculator: Calculator,
@@ -315,7 +316,7 @@ export function PlatformCategoryPage({
                   return (
                     <a
                       key={t.id}
-                      href={t.url}
+                      href={toTrailingSlashPath(t.url)}
                       onClick={(e) => {
                         e.preventDefault();
                         onNavigate(t.url);
@@ -341,7 +342,7 @@ export function PlatformCategoryPage({
                   return (
                     <a
                       key={t.id}
-                      href={t.url}
+                      href={toTrailingSlashPath(t.url)}
                       onClick={(e) => {
                         e.preventDefault();
                         onNavigate(t.url);
@@ -372,7 +373,7 @@ export function PlatformCategoryPage({
               return (
                 <a
                   key={tool.id}
-                  href={tool.url}
+                  href={toTrailingSlashPath(tool.url)}
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate(tool.url);
@@ -450,7 +451,7 @@ export function PlatformCategoryPage({
             return (
               <a
                 key={id}
-                href={other.path}
+                href={toTrailingSlashPath(other.path)}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(other.path);
@@ -464,7 +465,7 @@ export function PlatformCategoryPage({
           })}
           {country === 'kr' && (
             <a
-              href="/tools"
+              href="/tools/"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/tools');

@@ -7,6 +7,7 @@ import {
   type CategoryId,
 } from '../config/catalog';
 import type {RecentToolEntry} from '../utils/toolPreferences';
+import {toTrailingSlashPath} from '../config/routes';
 import {
   CATEGORY_COLOR_THEME,
   CATEGORY_ICON_MAP,
@@ -131,7 +132,7 @@ export function CategoryDirectoryPage({
           return (
             <a
               key={item.id}
-              href={item.path}
+              href={toTrailingSlashPath(item.path)}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate(item.path);
@@ -269,7 +270,7 @@ export function CategoryDirectoryPage({
               </p>
             </div>
             <a
-              href="/category/text-dev"
+              href="/category/text-dev/"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/category/text-dev');
@@ -286,7 +287,7 @@ export function CategoryDirectoryPage({
               .map((tool) => (
                 <a
                   key={tool.id}
-                  href={tool.path}
+                  href={tool.path ? toTrailingSlashPath(tool.path) : undefined}
                   onClick={(e) => {
                     e.preventDefault();
                     if (tool.path) onNavigate(tool.path);

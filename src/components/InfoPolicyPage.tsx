@@ -1,5 +1,5 @@
 import {ArrowLeft} from 'lucide-react';
-import {INFO_PAGES, type InfoPageId} from '../config/routes';
+import {INFO_PAGES, toTrailingSlashPath, type InfoPageId} from '../config/routes';
 import {CategoryIconBadge} from './CategoryIcon';
 import {ContactFormSection} from './ContactFormSection';
 
@@ -90,7 +90,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
               <p>
                 또한 분야별{' '}
                 <a
-                  href="/guide"
+                  href="/guide/"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate('/guide');
@@ -101,7 +101,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
                 </a>
                 와{' '}
                 <a
-                  href="/faq"
+                  href="/faq/"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate('/faq');
@@ -112,7 +112,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
                 </a>
                 을 함께 운영하고 있으며, 법령·요율 개정 시 계산 기준일과 업데이트 날짜를 최신으로 반영합니다. 계산 오류 제보나 개선 제안은{' '}
                 <a
-                  href="/contact"
+                  href="/contact/"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate('/contact');
@@ -166,7 +166,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
               <p>
                 단, 이용자가{' '}
                 <a
-                  href="/contact"
+                  href="/contact/"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate('/contact');
@@ -211,7 +211,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
               <p>
                 법령 또는 서비스 내용 변경에 따라 본 방침이 수정되는 경우, 변경 사항과 시행일을 본 페이지에 명확히 공지합니다. 개인정보 처리 관련 문의는{' '}
                 <a
-                  href="/contact"
+                  href="/contact/"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate('/contact');
@@ -314,7 +314,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
           {INFO_PAGES.map((item) => (
             <a
               key={item.id}
-              href={item.path}
+              href={toTrailingSlashPath(item.path)}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate(item.path);

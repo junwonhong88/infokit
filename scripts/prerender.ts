@@ -3,10 +3,10 @@ import path from 'node:path';
 import {createElement} from 'react';
 import {renderToString} from 'react-dom/server';
 import App from '../src/App';
-import {CALCULATOR_DEFINITIONS} from '../src/config/calculatorMeta';
+import {CALCULATOR_DEFINITIONS, getCalculatorById} from '../src/config/calculatorMeta';
 import {ALL_CATEGORIES} from '../src/config/catalog';
-import {FAQ_CATEGORIES, FAQ_ITEMS} from '../src/config/faqContent';
-import {GUIDE_CATEGORIES} from '../src/config/guideContent';
+import {FAQ_CATEGORIES, FAQ_ITEMS, getFaqByPath} from '../src/config/faqContent';
+import {GUIDE_CATEGORIES, getGuideCategoryById} from '../src/config/guideContent';
 import {
   GLOBAL_COUNTRIES,
   GLOBAL_COUNTRY_ORDER,
@@ -28,6 +28,8 @@ import {
   getOgLocaleForRoute,
   getSeoForRoute,
   resolveRoute,
+  toCanonicalUrl,
+  type AppRoute,
 } from '../src/config/routes';
 import {buildStructuredDataForRoute} from '../src/config/structuredData';
 
@@ -42,9 +44,9 @@ function toOutputRelPath(routePath: string): string {
 
 function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: string}> {
   const globalHomePaths = GLOBAL_COUNTRY_ORDER.flatMap((code) =>
-    GLOBAL_COUNTRIES[code].supportedLocales.map((locale) =>
-      getCountryHomePath(code, locale)
-    )
+    GLOBAL_COUNTRIES[code].supportedLocales
+      .map((locale) => getCountryHomePath(code, locale))
+      .filter((p) => p !== '/')
   );
   const globalToolPaths = GLOBAL_TOOLS_CATALOG.map((t) => t.path);
   const globalInfoPaths = REGIONAL_COUNTRY_ORDER.flatMap((code) =>
@@ -65,6 +67,7 @@ function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: strin
 
   const paths = [
     '/',
+    '/kr/',
     ...globalHomePaths,
     ...globalToolPaths,
     ...globalInfoPaths,
@@ -133,19 +136,47 @@ function replaceMetaContent(
   });
 }
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function normalizeIsoDate(raw?: string): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  return ISO_DATE_RE.test(trimmed) ? trimmed : null;
+}
+
+function resolveLastmodForRoute(route: AppRoute): string | null {
+  if (route.type === 'calculator') {
+    return normalizeIsoDate(getCalculatorById(route.calculatorId).lastUpdated);
+  }
+  if (route.type === 'guide' && route.categoryId) {
+    return normalizeIsoDate(getGuideCategoryById(route.categoryId).lastUpdated);
+  }
+  if (route.type === 'faq' && route.faqPath) {
+    return normalizeIsoDate(getFaqByPath(route.faqPath)?.lastUpdated);
+  }
+  return null;
+}
+
 function buildSitemapXml(): string {
-  const siteOrigin = 'https://infokit.site';
-  const lastmod = '2026-12-20';
   const indexableTargets = PRERENDER_TARGETS.filter((t) => {
-    if (t.routePath === '/404') return false;
+    if (t.routePath === '/404' || t.routePath === '/kr/') return false;
     const seo = getSeoForRoute(resolveRoute(t.routePath));
     return Boolean(seo.canonicalUrl && seo.robots.startsWith('index'));
   });
 
-  const urlNodes = indexableTargets.map((target) => {
+  const seenLocs = new Set<string>();
+  const urlNodes: string[] = [];
+
+  for (const target of indexableTargets) {
     const route = resolveRoute(target.routePath);
     const seo = getSeoForRoute(route);
-    const loc = seo.canonicalUrl ?? `${siteOrigin}${target.routePath}`;
+    const loc = seo.canonicalUrl ?? toCanonicalUrl(target.routePath);
+    if (seenLocs.has(loc)) {
+      continue;
+    }
+    seenLocs.add(loc);
+
+    const lastmod = resolveLastmodForRoute(route);
     let changefreq = 'monthly';
     let priority = '0.7';
     if (route.type === 'home' || route.type === 'global-home') {
@@ -177,15 +208,17 @@ function buildSitemapXml(): string {
       changefreq = 'yearly';
       priority = '0.4';
     }
-    return [
+
+    const lines = [
       '  <url>',
       `    <loc>${escapeHtmlText(loc)}</loc>`,
-      `    <lastmod>${lastmod}</lastmod>`,
+      ...(lastmod ? [`    <lastmod>${lastmod}</lastmod>`] : []),
       `    <changefreq>${changefreq}</changefreq>`,
       `    <priority>${priority}</priority>`,
       '  </url>',
-    ].join('\n');
-  });
+    ];
+    urlNodes.push(lines.join('\n'));
+  }
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',

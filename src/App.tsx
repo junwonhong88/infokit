@@ -23,6 +23,7 @@ import {
   getSeoForRoute,
   normalizePathname,
   resolveRoute,
+  toTrailingSlashPath,
   type AppRoute,
 } from './config/routes';
 import {
@@ -403,11 +404,13 @@ export default function App({initialPath}: AppProps) {
     const normalized = normalizePathname(rawPath || '/');
     const nextRoute = resolveRoute(normalized);
 
+    const targetHistoryPath =
+      nextRoute.path === '/kr/' ? '/' : toTrailingSlashPath(nextRoute.path);
     if (
       typeof window !== 'undefined' &&
-      window.location.pathname !== nextRoute.path
+      window.location.pathname !== targetHistoryPath
     ) {
-      window.history.pushState({}, '', nextRoute.path);
+      window.history.pushState({}, '', targetHistoryPath);
     }
 
     setCurrentRoute(nextRoute);
@@ -808,7 +811,7 @@ export default function App({initialPath}: AppProps) {
                       {HOME_QUICK_SHORTCUTS.map((item) => (
                         <a
                           key={item.path}
-                          href={item.path}
+                          href={toTrailingSlashPath(item.path)}
                           onClick={(e) => {
                             e.preventDefault();
                             handleNavigate(item.path);
@@ -845,7 +848,7 @@ export default function App({initialPath}: AppProps) {
                                   return (
                                     <li key={entry.id}>
                                       <a
-                                        href={entry.url}
+                                        href={toTrailingSlashPath(entry.url)}
                                         onClick={(e) => {
                                           e.preventDefault();
                                           setHomeSearchQuery('');
@@ -916,7 +919,7 @@ export default function App({initialPath}: AppProps) {
                                   return (
                                     <li key={tool.id}>
                                       <a
-                                        href={tool.path ?? '/tools'}
+                                        href={toTrailingSlashPath(tool.path ?? '/tools')}
                                         onClick={(e) => {
                                           e.preventDefault();
                                           if (tool.path) {
@@ -968,7 +971,7 @@ export default function App({initialPath}: AppProps) {
                                 {homeSharedSearchResults.map(({tool, name, shortDesc}) => (
                                   <li key={tool.id}>
                                     <a
-                                      href={tool.path}
+                                      href={toTrailingSlashPath(tool.path)}
                                       onClick={(e) => {
                                         e.preventDefault();
                                         setHomeSearchQuery('');
@@ -1040,7 +1043,7 @@ export default function App({initialPath}: AppProps) {
                   </span>
                 </div>
                 <a
-                  href="/tools"
+                  href="/tools/"
                   onClick={(e) => {
                     e.preventDefault();
                     handleNavigate('/tools');
@@ -1080,7 +1083,7 @@ export default function App({initialPath}: AppProps) {
                             <div className="min-w-0">
                               <h3 className="text-base font-bold text-[#1E334A] sm:text-lg">
                                 <a
-                                  href={cat.path}
+                                  href={toTrailingSlashPath(cat.path)}
                                   onClick={(e) => {
                                     e.preventDefault();
                                     handleNavigate(cat.path);
@@ -1105,7 +1108,7 @@ export default function App({initialPath}: AppProps) {
                             {reps.map((tool) => (
                               <li key={`${cat.id}-${tool.path}`}>
                                 <a
-                                  href={tool.path}
+                                  href={toTrailingSlashPath(tool.path)}
                                   onClick={(e) => {
                                     e.preventDefault();
                                     handleNavigate(tool.path);
@@ -1132,7 +1135,7 @@ export default function App({initialPath}: AppProps) {
 
                       <div className="mt-4 flex items-center justify-end border-t border-[#F1F5F9] pt-3">
                         <a
-                          href={cat.path}
+                          href={toTrailingSlashPath(cat.path)}
                           onClick={(e) => {
                             e.preventDefault();
                             handleNavigate(cat.path);
@@ -1167,7 +1170,7 @@ export default function App({initialPath}: AppProps) {
                   </span>
                 </h2>
                 <a
-                  href="/tools"
+                  href="/tools/"
                   onClick={(e) => {
                     e.preventDefault();
                     handleNavigate('/tools');
@@ -1186,7 +1189,7 @@ export default function App({initialPath}: AppProps) {
                       className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1] hover:bg-white"
                     >
                       <a
-                        href={tool.path}
+                        href={tool.path ? toTrailingSlashPath(tool.path) : undefined}
                         onClick={(e) => {
                           e.preventDefault();
                           if (tool.path) handleNavigate(tool.path);
@@ -1219,7 +1222,7 @@ export default function App({initialPath}: AppProps) {
                     아직 즐겨찾기한 도구가 없습니다. 도구 화면에서 별(★) 버튼을 누르면 여기에 저장됩니다.
                   </p>
                   <a
-                    href="/tools"
+                    href="/tools/"
                     onClick={(e) => {
                       e.preventDefault();
                       handleNavigate('/tools');
@@ -1272,7 +1275,7 @@ export default function App({initialPath}: AppProps) {
                       className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1] hover:bg-white"
                     >
                       <a
-                        href={tool.path}
+                        href={tool.path ? toTrailingSlashPath(tool.path) : undefined}
                         onClick={(e) => {
                           e.preventDefault();
                           if (tool.path) handleNavigate(tool.path);
@@ -1376,11 +1379,11 @@ export default function App({initialPath}: AppProps) {
                     );
                   })}
                   <a
-                    href="/kr/"
+                    href="/"
                     onClick={(e) => {
                       e.preventDefault();
                       saveCountryPreference('kr', 'ko-KR');
-                      handleNavigate('/kr/');
+                      handleNavigate('/');
                     }}
                     className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
                   >
@@ -1392,7 +1395,7 @@ export default function App({initialPath}: AppProps) {
               <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#F1F5F9] pt-4 text-xs text-[#64748B]">
                 {GLOBAL_COUNTRY_ORDER.map((code) => {
                   const item = GLOBAL_COUNTRIES[code];
-                  const href = code === 'kr' ? '/kr/' : item.homePath;
+                  const href = code === 'kr' ? '/' : item.homePath;
                   return (
                     <span key={code} className="inline-flex items-center gap-1">
                       <a
@@ -1466,7 +1469,7 @@ export default function App({initialPath}: AppProps) {
 
                 <nav aria-label="푸터 안내 링크" className="grid grid-cols-2 gap-x-10 gap-y-2 text-xs font-medium text-[#475569] sm:grid-cols-3">
                   <a
-                    href="/tools"
+                    href="/tools/"
                     onClick={(e) => {
                       e.preventDefault();
                       handleNavigate('/tools');
@@ -1476,7 +1479,7 @@ export default function App({initialPath}: AppProps) {
                     전체 도구
                   </a>
                   <a
-                    href="/guide"
+                    href="/guide/"
                     onClick={(e) => {
                       e.preventDefault();
                       handleNavigate('/guide');
@@ -1486,7 +1489,7 @@ export default function App({initialPath}: AppProps) {
                     생활정보 가이드
                   </a>
                   <a
-                    href="/faq"
+                    href="/faq/"
                     onClick={(e) => {
                       e.preventDefault();
                       handleNavigate('/faq');
@@ -1498,7 +1501,7 @@ export default function App({initialPath}: AppProps) {
                   {INFO_PAGES.map((page) => (
                     <a
                       key={page.id}
-                      href={page.path}
+                      href={toTrailingSlashPath(page.path)}
                       onClick={(e) => {
                         e.preventDefault();
                         handleNavigate(page.path);
@@ -1509,7 +1512,7 @@ export default function App({initialPath}: AppProps) {
                     </a>
                   ))}
                   <a
-                    href="/sitemap"
+                    href="/sitemap/"
                     onClick={(e) => {
                       e.preventDefault();
                       handleNavigate('/sitemap');
@@ -1525,7 +1528,7 @@ export default function App({initialPath}: AppProps) {
                 <span className="font-semibold text-[#475569]">국가별 서비스</span>
                 {GLOBAL_COUNTRY_ORDER.map((code) => {
                   const item = GLOBAL_COUNTRIES[code];
-                  const href = code === 'kr' ? '/kr/' : item.homePath;
+                  const href = code === 'kr' ? '/' : item.homePath;
                   return (
                     <span key={code} className="inline-flex items-center gap-1">
                       <a

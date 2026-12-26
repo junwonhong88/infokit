@@ -2,6 +2,7 @@ import {
   CALCULATOR_DEFINITIONS,
   type CalculatorDefinition,
 } from '../config/calculatorMeta';
+import {toTrailingSlashPath} from '../config/routes';
 
 interface GuideSectionProps {
   calculator: CalculatorDefinition;
@@ -25,7 +26,7 @@ export function GuideSection({calculator, onNavigate}: GuideSectionProps) {
             </h2>
           </div>
           <a
-            href={calculator.path}
+            href={toTrailingSlashPath(calculator.path)}
             onClick={(e) => {
               e.preventDefault();
               onNavigate(calculator.path);
@@ -134,7 +135,7 @@ export function GuideSection({calculator, onNavigate}: GuideSectionProps) {
 
               <div className="mt-4 pt-2">
                 <a
-                  href={item.path}
+                  href={toTrailingSlashPath(item.path)}
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate(item.path);

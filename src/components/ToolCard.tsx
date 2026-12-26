@@ -1,5 +1,6 @@
 import {ArrowRight, Clock, Star} from 'lucide-react';
 import {getCategoryLabel, type ToolItem} from '../config/catalog';
+import {toTrailingSlashPath} from '../config/routes';
 import {CATEGORY_COLOR_THEME, ToolIconBadge} from './CategoryIcon';
 
 interface ToolCardProps {
@@ -77,7 +78,7 @@ export function ToolCard({
         <h3 className="mt-4 text-base font-bold leading-snug text-[#273444] sm:text-[17px]">
           {isAvailable && tool.path ? (
             <a
-              href={tool.path}
+              href={toTrailingSlashPath(tool.path)}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate(tool.path!);
@@ -96,7 +97,7 @@ export function ToolCard({
       <div className="mt-5 border-t border-[#E2E8F0]/80 pt-3.5">
         {isAvailable && tool.path ? (
           <a
-            href={tool.path}
+            href={toTrailingSlashPath(tool.path)}
             onClick={(e) => {
               e.preventDefault();
               onNavigate(tool.path!);

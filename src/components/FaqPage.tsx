@@ -21,6 +21,7 @@ import {
 } from '../config/faqContent';
 import type {GuideCategoryId} from '../config/guideContent';
 import {sanitizeExternalUrl, sanitizePlainText} from '../utils/security';
+import {toTrailingSlashPath} from '../config/routes';
 import {CONTACT_RECIPIENT_EMAIL} from './ContactFormSection';
 
 const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_RECIPIENT_EMAIL}`;
@@ -140,7 +141,7 @@ export function FaqPage({categoryId, faqPath, onNavigate}: FaqPageProps) {
             </a>
             <span aria-hidden="true">/</span>
             <a
-              href="/faq"
+              href="/faq/"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/faq');
@@ -151,7 +152,7 @@ export function FaqPage({categoryId, faqPath, onNavigate}: FaqPageProps) {
             </a>
             <span aria-hidden="true">/</span>
             <a
-              href={catMeta.path}
+              href={toTrailingSlashPath(catMeta.path)}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate(catMeta.path);
@@ -231,7 +232,7 @@ export function FaqPage({categoryId, faqPath, onNavigate}: FaqPageProps) {
               {relatedCalcs.map((calc) => (
                 <a
                   key={calc.id}
-                  href={calc.path}
+                  href={toTrailingSlashPath(calc.path)}
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate(calc.path);
@@ -248,7 +249,7 @@ export function FaqPage({categoryId, faqPath, onNavigate}: FaqPageProps) {
           <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
             <h2 className="text-base font-bold text-[#273444]">관련 가이드 및 공식 출처</h2>
             <a
-              href={activeFaq.relatedGuidePath}
+              href={toTrailingSlashPath(activeFaq.relatedGuidePath)}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate(activeFaq.relatedGuidePath);
@@ -294,7 +295,7 @@ export function FaqPage({categoryId, faqPath, onNavigate}: FaqPageProps) {
               {siblingFaqs.map((item) => (
                 <li key={item.id} className="py-3 first:pt-0 last:pb-0">
                   <a
-                    href={item.path}
+                    href={toTrailingSlashPath(item.path)}
                     onClick={(e) => {
                       e.preventDefault();
                       onNavigate(item.path);
@@ -333,7 +334,7 @@ export function FaqPage({categoryId, faqPath, onNavigate}: FaqPageProps) {
             </a>
             <span aria-hidden="true">/</span>
             <a
-              href="/faq"
+              href="/faq/"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/faq');
@@ -381,7 +382,7 @@ export function FaqPage({categoryId, faqPath, onNavigate}: FaqPageProps) {
       {/* 카테고리 이동 탭 */}
       <nav aria-label="FAQ 분야 선택" className="flex flex-wrap gap-2">
         <a
-          href="/faq"
+          href="/faq/"
           onClick={(e) => {
             e.preventDefault();
             onNavigate('/faq');
@@ -397,7 +398,7 @@ export function FaqPage({categoryId, faqPath, onNavigate}: FaqPageProps) {
         {FAQ_CATEGORIES.map((cat) => (
           <a
             key={cat.id}
-            href={cat.path}
+            href={toTrailingSlashPath(cat.path)}
             onClick={(e) => {
               e.preventDefault();
               onNavigate(cat.path);
@@ -429,7 +430,7 @@ export function FaqPage({categoryId, faqPath, onNavigate}: FaqPageProps) {
               return (
                 <a
                   key={item.id}
-                  href={item.path}
+                  href={toTrailingSlashPath(item.path)}
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate(item.path);
@@ -541,7 +542,7 @@ export function FaqPage({categoryId, faqPath, onNavigate}: FaqPageProps) {
                   <span>이메일 앱으로 보내기</span>
                 </a>
                 <a
-                  href="/contact"
+                  href="/contact/"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate('/contact');

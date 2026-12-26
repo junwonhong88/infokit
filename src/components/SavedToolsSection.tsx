@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {ArrowRight, Calculator, Clock, Star, Trash2, X} from 'lucide-react';
 import {getCategoryLabel} from '../config/catalog';
+import {toTrailingSlashPath} from '../config/routes';
 import {
   CALCULATION_HISTORY_EVENT,
   MAX_CALCULATION_HISTORY,
@@ -107,7 +108,7 @@ export function SavedToolsSection({
                   className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F4F6F8]/70 px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1] hover:bg-white"
                 >
                   <a
-                    href={tool.path}
+                    href={toTrailingSlashPath(tool.path!)}
                     onClick={(e) => {
                       e.preventDefault();
                       onNavigate(tool.path!);
@@ -131,7 +132,7 @@ export function SavedToolsSection({
 
                   <div className="flex items-center gap-1 shrink-0">
                     <a
-                      href={tool.path}
+                      href={toTrailingSlashPath(tool.path!)}
                       onClick={(e) => {
                         e.preventDefault();
                         onNavigate(tool.path!);
@@ -228,7 +229,7 @@ export function SavedToolsSection({
                     className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F4F6F8]/70 px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1] hover:bg-white"
                   >
                     <a
-                      href={tool.path}
+                      href={toTrailingSlashPath(tool.path!)}
                       onClick={(e) => {
                         e.preventDefault();
                         onNavigate(tool.path!);
@@ -279,7 +280,7 @@ export function SavedToolsSection({
                 className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F4F6F8]/70 px-3.5 py-2.5 transition-colors hover:border-[#CBD5E1] hover:bg-white"
               >
                 <a
-                  href={item.path}
+                  href={toTrailingSlashPath(item.path)}
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate(item.path);

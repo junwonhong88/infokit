@@ -1,9 +1,23 @@
 import {Map} from 'lucide-react';
 import {CALCULATOR_DEFINITIONS} from '../config/calculatorMeta';
 import {CATEGORIES} from '../config/catalog';
+import {COMMON_TOOL_CATEGORIES, COMMON_TOOLS_CATALOG} from '../config/commonToolsCatalog';
+import {DOCS_SUITE_TOOLS} from '../config/docsSuiteMeta';
+import {EXCEL_SUITE_TOOLS} from '../config/excelSuiteMeta';
 import {FAQ_CATEGORIES, FAQ_ITEMS} from '../config/faqContent';
+import {
+  GLOBAL_COUNTRIES,
+  REGIONAL_COUNTRY_ORDER,
+} from '../config/globalCountries';
 import {GUIDE_CATEGORIES} from '../config/guideContent';
-import {INFO_PAGES} from '../config/routes';
+import {
+  LIVE_PLATFORM_CATEGORY_IDS,
+  getPlatformCategoryById,
+  getPlatformCategoryCopy,
+} from '../config/platformRegistry';
+import {getProductivityStrings} from '../config/productivityI18n';
+import {PRODUCTIVITY_SUITE_TOOLS} from '../config/productivityMeta';
+import {INFO_PAGES, toTrailingSlashPath} from '../config/routes';
 
 interface HtmlSitemapPageProps {
   onNavigate: (path: string) => void;
@@ -11,6 +25,18 @@ interface HtmlSitemapPageProps {
 
 export function HtmlSitemapPage({onNavigate}: HtmlSitemapPageProps) {
   const toolCategories = CATEGORIES.filter((c) => c.id !== 'all');
+  const productivityCopy = getProductivityStrings('ko-KR');
+  const regionalEntries = REGIONAL_COUNTRY_ORDER.flatMap((code) => {
+    const country = GLOBAL_COUNTRIES[code];
+    return country.supportedLocales.map((locale) => ({
+      key: `${code}-${locale}`,
+      path: country.localePaths[locale] ?? country.homePath,
+      label:
+        country.supportedLocales.length > 1
+          ? `${country.flag} ${country.nativeName} (${locale})`
+          : `${country.flag} ${country.nativeName} · ${country.languageDisplay}`,
+    }));
+  });
 
   return (
     <div className="space-y-8 sm:space-y-10">
@@ -34,7 +60,7 @@ export function HtmlSitemapPage({onNavigate}: HtmlSitemapPageProps) {
             계산기 · 온라인 도구 ({CALCULATOR_DEFINITIONS.length}종)
           </h2>
           <a
-            href="/tools"
+            href="/tools/"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('/tools');
@@ -51,7 +77,7 @@ export function HtmlSitemapPage({onNavigate}: HtmlSitemapPageProps) {
             return (
               <div key={cat.id} className="rounded-xl border border-[#E2E8F0] bg-[#F4F6F8]/60 p-5">
                 <a
-                  href={cat.path}
+                  href={toTrailingSlashPath(cat.path)}
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate(cat.path);
@@ -64,7 +90,7 @@ export function HtmlSitemapPage({onNavigate}: HtmlSitemapPageProps) {
                   {calcs.map((calc) => (
                     <li key={calc.id}>
                       <a
-                        href={calc.path}
+                        href={toTrailingSlashPath(calc.path)}
                         onClick={(e) => {
                           e.preventDefault();
                           onNavigate(calc.path);
@@ -88,7 +114,7 @@ export function HtmlSitemapPage({onNavigate}: HtmlSitemapPageProps) {
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
             <h2 className="text-xl font-bold text-[#273444]">생활정보 가이드</h2>
             <a
-              href="/guide"
+              href="/guide/"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/guide');
@@ -101,7 +127,7 @@ export function HtmlSitemapPage({onNavigate}: HtmlSitemapPageProps) {
           <ul className="mt-4 space-y-2.5 text-sm">
             <li>
               <a
-                href="/guide"
+                href="/guide/"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate('/guide');
@@ -114,7 +140,7 @@ export function HtmlSitemapPage({onNavigate}: HtmlSitemapPageProps) {
             {GUIDE_CATEGORIES.map((g) => (
               <li key={g.id}>
                 <a
-                  href={g.path}
+                  href={toTrailingSlashPath(g.path)}
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate(g.path);
@@ -132,7 +158,7 @@ export function HtmlSitemapPage({onNavigate}: HtmlSitemapPageProps) {
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
             <h2 className="text-xl font-bold text-[#273444]">자주 묻는 질문 (FAQ)</h2>
             <a
-              href="/faq"
+              href="/faq/"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/faq');
@@ -146,7 +172,7 @@ export function HtmlSitemapPage({onNavigate}: HtmlSitemapPageProps) {
             {FAQ_CATEGORIES.map((cat) => (
               <li key={cat.id}>
                 <a
-                  href={cat.path}
+                  href={toTrailingSlashPath(cat.path)}
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate(cat.path);
@@ -168,7 +194,7 @@ export function HtmlSitemapPage({onNavigate}: HtmlSitemapPageProps) {
           {FAQ_ITEMS.map((item) => (
             <li key={item.id}>
               <a
-                href={item.path}
+                href={toTrailingSlashPath(item.path)}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(item.path);
@@ -182,7 +208,212 @@ export function HtmlSitemapPage({onNavigate}: HtmlSitemapPageProps) {
         </ul>
       </section>
 
-      {/* 4. 사이트 정보 및 정책 */}
+      {/* 4. 업무 · 데이터 · 생산성 작업실 */}
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
+        <div className="border-b border-[#E2E8F0] pb-4">
+          <h2 className="text-xl font-bold text-[#273444]">
+            업무 · 데이터 · 생산성 작업실
+          </h2>
+          <p className="mt-1 text-sm text-[#718096]">
+            주요 작업실 허브와 엑셀·문서·생산성 세부 도구로 바로 이동할 수 있습니다.
+          </p>
+        </div>
+
+        <ul className="mt-4 flex flex-wrap gap-3 text-sm">
+          {LIVE_PLATFORM_CATEGORY_IDS.map((id) => {
+            const cat = getPlatformCategoryById(id);
+            if (!cat) return null;
+            const copy = getPlatformCategoryCopy(id, 'ko-KR');
+            return (
+              <li key={id}>
+                <a
+                  href={toTrailingSlashPath(cat.path)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(cat.path);
+                  }}
+                  className="inline-flex rounded-lg border border-[#D2DCE6] bg-[#EFF3F7] px-3 py-1.5 font-semibold text-[#263B53] hover:bg-[#E2E8F0]"
+                >
+                  {copy.label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="rounded-xl border border-[#E2E8F0] bg-[#F4F6F8]/60 p-5">
+            <a
+              href="/platform/excel/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/platform/excel');
+              }}
+              className="text-base font-bold text-[#263B53] hover:underline"
+            >
+              엑셀 · 데이터 ({EXCEL_SUITE_TOOLS.length})
+            </a>
+            <ul className="mt-3 space-y-1.5 text-sm">
+              {EXCEL_SUITE_TOOLS.map((tool) => (
+                <li key={tool.id}>
+                  <a
+                    href={toTrailingSlashPath(tool.path)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(tool.path);
+                    }}
+                    className="text-[#273444] hover:text-[#263B53] hover:underline"
+                  >
+                    • {tool.nameKo}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="rounded-xl border border-[#E2E8F0] bg-[#F4F6F8]/60 p-5">
+            <a
+              href="/platform/docs/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/platform/docs');
+              }}
+              className="text-base font-bold text-[#263B53] hover:underline"
+            >
+              문서 · 서식 ({DOCS_SUITE_TOOLS.length})
+            </a>
+            <ul className="mt-3 space-y-1.5 text-sm">
+              {DOCS_SUITE_TOOLS.map((tool) => (
+                <li key={tool.id}>
+                  <a
+                    href={toTrailingSlashPath(tool.path)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(tool.path);
+                    }}
+                    className="text-[#273444] hover:text-[#263B53] hover:underline"
+                  >
+                    • {tool.nameKo}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="rounded-xl border border-[#E2E8F0] bg-[#F4F6F8]/60 p-5">
+            <a
+              href="/platform/productivity/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/platform/productivity');
+              }}
+              className="text-base font-bold text-[#263B53] hover:underline"
+            >
+              개인 · 업무 생산성 ({PRODUCTIVITY_SUITE_TOOLS.length})
+            </a>
+            <ul className="mt-3 space-y-1.5 text-sm">
+              {PRODUCTIVITY_SUITE_TOOLS.map((tool) => (
+                <li key={tool.id}>
+                  <a
+                    href={toTrailingSlashPath(tool.path)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(tool.path);
+                    }}
+                    className="text-[#273444] hover:text-[#263B53] hover:underline"
+                  >
+                    • {productivityCopy.tools[tool.slug].name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. 글로벌 공통 도구 (English) */}
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-4">
+          <h2 className="text-xl font-bold text-[#273444]">
+            글로벌 공통 유틸리티 ({COMMON_TOOLS_CATALOG.length}종)
+          </h2>
+          <a
+            href="/global/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/global/');
+            }}
+            className="text-xs font-semibold text-[#263B53] hover:underline"
+          >
+            Global Hub →
+          </a>
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {COMMON_TOOL_CATEGORIES.map((cat) => {
+            const tools = COMMON_TOOLS_CATALOG.filter((t) => t.category === cat.id);
+            if (tools.length === 0) return null;
+            return (
+              <div key={cat.id} className="rounded-xl border border-[#E2E8F0] bg-[#F4F6F8]/60 p-5">
+                <h3 className="text-sm font-bold text-[#263B53]">
+                  {cat.label} ({tools.length})
+                </h3>
+                <ul className="mt-3 space-y-1.5 text-sm">
+                  {tools.map((tool) => (
+                    <li key={tool.id}>
+                      <a
+                        href={toTrailingSlashPath(tool.path)}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(tool.path);
+                        }}
+                        className="text-[#273444] hover:text-[#263B53] hover:underline"
+                      >
+                        • {tool.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 6. 국가·언어별 서비스 */}
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
+        <h2 className="text-lg font-bold text-[#273444]">국가 · 언어별 서비스</h2>
+        <ul className="mt-4 grid grid-cols-1 gap-2.5 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          <li>
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/');
+              }}
+              className="font-semibold text-[#263B53] hover:underline"
+            >
+              • 🇰🇷 대한민국 · 한국어
+            </a>
+          </li>
+          {regionalEntries.map((entry) => (
+            <li key={entry.key}>
+              <a
+                href={toTrailingSlashPath(entry.path)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(entry.path);
+                }}
+                className="text-[#273444] hover:text-[#263B53] hover:underline"
+              >
+                • {entry.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 7. 사이트 정보 및 정책 */}
       <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
         <h2 className="text-lg font-bold text-[#273444]">사이트 안내 및 정책</h2>
         <ul className="mt-4 flex flex-wrap gap-4 text-sm">
@@ -201,7 +432,7 @@ export function HtmlSitemapPage({onNavigate}: HtmlSitemapPageProps) {
           {INFO_PAGES.map((page) => (
             <li key={page.id}>
               <a
-                href={page.path}
+                href={toTrailingSlashPath(page.path)}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(page.path);

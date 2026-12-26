@@ -7,6 +7,7 @@ import {
 } from '../../config/docsSuiteMeta';
 import type {GlobalLocaleCode} from '../../config/globalCountries';
 import {loadSavedLocalePreference} from '../../utils/geoDetection';
+import {toTrailingSlashPath} from '../../config/routes';
 import {BusinessDocTool} from './DocsBusinessTools';
 import {
   ChecklistTool,
@@ -43,7 +44,7 @@ export function DocsSuitePage({slug, onNavigate}: DocsSuitePageProps) {
         className="flex flex-wrap items-center gap-1.5 text-xs text-[#64748B] print:hidden"
       >
         <a
-          href="/platform/docs"
+          href="/platform/docs/"
           onClick={(e) => {
             e.preventDefault();
             onNavigate('/platform/docs');
@@ -135,7 +136,7 @@ export function DocsSuitePage({slug, onNavigate}: DocsSuitePageProps) {
             return (
               <a
                 key={rSlug}
-                href={rel.path}
+                href={toTrailingSlashPath(rel.path)}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(rel.path);
