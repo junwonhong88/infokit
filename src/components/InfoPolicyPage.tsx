@@ -1,5 +1,6 @@
 import {ArrowLeft} from 'lucide-react';
 import {INFO_PAGES, toTrailingSlashPath, type InfoPageId} from '../config/routes';
+import {KOREAN_FIRST_MODE} from '../config/siteMode';
 import {CategoryIconBadge} from './CategoryIcon';
 import {ContactFormSection} from './ContactFormSection';
 
@@ -213,7 +214,10 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
                   <strong>Frankfurter API (환율 API · <code className="text-xs">api.frankfurter.app</code>):</strong> 글로벌 환율 변환기(<code className="text-xs">/global/currency-converter/</code>) 이용 시 유럽중앙은행(ECB) 참고 환율을 불러오기 위해 기준 통화 코드(예: <code className="text-xs">from=USD</code>)만 요청합니다. 이름·이메일·계좌번호·환전 금액 등 개인정보나 입력 금액은 전송되지 않으며, 마지막 조회 스냅샷만 브라우저 로컬 저장소에 임시 캐시됩니다.
                 </li>
                 <li>
-                  <strong>GeoJS (국가 코드 조회 · <code className="text-xs">get.geojs.io</code>):</strong> 검색로봇이 아닌 방문자가 저장된 국가 설정 없이 루트(<code className="text-xs">/</code>)에 최초 접속한 경우에 한해 2자리 국가 코드(예: KR, US)만 확인하기 위해 클라이언트가 직접 HTTPS 요청을 보냅니다. 표준 HTTP 요청 특성상 접속 IP가 GeoJS 서버에 도달하나, infokit은 IP 주소를 수집·저장·분석하거나 광고 목적으로 사용하지 않습니다.
+                  <strong>GeoJS (국가 코드 조회 · <code className="text-xs">get.geojs.io</code>):</strong>{' '}
+                  {KOREAN_FIRST_MODE
+                    ? '현재 한국어 우선 운영 모드 적용 중으로 IP 기반 국가 자동 감지 요청이 일시 중지되어 있으며, 루트(/) 접속 시 GeoJS로 어떠한 요청도 전송되지 않습니다. 향후 해당 기능을 다시 활성화하는 경우, 저장된 국가 설정 없이 루트(/)에 최초 접속한 경우에 한해 2자리 국가 코드(예: KR, US)만 확인하기 위해 HTTPS 요청을 보냅니다.'
+                    : '검색로봇이 아닌 방문자가 저장된 국가 설정 없이 루트(/)에 최초 접속한 경우에 한해 2자리 국가 코드(예: KR, US)만 확인하기 위해 클라이언트가 직접 HTTPS 요청을 보냅니다. 표준 HTTP 요청 특성상 접속 IP가 GeoJS 서버에 도달하나, infokit은 IP 주소를 수집·저장·분석하거나 광고 목적으로 사용하지 않습니다.'}
                 </li>
                 <li>
                   <strong>FormSubmit (문의 메일 중계 · <code className="text-xs">formsubmit.co</code>):</strong> 이용자가{' '}

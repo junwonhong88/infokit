@@ -38,6 +38,7 @@ import {getCommonToolBySlug} from './config/commonToolsCatalog';
 import {getUiDictionary} from './config/globalTranslations';
 import {getSharedSectionCopy, searchSharedTools} from './config/sharedToolsI18n';
 import {resolveInitialRootTarget, saveCountryPreference} from './utils/geoDetection';
+import {KOREAN_FIRST_MODE} from './config/siteMode';
 import {buildStructuredDataForRoute} from './config/structuredData';
 import {CATEGORY_COLOR_THEME, ToolIconBadge} from './components/CategoryIcon';
 import {SiteHeader} from './components/SiteHeader';
@@ -267,6 +268,7 @@ export default function App({initialPath}: AppProps) {
 
   // Bot-safe, one-shot auto country+locale detection ONLY on exact root `/` (no popup, no loops)
   useEffect(() => {
+    if (KOREAN_FIRST_MODE) return;
     if (typeof window === 'undefined') return;
     if (normalizePathname(window.location.pathname) !== '/') return;
     let cancelled = false;
@@ -1309,12 +1311,14 @@ export default function App({initialPath}: AppProps) {
               )}
             </section>
 
-            {/* ⑤ 글로벌 유틸리티 (전 국가 공통 간소화 8종) */}
-            <GlobalSharedSections
-              country="kr"
-              locale="ko-KR"
-              onNavigate={handleNavigate}
-            />
+            {/* ⑤ 글로벌 유틸리티 (한국어 우선 운영 모드에서는 메인 화면 임시 비노출) */}
+            {!KOREAN_FIRST_MODE && (
+              <GlobalSharedSections
+                country="kr"
+                locale="ko-KR"
+                onNavigate={handleNavigate}
+              />
+            )}
           </div>
         )}
       </main>
@@ -1524,44 +1528,46 @@ export default function App({initialPath}: AppProps) {
                 </nav>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#F1F5F9] pt-4 text-xs text-[#64748B]">
-                <span className="font-semibold text-[#475569]">국가별 서비스</span>
-                {GLOBAL_COUNTRY_ORDER.map((code) => {
-                  const item = GLOBAL_COUNTRIES[code];
-                  const href = code === 'kr' ? '/' : item.homePath;
-                  return (
-                    <span key={code} className="inline-flex items-center gap-1">
-                      <a
-                        href={href}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          saveCountryPreference(code, item.defaultLocale);
-                          handleNavigate(href);
-                        }}
-                        className={`inline-flex items-center gap-1 hover:text-[#1E334A] hover:underline ${
-                          code === 'kr' ? 'font-bold text-[#1E334A]' : ''
-                        }`}
-                      >
-                        <span aria-hidden="true">{item.flag}</span>
-                        <span>{item.nativeName}</span>
-                      </a>
-                      {code === 'ca' && (
+              {!KOREAN_FIRST_MODE && (
+                <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#F1F5F9] pt-4 text-xs text-[#64748B]">
+                  <span className="font-semibold text-[#475569]">국가별 서비스</span>
+                  {GLOBAL_COUNTRY_ORDER.map((code) => {
+                    const item = GLOBAL_COUNTRIES[code];
+                    const href = code === 'kr' ? '/' : item.homePath;
+                    return (
+                      <span key={code} className="inline-flex items-center gap-1">
                         <a
-                          href="/ca/fr/"
+                          href={href}
                           onClick={(e) => {
                             e.preventDefault();
-                            saveCountryPreference('ca', 'fr-CA');
-                            handleNavigate('/ca/fr/');
+                            saveCountryPreference(code, item.defaultLocale);
+                            handleNavigate(href);
                           }}
-                          className="text-[11px] text-[#64748B] hover:text-[#1E334A] hover:underline"
+                          className={`inline-flex items-center gap-1 hover:text-[#1E334A] hover:underline ${
+                            code === 'kr' ? 'font-bold text-[#1E334A]' : ''
+                          }`}
                         >
-                          (FR)
+                          <span aria-hidden="true">{item.flag}</span>
+                          <span>{item.nativeName}</span>
                         </a>
-                      )}
-                    </span>
-                  );
-                })}
-              </div>
+                        {code === 'ca' && (
+                          <a
+                            href="/ca/fr/"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              saveCountryPreference('ca', 'fr-CA');
+                              handleNavigate('/ca/fr/');
+                            }}
+                            className="text-[11px] text-[#64748B] hover:text-[#1E334A] hover:underline"
+                          >
+                            (FR)
+                          </a>
+                        )}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
 
               <div className="mt-5 border-t border-[#E2E8F0] pt-5 text-xs text-[#64748B]">
                 <p>

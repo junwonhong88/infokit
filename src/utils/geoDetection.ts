@@ -7,6 +7,7 @@ import {
   type GlobalCountryCode,
   type GlobalLocaleCode,
 } from '../config/globalCountries';
+import {KOREAN_FIRST_MODE} from '../config/siteMode';
 
 export const COUNTRY_PREF_STORAGE_KEY = 'infokit_country_pref_v1';
 export const LOCALE_PREF_STORAGE_KEY = 'infokit_lang_pref_v1';
@@ -227,6 +228,7 @@ export function markGeoCheckedThisSession(): void {
  * Requests only the 2-letter ISO country code, stores no IP address, and fails gracefully.
  */
 export async function lookupCountryByIp(timeoutMs = 2500): Promise<GlobalCountryCode | null> {
+  if (KOREAN_FIRST_MODE) return null;
   if (typeof window === 'undefined' || typeof fetch !== 'function') return null;
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
@@ -258,6 +260,7 @@ export async function lookupCountryByIp(timeoutMs = 2500): Promise<GlobalCountry
  * 5. Default Korean ('kr' at `/`)
  */
 export async function resolveInitialRootTarget(): Promise<GeoDetectionTarget | null> {
+  if (KOREAN_FIRST_MODE) return null;
   if (typeof window === 'undefined') return null;
   if (isSearchBot()) return null;
 
