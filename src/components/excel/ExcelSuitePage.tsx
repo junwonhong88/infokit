@@ -18,6 +18,8 @@ import {
   ExcelDataAnalyzerTool,
   ExcelTemplatesTool,
 } from './ExcelDataTools';
+import {EXCEL_SUITE_ENRICHMENT} from '../../config/suiteEnrichment';
+import {SuiteRichGuideSection} from '../SuiteRichGuideSection';
 
 interface ExcelSuitePageProps {
   slug: ExcelToolSlug;
@@ -76,6 +78,8 @@ export function ExcelSuitePage({slug, onNavigate}: ExcelSuitePageProps) {
       {slug === 'editor' && <ExcelCsvEditorTool locale={locale} onNavigate={onNavigate} />}
       {slug === 'analyzer' && <ExcelDataAnalyzerTool locale={locale} />}
       {slug === 'templates' && <ExcelTemplatesTool locale={locale} onNavigate={onNavigate} />}
+
+      <SuiteRichGuideSection guide={EXCEL_SUITE_ENRICHMENT[slug]} accentColor="emerald" />
 
       {/* How-to & FAQ */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 print:hidden">

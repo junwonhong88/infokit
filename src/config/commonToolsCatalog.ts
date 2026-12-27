@@ -1,5 +1,6 @@
 import type {UnifiedGlobalCategoryId} from './utilityI18n';
 import {PHASE3_TOOLS_CATALOG} from './phase3ToolsCatalog';
+import {getCommonToolEnrichment} from './commonToolsEnrichment';
 
 export type CommonToolCategory =
   | 'math'
@@ -116,6 +117,7 @@ const mk = (
                   : category === 'developer'
                     ? 'developer'
                     : 'time-utilities';
+  const enrich = getCommonToolEnrichment(slug);
   return {
     id: `common-${slug}`,
     slug,
@@ -127,8 +129,11 @@ const mk = (
     formulaSummary,
     keywords,
     seoTitle: `${name} – Free Online Tool | infokit`,
-    seoDescription: `${shortDesc} Free browser-based calculator with instant results and no sign-up.`,
-    faqs,
+    seoDescription:
+      enrich?.seoDescription ??
+      `${shortDesc} Free browser-based calculator with instant results and no sign-up.`,
+    faqs: enrich?.faqs ?? faqs,
+    howToSteps: enrich?.howToSteps,
   };
 };
 
@@ -264,7 +269,16 @@ export const COMMON_TOOLS_CATALOG: CommonToolDefinition[] = [
   mk('compound-interest-calculator', 'everyday-finance', 'Compound Interest Calculator', 'Model long-term compounding across daily, monthly, quarterly, or annual schedules.', 'A = P(1 + r/n)^(nt) + monthly contributions', ['compound interest', 'investment growth', 'apy'], [
     {question: 'How does compounding frequency change the result?', answer: 'More frequent compounding (e.g., monthly vs annual) slightly increases effective annual yield.'},
   ]),
-  ...PHASE3_TOOLS_CATALOG,
+  ...PHASE3_TOOLS_CATALOG.map((tool) => {
+    const enrich = getCommonToolEnrichment(tool.slug);
+    if (!enrich) return tool;
+    return {
+      ...tool,
+      seoDescription: enrich.seoDescription,
+      howToSteps: enrich.howToSteps,
+      faqs: enrich.faqs,
+    };
+  }),
 ];
 
 export const UNIFIED_CATEGORY_ORDER: UnifiedGlobalCategoryId[] = [

@@ -16,6 +16,8 @@ import {
   MeetingMinutesTool,
   WorkLogTool,
 } from './DocsOfficeTools';
+import {DOCS_SUITE_ENRICHMENT} from '../../config/suiteEnrichment';
+import {SuiteRichGuideSection} from '../SuiteRichGuideSection';
 
 interface DocsSuitePageProps {
   slug: DocsToolSlug;
@@ -99,6 +101,8 @@ export function DocsSuitePage({slug, onNavigate}: DocsSuitePageProps) {
       {slug === 'templates' && (
         <DocsTemplatesTool locale={locale} onNavigate={onNavigate} />
       )}
+
+      <SuiteRichGuideSection guide={DOCS_SUITE_ENRICHMENT[slug]} accentColor="violet" />
 
       {/* How-to & FAQ */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 print:hidden">

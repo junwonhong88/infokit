@@ -30,6 +30,8 @@ import {ProductivityCalendarTool} from './ProductivityCalendarTool';
 import {ProductivityLedgerTool} from './ProductivityLedgerTool';
 import {ProductivityHabitsTool} from './ProductivityHabitsTool';
 import {ProductivityFocusTool} from './ProductivityFocusTool';
+import {PRODUCTIVITY_SUITE_ENRICHMENT} from '../../config/suiteEnrichment';
+import {SuiteRichGuideSection} from '../SuiteRichGuideSection';
 
 interface ProductivitySuitePageProps {
   slug: ProductivityToolSlug;
@@ -189,6 +191,8 @@ export function ProductivitySuitePage({
       )}
       {slug === 'habits' && <ProductivityHabitsTool ui={ui} />}
       {slug === 'focus' && <ProductivityFocusTool ui={ui} />}
+
+      <SuiteRichGuideSection guide={PRODUCTIVITY_SUITE_ENRICHMENT[slug]} accentColor="teal" />
 
       {/* How-to & FAQ */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 print:hidden">

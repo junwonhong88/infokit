@@ -461,7 +461,7 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
           {
             heading: 'Region detection & weather widget',
             paragraphs: [
-              'On an initial visit to the root domain without a saved country preference, infokit may perform a one-time HTTPS lookup via GeoJS to obtain only your two-letter country code (no IP address is stored by infokit). When you view the weather widget, coordinates for your chosen city—or your device location only after you click the location button—are sent to Open-Meteo.',
+              'On an initial visit to the root domain without a saved country preference, infokit may perform a one-time HTTPS lookup via GeoJS to obtain only your two-letter country code (no IP address is stored by infokit). When you view the weather widget, coordinates for your chosen city—or your device location only after you click the location button—are sent to Open-Meteo. In the shared currency converter, only the base currency code is sent to the Frankfurter API (no personal data or amounts).',
             ],
           },
           {
@@ -667,7 +667,7 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
           {
             heading: 'External services & UK GDPR rights',
             paragraphs: [
-              'We use Google Analytics 4 for aggregate traffic insights, Google AdSense for advertising, Open-Meteo for optional city weather lookups, and a one-time keyless GeoJS lookup on the root page solely to detect your country code without storing IP addresses. Under UK GDPR you have rights to access, rectify, erase, or object to personal data processing by third-party processors.',
+              'We use Google Analytics 4 for aggregate traffic insights, Google AdSense for advertising, Open-Meteo for optional city weather lookups, the Frankfurter API in the shared currency converter (base currency code only, no personal data or amounts), and a one-time keyless GeoJS lookup on the root page solely to detect your country code without storing IP addresses. Under UK GDPR you have rights to access, rectify, erase, or object to personal data processing by third-party processors.',
             ],
           },
         ],
@@ -869,7 +869,7 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
             heading: 'Speicherung & Drittdienste',
             paragraphs: [
               'Im localStorage Ihres Browsers werden nur optionale Komforteinstellungen (gewählte Region, Wetter-Stadt, Verlauf) gespeichert. Bei erstmaligem Aufruf der Startseite ohne Regionswahl kann eine einmalige HTTPS-Abfrage über GeoJS ausschließlich den zweistelligen Ländercode ermitteln (ohne Speicherung der IP-Adresse).',
-              'Zudem werden Google Analytics 4 (Reichweitenmessung), Google AdSense (Werbung) und Open-Meteo (Wetterdaten) eingesetzt. Es gelten Ihre Rechte nach DSGVO (Auskunft, Berichtigung, Löschung, Widerspruch).',
+              'Zudem werden Google Analytics 4 (Reichweitenmessung), Google AdSense (Werbung), Open-Meteo (Wetterdaten) und die Frankfurter API (gemeinsamer Währungsrechner: nur Basiswährungscode, keine personenbezogenen Daten oder Beträge) eingesetzt. Es gelten Ihre Rechte nach DSGVO (Auskunft, Berichtigung, Löschung, Widerspruch).',
             ],
           },
         ],
@@ -1088,7 +1088,7 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
             heading: '利用する外部サービスと保存情報',
             paragraphs: [
               'ブラウザのlocalStorageには地域設定・天気の都市・最近使ったツール履歴のみ保存されます。ルートページ初回アクセス時のみ、保存設定がない場合にGeoJSのHTTPS通信で国コードのみを判定します（IPアドレスの保存は行いません）。',
-              'アクセス解析（Google Analytics 4）、広告配信（Google AdSense）、天気情報（Open-Meteo）を利用しており、各サービス提供元のポリシーに従ってCookie等が利用される場合があります。ブラウザ設定からCookieやローカルストレージをいつでも削除できます。',
+              'アクセス解析（Google Analytics 4）、広告配信（Google AdSense）、天気情報（Open-Meteo）、および共通通貨換算ツールのFrankfurter API（基準通貨コードのみ送信し、個人情報や入力金額は送信しません）を利用しており、各サービス提供元のポリシーに従ってCookie等が利用される場合があります。ブラウザ設定からCookieやローカルストレージをいつでも削除できます。',
             ],
           },
         ],

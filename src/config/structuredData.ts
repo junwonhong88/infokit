@@ -279,7 +279,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
           url: `${SITE_ORIGIN}/global/`,
           inLanguage: 'en',
           description:
-            '35 free browser-based universal calculators for currency exchange, math, date & time, unit conversion, and everyday finance.',
+            '120 free browser-local utilities and calculators for currency exchange, math, dates, unit conversion, text, PDF, images, QR/barcodes, and developer workflows.',
         },
         {
           '@type': 'BreadcrumbList',
