@@ -3,6 +3,7 @@ import {
   ChevronRight,
   FileImage,
   FileText,
+  FolderArchive,
   FolderCog,
   Layers,
   LayoutGrid,
@@ -26,6 +27,7 @@ import {
   PdfCompressTool,
   PdfToImageTool,
 } from './PdfImageCompressTools';
+import {UnifiedFileOrganizerTool} from './UnifiedFileOrganizerTool';
 
 const TOOL_ICONS: Record<FileStudioSlug, typeof FileText> = {
   'pdf-merge': Layers,
@@ -35,6 +37,7 @@ const TOOL_ICONS: Record<FileStudioSlug, typeof FileText> = {
   'image-to-pdf': FileImage,
   'pdf-to-image': FileText,
   'pdf-compress': Minimize2,
+  organizer: FolderArchive,
 };
 
 interface FileStudioPageProps {
@@ -111,6 +114,7 @@ export function FileStudioPage({slug, onNavigate}: FileStudioPageProps) {
         {slug === 'image-to-pdf' && <ImageToPdfTool />}
         {slug === 'pdf-to-image' && <PdfToImageTool />}
         {slug === 'pdf-compress' && <PdfCompressTool />}
+        {slug === 'organizer' && <UnifiedFileOrganizerTool />}
       </section>
 
       <section className="grid grid-cols-1 gap-5 md:grid-cols-2">

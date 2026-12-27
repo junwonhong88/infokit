@@ -6,6 +6,7 @@ import {
   Clock,
   FileSpreadsheet,
   FileText,
+  FolderArchive,
   Image as ImageIcon,
   Layers,
   Search,
@@ -1385,10 +1386,14 @@ export default function App({initialPath}: AppProps) {
                 </span>
               </div>
 
-              <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {SPECIALIZED_STUDIOS.map((studio) => {
-                  const isPhoto = studio.id === 'photo-studio';
-                  const StudioIcon = isPhoto ? ImageIcon : FileText;
+                  const StudioIcon =
+                    studio.id === 'photo-studio'
+                      ? ImageIcon
+                      : studio.id === 'file-organizer'
+                        ? FolderArchive
+                        : FileText;
                   return (
                     <a
                       key={studio.id}

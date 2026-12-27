@@ -1,4 +1,4 @@
-export type SpecializedStudioId = 'file-studio' | 'photo-studio';
+export type SpecializedStudioId = 'file-studio' | 'photo-studio' | 'file-organizer';
 
 export interface SpecializedStudioEntry {
   id: SpecializedStudioId;
@@ -33,7 +33,7 @@ export const SPECIALIZED_STUDIOS: SpecializedStudioEntry[] = [
     accentBorder: 'border-[#BFDBFE]',
     accentText: 'text-[#2563EB]',
     hoverBorder: 'hover:border-[#3975C6]',
-    badgeText: '문서·PDF 7종',
+    badgeText: '문서·PDF 8종',
     badgeBg: 'bg-[#DBEAFE] text-[#1D4ED8]',
     dotColor: 'bg-[#3975C6]',
   },
@@ -52,5 +52,21 @@ export const SPECIALIZED_STUDIOS: SpecializedStudioEntry[] = [
     badgeText: '사진·이미지 7종',
     badgeBg: 'bg-[#CCFBF1] text-[#0F766E]',
     dotColor: 'bg-[#0D9488]',
+  },
+  {
+    id: 'file-organizer',
+    path: '/platform/file-studio/organizer',
+    title: '통합 파일 정리 작업실',
+    shortDesc:
+      'PDF·사진·TXT·CSV·XLSX 파일을 자동 분류하고 일괄 이름 변경, SHA-256 중복 검사 후 가상 폴더 ZIP으로 정리하는 작업실.',
+    menuDesc: 'PDF·사진·데이터 자동 분류, 중복 검사 및 ZIP 정리',
+    features: ['자동 분류', '일괄 이름 변경', 'SHA-256 중복', '가상 폴더 미리보기', 'ZIP 다운로드'],
+    accentBg: 'bg-[#EEF2FF]',
+    accentBorder: 'border-[#C7D2FE]',
+    accentText: 'text-[#4338CA]',
+    hoverBorder: 'hover:border-[#4F46E5]',
+    badgeText: '통합 정리 워크벤치',
+    badgeBg: 'bg-[#E0E7FF] text-[#3730A3]',
+    dotColor: 'bg-[#4F46E5]',
   },
 ];

@@ -5,7 +5,8 @@ export type FileStudioSlug =
   | 'file-renamer'
   | 'image-to-pdf'
   | 'pdf-to-image'
-  | 'pdf-compress';
+  | 'pdf-compress'
+  | 'organizer';
 
 export interface FileStudioFaq {
   q: string;
@@ -34,10 +35,10 @@ export interface FileStudioToolMeta {
 export const FILE_STUDIO_HUB_META = {
   path: '/platform/file-studio',
   title: '인포킷 파일 스튜디오 – 문서 정리 작업실',
-  tagline: '서버 업로드 없이 브라우저에서 바로 처리하는 무료 PDF·이미지·파일 정리 도구 7종',
-  seoTitle: '파일 스튜디오 (문서 정리 작업실) – 무료 PDF 합치기·분할·정리·압축 | 인포킷',
+  tagline: '서버 업로드 없이 브라우저에서 바로 처리하는 무료 PDF·이미지·통합 파일 정리 도구 8종',
+  seoTitle: '파일 스튜디오 (문서 정리 작업실) – 무료 PDF 합치기·분할·정리·압축·통합 정리 | 인포킷',
   seoDescription:
-    'PDF 합치기, 분할, 페이지 순서 변경·회전, 파일명 일괄 변경, 이미지↔PDF 변환, PDF 용량 줄이기를 회원가입·서버 업로드 없이 브라우저에서 안전하게 처리하세요.',
+    'PDF 합치기, 분할, 페이지 순서 변경·회전, 파일명 일괄 변경, 이미지↔PDF 변환, PDF 용량 줄이기, 통합 파일 정리(폴더 분류·SHA-256 중복·ZIP)를 브라우저에서 무료로 처리하세요.',
   description:
     '계약서·증빙·보고서·스캔 이미지를 외부 서버로 전송하지 않고 기기 내 브라우저 메모리에서 직접 정리할 수 있는 실무 전용 문서 작업실입니다.',
   faqs: [
@@ -330,6 +331,48 @@ export const FILE_STUDIO_TOOLS: FileStudioToolMeta[] = [
       },
     ],
     related: ['pdf-merge', 'pdf-split', 'image-to-pdf'],
+  },
+  {
+    slug: 'organizer',
+    id: 'fs-organizer',
+    path: '/platform/file-studio/organizer',
+    title: '통합 파일 정리 작업실',
+    shortDesc: 'PDF·이미지·TXT·CSV·XLSX 파일을 자동 분류하고 일괄 이름 변경·중복 검사 후 가상 폴더 ZIP으로 정리합니다.',
+    tagline: '흩어진 문서·사진·데이터 파일을 브라우저 안에서 한 번에 분류·검증·패키징하는 통합 워크벤치',
+    seoTitle: '통합 파일 정리 작업실 – PDF·사진·CSV·XLSX 자동 분류·중복 검사·ZIP | 인포킷',
+    seoDescription:
+      'PDF, JPG, PNG, WebP, TXT, CSV, XLSX 파일을 서버 업로드 없이 자동 분류하고 날짜·순번 이름 변경, SHA-256 내용 기반 중복 검사, 가상 폴더 미리보기, ZIP 및 TXT/CSV 정리 보고서를 생성하세요.',
+    supportedFormats: 'PDF, JPG/JPEG, PNG, WebP, TXT, CSV, XLSX',
+    limits: '최대 200개 파일 · 파일당 50MB · ZIP 합계 최대 180MB',
+    howToSteps: [
+      '정리할 PDF·이미지·TXT·CSV·XLSX 파일을 여러 개 선택하거나 드래그 앤 드롭(지원 브라우저는 폴더 선택 가능)으로 등록합니다.',
+      '파일 형식별·연도별·연·월별·사용자 정의 폴더 규칙과 접두어·접미어·순번·날짜·치환 이름 규칙을 설정합니다.',
+      '필요 시 SHA-256 내용 기반 중복 검사를 실행해 완전히 동일한 파일만 확인하고 ZIP 포함 여부를 직접 선택합니다.',
+      '가상 폴더 트리를 미리 확인한 뒤 ZIP 일괄 다운로드(PKZIP STORE)와 TXT·CSV 정리 보고서를 저장합니다.',
+    ],
+    useCases: [
+      '프로젝트 폴더에 뒤섞인 계약서 PDF, 현장 사진 JPG/PNG, 정산 CSV/XLSX를 한 번에 분류해 보관할 때',
+      '중복 저장된 PDF·문서·사진을 파일명이 아닌 실제 내용(SHA-256) 기준으로 찾아 정리할 때',
+      '팀 공유·제출용으로 폴더 구조와 파일명을 통일한 뒤 ZIP과 변경 대장(CSV/TXT)까지 함께 남길 때',
+    ],
+    limitations: [
+      '브라우저 보안 정책상 파일의 실제 생성일은 제공되지 않으므로 브라우저 수정일과 파일명에서 추출한 날짜만 사용합니다.',
+      '원본 PC의 파일을 직접 이동하거나 삭제하지 않으며, 결과는 새 가상 폴더 구조의 ZIP 파일로 내려받습니다.',
+      '지원하지 않는 확장자나 50MB 초과 파일, 0 Bytes 빈 파일은 목록에 표시되지만 ZIP에서 자동 제외됩니다.',
+      '브라우저 메모리 안정성을 위해 ZIP 합계 용량은 최대 180MB로 제한됩니다(PKZIP 무압축 STORE 방식).',
+    ],
+    privacyNote: '파일 등록, 미리보기, SHA-256 해시 계산, ZIP 패키징과 보고서 생성까지 모든 과정은 기기 내 브라우저 메모리에서만 처리되며 외부 서버나 GA4로 파일명·내용이 전송되지 않습니다.',
+    faqs: [
+      {
+        q: '파일명이나 용량이 같으면 자동으로 중복 파일로 삭제되나요?',
+        a: '아니요. 파일명이나 크기만 같아서는 중복으로 판단하지 않으며, 사용자가 직접 실행한 SHA-256 내용 해시가 100% 일치할 때만 중복 그룹으로 표시합니다. 어떤 파일도 자동 삭제하지 않으며 ZIP 포함 여부를 직접 선택합니다.',
+      },
+      {
+        q: 'ZIP 다운로드 시 파일이 서버로 업로드되거나 실제 폴더가 바뀌나요?',
+        a: '아니요. 외부 서버로 전혀 업로드되지 않고 브라우저 메모리 안에서 가상 폴더 경로를 유지한 새 ZIP 파일을 생성합니다. 원본 파일과 기존 폴더는 변경되지 않습니다.',
+      },
+    ],
+    related: ['file-renamer', 'pdf-merge', 'pdf-organizer'],
   },
 ];
 

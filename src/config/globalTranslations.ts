@@ -308,9 +308,9 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
       mobileMenuLabel: 'Mobile navigation',
     },
     hero: {
-      title: 'Practical calculators, ready in seconds.',
-      subtitle: 'Run U.S. sales tax, mortgage, and tipping calculations directly in your browser—no account required.',
-      searchPlaceholder: 'Search sales tax, mortgage, tip, paycheck...',
+      title: 'Practical calculators & browser tools, ready in seconds.',
+      subtitle: 'Run U.S. paycheck, tax, sales tax, mortgage, and 401(k) calculators plus local PDF and photo tools—no sign-up required.',
+      searchPlaceholder: 'Search paycheck, sales tax, mortgage, PDF, image...',
       searchLabel: 'Search U.S. calculators',
       clearSearch: 'Clear search',
       noResults: 'No matching calculators found.',
@@ -319,8 +319,8 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
     sections: {
       categories: 'Browse by category',
       availableTools: 'Available U.S. calculators',
-      plannedTools: 'Tax & payroll calculators in verification',
-      plannedNotice: 'Federal and state payroll calculators will launch after verifying 2026 official IRS and state withholding tables.',
+      plannedTools: 'Upcoming calculators',
+      plannedNotice: 'All 8 core U.S. tax, paycheck, mortgage, property tax, and 401(k) calculators are currently available.',
       recentTools: 'Recently used',
       clearRecent: 'Clear history',
       officialResources: 'Official U.S. resources',
@@ -333,7 +333,7 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
     categories: {
       'tax-salary': {
         label: 'Paycheck & Income Tax',
-        description: 'Federal, state, and FICA tax planning resources (in verification).',
+        description: 'Paycheck, federal income tax, state tax, and 401(k) estimators in USD.',
       },
       'vat-sales': {
         label: 'Sales Tax',
@@ -519,9 +519,9 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
       mobileMenuLabel: 'Mobile navigation',
     },
     hero: {
-      title: 'Clear UK calculators, right in your browser.',
-      subtitle: 'Calculate UK VAT (20% / 5% / 0%) and mortgage repayments instantly—free, private, and no login required.',
-      searchPlaceholder: 'Search VAT, mortgage, salary, National Insurance...',
+      title: 'Clear UK calculators & browser tools, right in your browser.',
+      subtitle: 'Calculate UK take-home pay, Income Tax, National Insurance, Stamp Duty, VAT, mortgages, and pensions—plus local PDF and image tools.',
+      searchPlaceholder: 'Search salary, VAT, mortgage, stamp duty, PDF...',
       searchLabel: 'Search UK calculators',
       clearSearch: 'Clear search',
       noResults: 'No matching calculators found.',
@@ -530,8 +530,8 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
     sections: {
       categories: 'Browse by category',
       availableTools: 'Available UK calculators',
-      plannedTools: 'HMRC tax & NI calculators in verification',
-      plannedNotice: 'Take-home pay, Income Tax, and National Insurance tools are held until current-year HMRC thresholds for England/Wales/NI and Scotland are fully verified.',
+      plannedTools: 'Upcoming calculators',
+      plannedNotice: 'All 7 core UK tax, National Insurance, salary, VAT, mortgage, Stamp Duty, and pension calculators are currently available.',
       recentTools: 'Recently used',
       clearRecent: 'Clear history',
       officialResources: 'Official UK resources',
@@ -544,7 +544,7 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
     categories: {
       'tax-salary': {
         label: 'Salary & Income Tax',
-        description: 'Take-home pay, Income Tax, and National Insurance guides (in verification).',
+        description: 'Take-home pay, Income Tax, National Insurance, and pension estimators in GBP.',
       },
       'vat-sales': {
         label: 'VAT',
@@ -726,9 +726,9 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
       mobileMenuLabel: 'Mobile Navigation',
     },
     hero: {
-      title: 'Präzise Rechner, direkt im Browser.',
-      subtitle: 'Berechnen Sie Mehrwertsteuer (19 % / 7 %) und Brutto-Gehaltsvergleiche sofort in Euro (€) – kostenlos und ohne Anmeldung.',
-      searchPlaceholder: 'MwSt., Gehaltsvergleich, Brutto-Netto, Steuer suchen...',
+      title: 'Präzise Rechner & lokale Tools, direkt im Browser.',
+      subtitle: 'MwSt., Einkommensteuer, Sozialversicherung, Kredit, Mietkosten und Gehaltsvergleich in Euro (€) – plus lokale PDF- und Fototools.',
+      searchPlaceholder: 'MwSt., Einkommensteuer, Kredit, PDF, Bild suchen...',
       searchLabel: 'Deutsche Rechner durchsuchen',
       clearSearch: 'Suche löschen',
       noResults: 'Keine passenden Rechner gefunden.',
@@ -737,8 +737,8 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
     sections: {
       categories: 'Kategorien',
       availableTools: 'Sofort verfügbare Rechner',
-      plannedTools: 'Steuer- & Sozialversicherungsrechner in Prüfung',
-      plannedNotice: 'Brutto-Netto-, Einkommensteuer- und Sozialversicherungsrechner werden erst nach vollständiger Prüfung des BMF-Programmablaufplans und der Beitragsbemessungsgrenzen freigeschaltet.',
+      plannedTools: 'Rechner in Prüfung',
+      plannedNotice: 'Der Brutto-Netto-Rechner wird erst nach abschließender Prüfung des offiziellen BMF-Programmablaufplans freigeschaltet.',
       recentTools: 'Zuletzt genutzt',
       clearRecent: 'Verlauf löschen',
       officialResources: 'Offizielle Stellen (DE)',
@@ -751,7 +751,7 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
     categories: {
       'tax-salary': {
         label: 'Gehalt & Steuern',
-        description: 'Brutto-Netto, Einkommensteuer und Sozialversicherung (in Vorbereitung).',
+        description: 'Einkommensteuer, Sozialversicherung und Gehaltsvergleich in Euro (€).',
       },
       'vat-sales': {
         label: 'Mehrwertsteuer (MwSt.)',
@@ -928,9 +928,9 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
       mobileMenuLabel: 'モバイルメニュー',
     },
     hero: {
-      title: '必要な計算を、ブラウザですぐに。',
-      subtitle: '消費税（10%・8%）や住宅ローンの返済シミュレーションを、登録不要・無料でご利用いただけます。',
-      searchPlaceholder: '消費税、住宅ローン、手取り、所得税を検索...',
+      title: '必要な計算とブラウザツールを、すぐに。',
+      subtitle: '消費税（10%・8%）、住宅ローン、所得税、住民税の試算に加え、アップロード不要のPDF・画像ツールを無料で利用できます。',
+      searchPlaceholder: '消費税、住宅ローン、所得税、住民税、PDFを検索...',
       searchLabel: '日本の計算ツールを検索',
       clearSearch: '検索をクリア',
       noResults: '一致するツールが見つかりませんでした。',
@@ -939,8 +939,8 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
     sections: {
       categories: 'カテゴリから探す',
       availableTools: 'すぐ使える計算ツール',
-      plannedTools: '税率・保険料を検証中のツール',
-      plannedNotice: '給与手取り・所得税・社会保険料計算は、最新の税率・住民税・都道府県別料率を検証後に順次公開します。',
+      plannedTools: '検証中のツール',
+      plannedNotice: '給与手取り・社会保険料計算は、最新の都道府県別料率および基準を確認後に順次公開します。',
       recentTools: '最近使ったツール',
       clearRecent: '履歴を消去',
       officialResources: '公的機関リンク',
@@ -953,7 +953,7 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
     categories: {
       'tax-salary': {
         label: '給与・税金',
-        description: '手取り・所得税・年金・社会保険料（検証中）。',
+        description: '所得税・住民税の試算（手取り・社会保険料は検証中）。',
       },
       'vat-sales': {
         label: '消費税',

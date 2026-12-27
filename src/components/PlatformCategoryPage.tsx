@@ -306,10 +306,10 @@ export function PlatformCategoryPage({
           <div>
             <p className="text-xs font-bold text-[#1D4ED8]">전문 작업실 · 브라우저 로컬 처리</p>
             <h2 className="mt-0.5 text-base font-extrabold text-[#1E334A]">
-              PDF·문서 작업실 &amp; 사진 작업실
+              PDF·문서 작업실 · 사진 작업실 · 통합 파일 정리 작업실
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[#475569]">
-              PDF 병합·분할·페이지 정리·압축과 사진 크기 조절·압축·형식 변환·중복/유사 사진 탐색을 서버 업로드 없이 이용하세요.
+              PDF 병합·분할·압축, 사진 정리·변환, 그리고 PDF·사진·TXT·CSV·XLSX를 한 번에 분류해 ZIP으로 묶는 통합 파일 정리까지 서버 업로드 없이 이용하세요.
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
@@ -333,6 +333,17 @@ export function PlatformCategoryPage({
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#115E59]"
             >
               사진 작업실
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            <a
+              href="/platform/file-studio/organizer/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/platform/file-studio/organizer');
+              }}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#4338CA] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#3730A3]"
+            >
+              통합 파일 정리
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>

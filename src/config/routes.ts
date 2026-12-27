@@ -159,64 +159,64 @@ const REGIONAL_HOME_SEO: Record<
   {title: string; description: string}
 > = {
   'en-US': {
-    title: 'infokit US | Free Sales Tax, Mortgage & Tip Calculators',
+    title: 'infokit US | Free Paycheck, Tax, Mortgage & Local PDF/Photo Tools',
     description:
-      'Free browser-based U.S. calculators for sales tax, mortgage monthly payments, and restaurant tipping—formatted in USD ($) with no sign-up required.',
+      '8 free U.S. calculators (paycheck, federal & state income tax, property tax, sales tax, mortgage, 401(k), tip) plus browser-local PDF, photo, and CSV/JSON tools.',
   },
   'en-GB': {
-    title: 'infokit UK | Free VAT & Mortgage Calculators',
+    title: 'infokit UK | Take-Home Pay, Tax, NI, VAT & Local PDF/Photo Tools',
     description:
-      'Free UK calculators for HMRC VAT (20% / 5% / 0%) and repayment or interest-only mortgages—formatted in GBP (£) right in your browser.',
+      '7 free UK calculators (take-home pay, Income Tax, National Insurance, Stamp Duty, VAT, mortgage, pension) plus browser-local PDF, image, and data tools in GBP (£).',
   },
   'de-DE': {
-    title: 'infokit Deutschland | Kostenlose MwSt.- & Gehaltsvergleich-Rechner',
+    title: 'infokit Deutschland | MwSt., Einkommensteuer, Kredit & lokale PDF-Tools',
     description:
-      'Kostenlose Online-Rechner für Deutschland: Mehrwertsteuer (19 % / 7 %) und Brutto-Gehaltsvergleich in Euro (€) – direkt im Browser ohne Anmeldung.',
+      '6 kostenlose DE-Rechner (MwSt., Einkommensteuer, Sozialversicherung, Kredit, Mietkosten, Gehaltsvergleich) plus lokale PDF-, Foto- und Daten-Tools in Euro (€).',
   },
   'ja-JP': {
-    title: 'infokit 日本 | 無料の消費税（10%・8%）・住宅ローン計算ツール',
+    title: 'infokit 日本 | 消費税・所得税・住民税・住宅ローン & ローカルPDF・画像ツール',
     description:
-      '日本円（¥）対応の無料ブラウザ計算ツール。消費税（10%・8%軽減税率）と住宅ローン返済額（元利均等・元金均等）を登録不要で即座に試算できます。',
+      '消費税（10%・8%）・所得税・住民税・住宅ローンの無料試算ツールと、サーバー送信不要のPDF・画像・CSV/JSONツールを登録不要で提供します。',
   },
   'zh-CN': {
-    title: 'infokit 中国 | 免费个人所得税、增值税与房贷月供计算器',
+    title: 'infokit 中国 | 免费个税、增值税、房贷与本地 PDF/图片工具',
     description:
-      '面向中国用户的 infokit 免费在线计算器：支持个人所得税、增值税（含税/不含税）及等额本息房贷月供测算（¥ CNY，YYYY-MM-DD），社保与公积金测算仍在准备中。',
+      '提供个人所得税、增值税与等额本息房贷计算器（¥ CNY），以及无需上传服务器的本地 PDF、图片与 CSV/JSON 工具；社保与公积金测算仍在准备中。',
   },
   'fr-FR': {
-    title: 'infokit France | Calculateurs impôt, TVA et crédit immobilier',
+    title: 'infokit France | Impôt, TVA, crédit immobilier & outils PDF/Photo locaux',
     description:
-      'Calculateurs gratuits pour la France en euros (€) et date JJ/MM/AAAA : impôt sur le revenu, TVA (HT/TTC) et crédit immobilier. Les outils salaire net et cotisations restent en préparation.',
+      'Calculateurs gratuits en euros (€) pour l’impôt sur le revenu, la TVA et le crédit immobilier, plus outils PDF, photo et CSV/JSON sans envoi serveur.',
   },
   'en-CA': {
-    title: 'infokit Canada | Free Federal Tax, GST/HST, RRSP & Mortgage Calculators',
+    title: 'infokit Canada | Federal Tax, GST/HST, RRSP, Mortgage & PDF/Photo Tools',
     description:
-      'infokit Canada (English): free CAD ($) calculators for federal income tax, GST/HST, RRSP estimates, and Canadian mortgages. Provincial tax and paycheque tools remain in preparation.',
+      'Free CAD ($) calculators for Canadian federal tax, GST/HST, RRSP, and mortgages, plus browser-local PDF, photo, and data utilities. Provincial tools remain in verification.',
   },
   'fr-CA': {
-    title: 'infokit Canada (Français) | Impôt fédéral, TPS/TVH, REER et hypothèque',
+    title: 'infokit Canada (FR) | Impôt fédéral, TPS/TVH, REER & outils PDF/Photo',
     description:
-      'infokit Canada en français : calculateurs gratuits en CAD ($) pour l’impôt fédéral, la TPS/TVH, le REER et le prêt hypothécaire. Les outils provinciaux et de paie restent en préparation.',
+      'Calculateurs gratuits en CAD ($) pour l’impôt fédéral, la TPS/TVH, le REER et l’hypothèque, avec utilitaires PDF, photo et CSV/JSON sans téléversement.',
   },
   'en-AU': {
-    title: 'infokit Australia | Free Income Tax, Medicare Levy, GST & Home Loan Calculators',
+    title: 'infokit Australia | Income Tax, Medicare, Super, GST & PDF/Photo Tools',
     description:
-      'infokit Australia: free AUD ($) calculators for income tax, Medicare levy, superannuation, GST, and home loan repayments—plus official ATO & Moneysmart reference links.',
+      '5 free AUD ($) calculators for income tax, Medicare levy, superannuation, GST, and home loans, plus private browser-local PDF, photo, and CSV/JSON utilities.',
   },
   'en-IN': {
-    title: 'infokit India | Free Income Tax, GST, EPF & Home Loan EMI Calculators',
+    title: 'infokit India | Income Tax, GST, EPF, EMI & Local PDF/Photo Tools',
     description:
-      'infokit India: free INR (₹) calculators for income tax, GST, EPF, and home loan EMI with DD-MM-YYYY formatting and official Income Tax Department & GST Council links.',
+      'Free INR (₹) calculators for income tax, GST, EPF, and home loan EMI with official links, plus browser-local PDF, image, and CSV/JSON productivity tools.',
   },
   'pt-BR': {
-    title: 'infokit Brasil | Calculadoras de INSS, Salário Líquido, FGTS e Financiamento',
+    title: 'infokit Brasil | INSS, Salário Líquido, FGTS, Financiamento & PDF/Fotos',
     description:
-      'Edição brasileira do infokit: calculadoras gratuitas em reais (R$) para INSS, salário líquido, FGTS e financiamento imobiliário, com links oficiais da Receita Federal e Banco Central.',
+      'Calculadoras gratuitas em reais (R$) para INSS, salário líquido, FGTS e financiamento, além de ferramentas locais de PDF, imagens e CSV/JSON no navegador.',
   },
   'es-ES': {
-    title: 'infokit España | Calculadoras de nómina, IVA e hipoteca',
+    title: 'infokit España | Nómina, IVA, Hipoteca & herramientas PDF/Foto locales',
     description:
-      'Edición española de infokit: calculadoras gratuitas en euros (€) para nómina neta, IVA y cuota hipotecaria, junto con enlaces oficiales a la Agencia Tributaria y Seguridad Social.',
+      'Calculadoras gratuitas en euros (€) para nómina neta, IVA e hipoteca, junto con herramientas locales de PDF, imágenes y CSV/JSON sin subir archivos.',
   },
 };
 
