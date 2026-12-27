@@ -113,6 +113,7 @@ export const ORGANIZER_FORMAT_ACCEPT = ORGANIZER_SUPPORTED_FORMATS.map(
 export const ORGANIZER_LIMITS = {
   MAX_FILES: 200,
   MAX_SINGLE_FILE_BYTES: 50 * 1024 * 1024, // 50MB per file
+  ZIP_SOFT_WARNING_BYTES: 150 * 1024 * 1024, // 150MB caution threshold for mobile/low-RAM devices
   MAX_TOTAL_ZIP_BYTES: 180 * 1024 * 1024, // 180MB total archive guardrail
   MAX_HASH_FILE_BYTES: 50 * 1024 * 1024, // 50MB per SHA-256 read
   MAX_PREVIEW_TEXT_CHARS: 2000,
@@ -905,9 +906,13 @@ export async function buildOrganizerZip(
   try {
     blob = createZipBlob(entries);
   } catch {
+    entries.length = 0;
     throw new Error(
       '브라우저 메모리 부족으로 ZIP 아카이브를 생성하지 못했습니다. 선택 파일 수를 줄여 다시 시도해 주세요.'
     );
+  } finally {
+    // Release references to raw Uint8Array payloads immediately for GC
+    entries.length = 0;
   }
 
   const cleanZipBase = sanitizeFileName(
@@ -917,7 +922,7 @@ export async function buildOrganizerZip(
   return {
     blob,
     zipFileName: `${cleanZipBase}.zip`,
-    entryCount: entries.length,
+    entryCount: includedPlan.length + (options.includeReportTxt && options.reportText ? 1 : 0),
     totalBytes: totalReadBytes,
   };
 }
@@ -992,52 +997,93 @@ function escapeCsvCell(val: string): string {
   return safe;
 }
 
+export interface ReportCsvLabels {
+  columns: string[];
+  categoryLabels: Record<OrganizerFileCategory, string>;
+  included: string;
+  excluded: string;
+  notHashed: string;
+  beforeScan: string;
+  noteResolved: string;
+  noteCollision: string;
+  noteOk: string;
+  noteUnsupported: string;
+}
+
 export function buildOrganizerReportCsv(
   plan: OrganizerPlanResult,
-  stats: OrganizerSummaryStats
+  stats: OrganizerSummaryStats,
+  labels?: ReportCsvLabels
 ): string {
-  const header = [
-    '번호',
-    '원본 파일명',
-    '변경 후 파일명',
-    '분류',
-    '크기(Bytes)',
-    '수정일(브라우저)',
-    '파일명 추출 날짜',
-    '가상 폴더 경로',
-    'ZIP 포함 여부',
-    'SHA-256 해시',
-    '비고',
-  ].join(',');
+  const header = (
+    labels?.columns ?? [
+      '번호',
+      '원본 파일명',
+      '변경 후 파일명',
+      '분류',
+      '크기(Bytes)',
+      '수정일(브라우저)',
+      '파일명 추출 날짜',
+      '가상 폴더 경로',
+      'ZIP 포함 여부',
+      'SHA-256 해시',
+      '비고',
+    ]
+  ).join(',');
+  const cats = labels?.categoryLabels ?? CATEGORY_LABELS;
 
   const lines = plan.items.map((item, idx) =>
     [
       String(idx + 1),
       escapeCsvCell(item.originalName),
       escapeCsvCell(item.renamedName),
-      escapeCsvCell(CATEGORY_LABELS[item.category]),
+      escapeCsvCell(cats[item.category]),
       String(item.size),
       item.modifiedDate ?? '',
       item.nameDate ?? '',
       escapeCsvCell(item.targetFolder),
-      item.includeInZip ? '포함' : '제외',
-      item.sha256 ?? (stats.hasRunHashScan ? '미계산' : '스캔 전'),
+      item.includeInZip ? (labels?.included ?? '포함') : (labels?.excluded ?? '제외'),
+      item.sha256 ?? (stats.hasRunHashScan ? (labels?.notHashed ?? '미계산') : (labels?.beforeScan ?? '스캔 전')),
       item.collisionResolved
-        ? '충돌 자동 해결'
+        ? (labels?.noteResolved ?? '충돌 자동 해결')
         : item.hasCollision
-          ? '충돌 경고'
+          ? (labels?.noteCollision ?? '충돌 경고')
           : item.supported
-            ? '정상'
-            : '미지원',
+            ? (labels?.noteOk ?? '정상')
+            : (labels?.noteUnsupported ?? '미지원'),
     ].join(',')
   );
 
   return `\uFEFF${[header, ...lines].join('\r\n')}`;
 }
 
+export interface ReportTxtLabels {
+  title: string;
+  generatedAt: string;
+  modeLine: string;
+  zipModeLine: string;
+  summarySection: string;
+  statTotal: (n: number) => string;
+  statSupported: (n: number) => string;
+  statExcluded: (n: number) => string;
+  statTotalBytes: (s: string) => string;
+  statIncluded: (n: number, s: string) => string;
+  statDupDone: (g: number, e: number, s: string) => string;
+  statDupPending: string;
+  categorySection: string;
+  categoryLabels: Record<OrganizerFileCategory, string>;
+  folderSection: string;
+  noFolders: string;
+  changesSection: string;
+  includedTag: string;
+  excludedTag: string;
+  dateFootnote: string;
+}
+
 export function buildOrganizerReportTxt(
   plan: OrganizerPlanResult,
-  stats: OrganizerSummaryStats
+  stats: OrganizerSummaryStats,
+  labels?: ReportTxtLabels
 ): string {
   const now = new Date();
   const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
@@ -1045,43 +1091,45 @@ export function buildOrganizerReportTxt(
   ).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(
     now.getMinutes()
   ).padStart(2, '0')}`;
+  const cats = labels?.categoryLabels ?? CATEGORY_LABELS;
 
   const lines: string[] = [
     '========================================',
-    'Infokit 통합 파일 정리 작업실 결과 보고서',
-    `생성 일시: ${stamp}`,
-    '처리 방식: 100% 브라우저 로컬 처리 (서버 업로드 없음)',
+    labels?.title ?? 'Infokit 통합 파일 정리 작업실 결과 보고서',
+    `${labels?.generatedAt ?? '생성 일시'}: ${stamp}`,
+    labels?.modeLine ?? '처리 방식: 100% 브라우저 로컬 처리 (서버 업로드 없음)',
+    labels?.zipModeLine ?? 'ZIP 형식: PKZIP STORE 무압축 저장 (UTF-8 파일명 플래그 0x0800)',
     '========================================',
     '',
-    '[요약]',
-    `- 전체 등록 파일 수: ${stats.totalFiles}개`,
-    `- 정상 처리 가능 파일 수: ${stats.supportedFiles}개`,
-    `- 미지원/용량초과/오류 파일 수: ${stats.errorOrUnsupportedFiles}개`,
-    `- 전체 등록 용량: ${formatByteSize(stats.totalBytes)} (${stats.totalBytes.toLocaleString('ko-KR')} Bytes)`,
-    `- ZIP 포함 파일 수: ${stats.includedFiles}개 (${formatByteSize(stats.includedBytes)})`,
+    labels?.summarySection ?? '[요약]',
+    `- ${labels ? labels.statTotal(stats.totalFiles) : `전체 등록 파일 수: ${stats.totalFiles}개`}`,
+    `- ${labels ? labels.statSupported(stats.supportedFiles) : `정상 처리 가능 파일 수: ${stats.supportedFiles}개`}`,
+    `- ${labels ? labels.statExcluded(stats.errorOrUnsupportedFiles) : `미지원/용량초과/오류 파일 수: ${stats.errorOrUnsupportedFiles}개`}`,
+    `- ${labels ? labels.statTotalBytes(formatByteSize(stats.totalBytes)) : `전체 등록 용량: ${formatByteSize(stats.totalBytes)} (${stats.totalBytes.toLocaleString('ko-KR')} Bytes)`}`,
+    `- ${labels ? labels.statIncluded(stats.includedFiles, formatByteSize(stats.includedBytes)) : `ZIP 포함 파일 수: ${stats.includedFiles}개 (${formatByteSize(stats.includedBytes)})`}`,
     stats.hasRunHashScan
-      ? `- 완전 중복 그룹(SHA-256 기준): ${stats.duplicateGroups}그룹 / 추가 중복 ${stats.duplicateExtraCount}개 (${formatByteSize(stats.duplicateExtraBytes)})`
-      : '- 완전 중복 검사(SHA-256): 아직 실행하지 않음',
+      ? `- ${labels ? labels.statDupDone(stats.duplicateGroups, stats.duplicateExtraCount, formatByteSize(stats.duplicateExtraBytes)) : `완전 중복 그룹(SHA-256 기준): ${stats.duplicateGroups}그룹 / 추가 중복 ${stats.duplicateExtraCount}개 (${formatByteSize(stats.duplicateExtraBytes)})`}`
+      : `- ${labels?.statDupPending ?? '완전 중복 검사(SHA-256): 아직 실행하지 않음'}`,
     '',
-    '[분류별 파일 개수]',
+    labels?.categorySection ?? '[분류별 파일 개수]',
     ...Object.entries(stats.categoryCounts)
       .filter(([, count]) => count > 0)
-      .map(([cat, count]) => `- ${CATEGORY_LABELS[cat as OrganizerFileCategory]}: ${count}개`),
+      .map(([cat, count]) => `- ${cats[cat as OrganizerFileCategory]}: ${count}`),
     '',
-    '[최종 가상 폴더 구성]',
+    labels?.folderSection ?? '[최종 가상 폴더 구성]',
     ...(plan.folderTree.length > 0
       ? plan.folderTree.map(
-          (f) => `- ${f.folder}/ (${f.count}개, ${formatByteSize(f.totalBytes)})`
+          (f) => `- ${f.folder}/ (${f.count}, ${formatByteSize(f.totalBytes)})`
         )
-      : ['- 포함된 폴더 없음']),
+      : [labels?.noFolders ?? '- 포함된 폴더 없음']),
     '',
-    '[변경 전후 파일명 및 경로]',
+    labels?.changesSection ?? '[변경 전후 파일명 및 경로]',
     ...plan.items.map(
       (item, idx) =>
-        `${idx + 1}. [${item.includeInZip ? '포함' : '제외'}] ${item.originalName} -> ${item.fullZipPath} (${formatByteSize(item.size)})`
+        `${idx + 1}. [${item.includeInZip ? (labels?.includedTag ?? '포함') : (labels?.excludedTag ?? '제외')}] ${item.originalName} -> ${item.fullZipPath} (${formatByteSize(item.size)})`
     ),
     '',
-    '안내: 브라우저는 파일의 실제 생성일을 제공하지 않으므로 수정일과 파일명 날짜만 표시했습니다.',
+    labels?.dateFootnote ?? '안내: 브라우저는 파일의 실제 생성일을 제공하지 않으므로 수정일과 파일명 날짜만 표시했습니다.',
   ];
 
   return lines.join('\r\n');

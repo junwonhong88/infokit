@@ -20,8 +20,9 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import type {GlobalLocaleCode} from '../../config/globalCountries';
+import {getOrganizerI18n} from '../../config/fileOrganizerI18n';
 import {
-  CATEGORY_LABELS,
   DEFAULT_CUSTOM_FOLDERS,
   ORGANIZER_FORMAT_ACCEPT,
   ORGANIZER_LIMITS,
@@ -66,21 +67,7 @@ const CATEGORY_BADGE_STYLES: Record<OrganizerFileCategory, string> = {
   unsupported: 'bg-[#FEF3C7] text-[#B45309]',
 };
 
-const FOLDER_RULES: Array<{id: FolderRuleMode; label: string; desc: string}> = [
-  {id: 'by-type', label: '파일 형식별', desc: 'Documents / Images / Spreadsheets / Text'},
-  {id: 'by-year', label: '연도별 + 형식별', desc: 'YYYY / Documents 등'},
-  {id: 'by-year-month', label: '연·월별 + 형식별', desc: 'YYYY / MM / Images 등'},
-  {id: 'custom', label: '사용자 정의 폴더', desc: '분류별 폴더명 직접 지정'},
-];
-
-const CUSTOM_CATEGORIES: Array<{key: Exclude<OrganizerFileCategory, 'unsupported'>; label: string}> = [
-  {key: 'pdf', label: 'PDF 문서'},
-  {key: 'image', label: '이미지 및 사진'},
-  {key: 'text', label: '텍스트 (TXT)'},
-  {key: 'csv', label: 'CSV 데이터'},
-  {key: 'excel', label: 'Excel (XLSX)'},
-  {key: 'other', label: '기타 지원 파일'},
-];
+const FOLDER_RULE_ORDER: FolderRuleMode[] = ['by-type', 'by-year', 'by-year-month', 'custom'];
 
 let nextItemSeq = 1;
 
@@ -89,8 +76,14 @@ function createItemId(): string {
   return `org-${Date.now().toString(36)}-${nextItemSeq}`;
 }
 
-export function UnifiedFileOrganizerTool() {
+interface UnifiedFileOrganizerToolProps {
+  locale?: GlobalLocaleCode;
+}
+
+export function UnifiedFileOrganizerTool({locale = 'ko-KR'}: UnifiedFileOrganizerToolProps) {
+  const t = useMemo(() => getOrganizerI18n(locale), [locale]);
   const blobUrls = useBlobUrls();
+  const activePreviewUrlRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
   const scanAbortRef = useRef<AbortController | null>(null);
@@ -123,7 +116,7 @@ export function UnifiedFileOrganizerTool() {
     ).padStart(2, '0')}`;
   });
   const [useCommonName, setUseCommonName] = useState(false);
-  const [commonName, setCommonName] = useState('정리파일');
+  const [commonName, setCommonName] = useState('organized');
   const [prefix, setPrefix] = useState('');
   const [suffix, setSuffix] = useState('');
   const [useNumbering, setUseNumbering] = useState(false);
@@ -155,11 +148,19 @@ export function UnifiedFileOrganizerTool() {
   } | null>(null);
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
 
+  const revokeActivePreviewUrl = () => {
+    if (activePreviewUrlRef.current) {
+      blobUrls.revoke(activePreviewUrlRef.current);
+      activePreviewUrlRef.current = null;
+    }
+  };
+
   useEffect(() => {
     setFolderSupported(isFolderUploadSupported());
     return () => {
       scanAbortRef.current?.abort();
       zipAbortRef.current?.abort();
+      revokeActivePreviewUrl();
     };
   }, []);
 
@@ -220,14 +221,21 @@ export function UnifiedFileOrganizerTool() {
   const filteredFiles = useMemo(() => {
     return files.filter((item) => {
       if (fileFilter === 'all') return true;
-      if (fileFilter === 'supported') return item.supported && item.status !== 'oversize' && item.status !== 'empty';
+      if (fileFilter === 'supported') {
+        return item.supported && item.status !== 'oversize' && item.status !== 'empty';
+      }
       if (fileFilter === 'pdf') return item.category === 'pdf';
       if (fileFilter === 'image') return item.category === 'image';
       if (fileFilter === 'data') {
         return item.category === 'text' || item.category === 'csv' || item.category === 'excel';
       }
       if (fileFilter === 'unsupported') {
-        return !item.supported || item.status === 'oversize' || item.status === 'empty' || item.status === 'error';
+        return (
+          !item.supported ||
+          item.status === 'oversize' ||
+          item.status === 'empty' ||
+          item.status === 'error'
+        );
       }
       return true;
     });
@@ -243,6 +251,59 @@ export function UnifiedFileOrganizerTool() {
     [files, previewTargetId]
   );
 
+  const getLocalizedStatusNote = (item: OrganizerFileMeta): string => {
+    if (item.status === 'unsupported') return t.statusLabels.unsupported;
+    if (item.status === 'empty') return t.statusLabels.empty;
+    if (item.status === 'oversize') {
+      return t.statusLabels.oversize(formatByteSize(ORGANIZER_LIMITS.MAX_SINGLE_FILE_BYTES));
+    }
+    if (item.status === 'hashed') return t.statusLabels.hashed;
+    if (item.status === 'error') return t.statusLabels.hashError;
+    return t.statusLabels.ready;
+  };
+
+  const reportTxtLabels = useMemo(
+    () => ({
+      title: t.reportTab.txtHeader.title,
+      generatedAt: t.reportTab.txtHeader.generatedAt,
+      modeLine: t.reportTab.txtHeader.modeLine,
+      zipModeLine: t.reportTab.txtHeader.zipModeLine,
+      summarySection: t.reportTab.txtHeader.summarySection,
+      statTotal: t.reportTab.statTotal,
+      statSupported: t.reportTab.statSupported,
+      statExcluded: t.reportTab.statExcluded,
+      statTotalBytes: t.reportTab.statTotalBytes,
+      statIncluded: t.reportTab.statIncluded,
+      statDupDone: t.reportTab.statDupDone,
+      statDupPending: t.reportTab.statDupPending,
+      categorySection: t.reportTab.txtHeader.categorySection,
+      categoryLabels: t.categoryLabels,
+      folderSection: t.reportTab.txtHeader.folderSection,
+      noFolders: t.reportTab.txtHeader.noFolders,
+      changesSection: t.reportTab.txtHeader.changesSection,
+      includedTag: t.reportTab.txtHeader.includedTag,
+      excludedTag: t.reportTab.txtHeader.excludedTag,
+      dateFootnote: t.reportTab.txtHeader.dateFootnote,
+    }),
+    [t]
+  );
+
+  const reportCsvLabels = useMemo(
+    () => ({
+      columns: t.reportTab.csvColumns,
+      categoryLabels: t.categoryLabels,
+      included: t.reportTab.csvIncluded,
+      excluded: t.reportTab.csvExcluded,
+      notHashed: t.reportTab.csvNotHashed,
+      beforeScan: t.reportTab.csvBeforeScan,
+      noteResolved: t.reportTab.csvNoteResolved,
+      noteCollision: t.reportTab.csvNoteCollision,
+      noteOk: t.reportTab.csvNoteOk,
+      noteUnsupported: t.reportTab.csvNoteUnsupported,
+    }),
+    [t]
+  );
+
   const handleAddFiles = (incoming: File[]) => {
     setErrorMsg(null);
     setZipResult(null);
@@ -250,16 +311,14 @@ export function UnifiedFileOrganizerTool() {
 
     const remaining = ORGANIZER_LIMITS.MAX_FILES - files.length;
     if (remaining <= 0) {
-      setErrorMsg(
-        `최대 ${ORGANIZER_LIMITS.MAX_FILES}개 파일까지 등록할 수 있습니다. 기존 목록을 정리한 뒤 추가해 주세요.`
-      );
+      setErrorMsg(t.errors.maxFilesReached(ORGANIZER_LIMITS.MAX_FILES));
       return;
     }
 
     const slice = incoming.slice(0, remaining);
     if (incoming.length > remaining) {
       setErrorMsg(
-        `브라우저 안정성을 위해 최대 ${ORGANIZER_LIMITS.MAX_FILES}개까지만 등록되어 초과 ${incoming.length - remaining}개 파일은 제외되었습니다.`
+        t.errors.maxFilesTruncated(ORGANIZER_LIMITS.MAX_FILES, incoming.length - remaining)
       );
     }
 
@@ -309,6 +368,7 @@ export function UnifiedFileOrganizerTool() {
   const handleRemoveFile = (id: string) => {
     setZipResult(null);
     if (previewTargetId === id) {
+      revokeActivePreviewUrl();
       setPreviewTargetId(null);
       setPreviewResult(null);
       setPreviewError(null);
@@ -319,6 +379,7 @@ export function UnifiedFileOrganizerTool() {
   const handleClearAll = () => {
     scanAbortRef.current?.abort();
     zipAbortRef.current?.abort();
+    revokeActivePreviewUrl();
     blobUrls.revokeAll();
     setFiles([]);
     setPreviewTargetId(null);
@@ -329,16 +390,28 @@ export function UnifiedFileOrganizerTool() {
     setErrorMsg(null);
   };
 
+  const handleClosePreview = () => {
+    revokeActivePreviewUrl();
+    setPreviewTargetId(null);
+    setPreviewResult(null);
+    setPreviewError(null);
+  };
+
   const handleOpenPreview = async (item: OrganizerFileMeta) => {
+    revokeActivePreviewUrl();
     setPreviewTargetId(item.id);
     setPreviewError(null);
     setPreviewResult(null);
     setPreviewLoading(true);
     try {
-      const result = await buildOrganizerPreview(item, blobUrls.create);
+      const result = await buildOrganizerPreview(item, (blob) => {
+        const url = blobUrls.create(blob);
+        activePreviewUrlRef.current = url;
+        return url;
+      });
       setPreviewResult(result);
     } catch {
-      setPreviewError('파일 미리보기를 생성하지 못했습니다. 파일이 손상되었거나 형식이 올바르지 않을 수 있습니다.');
+      setPreviewError(t.filesTab.preview.error);
     } finally {
       setPreviewLoading(false);
     }
@@ -354,7 +427,7 @@ export function UnifiedFileOrganizerTool() {
       (f) => f.supported && f.file && f.size > 0 && f.size <= ORGANIZER_LIMITS.MAX_HASH_FILE_BYTES
     );
     if (eligible.length === 0) {
-      setErrorMsg('해시를 계산할 지원 파일이 없습니다.');
+      setErrorMsg(t.duplicatesTab.noEligibleError);
       return;
     }
 
@@ -371,9 +444,9 @@ export function UnifiedFileOrganizerTool() {
           const hit = map.get(item.id);
           if (!hit) return item;
           if (hit.sha256) {
-            return {...item, sha256: hit.sha256, status: 'hashed', statusNote: 'SHA-256 검사 완료'};
+            return {...item, sha256: hit.sha256, status: 'hashed', statusNote: t.statusLabels.hashed};
           }
-          return {...item, statusNote: hit.error ?? item.statusNote};
+          return {...item, status: 'error', statusNote: t.statusLabels.hashError};
         })
       );
       setHasRunHashScan(true);
@@ -417,25 +490,55 @@ export function UnifiedFileOrganizerTool() {
   const handleBuildZip = async () => {
     setErrorMsg(null);
     setZipResult(null);
+    if (plan.includedCount === 0) {
+      setErrorMsg(t.zipTab.noIncludedError);
+      return;
+    }
+    if (plan.includedBytes > ORGANIZER_LIMITS.MAX_TOTAL_ZIP_BYTES) {
+      setErrorMsg(
+        t.zipTab.limitExceededError(
+          formatByteSize(plan.includedBytes),
+          formatByteSize(ORGANIZER_LIMITS.MAX_TOTAL_ZIP_BYTES)
+        )
+      );
+      return;
+    }
+
     zipAbortRef.current?.abort();
     const controller = new AbortController();
     zipAbortRef.current = controller;
 
     setBuildingZip(true);
-    setZipProgress({current: 0, total: Math.max(1, plan.includedCount), phase: '준비 중'});
+    setZipProgress({
+      current: 0,
+      total: Math.max(1, plan.includedCount),
+      phase: t.zipTab.phasePreparing,
+    });
     try {
-      const reportText = includeReportTxt ? buildOrganizerReportTxt(plan, stats) : undefined;
+      const reportText = includeReportTxt
+        ? buildOrganizerReportTxt(plan, stats, reportTxtLabels)
+        : undefined;
       const built = await buildOrganizerZip(
         files,
         plan,
         {zipBaseName, includeReportTxt, reportText},
-        (current, total, phase) => setZipProgress({current, total, phase}),
+        (current, total, phase) => {
+          const localizedPhase =
+            phase === '파일 읽는 중'
+              ? t.zipTab.phaseReading
+              : phase === 'ZIP 아카이브 생성 중'
+                ? t.zipTab.phasePacking
+                : t.zipTab.phasePreparing;
+          setZipProgress({current, total, phase: localizedPhase});
+        },
         controller.signal
       );
       setZipResult(built);
     } catch (err) {
-      if (err instanceof Error && err.message !== '취소되었습니다.') {
-        setErrorMsg(err.message);
+      if (err instanceof Error && err.message === '취소되었습니다.') {
+        setErrorMsg(null);
+      } else {
+        setErrorMsg(t.zipTab.oomError);
       }
     } finally {
       setBuildingZip(false);
@@ -443,31 +546,34 @@ export function UnifiedFileOrganizerTool() {
   };
 
   const handleDownloadReportTxt = () => {
-    const txt = buildOrganizerReportTxt(plan, stats);
+    const txt = buildOrganizerReportTxt(plan, stats, reportTxtLabels);
     const blob = new Blob([txt], {type: 'text/plain;charset=utf-8'});
     downloadBlobSafe(blob, `${zipBaseName.trim() || 'Infokit-Organized'}-Report.txt`);
   };
 
   const handleDownloadReportCsv = () => {
-    const csv = buildOrganizerReportCsv(plan, stats);
+    const csv = buildOrganizerReportCsv(plan, stats, reportCsvLabels);
     const blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
     downloadBlobSafe(blob, `${zipBaseName.trim() || 'Infokit-Organized'}-Report.csv`);
   };
 
   const tabs: Array<{id: OrganizerTabId; label: string; badge?: string}> = [
-    {id: 'files', label: '1. 등록·분석', badge: files.length > 0 ? String(files.length) : undefined},
-    {id: 'rules', label: '2. 분류·이름 규칙'},
+    {id: 'files', label: t.tabs.files, badge: files.length > 0 ? String(files.length) : undefined},
+    {id: 'rules', label: t.tabs.rules},
     {
       id: 'duplicates',
-      label: '3. 중복 검사',
-      badge: hasRunHashScan && duplicateSummary.groups.length > 0 ? String(duplicateSummary.groups.length) : undefined,
+      label: t.tabs.duplicates,
+      badge:
+        hasRunHashScan && duplicateSummary.groups.length > 0
+          ? String(duplicateSummary.groups.length)
+          : undefined,
     },
     {
       id: 'zip',
-      label: '4. 폴더·ZIP',
+      label: t.tabs.zip,
       badge: plan.includedCount > 0 ? String(plan.includedCount) : undefined,
     },
-    {id: 'report', label: '5. 정리 보고서'},
+    {id: 'report', label: t.tabs.report},
   ];
 
   const folderInputExtraProps = {
@@ -475,9 +581,13 @@ export function UnifiedFileOrganizerTool() {
     directory: '',
   } as Record<string, string>;
 
+  const isAboveSoftWarning =
+    plan.includedBytes > ORGANIZER_LIMITS.ZIP_SOFT_WARNING_BYTES &&
+    plan.includedBytes <= ORGANIZER_LIMITS.MAX_TOTAL_ZIP_BYTES;
+
   return (
     <div className="space-y-6">
-      <StudioPrivacyNotice text="모든 파일 분류, 미리보기, SHA-256 중복 검사, ZIP 생성은 외부 서버 업로드 없이 브라우저 메모리에서만 실행됩니다. 파일명과 내용도 분석 도구로 전송되지 않습니다." />
+      <StudioPrivacyNotice text={t.privacyBanner} />
 
       {errorMsg && <StudioErrorBanner message={errorMsg} onDismiss={() => setErrorMsg(null)} />}
 
@@ -492,7 +602,7 @@ export function UnifiedFileOrganizerTool() {
           e.preventDefault();
           setIsDragging(false);
         }}
-        className={`rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${
+        className={`rounded-2xl border-2 border-dashed p-5 text-center transition-colors sm:p-6 ${
           isDragging
             ? 'border-[#3975C6] bg-[#EFF6FF]'
             : 'border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#3975C6]'
@@ -528,44 +638,48 @@ export function UnifiedFileOrganizerTool() {
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EBF3FE] text-[#3975C6]">
           <Upload className="h-6 w-6" aria-hidden="true" />
         </div>
-        <p className="text-base font-bold text-[#1E334A]">
-          PDF, 이미지(JPG·PNG·WebP), TXT, CSV, XLSX 파일을 끌어다 놓으세요
+        <p className="break-words text-sm font-bold text-[#1E334A] sm:text-base">
+          {t.dropzone.title}
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
-          최대 {ORGANIZER_LIMITS.MAX_FILES}개 · 파일당 최대 {formatByteSize(ORGANIZER_LIMITS.MAX_SINGLE_FILE_BYTES)} · ZIP 합계 최대 {formatByteSize(ORGANIZER_LIMITS.MAX_TOTAL_ZIP_BYTES)} (원본 파일은 절대 변경되지 않습니다)
+        <p className="mt-1.5 break-words text-xs leading-relaxed text-[#64748B]">
+          {t.dropzone.hint(
+            ORGANIZER_LIMITS.MAX_FILES,
+            formatByteSize(ORGANIZER_LIMITS.MAX_SINGLE_FILE_BYTES),
+            formatByteSize(ORGANIZER_LIMITS.MAX_TOTAL_ZIP_BYTES)
+          )}
         </p>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#3975C6] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#2C62AD]"
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-[#3975C6] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#2C62AD]"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            여러 파일 선택
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t.dropzone.pickFiles}</span>
           </button>
           {folderSupported ? (
             <button
               type="button"
               onClick={() => folderInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#3975C6] bg-white px-4 py-2.5 text-xs font-bold text-[#3975C6] transition-colors hover:bg-[#EFF6FF]"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[#3975C6] bg-white px-4 py-2 text-xs font-bold text-[#3975C6] transition-colors hover:bg-[#EFF6FF]"
             >
-              <FolderOpen className="h-4 w-4" aria-hidden="true" />
-              폴더 통째로 선택
+              <FolderOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{t.dropzone.pickFolder}</span>
             </button>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-[11px] text-[#64748B]">
-              이 브라우저는 폴더 선택 대신 다중 파일 선택을 사용합니다
+            <span className="inline-flex min-h-[40px] items-center rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-[11px] text-[#64748B]">
+              {t.dropzone.folderUnsupported}
             </span>
           )}
           {files.length > 0 && (
             <button
               type="button"
               onClick={handleClearAll}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#64748B] transition-colors hover:border-[#FCA5A5] hover:text-[#DC2626]"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-[#64748B] transition-colors hover:border-[#FCA5A5] hover:text-[#DC2626]"
             >
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              전체 비우기
+              <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{t.dropzone.clearAll}</span>
             </button>
           )}
         </div>
@@ -574,26 +688,36 @@ export function UnifiedFileOrganizerTool() {
       {/* Summary KPI Bar */}
       {files.length > 0 && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-3.5">
-            <p className="text-[11px] font-medium text-[#64748B]">전체 등록</p>
-            <p className="mt-0.5 text-lg font-extrabold text-[#1E334A]">{stats.totalFiles}개</p>
-          </div>
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-3.5">
-            <p className="text-[11px] font-medium text-[#64748B]">지원 가능</p>
-            <p className="mt-0.5 text-lg font-extrabold text-[#059669]">{stats.supportedFiles}개</p>
-          </div>
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-3.5">
-            <p className="text-[11px] font-medium text-[#64748B]">제외·미지원</p>
-            <p className="mt-0.5 text-lg font-extrabold text-[#B45309]">{stats.errorOrUnsupportedFiles}개</p>
-          </div>
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-3.5">
-            <p className="text-[11px] font-medium text-[#64748B]">ZIP 포함 예정</p>
-            <p className="mt-0.5 text-lg font-extrabold text-[#3975C6]">
-              {stats.includedFiles}개
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-3.5">
+            <p className="truncate text-[11px] font-medium text-[#64748B]">{t.kpi.total}</p>
+            <p className="mt-0.5 text-lg font-extrabold text-[#1E334A]">
+              {stats.totalFiles}
+              {t.errors.itemCountUnit}
             </p>
           </div>
-          <div className="col-span-2 rounded-xl border border-[#E2E8F0] bg-white p-3.5 sm:col-span-1">
-            <p className="text-[11px] font-medium text-[#64748B]">포함 총 용량</p>
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-3.5">
+            <p className="truncate text-[11px] font-medium text-[#64748B]">{t.kpi.supported}</p>
+            <p className="mt-0.5 text-lg font-extrabold text-[#059669]">
+              {stats.supportedFiles}
+              {t.errors.itemCountUnit}
+            </p>
+          </div>
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-3.5">
+            <p className="truncate text-[11px] font-medium text-[#64748B]">{t.kpi.excluded}</p>
+            <p className="mt-0.5 text-lg font-extrabold text-[#B45309]">
+              {stats.errorOrUnsupportedFiles}
+              {t.errors.itemCountUnit}
+            </p>
+          </div>
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-3.5">
+            <p className="truncate text-[11px] font-medium text-[#64748B]">{t.kpi.zipIncluded}</p>
+            <p className="mt-0.5 text-lg font-extrabold text-[#3975C6]">
+              {stats.includedFiles}
+              {t.errors.itemCountUnit}
+            </p>
+          </div>
+          <div className="col-span-2 min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-3.5 sm:col-span-1">
+            <p className="truncate text-[11px] font-medium text-[#64748B]">{t.kpi.zipBytes}</p>
             <p className="mt-0.5 text-lg font-extrabold text-[#1E334A]">
               {formatByteSize(stats.includedBytes)}
             </p>
@@ -601,11 +725,11 @@ export function UnifiedFileOrganizerTool() {
         </div>
       )}
 
-      {/* Step Tabs */}
+      {/* Step Tabs (Horizontally scrollable on narrow mobile screens) */}
       <div
         role="tablist"
-        aria-label="통합 파일 정리 작업 단계"
-        className="flex flex-wrap gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1.5"
+        aria-label={t.page.title}
+        className="flex gap-1.5 overflow-x-auto rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1.5 sm:flex-wrap"
       >
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -616,7 +740,7 @@ export function UnifiedFileOrganizerTool() {
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
+              className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
                 isActive
                   ? 'bg-[#1E334A] text-white shadow-xs'
                   : 'text-[#475569] hover:bg-white hover:text-[#1E334A]'
@@ -642,17 +766,13 @@ export function UnifiedFileOrganizerTool() {
         <section className="space-y-4">
           <div className="flex items-start gap-2 rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] px-4 py-3 text-xs leading-relaxed text-[#1E40AF]">
             <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>
-              브라우저 보안 정책상 파일의 실제 <strong>생성일</strong>은 제공되지 않습니다. 본 작업실은 브라우저가 제공하는 <strong>수정일</strong>과 파일명에서 추출된 날짜(예: 2026-05-12, 20260512)만 정직하게 표시합니다.
-            </span>
+            <span className="break-words">{t.filesTab.dateLimitationNote}</span>
           </div>
 
           {files.length === 0 ? (
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-10 text-center">
-              <p className="text-sm font-bold text-[#1E334A]">아직 등록된 파일이 없습니다.</p>
-              <p className="mt-1.5 text-xs text-[#64748B]">
-                위 영역에서 PDF, 사진, TXT, CSV, XLSX 파일을 선택하면 자동으로 분류하고 이름·폴더 규칙을 적용할 수 있습니다.
-              </p>
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center sm:p-10">
+              <p className="text-sm font-bold text-[#1E334A]">{t.filesTab.emptyTitle}</p>
+              <p className="mt-1.5 text-xs text-[#64748B]">{t.filesTab.emptyDesc}</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -662,19 +782,19 @@ export function UnifiedFileOrganizerTool() {
                   <ListFilter className="mr-1 h-4 w-4 text-[#64748B]" aria-hidden="true" />
                   {(
                     [
-                      ['all', '전체'],
-                      ['supported', '지원 가능'],
-                      ['pdf', 'PDF'],
-                      ['image', '이미지'],
-                      ['data', 'TXT·CSV·XLSX'],
-                      ['unsupported', '제외·미지원'],
+                      ['all', t.filesTab.filters.all],
+                      ['supported', t.filesTab.filters.supported],
+                      ['pdf', t.filesTab.filters.pdf],
+                      ['image', t.filesTab.filters.image],
+                      ['data', t.filesTab.filters.data],
+                      ['unsupported', t.filesTab.filters.unsupported],
                     ] as Array<[FileListFilter, string]>
                   ).map(([id, label]) => (
                     <button
                       key={id}
                       type="button"
                       onClick={() => setFileFilter(id)}
-                      className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      className={`min-h-[34px] rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
                         fileFilter === id
                           ? 'border-[#3975C6] bg-[#EFF6FF] text-[#1D4ED8]'
                           : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#CBD5E1]'
@@ -689,23 +809,23 @@ export function UnifiedFileOrganizerTool() {
                   onClick={() => setActiveTab('rules')}
                   className="text-xs font-bold text-[#3975C6] hover:underline"
                 >
-                  다음: 분류·이름 규칙 →
+                  {t.filesTab.nextRules}
                 </button>
               </div>
 
               {/* Main File Table */}
               <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white">
-                <table className="w-full min-w-[760px] text-left text-xs">
+                <table className="w-full min-w-[740px] text-left text-xs">
                   <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]">
                     <tr>
-                      <th className="w-10 px-3 py-3 text-center">포함</th>
-                      <th className="px-3 py-3 font-bold">파일명</th>
-                      <th className="px-3 py-3 font-bold">분류</th>
-                      <th className="px-3 py-3 font-bold">크기</th>
-                      <th className="px-3 py-3 font-bold">수정일</th>
-                      <th className="px-3 py-3 font-bold">파일명 날짜</th>
-                      <th className="px-3 py-3 font-bold">상태</th>
-                      <th className="px-3 py-3 text-right font-bold">작업</th>
+                      <th className="w-10 px-3 py-3 text-center">{t.filesTab.columns.include}</th>
+                      <th className="px-3 py-3 font-bold">{t.filesTab.columns.name}</th>
+                      <th className="px-3 py-3 font-bold">{t.filesTab.columns.category}</th>
+                      <th className="px-3 py-3 font-bold">{t.filesTab.columns.size}</th>
+                      <th className="px-3 py-3 font-bold">{t.filesTab.columns.modifiedDate}</th>
+                      <th className="px-3 py-3 font-bold">{t.filesTab.columns.nameDate}</th>
+                      <th className="px-3 py-3 font-bold">{t.filesTab.columns.status}</th>
+                      <th className="px-3 py-3 text-right font-bold">{t.filesTab.columns.actions}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F1F5F9]">
@@ -720,16 +840,19 @@ export function UnifiedFileOrganizerTool() {
                               checked={item.includeInZip}
                               disabled={!canToggle}
                               onChange={() => handleToggleInclude(item.id)}
-                              aria-label={`${item.name} ZIP 포함 여부`}
+                              aria-label={t.filesTab.includeAria(item.name)}
                               className="h-4 w-4 rounded border-[#CBD5E1] text-[#3975C6] focus:ring-[#3975C6]/40 disabled:opacity-40"
                             />
                           </td>
-                          <td className="max-w-[260px] px-3 py-2.5">
+                          <td className="max-w-[240px] px-3 py-2.5">
                             <p className="truncate font-semibold text-[#1E334A]" title={item.name}>
                               {item.name}
                             </p>
                             {item.relativePath !== item.name && (
-                              <p className="truncate text-[11px] text-[#64748B]" title={item.relativePath}>
+                              <p
+                                className="truncate text-[11px] text-[#64748B]"
+                                title={item.relativePath}
+                              >
                                 {item.relativePath}
                               </p>
                             )}
@@ -754,11 +877,11 @@ export function UnifiedFileOrganizerTool() {
                             <span
                               className={
                                 item.status === 'ready' || item.status === 'hashed'
-                                  ? 'text-[#059669] font-medium'
-                                  : 'text-[#B45309] font-medium'
+                                  ? 'font-medium text-[#059669]'
+                                  : 'font-medium text-[#B45309]'
                               }
                             >
-                              {item.statusNote}
+                              {getLocalizedStatusNote(item)}
                             </span>
                           </td>
                           <td className="px-3 py-2.5 text-right">
@@ -767,17 +890,17 @@ export function UnifiedFileOrganizerTool() {
                                 <button
                                   type="button"
                                   onClick={() => handleOpenPreview(item)}
-                                  className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-white px-2 py-1 text-[11px] font-semibold text-[#334155] hover:border-[#3975C6] hover:text-[#3975C6]"
+                                  className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-[#E2E8F0] bg-white px-2 py-1 text-[11px] font-semibold text-[#334155] hover:border-[#3975C6] hover:text-[#3975C6]"
                                 >
-                                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                                  미리보기
+                                  <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  <span>{t.filesTab.previewBtn}</span>
                                 </button>
                               )}
                               <button
                                 type="button"
                                 onClick={() => handleRemoveFile(item.id)}
-                                aria-label={`${item.name} 목록에서 제거`}
-                                className="rounded-md p-1 text-[#94A3B8] hover:bg-[#FEF2F2] hover:text-[#DC2626]"
+                                aria-label={t.filesTab.removeAria(item.name)}
+                                className="rounded-md p-1.5 text-[#94A3B8] hover:bg-[#FEF2F2] hover:text-[#DC2626]"
                               >
                                 <X className="h-4 w-4" aria-hidden="true" />
                               </button>
@@ -789,7 +912,7 @@ export function UnifiedFileOrganizerTool() {
                     {filteredFiles.length === 0 && (
                       <tr>
                         <td colSpan={8} className="px-4 py-8 text-center text-[#64748B]">
-                          선택한 필터에 해당하는 파일이 없습니다.
+                          {t.filesTab.noFilterMatch}
                         </td>
                       </tr>
                     )}
@@ -802,16 +925,18 @@ export function UnifiedFileOrganizerTool() {
                 <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-4">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#92400E]">
                     <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>제외·미지원 파일 ({unsupportedFiles.length}개) — ZIP에서 자동 제외됩니다</span>
+                    <span className="break-words">
+                      {t.filesTab.excludedTitle(unsupportedFiles.length)}
+                    </span>
                   </div>
                   <ul className="mt-2 space-y-1 text-xs text-[#78350F]">
                     {unsupportedFiles.slice(0, 15).map((u) => (
                       <li key={u.id} className="truncate">
-                        • {u.name} ({formatByteSize(u.size)}) — {u.statusNote}
+                        • {u.name} ({formatByteSize(u.size)}) — {getLocalizedStatusNote(u)}
                       </li>
                     ))}
                     {unsupportedFiles.length > 15 && (
-                      <li>… 외 {unsupportedFiles.length - 15}개</li>
+                      <li>{t.filesTab.moreItems(unsupportedFiles.length - 15)}</li>
                     )}
                   </ul>
                 </div>
@@ -821,22 +946,25 @@ export function UnifiedFileOrganizerTool() {
               {previewTarget && (
                 <div className="rounded-2xl border border-[#BFDBFE] bg-white p-5">
                   <div className="flex items-start justify-between gap-3 border-b border-[#F1F5F9] pb-3">
-                    <div>
-                      <p className="text-xs font-semibold text-[#3975C6]">파일 미리보기 (로컬 읽기)</p>
-                      <h3 className="mt-0.5 text-sm font-bold text-[#1E334A]">{previewTarget.name}</h3>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#3975C6]">
+                        {t.filesTab.preview.heading}
+                      </p>
+                      <h3 className="mt-0.5 break-all text-sm font-bold text-[#1E334A]">
+                        {previewTarget.name}
+                      </h3>
                       <p className="mt-0.5 text-[11px] text-[#64748B]">
-                        {CATEGORY_LABELS[previewTarget.category]} · {formatByteSize(previewTarget.size)}
-                        {previewTarget.modifiedDate ? ` · 수정일 ${previewTarget.modifiedDate}` : ''}
+                        {t.categoryLabels[previewTarget.category]} ·{' '}
+                        {formatByteSize(previewTarget.size)}
+                        {previewTarget.modifiedDate
+                          ? ` · ${t.filesTab.preview.modifiedPrefix} ${previewTarget.modifiedDate}`
+                          : ''}
                       </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => {
-                        setPreviewTargetId(null);
-                        setPreviewResult(null);
-                        setPreviewError(null);
-                      }}
-                      aria-label="미리보기 닫기"
+                      onClick={handleClosePreview}
+                      aria-label={t.filesTab.preview.closeAria}
                       className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E334A]"
                     >
                       <X className="h-4 w-4" aria-hidden="true" />
@@ -847,7 +975,7 @@ export function UnifiedFileOrganizerTool() {
                     {previewLoading && (
                       <div className="flex items-center gap-2 py-8 text-xs text-[#475569]">
                         <Loader2 className="h-4 w-4 animate-spin text-[#3975C6]" aria-hidden="true" />
-                        브라우저에서 미리보기를 준비하는 중입니다…
+                        <span>{t.filesTab.preview.loading}</span>
                       </div>
                     )}
                     {previewError && <StudioErrorBanner message={previewError} />}
@@ -864,22 +992,22 @@ export function UnifiedFileOrganizerTool() {
                       <div className="flex flex-col items-center gap-2 rounded-xl bg-[#F8FAFC] p-4">
                         <img
                           src={previewResult.dataUrl}
-                          alt={`${previewTarget.name} 첫 페이지`}
+                          alt={previewTarget.name}
                           className="max-h-80 rounded border border-[#E2E8F0] shadow-xs"
                         />
                         <p className="text-[11px] text-[#64748B]">
-                          PDF 1페이지 미리보기 · 전체 {previewResult.totalPages}페이지
+                          {t.filesTab.preview.pdfPageNote(previewResult.totalPages)}
                         </p>
                       </div>
                     )}
                     {!previewLoading && !previewError && previewResult?.kind === 'text' && (
                       <div className="space-y-2">
-                        <pre className="max-h-72 overflow-auto rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs leading-relaxed text-[#334155] whitespace-pre-wrap">
+                        <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs leading-relaxed text-[#334155]">
                           {previewResult.text}
                         </pre>
                         <p className="text-[11px] text-[#64748B]">
-                          감지 인코딩: {previewResult.encoding}
-                          {previewResult.truncated ? ' · 파일 일부(앞부분)만 표시됩니다.' : ''}
+                          {t.filesTab.preview.encodingLabel} {previewResult.encoding}{' '}
+                          {previewResult.truncated ? t.filesTab.preview.truncatedNote : ''}
                         </p>
                       </div>
                     )}
@@ -891,10 +1019,17 @@ export function UnifiedFileOrganizerTool() {
                               {previewResult.rows.map((row, rIdx) => (
                                 <tr
                                   key={rIdx}
-                                  className={rIdx === 0 ? 'bg-[#F1F5F9] font-bold text-[#1E334A]' : 'border-t border-[#F1F5F9]'}
+                                  className={
+                                    rIdx === 0
+                                      ? 'bg-[#F1F5F9] font-bold text-[#1E334A]'
+                                      : 'border-t border-[#F1F5F9]'
+                                  }
                                 >
                                   {row.map((cell, cIdx) => (
-                                    <td key={cIdx} className="max-w-[180px] truncate px-3 py-2 text-[#334155]">
+                                    <td
+                                      key={cIdx}
+                                      className="max-w-[180px] truncate px-3 py-2 text-[#334155]"
+                                    >
                                       {cell}
                                     </td>
                                   ))}
@@ -904,8 +1039,13 @@ export function UnifiedFileOrganizerTool() {
                           </table>
                         </div>
                         <p className="text-[11px] text-[#64748B]">
-                          {previewResult.sourceType.toUpperCase()} 시트 “{previewResult.sheetName}” (전체 {previewResult.sheetNames.length}개 시트 · 감지 인코딩 {previewResult.encoding})
-                          {previewResult.truncated ? ' · 앞부분 행/열만 미리 표시됩니다.' : ''}
+                          {t.filesTab.preview.sheetSummary(
+                            previewResult.sourceType.toUpperCase(),
+                            previewResult.sheetName,
+                            previewResult.sheetNames.length,
+                            previewResult.encoding
+                          )}{' '}
+                          {previewResult.truncated ? t.filesTab.preview.tableTruncated : ''}
                         </p>
                       </div>
                     )}
@@ -925,12 +1065,12 @@ export function UnifiedFileOrganizerTool() {
         <section className="space-y-5">
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {/* Folder Rule Card */}
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-4">
-              <h2 className="text-sm font-bold text-[#1E334A]">가상 폴더 분류 규칙</h2>
+            <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5">
+              <h2 className="text-sm font-bold text-[#1E334A]">{t.rulesTab.folderSectionTitle}</h2>
 
               <div>
                 <label className="block text-xs font-semibold text-[#475569]">
-                  최상위 루트 폴더명
+                  {t.rulesTab.rootFolderLabel}
                 </label>
                 <input
                   type="text"
@@ -942,23 +1082,28 @@ export function UnifiedFileOrganizerTool() {
               </div>
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {FOLDER_RULES.map((rule) => {
-                  const selected = folderRule === rule.id;
+                {FOLDER_RULE_ORDER.map((ruleId) => {
+                  const rule = t.rulesTab.rules[ruleId];
+                  const selected = folderRule === ruleId;
                   return (
                     <button
-                      key={rule.id}
+                      key={ruleId}
                       type="button"
-                      onClick={() => setFolderRule(rule.id)}
-                      className={`rounded-xl border p-3 text-left transition-colors ${
+                      onClick={() => setFolderRule(ruleId)}
+                      className={`min-w-0 rounded-xl border p-3 text-left transition-colors ${
                         selected
                           ? 'border-[#3975C6] bg-[#EFF6FF]'
                           : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#CBD5E1]'
                       }`}
                     >
-                      <p className={`text-xs font-bold ${selected ? 'text-[#1D4ED8]' : 'text-[#1E334A]'}`}>
+                      <p
+                        className={`break-words text-xs font-bold ${
+                          selected ? 'text-[#1D4ED8]' : 'text-[#1E334A]'
+                        }`}
+                      >
                         {rule.label}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#64748B]">{rule.desc}</p>
+                      <p className="mt-0.5 break-words text-[11px] text-[#64748B]">{rule.desc}</p>
                     </button>
                   );
                 })}
@@ -966,9 +1111,9 @@ export function UnifiedFileOrganizerTool() {
 
               {folderRule === 'custom' && (
                 <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
-                  {CUSTOM_CATEGORIES.map((cat) => (
+                  {t.rulesTab.customCategories.map((cat) => (
                     <div key={cat.key}>
-                      <label className="block text-[11px] font-semibold text-[#475569]">
+                      <label className="block truncate text-[11px] font-semibold text-[#475569]">
                         {cat.label}
                       </label>
                       <input
@@ -986,20 +1131,26 @@ export function UnifiedFileOrganizerTool() {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold text-[#475569]">날짜 기준</label>
+                  <label className="block text-xs font-semibold text-[#475569]">
+                    {t.rulesTab.dateSourceLabel}
+                  </label>
                   <select
                     value={dateSource}
                     onChange={(e) => setDateSource(e.target.value as DateSourceMode)}
                     className="mt-1.5 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1E334A] focus:border-[#3975C6] focus:outline-none"
                   >
-                    <option value="filename-then-modified">파일명 날짜 우선 → 수정일</option>
-                    <option value="modified">브라우저 수정일 기준</option>
-                    <option value="manual">직접 날짜 지정</option>
+                    <option value="filename-then-modified">
+                      {t.rulesTab.dateSources['filename-then-modified']}
+                    </option>
+                    <option value="modified">{t.rulesTab.dateSources.modified}</option>
+                    <option value="manual">{t.rulesTab.dateSources.manual}</option>
                   </select>
                 </div>
                 {dateSource === 'manual' && (
                   <div>
-                    <label className="block text-xs font-semibold text-[#475569]">지정 날짜</label>
+                    <label className="block text-xs font-semibold text-[#475569]">
+                      {t.rulesTab.manualDateLabel}
+                    </label>
                     <input
                       type="date"
                       value={manualDate}
@@ -1012,9 +1163,9 @@ export function UnifiedFileOrganizerTool() {
             </div>
 
             {/* Batch Rename Card */}
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-[#1E334A]">일괄 파일명 변경 규칙</h2>
+            <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-bold text-[#1E334A]">{t.rulesTab.renameSectionTitle}</h2>
                 <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[#475569]">
                   <input
                     type="checkbox"
@@ -1022,7 +1173,7 @@ export function UnifiedFileOrganizerTool() {
                     onChange={(e) => setPreserveExtension(e.target.checked)}
                     className="h-3.5 w-3.5 rounded border-[#CBD5E1] text-[#3975C6]"
                   />
-                  확장자 보존
+                  <span>{t.rulesTab.preserveExtension}</span>
                 </label>
               </div>
 
@@ -1034,14 +1185,14 @@ export function UnifiedFileOrganizerTool() {
                     onChange={(e) => setUseCommonName(e.target.checked)}
                     className="h-3.5 w-3.5 rounded border-[#CBD5E1] text-[#3975C6]"
                   />
-                  공통 이름 사용 (원본 이름 대신 지정 이름으로 통일)
+                  <span className="break-words">{t.rulesTab.useCommonName}</span>
                 </label>
                 {useCommonName && (
                   <input
                     type="text"
                     value={commonName}
                     onChange={(e) => setCommonName(e.target.value)}
-                    placeholder="예: 월말정산"
+                    placeholder={t.rulesTab.commonNamePlaceholder}
                     className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-xs text-[#1E334A] focus:border-[#3975C6] focus:outline-none"
                   />
                 )}
@@ -1049,22 +1200,26 @@ export function UnifiedFileOrganizerTool() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#475569]">접두어</label>
+                  <label className="block text-[11px] font-semibold text-[#475569]">
+                    {t.rulesTab.prefixLabel}
+                  </label>
                   <input
                     type="text"
                     value={prefix}
                     onChange={(e) => setPrefix(e.target.value)}
-                    placeholder="예: project"
+                    placeholder={t.rulesTab.prefixPlaceholder}
                     className="mt-1 w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs text-[#1E334A]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#475569]">접미어</label>
+                  <label className="block text-[11px] font-semibold text-[#475569]">
+                    {t.rulesTab.suffixLabel}
+                  </label>
                   <input
                     type="text"
                     value={suffix}
                     onChange={(e) => setSuffix(e.target.value)}
-                    placeholder="예: final"
+                    placeholder={t.rulesTab.suffixPlaceholder}
                     className="mt-1 w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs text-[#1E334A]"
                   />
                 </div>
@@ -1073,44 +1228,52 @@ export function UnifiedFileOrganizerTool() {
               {!useCommonName && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#475569]">찾을 문자</label>
+                    <label className="block text-[11px] font-semibold text-[#475569]">
+                      {t.rulesTab.findLabel}
+                    </label>
                     <input
                       type="text"
                       value={findText}
                       onChange={(e) => setFindText(e.target.value)}
-                      placeholder="예: IMG_"
+                      placeholder={t.rulesTab.findPlaceholder}
                       className="mt-1 w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs text-[#1E334A]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#475569]">바꿀 문자</label>
+                    <label className="block text-[11px] font-semibold text-[#475569]">
+                      {t.rulesTab.replaceLabel}
+                    </label>
                     <input
                       type="text"
                       value={replaceText}
                       onChange={(e) => setReplaceText(e.target.value)}
-                      placeholder="예: 현장_"
+                      placeholder={t.rulesTab.replacePlaceholder}
                       className="mt-1 w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs text-[#1E334A]"
                     />
                   </div>
                 </div>
               )}
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#475569]">날짜 삽입</label>
+                  <label className="block text-[11px] font-semibold text-[#475569]">
+                    {t.rulesTab.dateFormatLabel}
+                  </label>
                   <select
                     value={renameDateFormat}
                     onChange={(e) => setRenameDateFormat(e.target.value as RenameDateFormat)}
                     className="mt-1 w-full rounded-lg border border-[#CBD5E1] bg-white px-2 py-1.5 text-xs text-[#1E334A]"
                   >
-                    <option value="none">사용 안 함</option>
+                    <option value="none">{t.rulesTab.dateFormatNone}</option>
                     <option value="YYYY-MM-DD">YYYY-MM-DD</option>
                     <option value="YYYYMMDD">YYYYMMDD</option>
                     <option value="YYMMDD">YYMMDD</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#475569]">구분자</label>
+                  <label className="block text-[11px] font-semibold text-[#475569]">
+                    {t.rulesTab.separatorLabel}
+                  </label>
                   <input
                     type="text"
                     value={separator}
@@ -1120,19 +1283,21 @@ export function UnifiedFileOrganizerTool() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#475569]">중복 이름 처리</label>
+                  <label className="block text-[11px] font-semibold text-[#475569]">
+                    {t.rulesTab.collisionLabel}
+                  </label>
                   <select
                     value={collisionMode}
                     onChange={(e) => setCollisionMode(e.target.value as CollisionMode)}
                     className="mt-1 w-full rounded-lg border border-[#CBD5E1] bg-white px-2 py-1.5 text-xs text-[#1E334A]"
                   >
-                    <option value="auto-suffix">자동 _2 번호 부여</option>
-                    <option value="warn">경고만 표시</option>
+                    <option value="auto-suffix">{t.rulesTab.collisionAuto}</option>
+                    <option value="warn">{t.rulesTab.collisionWarn}</option>
                   </select>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 space-y-2.5">
+              <div className="space-y-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
                 <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#475569]">
                   <input
                     type="checkbox"
@@ -1140,12 +1305,14 @@ export function UnifiedFileOrganizerTool() {
                     onChange={(e) => setUseNumbering(e.target.checked)}
                     className="h-3.5 w-3.5 rounded border-[#CBD5E1] text-[#3975C6]"
                   />
-                  자동 순번 추가
+                  <span>{t.rulesTab.useNumbering}</span>
                 </label>
                 {useNumbering && (
                   <div className="grid grid-cols-3 gap-2.5">
                     <div>
-                      <label className="block text-[11px] text-[#64748B]">시작 번호</label>
+                      <label className="block text-[11px] text-[#64748B]">
+                        {t.rulesTab.startNumberLabel}
+                      </label>
                       <input
                         type="number"
                         min={0}
@@ -1155,7 +1322,9 @@ export function UnifiedFileOrganizerTool() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-[#64748B]">자릿수</label>
+                      <label className="block text-[11px] text-[#64748B]">
+                        {t.rulesTab.padDigitsLabel}
+                      </label>
                       <input
                         type="number"
                         min={1}
@@ -1166,14 +1335,16 @@ export function UnifiedFileOrganizerTool() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-[#64748B]">위치</label>
+                      <label className="block text-[11px] text-[#64748B]">
+                        {t.rulesTab.numberPosLabel}
+                      </label>
                       <select
                         value={numberPosition}
                         onChange={(e) => setNumberPosition(e.target.value as 'end' | 'start')}
                         className="mt-1 w-full rounded-md border border-[#CBD5E1] bg-white px-2 py-1 text-xs"
                       >
-                        <option value="end">이름 뒤</option>
-                        <option value="start">이름 앞</option>
+                        <option value="end">{t.rulesTab.numberPosEnd}</option>
+                        <option value="start">{t.rulesTab.numberPosStart}</option>
                       </select>
                     </div>
                   </div>
@@ -1182,17 +1353,20 @@ export function UnifiedFileOrganizerTool() {
             </div>
           </div>
 
-          {/* Collision Notice */}
           {collisionMode === 'warn' && plan.collisionCount > 0 && (
             <div className="flex items-center gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#991B1B]">
               <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              동일한 폴더 내에 중복되는 파일명이 {plan.collisionCount}건 있습니다. 규칙을 조정하거나 “자동 _2 번호 부여”를 선택하세요.
+              <span className="break-words">
+                {t.rulesTab.collisionWarnBanner(plan.collisionCount)}
+              </span>
             </div>
           )}
           {collisionMode === 'auto-suffix' && plan.resolvedCollisionCount > 0 && (
             <div className="flex items-center gap-2 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-3 text-xs font-semibold text-[#065F46]">
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              이름 충돌 {plan.resolvedCollisionCount}건을 자동으로 `_2`, `_3` 번호로 안전하게 구분했습니다.
+              <span className="break-words">
+                {t.rulesTab.collisionResolvedBanner(plan.resolvedCollisionCount)}
+              </span>
             </div>
           )}
 
@@ -1200,48 +1374,56 @@ export function UnifiedFileOrganizerTool() {
           <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-[#1E334A]">
-                변경 전 → 변경 후 실시간 미리보기 ({plan.items.length}개)
+                {t.rulesTab.previewHeading(plan.items.length)}
               </h3>
               <button
                 type="button"
                 onClick={() => setActiveTab('duplicates')}
                 className="text-xs font-bold text-[#3975C6] hover:underline"
               >
-                다음: SHA-256 중복 검사 →
+                {t.rulesTab.nextDuplicates}
               </button>
             </div>
             {plan.items.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[#64748B]">
-                파일을 등록하면 분류 경로와 변경될 파일명이 실시간으로 표시됩니다.
-              </p>
+              <p className="py-6 text-center text-xs text-[#64748B]">{t.rulesTab.emptyPreview}</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[680px] text-left text-xs">
+                <table className="w-full min-w-[660px] text-left text-xs">
                   <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]">
                     <tr>
-                      <th className="px-3 py-2.5 font-bold">원본 파일명</th>
-                      <th className="px-3 py-2.5 font-bold">배치될 가상 경로 및 변경 파일명</th>
-                      <th className="px-3 py-2.5 font-bold">상태</th>
+                      <th className="px-3 py-2.5 font-bold">{t.rulesTab.colOriginal}</th>
+                      <th className="px-3 py-2.5 font-bold">{t.rulesTab.colTarget}</th>
+                      <th className="px-3 py-2.5 font-bold">{t.rulesTab.colState}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F1F5F9]">
                     {plan.items.slice(0, 60).map((item) => (
                       <tr key={item.id} className={!item.includeInZip ? 'opacity-55' : ''}>
-                        <td className="max-w-[220px] truncate px-3 py-2 text-[#475569]" title={item.originalName}>
+                        <td
+                          className="max-w-[220px] truncate px-3 py-2 text-[#475569]"
+                          title={item.originalName}
+                        >
                           {item.originalName}
                         </td>
-                        <td className="max-w-[380px] truncate px-3 py-2 font-mono text-[11px] text-[#1E334A]" title={item.fullZipPath}>
+                        <td
+                          className="max-w-[380px] truncate px-3 py-2 font-mono text-[11px] text-[#1E334A]"
+                          title={item.fullZipPath}
+                        >
                           {item.fullZipPath}
                         </td>
                         <td className="px-3 py-2">
                           {item.collisionResolved ? (
-                            <span className="text-[#059669] font-semibold">충돌 자동 해결</span>
+                            <span className="font-semibold text-[#059669]">
+                              {t.rulesTab.stateResolved}
+                            </span>
                           ) : item.hasCollision ? (
-                            <span className="text-[#DC2626] font-semibold">이름 충돌</span>
+                            <span className="font-semibold text-[#DC2626]">
+                              {t.rulesTab.stateCollision}
+                            </span>
                           ) : item.includeInZip ? (
-                            <span className="text-[#3975C6]">ZIP 포함</span>
+                            <span className="text-[#3975C6]">{t.rulesTab.stateIncluded}</span>
                           ) : (
-                            <span className="text-[#94A3B8]">제외</span>
+                            <span className="text-[#94A3B8]">{t.rulesTab.stateExcluded}</span>
                           )}
                         </td>
                       </tr>
@@ -1250,7 +1432,7 @@ export function UnifiedFileOrganizerTool() {
                 </table>
                 {plan.items.length > 60 && (
                   <p className="mt-2 text-[11px] text-[#64748B]">
-                    화면 성능을 위해 앞 60개만 표시합니다 (전체 {plan.items.length}개는 ZIP 및 보고서에 반영됩니다).
+                    {t.rulesTab.previewLimitNote(plan.items.length)}
                   </p>
                 )}
               </div>
@@ -1262,24 +1444,22 @@ export function UnifiedFileOrganizerTool() {
       {/* TAB 3: SHA-256 Duplicate Detection */}
       {activeTab === 'duplicates' && (
         <section className="space-y-4">
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-4">
+          <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="text-sm font-bold text-[#1E334A]">
-                  SHA-256 내용 기반 완전 중복 검사
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
-                  파일명이나 크기만 같다는 이유로 중복 처리하지 않습니다. PDF·이미지·TXT·CSV·XLSX 모든 지원 파일의 실제 내용을 Web Crypto SHA-256으로 대조해 100% 동일한 파일만 묶어 보여줍니다.
+              <div className="min-w-0">
+                <h2 className="text-sm font-bold text-[#1E334A]">{t.duplicatesTab.title}</h2>
+                <p className="mt-1 break-words text-xs leading-relaxed text-[#64748B]">
+                  {t.duplicatesTab.description}
                 </p>
               </div>
               <button
                 type="button"
                 disabled={scanningHash || files.length === 0}
                 onClick={handleRunHashScan}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#1E334A] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#0F172A] disabled:opacity-50"
+                className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#1E334A] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0F172A] disabled:opacity-50"
               >
-                <CopyCheck className="h-4 w-4" aria-hidden="true" />
-                {hasRunHashScan ? '다시 스캔하기' : '중복 파일 스캔 시작'}
+                <CopyCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{hasRunHashScan ? t.duplicatesTab.rescanBtn : t.duplicatesTab.scanBtn}</span>
               </button>
             </div>
 
@@ -1287,13 +1467,13 @@ export function UnifiedFileOrganizerTool() {
               <StudioProgressBar
                 current={hashProgress.current}
                 total={hashProgress.total}
-                label="SHA-256 해시 계산 중"
+                label={t.duplicatesTab.scanningLabel}
                 onCancel={() => scanAbortRef.current?.abort()}
               />
             )}
 
-            <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-4 py-2.5 text-xs text-[#92400E]">
-              본 도구는 어떤 파일도 자동으로 삭제하지 않습니다. 중복 그룹을 확인한 뒤 ZIP에 포함할 파일만 직접 체크하거나 해제하세요.
+            <div className="break-words rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-4 py-2.5 text-xs text-[#92400E]">
+              {t.duplicatesTab.noAutoDeleteNotice}
             </div>
           </div>
 
@@ -1301,51 +1481,60 @@ export function UnifiedFileOrganizerTool() {
             <div className="rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5] p-6 text-center">
               <CheckCircle2 className="mx-auto h-6 w-6 text-[#059669]" aria-hidden="true" />
               <p className="mt-2 text-sm font-bold text-[#065F46]">
-                SHA-256 기준으로 완전히 동일한 중복 파일이 발견되지 않았습니다.
+                {t.duplicatesTab.noneFoundTitle}
               </p>
-              <p className="mt-1 text-xs text-[#047857]">
-                다음 단계에서 가상 폴더 구조를 확인하고 ZIP으로 내려받을 수 있습니다.
-              </p>
+              <p className="mt-1 text-xs text-[#047857]">{t.duplicatesTab.noneFoundDesc}</p>
             </div>
           )}
 
           {duplicateSummary.groups.length > 0 && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3">
-                <p className="text-xs font-semibold text-[#1E334A]">
-                  발견된 완전 중복 그룹: <strong>{duplicateSummary.groups.length}그룹</strong> · 추가 중복 <strong>{duplicateSummary.extraDuplicateCount}개</strong> ({formatByteSize(duplicateSummary.extraDuplicateBytes)})
+                <p className="break-words text-xs font-semibold text-[#1E334A]">
+                  {t.duplicatesTab.summaryLine(
+                    duplicateSummary.groups.length,
+                    duplicateSummary.extraDuplicateCount,
+                    formatByteSize(duplicateSummary.extraDuplicateBytes)
+                  )}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={handleKeepFirstPerDuplicateGroup}
-                    className="rounded-lg border border-[#3975C6] bg-[#EFF6FF] px-3 py-1.5 text-xs font-bold text-[#1D4ED8] hover:bg-[#DBEAFE]"
+                    className="min-h-[36px] rounded-lg border border-[#3975C6] bg-[#EFF6FF] px-3 py-1.5 text-xs font-bold text-[#1D4ED8] hover:bg-[#DBEAFE]"
                   >
-                    그룹별 첫 파일만 ZIP 포함
+                    {t.duplicatesTab.keepFirstBtn}
                   </button>
                   <button
                     type="button"
                     onClick={handleIncludeAllDuplicates}
-                    className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] hover:bg-[#F8FAFC]"
+                    className="min-h-[36px] rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] hover:bg-[#F8FAFC]"
                   >
-                    모두 다시 포함
+                    {t.duplicatesTab.includeAllBtn}
                   </button>
                 </div>
               </div>
 
               {duplicateSummary.groups.map((group, idx) => (
-                <div key={group.hash} className="rounded-2xl border border-[#E2E8F0] bg-white p-4 space-y-2.5">
+                <div
+                  key={group.hash}
+                  className="space-y-2.5 rounded-2xl border border-[#E2E8F0] bg-white p-4"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-2">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-md bg-[#EBF3FE] px-2 py-0.5 text-[11px] font-bold text-[#1D4ED8]">
-                        그룹 {idx + 1}
+                        {t.duplicatesTab.groupLabel(idx + 1)}
                       </span>
                       <span className="font-mono text-[11px] text-[#64748B]">
                         SHA-256: {group.hash.slice(0, 16)}…
                       </span>
                     </div>
                     <span className="text-[11px] font-semibold text-[#475569]">
-                      파일당 {formatByteSize(group.size)} · {group.count}개 (추가 {formatByteSize(group.extraBytes)})
+                      {t.duplicatesTab.groupMeta(
+                        formatByteSize(group.size),
+                        group.count,
+                        formatByteSize(group.extraBytes)
+                      )}
                     </span>
                   </div>
                   <ul className="space-y-1.5">
@@ -1354,19 +1543,24 @@ export function UnifiedFileOrganizerTool() {
                         key={item.id}
                         className="flex items-center justify-between gap-3 rounded-lg bg-[#F8FAFC] px-3 py-2 text-xs"
                       >
-                        <label className="flex min-w-0 items-center gap-2.5 cursor-pointer">
+                        <label className="flex min-w-0 cursor-pointer items-center gap-2.5">
                           <input
                             type="checkbox"
                             checked={item.includeInZip}
                             onChange={() => handleToggleInclude(item.id)}
                             className="h-4 w-4 shrink-0 rounded border-[#CBD5E1] text-[#3975C6]"
                           />
-                          <span className="truncate font-medium text-[#1E334A]" title={item.relativePath}>
+                          <span
+                            className="truncate font-medium text-[#1E334A]"
+                            title={item.relativePath}
+                          >
                             {item.relativePath}
                           </span>
                         </label>
                         <span className="shrink-0 text-[11px] font-semibold text-[#64748B]">
-                          {item.includeInZip ? 'ZIP 포함' : '제외됨'}
+                          {item.includeInZip
+                            ? t.duplicatesTab.includedLabel
+                            : t.duplicatesTab.excludedLabel}
                         </span>
                       </li>
                     ))}
@@ -1381,54 +1575,77 @@ export function UnifiedFileOrganizerTool() {
       {/* TAB 4: Virtual Folder Preview & ZIP Download */}
       {activeTab === 'zip' && (
         <section className="space-y-5">
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-4">
+          <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5">
             <div className="flex items-center gap-2">
               <FolderTree className="h-5 w-5 text-[#3975C6]" aria-hidden="true" />
-              <h2 className="text-sm font-bold text-[#1E334A]">가상 폴더 미리보기</h2>
+              <h2 className="text-sm font-bold text-[#1E334A]">{t.zipTab.treeTitle}</h2>
             </div>
 
             {plan.folderTree.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[#64748B]">
-                ZIP에 포함할 지원 파일이 없습니다. 1단계에서 파일을 추가하거나 포함 체크박스를 확인하세요.
-              </p>
+              <p className="py-6 text-center text-xs text-[#64748B]">{t.zipTab.emptyTree}</p>
             ) : (
               <div className="space-y-2">
                 {plan.folderTree.map((node) => {
                   const isOpen = expandedFolders[node.folder] ?? true;
                   return (
-                    <div key={node.folder} className="rounded-xl border border-[#E2E8F0] overflow-hidden">
+                    <div
+                      key={node.folder}
+                      className="overflow-hidden rounded-xl border border-[#E2E8F0]"
+                    >
                       <button
                         type="button"
                         onClick={() =>
                           setExpandedFolders((prev) => ({...prev, [node.folder]: !isOpen}))
                         }
-                        className="flex w-full items-center justify-between gap-2 bg-[#F8FAFC] px-4 py-2.5 text-left text-xs font-bold text-[#1E334A] hover:bg-[#F1F5F9]"
+                        className="flex min-h-[40px] w-full items-center justify-between gap-2 bg-[#F8FAFC] px-4 py-2.5 text-left text-xs font-bold text-[#1E334A] hover:bg-[#F1F5F9]"
                       >
-                        <span className="flex items-center gap-2 min-w-0">
+                        <span className="flex min-w-0 items-center gap-2">
                           {isOpen ? (
-                            <ChevronDown className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
+                            <ChevronDown
+                              className="h-4 w-4 shrink-0 text-[#64748B]"
+                              aria-hidden="true"
+                            />
                           ) : (
-                            <ChevronRight className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
+                            <ChevronRight
+                              className="h-4 w-4 shrink-0 text-[#64748B]"
+                              aria-hidden="true"
+                            />
                           )}
                           <span className="truncate font-mono">{node.folder}/</span>
                         </span>
                         <span className="shrink-0 text-[11px] font-medium text-[#64748B]">
-                          {node.count}개 · {formatByteSize(node.totalBytes)}
+                          {node.count}
+                          {t.errors.itemCountUnit} · {formatByteSize(node.totalBytes)}
                         </span>
                       </button>
                       {isOpen && (
                         <ul className="divide-y divide-[#F1F5F9] bg-white">
                           {node.files.map((f) => (
-                            <li key={f.id} className="flex items-center justify-between gap-3 px-4 py-2 text-xs">
+                            <li
+                              key={f.id}
+                              className="flex items-center justify-between gap-3 px-4 py-2 text-xs"
+                            >
                               <span className="flex min-w-0 items-center gap-2">
                                 {f.category === 'image' ? (
-                                  <ImageIcon className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" aria-hidden="true" />
+                                  <ImageIcon
+                                    className="h-3.5 w-3.5 shrink-0 text-[#0D9488]"
+                                    aria-hidden="true"
+                                  />
                                 ) : f.category === 'csv' || f.category === 'excel' ? (
-                                  <FileSpreadsheet className="h-3.5 w-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
+                                  <FileSpreadsheet
+                                    className="h-3.5 w-3.5 shrink-0 text-[#15803D]"
+                                    aria-hidden="true"
+                                  />
                                 ) : (
-                                  <FileText className="h-3.5 w-3.5 shrink-0 text-[#3975C6]" aria-hidden="true" />
+                                  <FileText
+                                    className="h-3.5 w-3.5 shrink-0 text-[#3975C6]"
+                                    aria-hidden="true"
+                                  />
                                 )}
-                                <span className="truncate font-mono text-[11px] text-[#334155]">
+                                <span
+                                  className="truncate font-mono text-[11px] text-[#334155]"
+                                  title={f.renamedName}
+                                >
                                   {f.renamedName}
                                 </span>
                               </span>
@@ -1447,12 +1664,14 @@ export function UnifiedFileOrganizerTool() {
           </div>
 
           {/* ZIP Generation Box */}
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-4">
-            <h3 className="text-sm font-bold text-[#1E334A]">ZIP 일괄 다운로드</h3>
+          <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5">
+            <h3 className="text-sm font-bold text-[#1E334A]">{t.zipTab.downloadTitle}</h3>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-[#475569]">ZIP 파일명</label>
+                <label className="block text-xs font-semibold text-[#475569]">
+                  {t.zipTab.zipNameLabel}
+                </label>
                 <div className="mt-1.5 flex items-center rounded-lg border border-[#CBD5E1] bg-white focus-within:border-[#3975C6]">
                   <input
                     type="text"
@@ -1469,21 +1688,37 @@ export function UnifiedFileOrganizerTool() {
                     type="checkbox"
                     checked={includeReportTxt}
                     onChange={(e) => setIncludeReportTxt(e.target.checked)}
-                    className="h-4 w-4 rounded border-[#CBD5E1] text-[#3975C6]"
+                    className="h-4 w-4 shrink-0 rounded border-[#CBD5E1] text-[#3975C6]"
                   />
-                  ZIP 루트에 정리 보고서(TXT) 함께 포함
+                  <span className="break-words">{t.zipTab.includeReportLabel}</span>
                 </label>
-                <p className="mt-1 text-[11px] text-[#64748B]">
-                  PKZIP 무압축 저장(STORE) 방식을 사용해 대용량 사진·PDF도 빠르게 묶습니다.
-                </p>
               </div>
             </div>
+
+            <p className="break-words rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-xs leading-relaxed text-[#475569]">
+              {t.zipTab.storeModeNote}
+            </p>
+
+            {isAboveSoftWarning && (
+              <div className="flex items-start gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-xs text-[#92400E]">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="break-words">
+                  {t.zipTab.softWarning150Mb(
+                    formatByteSize(plan.includedBytes),
+                    formatByteSize(ORGANIZER_LIMITS.MAX_TOTAL_ZIP_BYTES)
+                  )}
+                </span>
+              </div>
+            )}
 
             {plan.includedBytes > ORGANIZER_LIMITS.MAX_TOTAL_ZIP_BYTES && (
               <div className="flex items-start gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>
-                  선택된 총 용량({formatByteSize(plan.includedBytes)})이 브라우저 ZIP 안전 한도({formatByteSize(ORGANIZER_LIMITS.MAX_TOTAL_ZIP_BYTES)})를 초과했습니다. 중복 파일이나 대용량 파일을 제외해 주세요.
+                <span className="break-words">
+                  {t.zipTab.limitExceededError(
+                    formatByteSize(plan.includedBytes),
+                    formatByteSize(ORGANIZER_LIMITS.MAX_TOTAL_ZIP_BYTES)
+                  )}
                 </span>
               </div>
             )}
@@ -1492,16 +1727,21 @@ export function UnifiedFileOrganizerTool() {
               <StudioProgressBar
                 current={zipProgress.current}
                 total={zipProgress.total}
-                label={zipProgress.phase || 'ZIP 생성 중'}
+                label={zipProgress.phase || t.zipTab.buildingLabel}
                 onCancel={() => zipAbortRef.current?.abort()}
               />
             )}
 
             {zipResult ? (
               <StudioDownloadCard
-                title="정리된 ZIP 파일이 준비되었습니다"
-                summary={`${zipResult.zipFileName} · 포함 항목 ${zipResult.entryCount}개 · 원본 합계 ${formatByteSize(zipResult.totalBytes)} (ZIP 크기 ${formatByteSize(zipResult.blob.size)})`}
-                downloadLabel="ZIP 다운로드"
+                title={t.zipTab.readyTitle}
+                summary={t.zipTab.readySummary(
+                  zipResult.zipFileName,
+                  zipResult.entryCount,
+                  formatByteSize(zipResult.totalBytes),
+                  formatByteSize(zipResult.blob.size)
+                )}
+                downloadLabel={t.zipTab.downloadBtn}
                 onDownload={() => downloadBlobSafe(zipResult.blob, zipResult.zipFileName)}
                 onReset={() => setZipResult(null)}
               />
@@ -1514,10 +1754,10 @@ export function UnifiedFileOrganizerTool() {
                   plan.includedBytes > ORGANIZER_LIMITS.MAX_TOTAL_ZIP_BYTES
                 }
                 onClick={handleBuildZip}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#1E334A] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#0F172A] disabled:opacity-50"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1E334A] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#0F172A] disabled:opacity-50"
               >
-                <Archive className="h-4 w-4" aria-hidden="true" />
-                가상 폴더 구조 그대로 ZIP 생성 ({plan.includedCount}개)
+                <Archive className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="break-words">{t.zipTab.buildBtn(plan.includedCount)}</span>
               </button>
             )}
           </div>
@@ -1527,72 +1767,80 @@ export function UnifiedFileOrganizerTool() {
       {/* TAB 5: Organization Report */}
       {activeTab === 'report' && (
         <section className="space-y-4">
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-4">
+          <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="text-sm font-bold text-[#1E334A]">정리 결과 보고서</h2>
-                <p className="mt-1 text-xs text-[#64748B]">
-                  현재 설정된 폴더 구조, 변경 전후 파일명, SHA-256 검사 결과를 TXT 또는 CSV(UTF-8 BOM) 파일로 저장할 수 있습니다.
-                </p>
+              <div className="min-w-0">
+                <h2 className="text-sm font-bold text-[#1E334A]">{t.reportTab.title}</h2>
+                <p className="mt-1 break-words text-xs text-[#64748B]">{t.reportTab.description}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   disabled={files.length === 0}
                   onClick={handleDownloadReportTxt}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E334A] px-4 py-2 text-xs font-bold text-white hover:bg-[#0F172A] disabled:opacity-50"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#1E334A] px-4 py-2 text-xs font-bold text-white hover:bg-[#0F172A] disabled:opacity-50"
                 >
-                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                  TXT 보고서 저장
+                  <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{t.reportTab.downloadTxt}</span>
                 </button>
                 <button
                   type="button"
                   disabled={files.length === 0}
                   onClick={handleDownloadReportCsv}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#3975C6] bg-white px-4 py-2 text-xs font-bold text-[#3975C6] hover:bg-[#EFF6FF] disabled:opacity-50"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#3975C6] bg-white px-4 py-2 text-xs font-bold text-[#3975C6] hover:bg-[#EFF6FF] disabled:opacity-50"
                 >
-                  <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
-                  CSV 보고서 저장
+                  <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{t.reportTab.downloadCsv}</span>
                 </button>
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-1.5 text-xs text-[#334155]">
-                <p className="font-bold text-[#1E334A]">요약 지표</p>
-                <p>전체 등록 파일 수: {stats.totalFiles}개</p>
-                <p>지원 가능 파일 수: {stats.supportedFiles}개</p>
-                <p>미지원·용량초과·오류 파일 수: {stats.errorOrUnsupportedFiles}개</p>
-                <p>전체 등록 용량: {formatByteSize(stats.totalBytes)}</p>
-                <p>ZIP 포함 파일 수: {stats.includedFiles}개 ({formatByteSize(stats.includedBytes)})</p>
+              <div className="space-y-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs text-[#334155]">
+                <p className="font-bold text-[#1E334A]">{t.reportTab.summaryTitle}</p>
+                <p>{t.reportTab.statTotal(stats.totalFiles)}</p>
+                <p>{t.reportTab.statSupported(stats.supportedFiles)}</p>
+                <p>{t.reportTab.statExcluded(stats.errorOrUnsupportedFiles)}</p>
+                <p>{t.reportTab.statTotalBytes(formatByteSize(stats.totalBytes))}</p>
                 <p>
-                  중복 검사(SHA-256):{' '}
+                  {t.reportTab.statIncluded(
+                    stats.includedFiles,
+                    formatByteSize(stats.includedBytes)
+                  )}
+                </p>
+                <p>
                   {stats.hasRunHashScan
-                    ? `${stats.duplicateGroups}그룹 / 추가 ${stats.duplicateExtraCount}개 (${formatByteSize(stats.duplicateExtraBytes)})`
-                    : '아직 실행하지 않음'}
+                    ? t.reportTab.statDupDone(
+                        stats.duplicateGroups,
+                        stats.duplicateExtraCount,
+                        formatByteSize(stats.duplicateExtraBytes)
+                      )
+                    : t.reportTab.statDupPending}
                 </p>
               </div>
-              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-1.5 text-xs text-[#334155]">
-                <p className="font-bold text-[#1E334A]">분류별 파일 개수</p>
+              <div className="space-y-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs text-[#334155]">
+                <p className="font-bold text-[#1E334A]">{t.reportTab.categoryBreakdownTitle}</p>
                 {Object.entries(stats.categoryCounts).map(([cat, count]) =>
                   count > 0 ? (
                     <p key={cat}>
-                      {CATEGORY_LABELS[cat as OrganizerFileCategory]}: {count}개
+                      {t.categoryLabels[cat as OrganizerFileCategory]}: {count}
+                      {t.errors.itemCountUnit}
                     </p>
                   ) : null
                 )}
-                {files.length === 0 && <p className="text-[#64748B]">등록된 파일이 없습니다.</p>}
+                {files.length === 0 && <p className="text-[#64748B]">{t.reportTab.noFiles}</p>}
               </div>
             </div>
           </div>
 
           {plan.folderTree.length > 0 && (
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-2">
-              <h3 className="text-sm font-bold text-[#1E334A]">최종 가상 폴더 구성</h3>
+            <div className="space-y-2 rounded-2xl border border-[#E2E8F0] bg-white p-5">
+              <h3 className="text-sm font-bold text-[#1E334A]">{t.reportTab.folderTreeTitle}</h3>
               <ul className="space-y-1 font-mono text-xs text-[#334155]">
                 {plan.folderTree.map((node) => (
-                  <li key={node.folder}>
-                    {node.folder}/ ({node.count}개 · {formatByteSize(node.totalBytes)})
+                  <li key={node.folder} className="break-all">
+                    {node.folder}/ ({node.count}
+                    {t.errors.itemCountUnit} · {formatByteSize(node.totalBytes)})
                   </li>
                 ))}
               </ul>

@@ -126,11 +126,14 @@ const EN_EXTRA_TOOLS: Record<string, {name: string; shortDesc: string}> = {
   },
 };
 
-function makeEnglishPack(overrides?: {
-  allTools?: string;
-  excelLabel?: string;
-  regionalNote?: string;
-}): GlobalHomeLocalePack {
+function makeEnglishPack(
+  locale: RegionalLocaleCode,
+  overrides?: {
+    allTools?: string;
+    excelLabel?: string;
+    regionalNote?: string;
+  }
+): GlobalHomeLocalePack {
   return {
     header: {
       allTools: overrides?.allTools ?? 'All Tools',
@@ -203,7 +206,7 @@ function makeEnglishPack(overrides?: {
       viewAllGlobal: 'Browse all global utilities',
       searchStudiosHeading: 'Specialized Studios',
       searchCatsHeading: 'Categories',
-      koUiBadge: 'KO UI',
+      koUiBadge: 'All-in-One',
     },
     studios: [
       {
@@ -241,15 +244,14 @@ function makeEnglishPack(overrides?: {
       {
         id: 'file-organizer',
         title: 'Unified File Organizer',
-        badge: 'KO UI',
-        shortDesc: 'Sort PDF, JPG, PNG, WebP, TXT, CSV, and XLSX files into virtual folders with batch rename, SHA-256 duplicate checks, and ZIP export.',
-        menuDesc: 'Batch sort, rename, SHA-256 dedupe & ZIP (KO UI)',
-        features: ['Auto Classify', 'Batch Rename', 'SHA-256 Dedupe', 'Folder Preview', 'ZIP Export'],
+        badge: 'All-in-One',
+        shortDesc: 'Sort PDF, JPG, PNG, WebP, TXT, CSV, and XLSX files into virtual folders with batch rename, SHA-256 duplicate checks, and uncompressed ZIP export.',
+        menuDesc: 'Batch sort, rename, SHA-256 dedupe & ZIP (STORE)',
+        features: ['Auto Classify', 'Batch Rename', 'SHA-256 Dedupe', 'Folder Preview', 'ZIP (STORE)'],
         ctaLabel: 'Open Organizer',
-        primaryPath: '/platform/file-studio/organizer/',
-        uiLangNote: 'Workbench interface currently opens in Korean (KO UI).',
+        primaryPath: `/platform/file-studio/organizer/?lang=${locale}`,
         quickLinks: [
-          {path: '/platform/file-studio/organizer/', label: 'Launch Workbench'},
+          {path: `/platform/file-studio/organizer/?lang=${locale}`, label: 'Launch Workbench'},
         ],
       },
     ],
@@ -258,11 +260,11 @@ function makeEnglishPack(overrides?: {
 }
 
 export const GLOBAL_HOME_I18N: Record<RegionalLocaleCode, GlobalHomeLocalePack> = {
-  'en-US': makeEnglishPack(),
-  'en-GB': makeEnglishPack(),
-  'en-CA': makeEnglishPack(),
-  'en-AU': makeEnglishPack(),
-  'en-IN': makeEnglishPack(),
+  'en-US': makeEnglishPack('en-US'),
+  'en-GB': makeEnglishPack('en-GB'),
+  'en-CA': makeEnglishPack('en-CA'),
+  'en-AU': makeEnglishPack('en-AU'),
+  'en-IN': makeEnglishPack('en-IN'),
 
   'de-DE': {
     header: {
@@ -336,7 +338,7 @@ export const GLOBAL_HOME_I18N: Record<RegionalLocaleCode, GlobalHomeLocalePack> 
       viewAllGlobal: 'Alle globalen Tools ansehen',
       searchStudiosHeading: 'Spezial-Studios',
       searchCatsHeading: 'Kategorien',
-      koUiBadge: 'KO UI',
+      koUiBadge: 'Komplett-Tool',
     },
     studios: [
       {
@@ -374,15 +376,14 @@ export const GLOBAL_HOME_I18N: Record<RegionalLocaleCode, GlobalHomeLocalePack> 
       {
         id: 'file-organizer',
         title: 'Datei-Organizer',
-        badge: 'KO UI',
-        shortDesc: 'Sortieren Sie PDF, JPG, PNG, WebP, TXT, CSV und XLSX in virtuelle Ordner inkl. Umbenennung, SHA-256-Prüfung und ZIP-Export.',
-        menuDesc: 'Sortieren, Umbenennen, SHA-256 & ZIP (KO UI)',
-        features: ['Auto-Sortierung', 'Umbenennen', 'SHA-256-Check', 'Ordnervorschau', 'ZIP-Export'],
+        badge: 'Komplett-Tool',
+        shortDesc: 'Sortieren Sie PDF, JPG, PNG, WebP, TXT, CSV und XLSX in virtuelle Ordner inkl. Umbenennung, SHA-256-Prüfung und unkomprimiertem ZIP-Export.',
+        menuDesc: 'Sortieren, Umbenennen, SHA-256 & ZIP (STORE)',
+        features: ['Auto-Sortierung', 'Umbenennen', 'SHA-256-Check', 'Ordnervorschau', 'ZIP (STORE)'],
         ctaLabel: 'Organizer öffnen',
-        primaryPath: '/platform/file-studio/organizer/',
-        uiLangNote: 'Die Arbeitsoberfläche öffnet sich derzeit auf Koreanisch (KO UI).',
+        primaryPath: '/platform/file-studio/organizer/?lang=de-DE',
         quickLinks: [
-          {path: '/platform/file-studio/organizer/', label: 'Organizer starten'},
+          {path: '/platform/file-studio/organizer/?lang=de-DE', label: 'Organizer starten'},
         ],
       },
     ],
@@ -472,7 +473,7 @@ export const GLOBAL_HOME_I18N: Record<RegionalLocaleCode, GlobalHomeLocalePack> 
       viewAllGlobal: '共通ツール一覧を見る',
       searchStudiosHeading: '専門スタジオ',
       searchCatsHeading: 'カテゴリ',
-      koUiBadge: 'KO UI',
+      koUiBadge: '統合ツール',
     },
     studios: [
       {
@@ -510,15 +511,14 @@ export const GLOBAL_HOME_I18N: Record<RegionalLocaleCode, GlobalHomeLocalePack> 
       {
         id: 'file-organizer',
         title: '統合ファイル整理スタジオ',
-        badge: 'KO UI',
-        shortDesc: 'PDF・画像・TXT・CSV・XLSXを自動分類し、一括リネーム・SHA-256重複検出後にZIPで保存。',
-        menuDesc: '自動分類・リネーム・重複確認・ZIP（KO UI）',
-        features: ['自動分類', '一括リネーム', 'SHA-256重複', 'フォルダ確認', 'ZIP保存'],
+        badge: '統合ツール',
+        shortDesc: 'PDF・画像・TXT・CSV・XLSXを自動分類し、一括リネーム・SHA-256重複検出後に無圧縮ZIPで保存。',
+        menuDesc: '自動分類・リネーム・重複確認・無圧縮ZIP',
+        features: ['自動分類', '一括リネーム', 'SHA-256重複', 'フォルダ確認', '無圧縮ZIP'],
         ctaLabel: '整理スタジオを開く',
-        primaryPath: '/platform/file-studio/organizer/',
-        uiLangNote: '現在の操作画面は韓国語（KO UI）で表示されます。',
+        primaryPath: '/platform/file-studio/organizer/?lang=ja-JP',
         quickLinks: [
-          {path: '/platform/file-studio/organizer/', label: '作業画面を開く'},
+          {path: '/platform/file-studio/organizer/?lang=ja-JP', label: '作業画面を開く'},
         ],
       },
     ],
@@ -608,7 +608,7 @@ export const GLOBAL_HOME_I18N: Record<RegionalLocaleCode, GlobalHomeLocalePack> 
       viewAllGlobal: '浏览全部通用工具',
       searchStudiosHeading: '专业工作室',
       searchCatsHeading: '分类',
-      koUiBadge: 'KO UI',
+      koUiBadge: '一站式整理',
     },
     studios: [
       {
@@ -646,15 +646,14 @@ export const GLOBAL_HOME_I18N: Record<RegionalLocaleCode, GlobalHomeLocalePack> 
       {
         id: 'file-organizer',
         title: '综合文件整理工作室',
-        badge: 'KO UI',
-        shortDesc: '一次整理 PDF、图片、TXT、CSV、XLSX：自动分类、重命名、SHA-256 查重与 ZIP 导出。',
-        menuDesc: '自动分类、重命名、查重与 ZIP（KO UI）',
-        features: ['自动分类', '批量重命名', 'SHA-256 查重', '虚拟目录', 'ZIP 导出'],
+        badge: '一站式整理',
+        shortDesc: '一次整理 PDF、图片、TXT、CSV、XLSX：自动分类、重命名、SHA-256 查重与无压缩 ZIP 导出。',
+        menuDesc: '自动分类、重命名、查重与无压缩 ZIP',
+        features: ['自动分类', '批量重命名', 'SHA-256 查重', '虚拟目录', '无压缩 ZIP'],
         ctaLabel: '打开整理工作室',
-        primaryPath: '/platform/file-studio/organizer/',
-        uiLangNote: '当前工作台界面为韩语（KO UI）。',
+        primaryPath: '/platform/file-studio/organizer/?lang=zh-CN',
         quickLinks: [
-          {path: '/platform/file-studio/organizer/', label: '进入工作台'},
+          {path: '/platform/file-studio/organizer/?lang=zh-CN', label: '进入工作台'},
         ],
       },
     ],
@@ -744,7 +743,7 @@ export const GLOBAL_HOME_I18N: Record<RegionalLocaleCode, GlobalHomeLocalePack> 
       viewAllGlobal: 'Voir tous les outils globaux',
       searchStudiosHeading: 'Studios spécialisés',
       searchCatsHeading: 'Catégories',
-      koUiBadge: 'KO UI',
+      koUiBadge: 'Tout-en-un',
     },
     studios: [
       {
@@ -782,15 +781,14 @@ export const GLOBAL_HOME_I18N: Record<RegionalLocaleCode, GlobalHomeLocalePack> 
       {
         id: 'file-organizer',
         title: 'Organisateur de fichiers',
-        badge: 'KO UI',
-        shortDesc: 'Classez PDF, JPG, PNG, WebP, TXT, CSV et XLSX en dossiers virtuels avec renommage, SHA-256 et ZIP.',
-        menuDesc: 'Tri, renommage, doublons SHA-256 & ZIP (KO UI)',
-        features: ['Tri auto', 'Renommage', 'Doublons SHA-256', 'Aperçu dossiers', 'Export ZIP'],
+        badge: 'Tout-en-un',
+        shortDesc: 'Classez PDF, JPG, PNG, WebP, TXT, CSV et XLSX en dossiers virtuels avec renommage, SHA-256 et ZIP STORE non compressé.',
+        menuDesc: 'Tri, renommage, doublons SHA-256 & ZIP (STORE)',
+        features: ['Tri auto', 'Renommage', 'Doublons SHA-256', 'Aperçu dossiers', 'ZIP (STORE)'],
         ctaLabel: 'Ouvrir l’organisateur',
-        primaryPath: '/platform/file-studio/organizer/',
-        uiLangNote: 'L’interface de l’atelier s’ouvre actuellement en coréen (KO UI).',
+        primaryPath: '/platform/file-studio/organizer/?lang=fr-FR',
         quickLinks: [
-          {path: '/platform/file-studio/organizer/', label: 'Lancer l’atelier'},
+          {path: '/platform/file-studio/organizer/?lang=fr-FR', label: 'Lancer l’atelier'},
         ],
       },
     ],
@@ -880,7 +878,7 @@ export const GLOBAL_HOME_I18N: Record<RegionalLocaleCode, GlobalHomeLocalePack> 
       viewAllGlobal: 'Voir tous les outils globaux',
       searchStudiosHeading: 'Studios spécialisés',
       searchCatsHeading: 'Catégories',
-      koUiBadge: 'KO UI',
+      koUiBadge: 'Tout-en-un',
     },
     studios: [
       {
@@ -918,15 +916,14 @@ export const GLOBAL_HOME_I18N: Record<RegionalLocaleCode, GlobalHomeLocalePack> 
       {
         id: 'file-organizer',
         title: 'Organisateur de fichiers',
-        badge: 'KO UI',
-        shortDesc: 'Classez PDF, JPG, PNG, WebP, TXT, CSV et XLSX en dossiers virtuels avec renommage, SHA-256 et ZIP.',
-        menuDesc: 'Tri, renommage, doublons SHA-256 & ZIP (KO UI)',
-        features: ['Tri auto', 'Renommage', 'Doublons SHA-256', 'Aperçu dossiers', 'Export ZIP'],
+        badge: 'Tout-en-un',
+        shortDesc: 'Classez PDF, JPG, PNG, WebP, TXT, CSV et XLSX en dossiers virtuels avec renommage, SHA-256 et ZIP STORE non compressé.',
+        menuDesc: 'Tri, renommage, doublons SHA-256 & ZIP (STORE)',
+        features: ['Tri auto', 'Renommage', 'Doublons SHA-256', 'Aperçu dossiers', 'ZIP (STORE)'],
         ctaLabel: 'Ouvrir l’organisateur',
-        primaryPath: '/platform/file-studio/organizer/',
-        uiLangNote: 'L’interface de l’atelier s’ouvre actuellement en coréen (KO UI).',
+        primaryPath: '/platform/file-studio/organizer/?lang=fr-CA',
         quickLinks: [
-          {path: '/platform/file-studio/organizer/', label: 'Lancer l’atelier'},
+          {path: '/platform/file-studio/organizer/?lang=fr-CA', label: 'Lancer l’atelier'},
         ],
       },
     ],
@@ -1016,7 +1013,7 @@ export const GLOBAL_HOME_I18N: Record<RegionalLocaleCode, GlobalHomeLocalePack> 
       viewAllGlobal: 'Ver todas as ferramentas globais',
       searchStudiosHeading: 'Estúdios especializados',
       searchCatsHeading: 'Categorias',
-      koUiBadge: 'KO UI',
+      koUiBadge: 'Tudo em um',
     },
     studios: [
       {
@@ -1054,15 +1051,14 @@ export const GLOBAL_HOME_I18N: Record<RegionalLocaleCode, GlobalHomeLocalePack> 
       {
         id: 'file-organizer',
         title: 'Organizador de Arquivos',
-        badge: 'KO UI',
-        shortDesc: 'Organize PDF, JPG, PNG, WebP, TXT, CSV e XLSX em pastas virtuais com renomeio, SHA-256 e ZIP.',
-        menuDesc: 'Classificar, renomear, SHA-256 e ZIP (KO UI)',
-        features: ['Classificar', 'Renomear', 'SHA-256', 'Pastas virtuais', 'Exportar ZIP'],
+        badge: 'Tudo em um',
+        shortDesc: 'Organize PDF, JPG, PNG, WebP, TXT, CSV e XLSX em pastas virtuais com renomeio, SHA-256 e ZIP STORE sem compressão.',
+        menuDesc: 'Classificar, renomear, SHA-256 e ZIP (STORE)',
+        features: ['Classificar', 'Renomear', 'SHA-256', 'Pastas virtuais', 'ZIP (STORE)'],
         ctaLabel: 'Abrir organizador',
-        primaryPath: '/platform/file-studio/organizer/',
-        uiLangNote: 'A interface desta ferramenta está atualmente em coreano (KO UI).',
+        primaryPath: '/platform/file-studio/organizer/?lang=pt-BR',
         quickLinks: [
-          {path: '/platform/file-studio/organizer/', label: 'Abrir ferramenta'},
+          {path: '/platform/file-studio/organizer/?lang=pt-BR', label: 'Abrir ferramenta'},
         ],
       },
     ],
@@ -1152,7 +1148,7 @@ export const GLOBAL_HOME_I18N: Record<RegionalLocaleCode, GlobalHomeLocalePack> 
       viewAllGlobal: 'Ver todas las herramientas globales',
       searchStudiosHeading: 'Estudios especializados',
       searchCatsHeading: 'Categorías',
-      koUiBadge: 'KO UI',
+      koUiBadge: 'Todo en uno',
     },
     studios: [
       {
@@ -1190,15 +1186,14 @@ export const GLOBAL_HOME_I18N: Record<RegionalLocaleCode, GlobalHomeLocalePack> 
       {
         id: 'file-organizer',
         title: 'Organizador de Archivos',
-        badge: 'KO UI',
-        shortDesc: 'Clasifica PDF, JPG, PNG, WebP, TXT, CSV y XLSX en carpetas virtuales con renombrado, SHA-256 y ZIP.',
-        menuDesc: 'Clasificar, renombrar, SHA-256 y ZIP (KO UI)',
-        features: ['Clasificar', 'Renombrar', 'SHA-256', 'Carpetas virtuales', 'Exportar ZIP'],
+        badge: 'Todo en uno',
+        shortDesc: 'Clasifica PDF, JPG, PNG, WebP, TXT, CSV y XLSX en carpetas virtuales con renombrado, SHA-256 y ZIP STORE sin compresión.',
+        menuDesc: 'Clasificar, renombrar, SHA-256 y ZIP (STORE)',
+        features: ['Clasificar', 'Renombrar', 'SHA-256', 'Carpetas virtuales', 'ZIP (STORE)'],
         ctaLabel: 'Abrir organizador',
-        primaryPath: '/platform/file-studio/organizer/',
-        uiLangNote: 'La interfaz de esta herramienta está actualmente en coreano (KO UI).',
+        primaryPath: '/platform/file-studio/organizer/?lang=es-ES',
         quickLinks: [
-          {path: '/platform/file-studio/organizer/', label: 'Abrir herramienta'},
+          {path: '/platform/file-studio/organizer/?lang=es-ES', label: 'Abrir herramienta'},
         ],
       },
     ],

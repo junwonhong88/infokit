@@ -1,3 +1,4 @@
+import {useEffect, useState} from 'react';
 import {
   ArrowRight,
   ChevronRight,
@@ -5,12 +6,18 @@ import {
   FileText,
   FolderArchive,
   FolderCog,
+  Globe,
   Layers,
   LayoutGrid,
   Minimize2,
   Scissors,
   ShieldCheck,
 } from 'lucide-react';
+import type {GlobalLocaleCode} from '../../config/globalCountries';
+import {
+  ORGANIZER_SUPPORTED_LOCALES,
+  getOrganizerI18n,
+} from '../../config/fileOrganizerI18n';
 import {
   FILE_STUDIO_HUB_META,
   FILE_STUDIO_TOOLS,
@@ -18,6 +25,8 @@ import {
   type FileStudioSlug,
 } from '../../config/fileStudioMeta';
 import {toTrailingSlashPath} from '../../config/routes';
+import {loadSavedLocalePreference} from '../../utils/geoDetection';
+import {ORGANIZER_LIMITS, formatByteSize} from '../../utils/fileOrganizerEngine';
 import {StudioPrivacyNotice} from './FileStudioCommon';
 import {PdfMergeTool, PdfSplitTool} from './PdfMergeSplitTools';
 import {PdfOrganizerTool} from './PdfOrganizerTool';
@@ -46,12 +55,37 @@ interface FileStudioPageProps {
 }
 
 export function FileStudioPage({slug, onNavigate}: FileStudioPageProps) {
+  // Default to 'ko-KR' during SSR (preserves KOREAN_FIRST_MODE = true).
+  // On client, adapt organizer UI to explicit ?lang= or saved locale preference.
+  const [organizerLocale, setOrganizerLocale] = useState<GlobalLocaleCode>('ko-KR');
+
+  useEffect(() => {
+    if (slug !== 'organizer') return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qLang = params.get('lang') as GlobalLocaleCode | null;
+      if (qLang && ORGANIZER_SUPPORTED_LOCALES.includes(qLang)) {
+        setOrganizerLocale(qLang);
+        return;
+      }
+    } catch {
+      // ignore query errors
+    }
+    const saved = loadSavedLocalePreference();
+    if (saved && ORGANIZER_SUPPORTED_LOCALES.includes(saved)) {
+      setOrganizerLocale(saved);
+    }
+  }, [slug]);
+
   if (!slug) {
     return <FileStudioHubView onNavigate={onNavigate} />;
   }
 
   const meta = getFileStudioToolBySlug(slug);
   if (!meta) return null;
+
+  const isOrganizer = slug === 'organizer';
+  const orgPack = isOrganizer ? getOrganizerI18n(organizerLocale) : null;
 
   const relatedTools = meta.related
     .map((relSlug) => getFileStudioToolBySlug(relSlug))
@@ -71,7 +105,7 @@ export function FileStudioPage({slug, onNavigate}: FileStudioPageProps) {
           }}
           className="hover:text-[#1E334A] hover:underline"
         >
-          인포킷
+          {orgPack ? orgPack.page.brandHome : '인포킷'}
         </a>
         <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
         <a
@@ -82,31 +116,73 @@ export function FileStudioPage({slug, onNavigate}: FileStudioPageProps) {
           }}
           className="hover:text-[#1E334A] hover:underline"
         >
-          파일 스튜디오
+          {orgPack ? orgPack.page.studioHub : '파일 스튜디오'}
         </a>
         <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-        <span className="font-semibold text-[#1E334A]">{meta.title}</span>
+        <span className="font-semibold text-[#1E334A]">
+          {orgPack ? orgPack.page.title : meta.title}
+        </span>
       </nav>
 
       <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
-        <p className="text-xs font-semibold text-[#3975C6]">인포킷 파일 스튜디오</p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#1E334A] sm:text-3xl">
-          {meta.title}
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#475569]">
-          {meta.tagline}
-        </p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-[#3975C6]">
+              {orgPack ? orgPack.page.studioSubtitle : '인포킷 파일 스튜디오'}
+            </p>
+            <h1 className="mt-1 break-words text-2xl font-extrabold tracking-tight text-[#1E334A] sm:text-3xl">
+              {orgPack ? orgPack.page.title : meta.title}
+            </h1>
+            <p className="mt-2 max-w-3xl break-words text-sm leading-relaxed text-[#475569]">
+              {orgPack ? orgPack.page.tagline : meta.tagline}
+            </p>
+          </div>
+
+          {orgPack && (
+            <div className="flex shrink-0 items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2">
+              <Globe className="h-4 w-4 text-[#3975C6]" aria-hidden="true" />
+              <label htmlFor="organizer-locale-select" className="sr-only">
+                {orgPack.page.languageLabel}
+              </label>
+              <select
+                id="organizer-locale-select"
+                value={organizerLocale}
+                onChange={(e) => setOrganizerLocale(e.target.value as GlobalLocaleCode)}
+                className="bg-transparent text-xs font-semibold text-[#1E334A] focus:outline-none"
+              >
+                {ORGANIZER_SUPPORTED_LOCALES.map((loc) => (
+                  <option key={loc} value={loc}>
+                    {getOrganizerI18n(loc).localeLabel}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
+
         <div className="mt-4 flex flex-wrap gap-4 text-xs text-[#64748B]">
           <span>
-            <strong className="text-[#1E334A]">지원 형식:</strong> {meta.supportedFormats}
+            <strong className="text-[#1E334A]">
+              {orgPack ? orgPack.page.supportedFormatsLabel : '지원 형식:'}
+            </strong>{' '}
+            {orgPack ? orgPack.page.supportedFormatsValue : meta.supportedFormats}
           </span>
           <span>
-            <strong className="text-[#1E334A]">처리 한도:</strong> {meta.limits}
+            <strong className="text-[#1E334A]">
+              {orgPack ? orgPack.page.limitsLabel : '처리 한도:'}
+            </strong>{' '}
+            {orgPack
+              ? orgPack.page.limitsValue(
+                  ORGANIZER_LIMITS.MAX_FILES,
+                  formatByteSize(ORGANIZER_LIMITS.MAX_SINGLE_FILE_BYTES),
+                  formatByteSize(ORGANIZER_LIMITS.MAX_TOTAL_ZIP_BYTES)
+                )
+              : meta.limits}
           </span>
         </div>
       </section>
 
-      <section aria-label={`${meta.title} 작업 영역`}>
+      <section aria-label={`${orgPack ? orgPack.page.title : meta.title} 작업 영역`}>
         {slug === 'pdf-merge' && <PdfMergeTool />}
         {slug === 'pdf-split' && <PdfSplitTool />}
         {slug === 'pdf-organizer' && <PdfOrganizerTool />}
@@ -114,49 +190,63 @@ export function FileStudioPage({slug, onNavigate}: FileStudioPageProps) {
         {slug === 'image-to-pdf' && <ImageToPdfTool />}
         {slug === 'pdf-to-image' && <PdfToImageTool />}
         {slug === 'pdf-compress' && <PdfCompressTool />}
-        {slug === 'organizer' && <UnifiedFileOrganizerTool />}
+        {slug === 'organizer' && <UnifiedFileOrganizerTool locale={organizerLocale} />}
       </section>
 
       <section className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
-          <h2 className="text-base font-bold text-[#1E334A]">사용 방법</h2>
-          <ol className="mt-3 space-y-2.5 text-sm leading-relaxed text-[#475569] list-decimal pl-5">
-            {meta.howToSteps.map((step) => (
-              <li key={step}>{step}</li>
+          <h2 className="text-base font-bold text-[#1E334A]">
+            {orgPack ? orgPack.page.howToTitle : '사용 방법'}
+          </h2>
+          <ol className="mt-3 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-[#475569]">
+            {(orgPack ? orgPack.page.howToSteps : meta.howToSteps).map((step) => (
+              <li key={step} className="break-words">
+                {step}
+              </li>
             ))}
           </ol>
         </div>
 
         <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
-          <h2 className="text-base font-bold text-[#1E334A]">자주 활용되는 상황</h2>
-          <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-[#475569] list-disc pl-5">
-            {meta.useCases.map((uc) => (
-              <li key={uc}>{uc}</li>
+          <h2 className="text-base font-bold text-[#1E334A]">
+            {orgPack ? orgPack.page.useCasesTitle : '자주 활용되는 상황'}
+          </h2>
+          <ul className="mt-3 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-[#475569]">
+            {(orgPack ? orgPack.page.useCases : meta.useCases).map((uc) => (
+              <li key={uc} className="break-words">
+                {uc}
+              </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-4">
-        <h2 className="text-base font-bold text-[#1E334A]">주의사항 및 제한 안내</h2>
-        <ul className="space-y-2 text-sm leading-relaxed text-[#475569] list-disc pl-5">
-          {meta.limitations.map((lim) => (
-            <li key={lim}>{lim}</li>
+      <section className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-6">
+        <h2 className="text-base font-bold text-[#1E334A]">
+          {orgPack ? orgPack.page.limitationsTitle : '주의사항 및 제한 안내'}
+        </h2>
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#475569]">
+          {(orgPack ? orgPack.page.limitations : meta.limitations).map((lim) => (
+            <li key={lim} className="break-words">
+              {lim}
+            </li>
           ))}
         </ul>
         <p className="inline-flex items-start gap-2 text-xs text-[#065F46]">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" aria-hidden="true" />
-          <span>{meta.privacyNote}</span>
+          <span className="break-words">{orgPack ? orgPack.page.privacyNote : meta.privacyNote}</span>
         </p>
       </section>
 
       <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
-        <h2 className="text-base font-bold text-[#1E334A]">자주 묻는 질문</h2>
+        <h2 className="text-base font-bold text-[#1E334A]">
+          {orgPack ? orgPack.page.faqTitle : '자주 묻는 질문'}
+        </h2>
         <div className="mt-4 divide-y divide-[#F1F5F9]">
-          {meta.faqs.map((faq) => (
+          {(orgPack ? orgPack.page.faqs : meta.faqs).map((faq) => (
             <div key={faq.q} className="py-3.5 first:pt-0 last:pb-0">
-              <h3 className="text-sm font-bold text-[#1E334A]">{faq.q}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">{faq.a}</p>
+              <h3 className="break-words text-sm font-bold text-[#1E334A]">{faq.q}</h3>
+              <p className="mt-1.5 break-words text-sm leading-relaxed text-[#475569]">{faq.a}</p>
             </div>
           ))}
         </div>
@@ -165,7 +255,9 @@ export function FileStudioPage({slug, onNavigate}: FileStudioPageProps) {
       {relatedTools.length > 0 && (
         <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-[#1E334A]">함께 쓰면 좋은 문서 정리 도구</h2>
+            <h2 className="text-base font-bold text-[#1E334A]">
+              {orgPack ? orgPack.page.relatedTitle : '함께 쓰면 좋은 문서 정리 도구'}
+            </h2>
             <a
               href={toTrailingSlashPath(FILE_STUDIO_HUB_META.path)}
               onClick={(e) => {
@@ -174,7 +266,7 @@ export function FileStudioPage({slug, onNavigate}: FileStudioPageProps) {
               }}
               className="text-xs font-semibold text-[#3975C6] hover:underline"
             >
-              전체 보기
+              {orgPack ? orgPack.page.viewAll : '전체 보기'}
             </a>
           </div>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -227,7 +319,7 @@ function FileStudioHubView({onNavigate}: {onNavigate: (path: string) => void}) {
         <span className="font-semibold text-[#1E334A]">파일 스튜디오</span>
       </nav>
 
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8 space-y-4">
+      <section className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
         <p className="text-xs font-semibold text-[#3975C6]">무료 · 무설치 · 브라우저 로컬 처리</p>
         <h1 className="text-2xl font-extrabold tracking-tight text-[#1E334A] sm:text-3xl">
           {FILE_STUDIO_HUB_META.title}
@@ -277,9 +369,9 @@ function FileStudioHubView({onNavigate}: {onNavigate: (path: string) => void}) {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-4">
+      <section className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-6">
         <h2 className="text-base font-bold text-[#1E334A]">자주 쓰이는 실무 정리 흐름</h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 text-sm">
+        <div className="grid grid-cols-1 gap-4 text-sm md:grid-cols-3">
           <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
             <p className="font-bold text-[#1E334A]">1. 입사·관공서 제출 서류 묶기</p>
             <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">

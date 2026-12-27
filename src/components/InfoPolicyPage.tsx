@@ -87,7 +87,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
                   <strong>PDF · 파일 및 생활 도구 (글로벌 공통 120종 연계):</strong> PDF 병합·분할·회전·추출·워터마크, 이미지 압축·변환·크기 조정, 텍스트 정리·비교, QR·바코드, 날짜·시간·단위 변환, 실시간 참고 환율, 개발자 유틸리티 등 120종의 브라우저 로컬 유틸리티를 제공합니다.
                 </li>
                 <li>
-                  <strong>전문 작업실 (브라우저 로컬 처리):</strong> PDF·문서 작업실(8종: 합치기·분할·페이지 정리·이름 변경·이미지↔PDF·압축·통합 파일 정리), 사진 작업실(7종: 크기 조절·압축·형식 변환·중복/유사 사진 탐색 등), 그리고 PDF·사진·TXT·CSV·XLSX 파일을 한 번에 분류·검증·ZIP 패키징하는 통합 파일 정리 작업실(<code className="rounded bg-[#F4F6F8] px-1 py-0.5 text-xs">/platform/file-studio/organizer/</code>)을 운영합니다.
+                  <strong>전문 작업실 (브라우저 로컬 처리):</strong> PDF·문서 작업실(8종: 합치기·분할·페이지 정리·이름 변경·이미지↔PDF·압축·통합 파일 정리), 사진 작업실(7종: 크기 조절·압축·형식 변환·중복/유사 사진 탐색 등), 그리고 PDF·사진·TXT·CSV·XLSX 파일을 한 번에 분류·검증·무압축 ZIP(PKZIP STORE, UTF-8 파일명 플래그 0x0800, 150MB 권장 안내/180MB 상한)으로 패키징하는 통합 파일 정리 작업실(<code className="rounded bg-[#F4F6F8] px-1 py-0.5 text-xs">/platform/file-studio/organizer/</code>)을 운영합니다.
                 </li>
                 <li>
                   <strong>업무 · 생산성 도구 (5종):</strong> 할 일·칸반, 일정·주간 계획표, 가계부, 습관·목표 트래커, 집중력·포모도로 타이머를 별도 계정 없이 브라우저 로컬 저장소(<code className="rounded bg-[#F4F6F8] px-1 py-0.5 text-xs">localStorage</code>)에 저장해 사용할 수 있습니다.
