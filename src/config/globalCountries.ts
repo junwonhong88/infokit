@@ -488,7 +488,7 @@ export const GLOBAL_COUNTRIES: Record<GlobalCountryCode, GlobalCountryConfig> = 
       {label: '国家税务总局', url: 'https://www.chinatax.gov.cn/'},
       {label: '人力资源和社会保障部', url: 'https://www.mohrss.gov.cn/'},
     ],
-    hasRegionalToolsBuilt: false,
+    hasRegionalToolsBuilt: true,
   },
   fr: {
     code: 'fr',
@@ -522,7 +522,7 @@ export const GLOBAL_COUNTRIES: Record<GlobalCountryCode, GlobalCountryConfig> = 
       {label: 'Service-Public.fr', url: 'https://www.service-public.fr/'},
       {label: 'URSSAF', url: 'https://www.urssaf.fr/'},
     ],
-    hasRegionalToolsBuilt: false,
+    hasRegionalToolsBuilt: true,
   },
   ca: {
     code: 'ca',
@@ -555,7 +555,7 @@ export const GLOBAL_COUNTRIES: Record<GlobalCountryCode, GlobalCountryConfig> = 
       {label: 'Canada Revenue Agency (CRA / ARC)', url: 'https://www.canada.ca/en/revenue-agency.html'},
       {label: 'Financial Consumer Agency of Canada', url: 'https://www.canada.ca/en/financial-consumer-agency.html'},
     ],
-    hasRegionalToolsBuilt: false,
+    hasRegionalToolsBuilt: true,
   },
   au: {
     code: 'au',
@@ -588,7 +588,7 @@ export const GLOBAL_COUNTRIES: Record<GlobalCountryCode, GlobalCountryConfig> = 
       {label: 'Australian Taxation Office (ATO)', url: 'https://www.ato.gov.au/'},
       {label: 'Moneysmart (ASIC)', url: 'https://moneysmart.gov.au/'},
     ],
-    hasRegionalToolsBuilt: false,
+    hasRegionalToolsBuilt: true,
   },
   in: {
     code: 'in',
@@ -621,7 +621,7 @@ export const GLOBAL_COUNTRIES: Record<GlobalCountryCode, GlobalCountryConfig> = 
       {label: 'Income Tax Department of India', url: 'https://www.incometax.gov.in/'},
       {label: 'GST Council Portal', url: 'https://www.gst.gov.in/'},
     ],
-    hasRegionalToolsBuilt: false,
+    hasRegionalToolsBuilt: true,
   },
   br: {
     code: 'br',
@@ -654,7 +654,7 @@ export const GLOBAL_COUNTRIES: Record<GlobalCountryCode, GlobalCountryConfig> = 
       {label: 'Receita Federal do Brasil', url: 'https://www.gov.br/receitafederal/'},
       {label: 'Banco Central do Brasil', url: 'https://www.bcb.gov.br/'},
     ],
-    hasRegionalToolsBuilt: false,
+    hasRegionalToolsBuilt: true,
   },
   es: {
     code: 'es',
@@ -687,7 +687,7 @@ export const GLOBAL_COUNTRIES: Record<GlobalCountryCode, GlobalCountryConfig> = 
       {label: 'Agencia Tributaria (AEAT)', url: 'https://sede.agenciatributaria.gob.es/'},
       {label: 'Seguridad Social', url: 'https://www.seg-social.es/'},
     ],
-    hasRegionalToolsBuilt: false,
+    hasRegionalToolsBuilt: true,
   },
 };
 

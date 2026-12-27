@@ -163,44 +163,44 @@ const REGIONAL_HOME_SEO: Record<
       '日本円（¥）対応の無料ブラウザ計算ツール。消費税（10%・8%軽減税率）と住宅ローン返済額（元利均等・元金均等）を登録不要で即座に試算できます。',
   },
   'zh-CN': {
-    title: 'infokit 中国 | 区域实用工具与官方资讯门户',
+    title: 'infokit 中国 | 免费个人所得税、增值税与房贷月供计算器',
     description:
-      '面向中国用户的 infokit 区域门户：支持人民币（¥）与 YYYY-MM-DD 日期格式、本地时间天气及国家税务总局等官方参考入口，本地化计算器正在筹备中。',
+      '面向中国用户的 infokit 免费在线计算器：支持个人所得税、增值税（含税/不含税）及等额本息房贷月供测算（¥ CNY，YYYY-MM-DD），社保与公积金测算仍在准备中。',
   },
   'fr-FR': {
-    title: 'infokit France | Portail régional et ressources pratiques',
+    title: 'infokit France | Calculateurs impôt, TVA et crédit immobilier',
     description:
-      'Édition française d’infokit : format euro (€) et date JJ/MM/AAAA, heure et météo locales, liens officiels impots.gouv.fr et URSSAF. Calculateurs locaux prévus en phase 2.',
+      'Calculateurs gratuits pour la France en euros (€) et date JJ/MM/AAAA : impôt sur le revenu, TVA (HT/TTC) et crédit immobilier. Les outils salaire net et cotisations restent en préparation.',
   },
   'en-CA': {
-    title: 'infokit Canada | Regional Utility Hub & Official Resources',
+    title: 'infokit Canada | Free Federal Tax, GST/HST, RRSP & Mortgage Calculators',
     description:
-      'infokit Canada (English): formatted in CAD ($) and YYYY-MM-DD with local time, weather, and official CRA links. Bilingual EN/FR support; regional calculators planned for Phase 2.',
+      'infokit Canada (English): free CAD ($) calculators for federal income tax, GST/HST, RRSP estimates, and Canadian mortgages. Provincial tax and paycheque tools remain in preparation.',
   },
   'fr-CA': {
-    title: 'infokit Canada (Français) | Portail régional et ressources officielles',
+    title: 'infokit Canada (Français) | Impôt fédéral, TPS/TVH, REER et hypothèque',
     description:
-      'infokit Canada en français : affichage en CAD ($), format AAAA-MM-JJ, heure et météo locales, liens officiels ARC/CRA. Calculateurs locaux prévus en phase 2.',
+      'infokit Canada en français : calculateurs gratuits en CAD ($) pour l’impôt fédéral, la TPS/TVH, le REER et le prêt hypothécaire. Les outils provinciaux et de paie restent en préparation.',
   },
   'en-AU': {
-    title: 'infokit Australia | Regional Utility Hub & Official Resources',
+    title: 'infokit Australia | Free Income Tax, Medicare Levy, GST & Home Loan Calculators',
     description:
-      'infokit Australia: formatted in AUD ($) and DD/MM/YYYY with local time, weather, and official ATO & Moneysmart links. Regional calculators planned for Phase 2.',
+      'infokit Australia: free AUD ($) calculators for income tax, Medicare levy, superannuation, GST, and home loan repayments—plus official ATO & Moneysmart reference links.',
   },
   'en-IN': {
-    title: 'infokit India | Regional Utility Hub & Official Resources',
+    title: 'infokit India | Free Income Tax, GST, EPF & Home Loan EMI Calculators',
     description:
-      'infokit India: formatted in INR (₹) and DD-MM-YYYY with local time, weather, and official Income Tax Department & GST Council links. Regional calculators planned for Phase 2.',
+      'infokit India: free INR (₹) calculators for income tax, GST, EPF, and home loan EMI with DD-MM-YYYY formatting and official Income Tax Department & GST Council links.',
   },
   'pt-BR': {
-    title: 'infokit Brasil | Portal Regional e Recursos Oficiais',
+    title: 'infokit Brasil | Calculadoras de INSS, Salário Líquido, FGTS e Financiamento',
     description:
-      'Edição brasileira do infokit: formato em reais (R$) e data DD/MM/AAAA, hora e clima locais e links oficiais da Receita Federal e Banco Central. Calculadoras locais previstas para a Fase 2.',
+      'Edição brasileira do infokit: calculadoras gratuitas em reais (R$) para INSS, salário líquido, FGTS e financiamento imobiliário, com links oficiais da Receita Federal e Banco Central.',
   },
   'es-ES': {
-    title: 'infokit España | Portal regional y recursos oficiales',
+    title: 'infokit España | Calculadoras de nómina, IVA e hipoteca',
     description:
-      'Edición española de infokit: formato en euros (€) y fecha DD/MM/AAAA, hora y clima locales y enlaces oficiales a la Agencia Tributaria y Seguridad Social. Calculadoras locales previstas para la Fase 2.',
+      'Edición española de infokit: calculadoras gratuitas en euros (€) para nómina neta, IVA y cuota hipotecaria, junto con enlaces oficiales a la Agencia Tributaria y Seguridad Social.',
   },
 };
 

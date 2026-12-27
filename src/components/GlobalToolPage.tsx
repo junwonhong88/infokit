@@ -956,7 +956,7 @@ export function GlobalToolPage({tool, onNavigate}: GlobalToolPageProps) {
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            Verified: {POLICY_META_MAP[tool.country].lastVerifiedDate}
+            Reference date: {POLICY_META_MAP[tool.country].lastVerifiedDate}
           </span>
         </div>
 

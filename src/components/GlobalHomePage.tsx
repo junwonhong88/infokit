@@ -612,7 +612,7 @@ export function GlobalHomePage({
             ))}
           </div>
         </section>
-      ) : (
+      ) : availableTools.length === 0 ? (
         <section
           id="global-calculators"
           aria-labelledby="global-phase2-heading"
@@ -628,7 +628,7 @@ export function GlobalHomePage({
             {dict.sections.plannedNotice}
           </p>
         </section>
-      )}
+      ) : null}
 
       {/* Shared Global Utilities (Compact 8 tools + View All link) */}
       <GlobalSharedSections
