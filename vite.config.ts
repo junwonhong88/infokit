@@ -68,7 +68,7 @@ export default defineConfig(() => {
               },
               {
                 name: 'data-suite-docs',
-                test: /src[\\/](config[\\/](docsSuiteMeta|excelSuiteMeta|suiteEnrichment|platformRegistry)|utils[\\/](docsStudioEngine|excelTemplatesData))/,
+                test: /src[\\/](config[\\/](docsSuiteMeta|excelSuiteMeta|fileStudioMeta|suiteEnrichment|platformRegistry)|utils[\\/](docsStudioEngine|excelTemplatesData))/,
               },
             ],
           },

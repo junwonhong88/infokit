@@ -71,7 +71,9 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                 currentRoute.type === 'calculator' ||
                 currentRoute.type === 'platform-category' ||
                 currentRoute.type === 'excel-tool' ||
-                currentRoute.type === 'docs-tool'
+                currentRoute.type === 'docs-tool' ||
+                currentRoute.type === 'file-studio-hub' ||
+                currentRoute.type === 'file-studio-tool'
               : false,
       }));
 

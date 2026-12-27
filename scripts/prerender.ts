@@ -20,6 +20,7 @@ import {COMMON_TOOLS_CATALOG} from '../src/config/commonToolsCatalog';
 import {LIVE_PLATFORM_CATEGORY_IDS} from '../src/config/platformRegistry';
 import {EXCEL_SUITE_TOOLS} from '../src/config/excelSuiteMeta';
 import {DOCS_SUITE_TOOLS} from '../src/config/docsSuiteMeta';
+import {FILE_STUDIO_HUB_META, FILE_STUDIO_TOOLS} from '../src/config/fileStudioMeta';
 import {PRODUCTIVITY_SUITE_TOOLS} from '../src/config/productivityMeta';
 import {
   INFO_PAGES,
@@ -63,6 +64,10 @@ function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: strin
   const platformCategoryPaths = LIVE_PLATFORM_CATEGORY_IDS.map((id) => `/platform/${id}`);
   const excelToolPaths = EXCEL_SUITE_TOOLS.map((t) => t.path);
   const docsToolPaths = DOCS_SUITE_TOOLS.map((t) => t.path);
+  const fileStudioPaths = [
+    FILE_STUDIO_HUB_META.path,
+    ...FILE_STUDIO_TOOLS.map((t) => t.path),
+  ];
   const prodToolPaths = PRODUCTIVITY_SUITE_TOOLS.map((t) => t.path);
 
   const paths = [
@@ -75,6 +80,7 @@ function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: strin
     ...platformCategoryPaths,
     ...excelToolPaths,
     ...docsToolPaths,
+    ...fileStudioPaths,
     ...prodToolPaths,
     ...CALCULATOR_DEFINITIONS.map((c) => c.path),
     ...ALL_CATEGORIES.map((c) => c.path),
@@ -188,6 +194,7 @@ function buildSitemapXml(): string {
       route.type === 'global-common-tool' ||
       route.type === 'excel-tool' ||
       route.type === 'docs-tool' ||
+      route.type === 'file-studio-tool' ||
       route.type === 'productivity-tool'
     ) {
       changefreq = 'weekly';
@@ -195,6 +202,7 @@ function buildSitemapXml(): string {
     } else if (
       route.type === 'category' ||
       route.type === 'platform-category' ||
+      route.type === 'file-studio-hub' ||
       route.type === 'guide' ||
       route.type === 'faq' ||
       route.type === 'global-common-hub'

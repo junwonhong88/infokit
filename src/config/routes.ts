@@ -46,6 +46,12 @@ import {
   type DocsToolSlug,
 } from './docsSuiteMeta';
 import {
+  FILE_STUDIO_HUB_META,
+  getFileStudioToolBySlug,
+  isFileStudioSlug,
+  type FileStudioSlug,
+} from './fileStudioMeta';
+import {
   getProductivityToolMetaBySlug,
   isProductivityToolSlug,
   type ProductivityToolSlug,
@@ -69,6 +75,8 @@ export type AppRoute =
   | {type: 'platform-category'; path: string; platformCategoryId: LivePlatformCategoryId}
   | {type: 'excel-tool'; path: string; slug: ExcelToolSlug}
   | {type: 'docs-tool'; path: string; slug: DocsToolSlug}
+  | {type: 'file-studio-hub'; path: '/platform/file-studio'}
+  | {type: 'file-studio-tool'; path: string; slug: FileStudioSlug}
   | {type: 'productivity-tool'; path: string; slug: ProductivityToolSlug}
   | {type: 'category'; path: string; categoryId: CategoryId}
   | {type: 'calculator'; path: string; calculatorId: CalculatorId}
@@ -320,6 +328,22 @@ export function resolveRoute(rawPathname: string): AppRoute {
       return {
         type: 'docs-tool',
         path: `/platform/docs/${slug}`,
+        slug,
+      };
+    }
+    return {type: 'not-found', path: pathname};
+  }
+
+  // Infokit File Studio routes: /platform/file-studio and /platform/file-studio/{slug}
+  if (pathname === '/platform/file-studio') {
+    return {type: 'file-studio-hub', path: '/platform/file-studio'};
+  }
+  if (pathname.startsWith('/platform/file-studio/')) {
+    const slug = pathname.slice('/platform/file-studio/'.length);
+    if (isFileStudioSlug(slug)) {
+      return {
+        type: 'file-studio-tool',
+        path: `/platform/file-studio/${slug}`,
         slug,
       };
     }
@@ -610,6 +634,27 @@ export function getSeoForRoute(route: AppRoute): {
       return {
         title: meta.seoTitleKo,
         description: meta.seoDescKo,
+        canonicalUrl: toCanonicalUrl(meta.path),
+        robots: 'index, follow',
+      };
+    }
+  }
+
+  if (route.type === 'file-studio-hub') {
+    return {
+      title: FILE_STUDIO_HUB_META.seoTitle,
+      description: FILE_STUDIO_HUB_META.seoDescription,
+      canonicalUrl: toCanonicalUrl(FILE_STUDIO_HUB_META.path),
+      robots: 'index, follow',
+    };
+  }
+
+  if (route.type === 'file-studio-tool') {
+    const meta = getFileStudioToolBySlug(route.slug);
+    if (meta) {
+      return {
+        title: meta.seoTitle,
+        description: meta.seoDescription,
         canonicalUrl: toCanonicalUrl(meta.path),
         robots: 'index, follow',
       };

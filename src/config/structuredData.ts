@@ -18,6 +18,11 @@ import {
 } from './platformRegistry';
 import {getExcelToolMetaBySlug} from './excelSuiteMeta';
 import {getDocsToolMetaBySlug} from './docsSuiteMeta';
+import {
+  FILE_STUDIO_HUB_META,
+  FILE_STUDIO_TOOLS,
+  getFileStudioToolBySlug,
+} from './fileStudioMeta';
 import {getProductivityToolMetaBySlug} from './productivityMeta';
 import {getProductivityStrings} from './productivityI18n';
 import {INFO_PAGES, SITE_ORIGIN, toCanonicalUrl, type AppRoute} from './routes';
@@ -112,6 +117,96 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
           {
             '@type': 'FAQPage',
             mainEntity: meta.faqsKo.map((f) => ({
+              '@type': 'Question',
+              name: f.q,
+              acceptedAnswer: {'@type': 'Answer', text: f.a},
+            })),
+          },
+        ],
+      };
+    }
+  }
+
+  if (route.type === 'file-studio-hub') {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: FILE_STUDIO_HUB_META.title,
+          url: toCanonicalUrl(FILE_STUDIO_HUB_META.path),
+          inLanguage: 'ko',
+          description: FILE_STUDIO_HUB_META.seoDescription,
+          hasPart: FILE_STUDIO_TOOLS.map((t) => ({
+            '@type': 'WebApplication',
+            name: t.title,
+            url: toCanonicalUrl(t.path),
+            applicationCategory: 'UtilitiesApplication',
+            operatingSystem: 'All',
+            offers: {'@type': 'Offer', price: '0', priceCurrency: 'KRW'},
+          })),
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {'@type': 'ListItem', position: 1, name: '인포킷', item: `${SITE_ORIGIN}/`},
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: '파일 스튜디오',
+              item: toCanonicalUrl(FILE_STUDIO_HUB_META.path),
+            },
+          ],
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: FILE_STUDIO_HUB_META.faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.q,
+            acceptedAnswer: {'@type': 'Answer', text: f.a},
+          })),
+        },
+      ],
+    };
+  }
+
+  if (route.type === 'file-studio-tool') {
+    const meta = getFileStudioToolBySlug(route.slug);
+    if (meta) {
+      return {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebApplication',
+            name: meta.title,
+            url: toCanonicalUrl(meta.path),
+            applicationCategory: 'UtilitiesApplication',
+            operatingSystem: 'All',
+            inLanguage: 'ko',
+            description: meta.seoDescription,
+            offers: {'@type': 'Offer', price: '0', priceCurrency: 'KRW'},
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {'@type': 'ListItem', position: 1, name: '인포킷', item: `${SITE_ORIGIN}/`},
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: '파일 스튜디오',
+                item: toCanonicalUrl(FILE_STUDIO_HUB_META.path),
+              },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: meta.title,
+                item: toCanonicalUrl(meta.path),
+              },
+            ],
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: meta.faqs.map((f) => ({
               '@type': 'Question',
               name: f.q,
               acceptedAnswer: {'@type': 'Answer', text: f.a},

@@ -58,6 +58,7 @@ import {NotFoundPage} from './components/NotFoundPage';
 import {PlatformCategoryPage} from './components/PlatformCategoryPage';
 import {ExcelSuitePage} from './components/excel/ExcelSuitePage';
 import {DocsSuitePage} from './components/docs/DocsSuitePage';
+import {FileStudioPage} from './components/file-studio/FileStudioPage';
 import {ProductivityHubPage} from './components/productivity/ProductivityHubPage';
 import {ProductivitySuitePage} from './components/productivity/ProductivitySuitePage';
 import {getProductivityToolMetaBySlug} from './config/productivityMeta';
@@ -649,6 +650,17 @@ export default function App({initialPath}: AppProps) {
 
         {currentRoute.type === 'docs-tool' && (
           <DocsSuitePage
+            slug={currentRoute.slug}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {currentRoute.type === 'file-studio-hub' && (
+          <FileStudioPage onNavigate={handleNavigate} />
+        )}
+
+        {currentRoute.type === 'file-studio-tool' && (
+          <FileStudioPage
             slug={currentRoute.slug}
             onNavigate={handleNavigate}
           />
