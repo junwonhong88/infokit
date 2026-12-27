@@ -304,25 +304,38 @@ export function PlatformCategoryPage({
       {categoryId === 'pdf-files' && locale === 'ko-KR' && (
         <section className="flex flex-col gap-4 rounded-2xl border border-[#BFDBFE] bg-[#EFF6FF] p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-bold text-[#1D4ED8]">문서 정리 작업실 · 브라우저 로컬 처리</p>
+            <p className="text-xs font-bold text-[#1D4ED8]">전문 작업실 · 브라우저 로컬 처리</p>
             <h2 className="mt-0.5 text-base font-extrabold text-[#1E334A]">
-              인포킷 파일 스튜디오 (7종 통합 작업실)
+              PDF·문서 작업실 &amp; 사진 작업실
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[#475569]">
-              PDF 합치기·다중 구간 분할·페이지 순서/회전/삭제 정리·파일명 일괄 변경·이미지↔PDF 변환·텍스트 보존 PDF 용량 줄이기를 서버 업로드 없이 이용하세요.
+              PDF 병합·분할·페이지 정리·압축과 사진 크기 조절·압축·형식 변환·중복/유사 사진 탐색을 서버 업로드 없이 이용하세요.
             </p>
           </div>
-          <a
-            href="/platform/file-studio/"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/platform/file-studio');
-            }}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#3975C6] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#2C62AD]"
-          >
-            파일 스튜디오 열기
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <a
+              href="/platform/file-studio/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/platform/file-studio');
+              }}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#3975C6] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#2C62AD]"
+            >
+              PDF·문서 작업실
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            <a
+              href="/platform/photo-studio/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/platform/photo-studio');
+              }}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#115E59]"
+            >
+              사진 작업실
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </section>
       )}
 

@@ -6,6 +6,7 @@ import {
   Clock,
   FileSpreadsheet,
   FileText,
+  Image as ImageIcon,
   Layers,
   Search,
   Star,
@@ -59,6 +60,10 @@ import {PlatformCategoryPage} from './components/PlatformCategoryPage';
 import {ExcelSuitePage} from './components/excel/ExcelSuitePage';
 import {DocsSuitePage} from './components/docs/DocsSuitePage';
 import {FileStudioPage} from './components/file-studio/FileStudioPage';
+import {PhotoStudioPage} from './components/photo-studio/PhotoStudioPage';
+import {FILE_STUDIO_TOOLS} from './config/fileStudioMeta';
+import {PHOTO_STUDIO_TOOLS} from './config/photoStudioMeta';
+import {SPECIALIZED_STUDIOS} from './config/studiosConfig';
 import {ProductivityHubPage} from './components/productivity/ProductivityHubPage';
 import {ProductivitySuitePage} from './components/productivity/ProductivitySuitePage';
 import {getProductivityToolMetaBySlug} from './config/productivityMeta';
@@ -114,8 +119,53 @@ const HOME_QUICK_SHORTCUTS = [
   {label: '4대보험 계산기', path: '/social-insurance'},
   {label: '견적서 생성기', path: '/platform/docs/quotation'},
   {label: '엑셀 수식 생성기', path: '/platform/excel/formula-generator'},
-  {label: 'PDF 합치기', path: '/pdf-merge'},
-  {label: 'QR코드 생성기', path: '/qr-generator'},
+  {label: 'PDF 합치기', path: '/platform/file-studio/pdf-merge'},
+  {label: '사진 크기 조절', path: '/platform/photo-studio/resizer'},
+] as const;
+
+const HOME_RECOMMENDED_TOOLS = [
+  {
+    label: '세전·세후 급여 계산기',
+    desc: '4대보험·소득세 반영 월 실수령액',
+    path: '/salary-after-tax',
+    categoryLabel: '계산 도구',
+    accent: 'text-[#2B63B8]',
+  },
+  {
+    label: '엑셀 수식 생성기',
+    desc: '조건별 함수·수식 즉시 생성',
+    path: '/platform/excel/formula-generator',
+    categoryLabel: '엑셀·데이터',
+    accent: 'text-[#247A59]',
+  },
+  {
+    label: '견적서 생성기',
+    desc: '공급자 저장·인쇄·PDF 저장',
+    path: '/platform/docs/quotation',
+    categoryLabel: '문서·서식',
+    accent: 'text-[#664FB2]',
+  },
+  {
+    label: 'PDF 합치기',
+    desc: '드래그 순서대로 안전하게 병합',
+    path: '/platform/file-studio/pdf-merge',
+    categoryLabel: 'PDF·문서 작업실',
+    accent: 'text-[#2563EB]',
+  },
+  {
+    label: '사진 용량 줄이기',
+    desc: 'JPEG·WebP 품질 조절 일괄 압축',
+    path: '/platform/photo-studio/compressor',
+    categoryLabel: '사진 작업실',
+    accent: 'text-[#0F766E]',
+  },
+  {
+    label: '할 일·업무 관리',
+    desc: '브라우저 저장 기반 업무 체크',
+    path: '/platform/productivity/todo',
+    categoryLabel: '업무·생산성',
+    accent: 'text-[#0F766E]',
+  },
 ] as const;
 
 interface HomeCategoryAccent {
@@ -498,6 +548,35 @@ export default function App({initialPath}: AppProps) {
   const homeSharedSearchResults = normalizedHomeQuery
     ? searchSharedTools(normalizedHomeQuery, 'ko-KR', 6)
     : [];
+  const homeStudioSearchResults = normalizedHomeQuery
+    ? [
+        ...FILE_STUDIO_TOOLS.map((t) => ({
+          id: t.id,
+          name: t.title,
+          desc: t.shortDesc,
+          path: t.path,
+          studio: 'file' as const,
+          badge: 'PDF·문서 작업실',
+        })),
+        ...PHOTO_STUDIO_TOOLS.map((t) => ({
+          id: t.id,
+          name: t.title,
+          desc: t.shortDesc,
+          path: t.path,
+          studio: 'photo' as const,
+          badge: '사진 작업실',
+        })),
+      ]
+        .filter((item) => {
+          const q = normalizedHomeQuery.toLowerCase();
+          return (
+            item.name.toLowerCase().includes(q) ||
+            item.desc.toLowerCase().includes(q) ||
+            item.badge.toLowerCase().includes(q)
+          );
+        })
+        .slice(0, 6)
+    : [];
   const krSharedCopy = getSharedSectionCopy('ko-KR');
   const krProdStrings = getProductivityStrings('ko-KR');
   const availableToolsCount = TOOLS_CATALOG.filter((tool) => tool.status === 'available').length;
@@ -666,6 +745,17 @@ export default function App({initialPath}: AppProps) {
           />
         )}
 
+        {currentRoute.type === 'photo-studio-hub' && (
+          <PhotoStudioPage onNavigate={handleNavigate} />
+        )}
+
+        {currentRoute.type === 'photo-studio-tool' && (
+          <PhotoStudioPage
+            slug={currentRoute.slug}
+            onNavigate={handleNavigate}
+          />
+        )}
+
         {currentRoute.type === 'productivity-tool' && (
           <ProductivitySuitePage
             slug={currentRoute.slug}
@@ -763,9 +853,14 @@ export default function App({initialPath}: AppProps) {
                     onSubmit={(e) => {
                       e.preventDefault();
                       const topMatch = homeSearchResults[0];
+                      const topStudio = homeStudioSearchResults[0];
                       const topWorkspace = homeWorkspaceSearchResults[0];
                       const topShared = homeSharedSearchResults[0];
-                      if (topMatch?.path) {
+                      if (topStudio) {
+                        setHomeSearchQuery('');
+                        setSearchFocused(false);
+                        handleNavigate(topStudio.path);
+                      } else if (topMatch?.path) {
                         setHomeSearchQuery('');
                         setSearchFocused(false);
                         handleNavigate(topMatch.path);
@@ -845,10 +940,74 @@ export default function App({initialPath}: AppProps) {
                       aria-label="검색 자동완성 결과"
                       className="absolute left-0 right-0 top-[56px] z-30 mt-2 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_12px_28px_-8px_rgba(30,51,74,0.14)]"
                     >
-                      {homeSearchResults.length > 0 ||
+                      {homeStudioSearchResults.length > 0 ||
+                      homeSearchResults.length > 0 ||
                       homeWorkspaceSearchResults.length > 0 ||
                       homeSharedSearchResults.length > 0 ? (
                         <div className="max-h-96 overflow-y-auto">
+                          {homeStudioSearchResults.length > 0 && (
+                            <div>
+                              <p className="border-b border-[#E2E8F0] bg-[#EFF6FF] px-4 py-1.5 text-[11px] font-bold text-[#1D4ED8]">
+                                전문 작업실 (PDF·문서 · 사진)
+                              </p>
+                              <ul className="divide-y divide-[#F1F5F9]">
+                                {homeStudioSearchResults.map((entry) => {
+                                  const isPhoto = entry.studio === 'photo';
+                                  return (
+                                    <li key={entry.id}>
+                                      <a
+                                        href={toTrailingSlashPath(entry.path)}
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          setHomeSearchQuery('');
+                                          setSearchFocused(false);
+                                          handleNavigate(entry.path);
+                                        }}
+                                        className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-[#F8FAFC]"
+                                      >
+                                        <div className="flex min-w-0 items-center gap-3">
+                                          <span
+                                            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+                                              isPhoto
+                                                ? 'border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]'
+                                                : 'border-[#BFDBFE] bg-[#EFF6FF] text-[#2563EB]'
+                                            }`}
+                                          >
+                                            {isPhoto ? (
+                                              <ImageIcon className="h-4 w-4" aria-hidden="true" />
+                                            ) : (
+                                              <FileText className="h-4 w-4" aria-hidden="true" />
+                                            )}
+                                          </span>
+                                          <div className="min-w-0">
+                                            <div className="flex items-center gap-2">
+                                              <span className="text-sm font-bold text-[#1E334A]">
+                                                {entry.name}
+                                              </span>
+                                              <span
+                                                className={`text-xs font-semibold ${
+                                                  isPhoto ? 'text-[#0F766E]' : 'text-[#2563EB]'
+                                                }`}
+                                              >
+                                                {entry.badge}
+                                              </span>
+                                            </div>
+                                            <p className="mt-0.5 truncate text-xs text-[#64748B]">
+                                              {entry.desc}
+                                            </p>
+                                          </div>
+                                        </div>
+                                        <ArrowRight
+                                          className="h-4 w-4 shrink-0 text-[#94A3B8]"
+                                          aria-hidden="true"
+                                        />
+                                      </a>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            </div>
+                          )}
                           {homeWorkspaceSearchResults.length > 0 && (
                             <div>
                               <p className="border-b border-[#E2E8F0] bg-[#ECF6FC]/70 px-4 py-1.5 text-[11px] font-bold text-[#1D6A96]">
@@ -1166,7 +1325,140 @@ export default function App({initialPath}: AppProps) {
               </div>
             </section>
 
-            {/* ② 즐겨찾기 */}
+            {/* ② 추천 도구 */}
+            <section aria-labelledby="home-recommended-heading" className="scroll-mt-24">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3.5">
+                <h2
+                  id="home-recommended-heading"
+                  className="text-lg font-bold text-[#1E334A] sm:text-xl"
+                >
+                  추천 도구
+                </h2>
+                <span className="text-xs text-[#64748B]">자주 찾는 실무·생활 핵심 도구</span>
+              </div>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {HOME_RECOMMENDED_TOOLS.map((tool) => (
+                  <a
+                    key={tool.path}
+                    href={toTrailingSlashPath(tool.path)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate(tool.path);
+                    }}
+                    className="group flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3.5 transition-colors hover:border-[#3975C6] hover:bg-[#F8FAFC]"
+                  >
+                    <div className="min-w-0">
+                      <p className={`text-[11px] font-semibold ${tool.accent}`}>
+                        {tool.categoryLabel}
+                      </p>
+                      <p className="mt-0.5 truncate text-sm font-bold text-[#1E334A] group-hover:text-[#2B63B8]">
+                        {tool.label}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-[#64748B]">{tool.desc}</p>
+                    </div>
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-[#CBD5E1] transition-transform group-hover:translate-x-0.5 group-hover:text-[#3975C6]"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ))}
+              </div>
+            </section>
+
+            {/* ③ 전문 작업실 (PDF·문서 작업실 / 사진 작업실) */}
+            <section
+              id="home-studios"
+              aria-labelledby="home-studios-heading"
+              className="scroll-mt-24"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3.5">
+                <div>
+                  <h2
+                    id="home-studios-heading"
+                    className="text-lg font-bold text-[#1E334A] sm:text-xl"
+                  >
+                    전문 작업실
+                  </h2>
+                </div>
+                <span className="text-xs font-medium text-[#065F46]">
+                  서버 업로드 없음 · 브라우저 로컬 처리
+                </span>
+              </div>
+
+              <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+                {SPECIALIZED_STUDIOS.map((studio) => {
+                  const isPhoto = studio.id === 'photo-studio';
+                  const StudioIcon = isPhoto ? ImageIcon : FileText;
+                  return (
+                    <a
+                      key={studio.id}
+                      href={toTrailingSlashPath(studio.path)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavigate(studio.path);
+                      }}
+                      className={`group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 transition-all duration-150 hover:shadow-[0_12px_28px_-14px_rgba(30,51,74,0.16)] ${studio.hoverBorder} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3975C6]/40`}
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <span
+                              className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${studio.accentBorder} ${studio.accentBg} ${studio.accentText}`}
+                            >
+                              <StudioIcon className="h-5 w-5" aria-hidden="true" />
+                            </span>
+                            <div>
+                              <span
+                                className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-bold ${studio.badgeBg}`}
+                              >
+                                {studio.badgeText}
+                              </span>
+                              <h3 className="mt-1 text-lg font-extrabold text-[#1E334A]">
+                                {studio.title}
+                              </h3>
+                            </div>
+                          </div>
+                          <ArrowRight
+                            className={`h-5 w-5 shrink-0 text-[#94A3B8] transition-transform group-hover:translate-x-1 ${studio.accentText}`}
+                            aria-hidden="true"
+                          />
+                        </div>
+
+                        <p className="mt-3 text-sm leading-relaxed text-[#475569]">
+                          {studio.shortDesc}
+                        </p>
+
+                        <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[#F1F5F9] pt-3.5">
+                          {studio.features.map((feat) => (
+                            <span
+                              key={feat}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#334155]"
+                            >
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full ${studio.dotColor}`}
+                                aria-hidden="true"
+                              />
+                              {feat}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="mt-5 flex items-center justify-end">
+                        <span
+                          className={`inline-flex items-center gap-1 text-xs font-bold ${studio.accentText} group-hover:underline sm:text-sm`}
+                        >
+                          <span>{studio.title} 열기</span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* ④ 즐겨찾기 */}
             <section
               id="home-saved"
               aria-labelledby="home-favorites-heading"

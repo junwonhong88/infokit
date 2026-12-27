@@ -21,6 +21,7 @@ import {LIVE_PLATFORM_CATEGORY_IDS} from '../src/config/platformRegistry';
 import {EXCEL_SUITE_TOOLS} from '../src/config/excelSuiteMeta';
 import {DOCS_SUITE_TOOLS} from '../src/config/docsSuiteMeta';
 import {FILE_STUDIO_HUB_META, FILE_STUDIO_TOOLS} from '../src/config/fileStudioMeta';
+import {PHOTO_STUDIO_HUB_META, PHOTO_STUDIO_TOOLS} from '../src/config/photoStudioMeta';
 import {PRODUCTIVITY_SUITE_TOOLS} from '../src/config/productivityMeta';
 import {
   INFO_PAGES,
@@ -68,6 +69,10 @@ function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: strin
     FILE_STUDIO_HUB_META.path,
     ...FILE_STUDIO_TOOLS.map((t) => t.path),
   ];
+  const photoStudioPaths = [
+    PHOTO_STUDIO_HUB_META.path,
+    ...PHOTO_STUDIO_TOOLS.map((t) => t.path),
+  ];
   const prodToolPaths = PRODUCTIVITY_SUITE_TOOLS.map((t) => t.path);
 
   const paths = [
@@ -81,6 +86,7 @@ function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: strin
     ...excelToolPaths,
     ...docsToolPaths,
     ...fileStudioPaths,
+    ...photoStudioPaths,
     ...prodToolPaths,
     ...CALCULATOR_DEFINITIONS.map((c) => c.path),
     ...ALL_CATEGORIES.map((c) => c.path),
@@ -195,6 +201,7 @@ function buildSitemapXml(): string {
       route.type === 'excel-tool' ||
       route.type === 'docs-tool' ||
       route.type === 'file-studio-tool' ||
+      route.type === 'photo-studio-tool' ||
       route.type === 'productivity-tool'
     ) {
       changefreq = 'weekly';
@@ -203,6 +210,7 @@ function buildSitemapXml(): string {
       route.type === 'category' ||
       route.type === 'platform-category' ||
       route.type === 'file-studio-hub' ||
+      route.type === 'photo-studio-hub' ||
       route.type === 'guide' ||
       route.type === 'faq' ||
       route.type === 'global-common-hub'

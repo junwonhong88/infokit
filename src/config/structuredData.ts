@@ -23,6 +23,11 @@ import {
   FILE_STUDIO_TOOLS,
   getFileStudioToolBySlug,
 } from './fileStudioMeta';
+import {
+  PHOTO_STUDIO_HUB_META,
+  PHOTO_STUDIO_TOOLS,
+  getPhotoStudioToolBySlug,
+} from './photoStudioMeta';
 import {getProductivityToolMetaBySlug} from './productivityMeta';
 import {getProductivityStrings} from './productivityI18n';
 import {INFO_PAGES, SITE_ORIGIN, toCanonicalUrl, type AppRoute} from './routes';
@@ -195,6 +200,96 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
                 position: 2,
                 name: '파일 스튜디오',
                 item: toCanonicalUrl(FILE_STUDIO_HUB_META.path),
+              },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: meta.title,
+                item: toCanonicalUrl(meta.path),
+              },
+            ],
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: meta.faqs.map((f) => ({
+              '@type': 'Question',
+              name: f.q,
+              acceptedAnswer: {'@type': 'Answer', text: f.a},
+            })),
+          },
+        ],
+      };
+    }
+  }
+
+  if (route.type === 'photo-studio-hub') {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: PHOTO_STUDIO_HUB_META.title,
+          url: toCanonicalUrl(PHOTO_STUDIO_HUB_META.path),
+          inLanguage: 'ko',
+          description: PHOTO_STUDIO_HUB_META.seoDescription,
+          hasPart: PHOTO_STUDIO_TOOLS.map((t) => ({
+            '@type': 'WebApplication',
+            name: t.title,
+            url: toCanonicalUrl(t.path),
+            applicationCategory: 'MultimediaApplication',
+            operatingSystem: 'All',
+            offers: {'@type': 'Offer', price: '0', priceCurrency: 'KRW'},
+          })),
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {'@type': 'ListItem', position: 1, name: '인포킷', item: `${SITE_ORIGIN}/`},
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: '사진 작업실',
+              item: toCanonicalUrl(PHOTO_STUDIO_HUB_META.path),
+            },
+          ],
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: PHOTO_STUDIO_HUB_META.faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.q,
+            acceptedAnswer: {'@type': 'Answer', text: f.a},
+          })),
+        },
+      ],
+    };
+  }
+
+  if (route.type === 'photo-studio-tool') {
+    const meta = getPhotoStudioToolBySlug(route.slug);
+    if (meta) {
+      return {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebApplication',
+            name: meta.title,
+            url: toCanonicalUrl(meta.path),
+            applicationCategory: 'MultimediaApplication',
+            operatingSystem: 'All',
+            inLanguage: 'ko',
+            description: meta.seoDescription,
+            offers: {'@type': 'Offer', price: '0', priceCurrency: 'KRW'},
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {'@type': 'ListItem', position: 1, name: '인포킷', item: `${SITE_ORIGIN}/`},
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: '사진 작업실',
+                item: toCanonicalUrl(PHOTO_STUDIO_HUB_META.path),
               },
               {
                 '@type': 'ListItem',

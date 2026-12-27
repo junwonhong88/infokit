@@ -52,6 +52,12 @@ import {
   type FileStudioSlug,
 } from './fileStudioMeta';
 import {
+  PHOTO_STUDIO_HUB_META,
+  getPhotoStudioToolBySlug,
+  isPhotoStudioSlug,
+  type PhotoStudioSlug,
+} from './photoStudioMeta';
+import {
   getProductivityToolMetaBySlug,
   isProductivityToolSlug,
   type ProductivityToolSlug,
@@ -77,6 +83,8 @@ export type AppRoute =
   | {type: 'docs-tool'; path: string; slug: DocsToolSlug}
   | {type: 'file-studio-hub'; path: '/platform/file-studio'}
   | {type: 'file-studio-tool'; path: string; slug: FileStudioSlug}
+  | {type: 'photo-studio-hub'; path: '/platform/photo-studio'}
+  | {type: 'photo-studio-tool'; path: string; slug: PhotoStudioSlug}
   | {type: 'productivity-tool'; path: string; slug: ProductivityToolSlug}
   | {type: 'category'; path: string; categoryId: CategoryId}
   | {type: 'calculator'; path: string; calculatorId: CalculatorId}
@@ -344,6 +352,22 @@ export function resolveRoute(rawPathname: string): AppRoute {
       return {
         type: 'file-studio-tool',
         path: `/platform/file-studio/${slug}`,
+        slug,
+      };
+    }
+    return {type: 'not-found', path: pathname};
+  }
+
+  // Infokit Photo Studio routes: /platform/photo-studio and /platform/photo-studio/{slug}
+  if (pathname === '/platform/photo-studio') {
+    return {type: 'photo-studio-hub', path: '/platform/photo-studio'};
+  }
+  if (pathname.startsWith('/platform/photo-studio/')) {
+    const slug = pathname.slice('/platform/photo-studio/'.length);
+    if (isPhotoStudioSlug(slug)) {
+      return {
+        type: 'photo-studio-tool',
+        path: `/platform/photo-studio/${slug}`,
         slug,
       };
     }
@@ -651,6 +675,27 @@ export function getSeoForRoute(route: AppRoute): {
 
   if (route.type === 'file-studio-tool') {
     const meta = getFileStudioToolBySlug(route.slug);
+    if (meta) {
+      return {
+        title: meta.seoTitle,
+        description: meta.seoDescription,
+        canonicalUrl: toCanonicalUrl(meta.path),
+        robots: 'index, follow',
+      };
+    }
+  }
+
+  if (route.type === 'photo-studio-hub') {
+    return {
+      title: PHOTO_STUDIO_HUB_META.seoTitle,
+      description: PHOTO_STUDIO_HUB_META.seoDescription,
+      canonicalUrl: toCanonicalUrl(PHOTO_STUDIO_HUB_META.path),
+      robots: 'index, follow',
+    };
+  }
+
+  if (route.type === 'photo-studio-tool') {
+    const meta = getPhotoStudioToolBySlug(route.slug);
     if (meta) {
       return {
         title: meta.seoTitle,
