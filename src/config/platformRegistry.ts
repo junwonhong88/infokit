@@ -288,7 +288,7 @@ export const PLATFORM_TOP_CATEGORIES: PlatformTopCategoryDefinition[] = [
       {id: 'data-editing', label: '데이터 편집', description: 'CSV·TSV·XLSX 편집·정렬·필터·중복 제거', status: 'available', sortOrder: 40},
       {id: 'csv-conversion', label: 'CSV 및 파일 변환', description: '엑셀·CSV·TSV·JSON 데이터 변환 및 병합', status: 'available', sortOrder: 50},
       {id: 'data-analysis', label: '데이터 분석', description: '통계 요약·중앙값·유형 판별 및 차트', status: 'available', sortOrder: 60},
-      {id: 'excel-templates', label: '엑셀 템플릿', description: '14종 국가별 XLSX/CSV 서식 라이브러리', status: 'available', sortOrder: 70},
+      {id: 'excel-templates', label: '엑셀 템플릿', description: '17종 국가별 XLSX/CSV 서식 라이브러리', status: 'available', sortOrder: 70},
     ],
     labels: {
       'ko-KR': {

@@ -232,7 +232,7 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
       reset: '초기화',
       validationError: '올바른 숫자를 입력해 주세요.',
       comingSoonTitle: '공식 세법 기준 검증 후 공개 예정입니다',
-      comingSoonBody: '정확한 세액 계산을 위해 최신 법령·지역별 규칙을 검증하고 있습니다.',
+      comingSoonBody: '정확한 세액 계산을 위해 적용 연도 기준 법령·지역별 규칙을 검증하고 있습니다.',
       comingSoonInputsTitle: '향후 지원 예정 입력 항목',
       disclaimerNote: '계산 결과는 참고용 예상치이며 실제 신고·계약 시 공식 기관 안내를 확인해 주세요.',
       resultHeading: '계산 결과',

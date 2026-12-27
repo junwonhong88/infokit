@@ -49,6 +49,27 @@ export default defineConfig(() => {
               {name: 'vendor-react', test: /node_modules[\\/](react|react-dom)[\\/]/},
               {name: 'vendor-icons', test: /node_modules[\\/]lucide-react[\\/]/},
               {name: 'vendor-excel', test: /node_modules[\\/](read-excel-file|write-excel-file)[\\/]/},
+              {name: 'vendor-pdf', test: /node_modules[\\/](pdf-lib|pdfjs-dist|@pdf-lib)[\\/]/},
+              {
+                name: 'data-global-enrichment',
+                test: /src[\\/]config[\\/]commonToolsEnrichment/,
+              },
+              {
+                name: 'data-global-i18n',
+                test: /src[\\/]config[\\/](globalTranslations|globalTranslationsExtra|sharedToolsI18n|stage4ToolsI18n|productivityI18n)/,
+              },
+              {
+                name: 'data-global-catalog',
+                test: /src[\\/]config[\\/](globalToolsCatalog|globalToolsPhase2|commonToolsCatalog|globalCountries)/,
+              },
+              {
+                name: 'data-kr-meta',
+                test: /src[\\/]config[\\/](calculatorMeta|guideContent|faqContent|solutionHubs|meta[A-Z])/,
+              },
+              {
+                name: 'data-suite-docs',
+                test: /src[\\/](config[\\/](docsSuiteMeta|excelSuiteMeta|suiteEnrichment|platformRegistry)|utils[\\/](docsStudioEngine|excelTemplatesData))/,
+              },
             ],
           },
         },

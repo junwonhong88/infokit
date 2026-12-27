@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useState} from 'react';
-import {Plus, Trash2} from 'lucide-react';
+import {ArrowRightLeft, Building2, Check, Plus, Trash2} from 'lucide-react';
 import type {GlobalLocaleCode} from '../../config/globalCountries';
 import {getDocsSuiteStrings} from '../../config/docsSuiteMeta';
 import {
@@ -10,7 +10,10 @@ import {
   formatDocDate,
   formatDocMoney,
   loadSavedDocs,
+  loadSupplierProfile,
   makeId,
+  saveSupplierProfile,
+  saveTemplateHandoff,
   upsertSavedDoc,
   type BusinessDocData,
   type LineItem,
@@ -28,9 +31,41 @@ const CURRENCIES = ['KRW', 'USD', 'EUR', 'GBP', 'JPY', 'CNY', 'CAD', 'AUD', 'INR
 interface BusinessDocToolProps {
   slug: 'quotation' | 'invoice' | 'receipt' | 'transaction-statement';
   locale: GlobalLocaleCode;
+  onNavigate?: (path: string) => void;
 }
 
-export function BusinessDocTool({slug, locale}: BusinessDocToolProps) {
+const CONVERSION_TARGETS: Record<
+  'quotation' | 'invoice' | 'receipt' | 'transaction-statement',
+  Array<{
+    slug: 'quotation' | 'invoice' | 'receipt' | 'transaction-statement';
+    path: string;
+    labelKo: string;
+    labelEn: string;
+    titleKo: string;
+    titleEn: string;
+    prefix: string;
+  }>
+> = {
+  quotation: [
+    {slug: 'transaction-statement', path: '/platform/docs/transaction-statement', labelKo: '거래명세서로 전환', labelEn: 'Convert to Statement', titleKo: '거래명세서', titleEn: 'Transaction Statement', prefix: 'ST'},
+    {slug: 'invoice', path: '/platform/docs/invoice', labelKo: '인보이스(청구서)로 전환', labelEn: 'Convert to Invoice', titleKo: '인보이스 (청구서)', titleEn: 'INVOICE', prefix: 'INV'},
+    {slug: 'receipt', path: '/platform/docs/receipt', labelKo: '영수증으로 전환', labelEn: 'Convert to Receipt', titleKo: '영수증', titleEn: 'RECEIPT', prefix: 'RCP'},
+  ],
+  'transaction-statement': [
+    {slug: 'invoice', path: '/platform/docs/invoice', labelKo: '인보이스(청구서)로 전환', labelEn: 'Convert to Invoice', titleKo: '인보이스 (청구서)', titleEn: 'INVOICE', prefix: 'INV'},
+    {slug: 'receipt', path: '/platform/docs/receipt', labelKo: '영수증으로 전환', labelEn: 'Convert to Receipt', titleKo: '영수증', titleEn: 'RECEIPT', prefix: 'RCP'},
+  ],
+  invoice: [
+    {slug: 'receipt', path: '/platform/docs/receipt', labelKo: '영수증으로 전환', labelEn: 'Convert to Receipt', titleKo: '영수증', titleEn: 'RECEIPT', prefix: 'RCP'},
+    {slug: 'transaction-statement', path: '/platform/docs/transaction-statement', labelKo: '거래명세서로 전환', labelEn: 'Convert to Statement', titleKo: '거래명세서', titleEn: 'Transaction Statement', prefix: 'ST'},
+  ],
+  receipt: [
+    {slug: 'transaction-statement', path: '/platform/docs/transaction-statement', labelKo: '거래명세서로 전환', labelEn: 'Convert to Statement', titleKo: '거래명세서', titleEn: 'Transaction Statement', prefix: 'ST'},
+    {slug: 'quotation', path: '/platform/docs/quotation', labelKo: '견적서로 복제', labelEn: 'Copy to Quotation', titleKo: '견적서', titleEn: 'QUOTATION', prefix: 'QT'},
+  ],
+};
+
+export function BusinessDocTool({slug, locale, onNavigate}: BusinessDocToolProps) {
   const ui = getDocsSuiteStrings(locale);
   const isKo = locale === 'ko-KR';
 
@@ -39,9 +74,12 @@ export function BusinessDocTool({slug, locale}: BusinessDocToolProps) {
   const [savedDocs, setSavedDocs] = useState<SavedDocumentRecord[]>([]);
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [hasSupplierProfile, setHasSupplierProfile] = useState(false);
+  const [profileNotice, setProfileNotice] = useState<string | null>(null);
 
   // Hydrate from template handoff or latest saved doc for this slug
   useEffect(() => {
+    setHasSupplierProfile(Boolean(loadSupplierProfile()));
     const allSaved = loadSavedDocs();
     setSavedDocs(allSaved);
     const handoff = consumeTemplateHandoff<BusinessDocData>(slug);
@@ -159,8 +197,72 @@ export function BusinessDocTool({slug, locale}: BusinessDocToolProps) {
     }
   };
 
+  const handleSaveSupplierProfile = () => {
+    if (saveSupplierProfile(doc.issuer)) {
+      setHasSupplierProfile(true);
+      setProfileNotice(isKo ? '내 회사 정보를 저장했습니다.' : 'Company profile saved.');
+      window.setTimeout(() => setProfileNotice(null), 2600);
+    }
+  };
+
+  const handleLoadSupplierProfile = () => {
+    const profile = loadSupplierProfile();
+    if (!profile) {
+      setProfileNotice(isKo ? '저장된 회사 정보가 없습니다.' : 'No saved profile yet.');
+      window.setTimeout(() => setProfileNotice(null), 2600);
+      return;
+    }
+    setDoc((prev) => ({...prev, issuer: profile}));
+    setProfileNotice(isKo ? '저장된 회사 정보를 불러왔습니다.' : 'Company profile loaded.');
+    window.setTimeout(() => setProfileNotice(null), 2600);
+  };
+
+  const handleConvertDoc = (target: (typeof CONVERSION_TARGETS)[typeof slug][number]) => {
+    const dateStamp = (doc.issueDate || new Date().toISOString().slice(0, 10)).replace(/-/g, '');
+    const payload: BusinessDocData = {
+      ...doc,
+      docTitle: isKo ? target.titleKo : target.titleEn,
+      docNumber: `${target.prefix}-${dateStamp}-${String(Math.floor(Math.random() * 900) + 100)}`,
+      items: doc.items.map((it) => ({...it, id: makeId('item')})),
+    };
+    saveTemplateHandoff(target.slug, payload);
+    if (onNavigate) {
+      onNavigate(target.path);
+    } else {
+      window.location.href = `${target.path}/`;
+    }
+  };
+
   const editorContent = (
     <>
+      <div className="rounded-xl border border-[#F0D9B5] bg-[#FEF8EC] px-3.5 py-2.5 text-xs leading-relaxed text-[#7C4A03]">
+        {isKo
+          ? '본 문서는 업무 참고용 초안이며 법률적·세무적 효력을 자동 보장하지 않습니다. 공식 제출 전 세금계산서·법정 서식 여부를 확인해 주세요.'
+          : 'This draft is for business reference only and does not guarantee legal or tax validity. Verify statutory requirements before official submission.'}
+      </div>
+
+      {/* Document Handoff / Conversion */}
+      <section className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1E334A]">
+            <ArrowRightLeft className="h-3.5 w-3.5 text-[#3975C6]" aria-hidden="true" />
+            <span>{isKo ? '현재 입력값으로 다른 문서 바로 작성' : 'Convert current data to'}</span>
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            {CONVERSION_TARGETS[slug].map((target) => (
+              <button
+                key={target.slug}
+                type="button"
+                onClick={() => handleConvertDoc(target)}
+                className="min-h-[30px] rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1E334A] transition-colors hover:border-[#3975C6] hover:text-[#2B63B8]"
+              >
+                {isKo ? target.labelKo : target.labelEn}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Basic Metadata & Logo */}
       <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -240,18 +342,53 @@ export function BusinessDocTool({slug, locale}: BusinessDocToolProps) {
       </section>
 
       {/* Issuer & Client */}
-      <PartyFieldsEditor
-        title={
-          slug === 'receipt'
-            ? isKo
-              ? '판매자 정보'
-              : 'Seller'
-            : ui.labels.issuer
-        }
-        value={doc.issuer}
-        onChange={(issuer) => setDoc({...doc, issuer})}
-        ui={ui}
-      />
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#475569]">
+            <Building2 className="h-3.5 w-3.5 text-[#263B53]" aria-hidden="true" />
+            <span>{isKo ? '공급자(내 회사) 정보 재사용' : 'Reuse My Company Info'}</span>
+          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleSaveSupplierProfile}
+              className="rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1E334A] hover:border-[#263B53]"
+            >
+              {isKo ? '내 회사 정보 저장' : 'Save Profile'}
+            </button>
+            <button
+              type="button"
+              onClick={handleLoadSupplierProfile}
+              disabled={!hasSupplierProfile}
+              className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold ${
+                hasSupplierProfile
+                  ? 'border-[#31966B] bg-[#ECF7F2] text-[#1D4B43] hover:bg-[#DCF1E7]'
+                  : 'cursor-not-allowed border-[#E2E8F0] bg-[#F1F5F9] text-[#94A3B8]'
+              }`}
+            >
+              {isKo ? '불러오기' : 'Load Profile'}
+            </button>
+          </div>
+        </div>
+        {profileNotice && (
+          <p role="status" className="inline-flex items-center gap-1 px-1 text-[11px] font-semibold text-[#1D6B4F]">
+            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{profileNotice}</span>
+          </p>
+        )}
+        <PartyFieldsEditor
+          title={
+            slug === 'receipt'
+              ? isKo
+                ? '판매자 정보'
+                : 'Seller'
+              : ui.labels.issuer
+          }
+          value={doc.issuer}
+          onChange={(issuer) => setDoc({...doc, issuer})}
+          ui={ui}
+        />
+      </div>
       <PartyFieldsEditor
         title={
           slug === 'receipt'

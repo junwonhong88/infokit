@@ -177,10 +177,10 @@ export const EXCEL_SUITE_TOOLS: ExcelToolMeta[] = [
     subCategory: 'excel-templates',
     icon: 'layout-template',
     nameKo: '엑셀 템플릿 라이브러리',
-    descKo: '월간/연간 가계부·매출표·재고표·근태표·급여표·체크리스트 등 14종 실무 양식을 XLSX/CSV로 즉시 다운로드합니다.',
-    seoTitleKo: '엑셀 템플릿 라이브러리 – 가계부·매출·재고·급여 양식 14종 | 인포킷',
+    descKo: '월간/연간 가계부·매출·매입표·재고표·연차·업무 진행표 등 17종 실무 양식을 XLSX/CSV로 즉시 다운로드합니다.',
+    seoTitleKo: '엑셀 템플릿 라이브러리 – 가계부·매출·연차·급여 양식 17종 | 인포킷',
     seoDescKo:
-      '국가별 언어·통화·날짜 형식이 적용된 14종 무료 엑셀 양식(월간 가계부, 월별 매출, 재고, 고객, 근태, 급여, 일정, 체크리스트 등)을 미리보고 XLSX/CSV로 바로 다운로드하세요.',
+      '국가별 언어·통화·날짜 형식이 적용된 17종 무료 엑셀 양식(월간 가계부, 매출·매입, 연차 관리, 업무 진행표, 재고, 근태, 급여 등)을 미리보고 XLSX/CSV로 바로 다운로드하세요.',
     howToKo: [
       '분류 필터(개인·영업·인사·운영)로 원하는 양식을 찾으세요.',
       '“미리보기”를 눌러 열 구성과 샘플 행, 사용 방법을 먼저 확인합니다.',
@@ -271,7 +271,7 @@ const EN_STRINGS: ExcelSuiteLocaleStrings = {
     practice: 'Edit 6 sample spreadsheets and test live verified formulas',
     editor: 'Edit, sort, filter, dedupe, split/merge, and convert CSV/TSV/XLSX',
     analyzer: 'Automatic column stats, medians, frequencies, and Bar/Line/Pie charts',
-    templates: '14 ready-to-download localized XLSX & CSV business templates',
+    templates: '17 ready-to-download localized XLSX & CSV business templates',
   },
 };
 
@@ -316,7 +316,7 @@ export const EXCEL_SUITE_STRINGS: Record<GlobalLocaleCode, ExcelSuiteLocaleStrin
       practice: '6종 실무 표를 직접 수정하며 핵심 함수를 즉시 실습',
       editor: 'CSV·TSV·XLSX 편집, 정렬, 필터, 중복 제거, 병합 및 변환',
       analyzer: '통계 요약·중앙값·유형 판별 및 막대/선/원 차트 자동 생성',
-      templates: '가계부·매출·재고·급여 등 14종 양식 즉시 다운로드',
+      templates: '가계부·매출·매입·연차·업무 진행표 등 17종 양식 다운로드',
     },
   },
   'en-US': EN_STRINGS,

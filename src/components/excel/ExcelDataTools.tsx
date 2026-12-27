@@ -1063,7 +1063,7 @@ export function ExcelDataAnalyzerTool({locale}: {locale: GlobalLocaleCode}) {
 }
 
 /* =========================================================================
- * 6. Localized Excel Template Library (14 templates)
+ * 6. Localized Excel Template Library (17 templates)
  * ========================================================================= */
 export function ExcelTemplatesTool({
   locale,
@@ -1206,6 +1206,44 @@ export function ExcelTemplatesTool({
             </tbody>
           </table>
         </div>
+
+        {(activeTemplate.purposeKo ||
+          activeTemplate.autoCalcLabelKo ||
+          (isKo ? activeTemplate.formulaTipsKo : activeTemplate.formulaTipsEn)?.length) && (
+          <div className="grid grid-cols-1 gap-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <p className="text-xs font-bold text-[#1E334A]">
+                {isKo ? '사용 목적 및 활용 팁' : 'Purpose & Usage Tip'}
+              </p>
+              <p className="text-xs leading-relaxed text-[#475569]">
+                {isKo && activeTemplate.purposeKo
+                  ? activeTemplate.purposeKo
+                  : isKo
+                    ? activeTemplate.descKo
+                    : activeTemplate.descEn}
+              </p>
+              {isKo && activeTemplate.autoCalcLabelKo && (
+                <p className="pt-1 text-[11px] font-semibold text-[#247A59]">
+                  자동 계산 기준: {activeTemplate.autoCalcLabelKo}
+                </p>
+              )}
+            </div>
+            {(isKo ? activeTemplate.formulaTipsKo : activeTemplate.formulaTipsEn)?.length ? (
+              <div className="space-y-1.5">
+                <p className="text-xs font-bold text-[#1E334A]">
+                  {isKo ? '엑셀 추천 수식' : 'Recommended Formulas'}
+                </p>
+                <ul className="space-y-1 text-xs text-[#334155]">
+                  {(isKo ? activeTemplate.formulaTipsKo : activeTemplate.formulaTipsEn)!.map((tip) => (
+                    <li key={tip} className="rounded border border-[#E2E8F0] bg-white px-2.5 py-1 font-mono text-[11px]">
+                      {tip}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        )}
       </section>
 
       {/* Template Grid */}

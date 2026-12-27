@@ -11,6 +11,10 @@ export interface ExcelTemplateDef {
   featuresEn: string[];
   usageKo: string;
   usageEn: string;
+  purposeKo?: string;
+  formulaTipsKo?: string[];
+  formulaTipsEn?: string[];
+  autoCalcLabelKo?: string;
   headersKo: string[];
   headersEn: string[];
   buildSampleRows: (locale: GlobalLocaleCode, currencyCode: string, dateEx: string) => string[][];
@@ -297,6 +301,99 @@ export const EXCEL_TEMPLATES: ExcelTemplateDef[] = [
     buildSampleRows: (loc) => [
       [fmtDate('2026-12-10', loc), 'Sales', 'Travel', 'Client visit', loc === 'ko-KR' ? '45000' : '65', 'Yes', 'Approved'],
       [fmtDate('2026-12-14', loc), 'Engineering', 'Software', 'Tool license', loc === 'ko-KR' ? '120000' : '149', 'Yes', 'Pending'],
+    ],
+  },
+  {
+    id: 'annual-leave-tracker',
+    category: 'hr',
+    titleKo: '연차 관리표',
+    titleEn: 'Annual Leave Tracker',
+    descKo: '직원별 발생 연차, 사용 일수, 반차 반영, 잔여 연차와 소멸 예정일을 관리하는 인사 시트',
+    descEn: 'Track accrued leave, used days, remaining balance, and expiry dates.',
+    featuresKo: ['발생·사용·잔여 자동 계산', '반차(0.5일) 반영', '사용률 체크'],
+    featuresEn: ['Auto balance formula', 'Half-day support (0.5)', 'Usage rate ready'],
+    purposeKo: '인사 담당자나 팀장이 월별 연차 사용 현황을 투명하게 공유하고 미사용 연차 촉진 시기를 놓치지 않도록 돕습니다.',
+    autoCalcLabelKo: '잔여 연차 = 발생 연차 - 사용 연차 (반차 0.5일 단위 합산)',
+    formulaTipsKo: [
+      '잔여 연차 계산: =D2-E2 (발생 연차 − 사용 연차)',
+      '사용률(%): =IF(D2>0, ROUND(E2/D2*100,1), 0)',
+      '미사용 촉진 대상 확인: =IF(F2>=5, "사용 안내", "양호")',
+    ],
+    formulaTipsEn: [
+      'Remaining balance: =D2-E2',
+      'Usage rate (%): =IF(D2>0, ROUND(E2/D2*100,1), 0)',
+      'Reminder flag: =IF(F2>=5, "Notify", "OK")',
+    ],
+    usageKo: '사원별 발생 연차와 사용 일수(반차는 0.5 입력)를 기록하고, 엑셀에서 잔여 연차와 사용률 수식을 적용하세요.',
+    usageEn: 'Enter accrued and used leave days (0.5 for half-days) and apply the balance formula.',
+    headersKo: ['사번', '이름', '부서', '발생연차', '사용연차', '잔여연차', '최근사용일', '소멸예정일', '비고'],
+    headersEn: ['Emp ID', 'Name', 'Dept', 'Accrued', 'Used', 'Remaining', 'Last Used', 'Expiry', 'Notes'],
+    buildSampleRows: (loc) => [
+      ['E-001', loc === 'ko-KR' ? '김민수' : 'M. Kim', loc === 'ko-KR' ? '기획' : 'Planning', '15', '6.5', '8.5', fmtDate('2026-11-18', loc), fmtDate('2026-12-31', loc), loc === 'ko-KR' ? '오후반차 1회 포함' : '1 half-day'],
+      ['E-002', loc === 'ko-KR' ? '이지은' : 'J. Lee', loc === 'ko-KR' ? '개발' : 'Eng', '17', '11', '6', fmtDate('2026-12-04', loc), fmtDate('2026-12-31', loc), ''],
+      ['E-003', loc === 'ko-KR' ? '박서준' : 'S. Park', loc === 'ko-KR' ? '영업' : 'Sales', '11', '3', '8', fmtDate('2026-10-22', loc), fmtDate('2027-03-31', loc), loc === 'ko-KR' ? '1년 미만 월차 기준' : 'First-year accrual'],
+    ],
+  },
+  {
+    id: 'sales-purchase-ledger',
+    category: 'sales',
+    titleKo: '매출·매입 관리표',
+    titleEn: 'Sales & Purchase Ledger',
+    descKo: '공급가액, 부가세, 합계 금액과 세금계산서 발행·입금 상태를 한 장에 정리하는 장부',
+    descEn: 'Manage sales and purchase entries with VAT, invoice status, and payment dates.',
+    featuresKo: ['매출/매입 통합 집계', '부가세 10% 자동 분리', '미수·미지급금 관리'],
+    featuresEn: ['Unified ledger', 'VAT calculation', 'Receivable/payable status'],
+    purposeKo: '소상공인·1인 사업자가 부가가치세 신고 전 매출·매입 증빙 누락을 점검하고 월별 순이익 흐름을 파악하기 위해 사용합니다.',
+    autoCalcLabelKo: '부가세 = ROUND(공급가액 * 0.1, 0), 합계 = 공급가액 + 부가세',
+    formulaTipsKo: [
+      '부가세(10%): =ROUND(E2*0.1, 0) (면세 거래는 0 입력)',
+      '월 매출 합계: =SUMIF(B2:B100, "매출", G2:G100)',
+      '월 매입 합계: =SUMIF(B2:B100, "매입", G2:G100)',
+    ],
+    formulaTipsEn: [
+      'VAT (10%): =ROUND(E2*0.1, 0)',
+      'Total sales: =SUMIF(B2:B100, "Sales", G2:G100)',
+      'Total purchases: =SUMIF(B2:B100, "Purchase", G2:G100)',
+    ],
+    usageKo: '거래 일자별로 매출·매입을 구분해 입력한 뒤 SUMIF로 총 매출, 총 매입, 예상 납부세액을 손쉽게 대조하세요.',
+    usageEn: 'Tag each entry as Sales or Purchase and summarize totals with SUMIF.',
+    headersKo: ['거래일', '구분', '거래처', '품목/내용', '공급가액', '부가세', '합계금액', '증빙구분', '정산상태'],
+    headersEn: ['Date', 'Type', 'Counterparty', 'Description', 'Supply Amt', 'VAT', 'Total', 'Evidence', 'Status'],
+    buildSampleRows: (loc) => [
+      [fmtDate('2026-12-03', loc), loc === 'ko-KR' ? '매출' : 'Sales', loc === 'ko-KR' ? '(주)알파' : 'Alpha Co', loc === 'ko-KR' ? '웹 유지보수 12월분' : 'Monthly Retainer', loc === 'ko-KR' ? '2000000' : '2000', loc === 'ko-KR' ? '200000' : '200', loc === 'ko-KR' ? '2200000' : '2200', loc === 'ko-KR' ? '전자세금계산서' : 'Tax Invoice', loc === 'ko-KR' ? '입금완료' : 'Paid'],
+      [fmtDate('2026-12-07', loc), loc === 'ko-KR' ? '매입' : 'Purchase', loc === 'ko-KR' ? '클라우드호스트' : 'CloudHost', loc === 'ko-KR' ? '서버 이용료' : 'Hosting Fee', loc === 'ko-KR' ? '180000' : '150', loc === 'ko-KR' ? '18000' : '15', loc === 'ko-KR' ? '198000' : '165', loc === 'ko-KR' ? '법인카드' : 'Corp Card', loc === 'ko-KR' ? '결제완료' : 'Paid'],
+      [fmtDate('2026-12-15', loc), loc === 'ko-KR' ? '매출' : 'Sales', loc === 'ko-KR' ? '베타스튜디오' : 'Beta Studio', loc === 'ko-KR' ? '컨설팅 용역' : 'Consulting', loc === 'ko-KR' ? '1500000' : '1500', loc === 'ko-KR' ? '150000' : '150', loc === 'ko-KR' ? '1650000' : '1650', loc === 'ko-KR' ? '전자세금계산서' : 'Tax Invoice', loc === 'ko-KR' ? '입금대기' : 'Pending'],
+    ],
+  },
+  {
+    id: 'task-progress-board',
+    category: 'operations',
+    titleKo: '업무 진행표',
+    titleEn: 'Task Progress Tracker',
+    descKo: '주간·월간 업무의 우선순위, 담당자, 마감일, 지연 여부와 진행 상태를 관리하는 실행 보드',
+    descEn: 'Monitor team tasks, priorities, deadlines, overdue checks, and progress %.',
+    featuresKo: ['마감 지연 자동 판별', '상태별 건수 집계', '평균 진행률 계산'],
+    featuresEn: ['Overdue check formula', 'Status counts', 'Average progress %'],
+    purposeKo: '주간 회의 전에 팀 업무 병목 구간과 마감 임박 과제를 1분 만에 확인하고 담당자별 업무량을 조율할 때 활용합니다.',
+    autoCalcLabelKo: '평균 진행률 = AVERAGE(진행률 열), 완료 건수 = COUNTIF(상태 열, "완료")',
+    formulaTipsKo: [
+      '마감 지연 체크: =IF(AND(F2<>"완료", E2<TODAY()), "지연", "정상")',
+      '완료 건수: =COUNTIF(F2:F100, "완료")',
+      '전체 평균 진행률: =ROUND(AVERAGE(G2:G100), 1)',
+    ],
+    formulaTipsEn: [
+      'Overdue flag: =IF(AND(F2<>"Done", E2<TODAY()), "Overdue", "On Track")',
+      'Completed count: =COUNTIF(F2:F100, "Done")',
+      'Avg progress %: =ROUND(AVERAGE(G2:G100), 1)',
+    ],
+    usageKo: '업무 등록 후 마감일과 진행률을 갱신하고, 완료·지연 상태 수식을 추가해 주간 회의 자료로 활용하세요.',
+    usageEn: 'Update due dates and progress %, and add overdue formulas for weekly reviews.',
+    headersKo: ['번호', '분류', '업무명', '담당자', '마감일', '상태', '진행률(%)', '우선순위', '메모'],
+    headersEn: ['No', 'Area', 'Task', 'Owner', 'Due Date', 'Status', 'Progress %', 'Priority', 'Notes'],
+    buildSampleRows: (loc) => [
+      ['1', loc === 'ko-KR' ? '정산' : 'Finance', loc === 'ko-KR' ? '4분기 세금계산서 대조' : 'Q4 invoice check', loc === 'ko-KR' ? '김민수' : 'Kim', fmtDate('2026-12-28', loc), loc === 'ko-KR' ? '진행중' : 'In Progress', '65', loc === 'ko-KR' ? '높음' : 'High', loc === 'ko-KR' ? '미수 1건 확인 중' : '1 pending'],
+      ['2', loc === 'ko-KR' ? '인사' : 'HR', loc === 'ko-KR' ? '연차 사용 계획 취합' : 'Leave plan rollup', loc === 'ko-KR' ? '이지은' : 'Lee', fmtDate('2026-12-24', loc), loc === 'ko-KR' ? '완료' : 'Done', '100', loc === 'ko-KR' ? '보통' : 'Medium', ''],
+      ['3', loc === 'ko-KR' ? '운영' : 'Ops', loc === 'ko-KR' ? '연말 거래처 안내문 발송' : 'Year-end vendor memo', loc === 'ko-KR' ? '박서준' : 'Park', fmtDate('2026-12-30', loc), loc === 'ko-KR' ? '대기' : 'Todo', '0', loc === 'ko-KR' ? '높음' : 'High', loc === 'ko-KR' ? '문서 초안 검토 예정' : 'Draft ready'],
     ],
   },
 ];

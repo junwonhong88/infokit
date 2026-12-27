@@ -3,7 +3,10 @@ import {
   AlertTriangle,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Copy,
+  FileText,
   Info,
   Link2,
   Printer,
@@ -70,6 +73,7 @@ export function CalculationResultSection({
   const [copiedState, setCopiedState] = useState<'idle' | 'copied' | 'link' | 'error'>('idle');
   const [shareModalOpen, setShareModalOpen] = useState<boolean>(false);
   const [shareModalNotice, setShareModalNotice] = useState<string | null>(null);
+  const [reportOpen, setReportOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (typeof window === 'undefined' || isStale || !primaryValue) return;
@@ -363,6 +367,140 @@ export function CalculationResultSection({
           </ul>
         </div>
       )}
+
+      {/* 상세 계산 리포트 (접기/펼치기 · 인쇄/PDF 자동 포함) */}
+      <div className="mt-5 rounded-xl border border-[#CBD5E1] bg-white overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setReportOpen((prev) => !prev)}
+          aria-expanded={reportOpen}
+          className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#263B53]/30 print:hidden"
+        >
+          <span className="flex items-center gap-2 text-sm font-bold text-[#1E334A]">
+            <FileText className="h-4 w-4 shrink-0 text-[#2B63B8]" aria-hidden="true" />
+            <span>상세 계산 리포트 {reportOpen ? '접기' : '펼쳐보기'}</span>
+            <span className="hidden text-xs font-medium text-[#64748B] sm:inline">
+              (입력 요약 · 산출 근거 · 결과 해석 · 인쇄/PDF)
+            </span>
+          </span>
+          {reportOpen ? (
+            <ChevronUp className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
+          )}
+        </button>
+
+        <div
+          className={`${
+            reportOpen ? 'block' : 'hidden'
+          } border-t border-[#E2E8F0] px-5 py-5 sm:px-6 print:block print:border-t-0 print:px-0 print:py-4`}
+        >
+          <div className="space-y-5 text-sm">
+            {inputSummary && inputSummary.length > 0 && (
+              <div>
+                <h5 className="text-xs font-bold text-[#263B53]">1. 입력 조건 요약</h5>
+                <dl className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {inputSummary.map((item) => (
+                    <div
+                      key={item.label}
+                      className="flex items-center justify-between gap-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs"
+                    >
+                      <dt className="text-[#64748B]">{item.label}</dt>
+                      <dd className="font-mono-num font-semibold text-[#1E334A] text-right">
+                        {item.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+
+            <div>
+              <h5 className="text-xs font-bold text-[#263B53]">
+                {inputSummary && inputSummary.length > 0 ? '2. ' : '1. '}항목별 상세 결과 및 해석
+              </h5>
+              <div className="mt-2 rounded-lg border border-[#D5E4F7] bg-[#EEF4FC]/55 px-4 py-3">
+                <p className="text-xs font-semibold text-[#2B63B8]">{primaryLabel}</p>
+                <p className="mt-0.5 font-mono-num text-lg font-bold text-[#1E334A]">
+                  {primaryValue}
+                </p>
+                {primarySubText && (
+                  <p className="mt-1 text-xs leading-relaxed text-[#475569]">{primarySubText}</p>
+                )}
+              </div>
+              {metrics.length > 0 && (
+                <ul className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {metrics.map((metric) => (
+                    <li
+                      key={metric.label}
+                      className="rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-xs"
+                    >
+                      <p className="text-[#64748B]">{metric.label}</p>
+                      <p className="mt-0.5 font-mono-num font-bold text-[#1E334A]">
+                        {metric.value}
+                      </p>
+                      {metric.subText && (
+                        <p className="mt-0.5 text-[11px] text-[#64748B]">{metric.subText}</p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {steps.length > 0 && (
+              <div>
+                <h5 className="text-xs font-bold text-[#263B53]">
+                  {inputSummary && inputSummary.length > 0 ? '3. ' : '2. '}산출 과정 검증표
+                </h5>
+                <div className="mt-2 overflow-x-auto rounded-lg border border-[#E2E8F0]">
+                  <table className="w-full min-w-[440px] border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
+                        <th className="px-3 py-2 font-semibold">항목</th>
+                        <th className="px-3 py-2 font-semibold">계산식 및 기준</th>
+                        <th className="px-3 py-2 text-right font-semibold">산출값</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#F1F5F9]">
+                      {steps.map((step) => (
+                        <tr key={step.label}>
+                          <td className="px-3 py-2 font-semibold text-[#1E293B]">{step.label}</td>
+                          <td className="px-3 py-2 text-[#64748B]">{step.formula}</td>
+                          <td className="px-3 py-2 text-right font-mono-num font-bold text-[#263B53] whitespace-nowrap">
+                            {step.resultText}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-xs text-[#64748B]">
+              <div className="min-w-0 space-y-1">
+                {basisInfo && (
+                  <p>
+                    <span className="font-bold text-[#1E334A]">적용 기준:</span> {basisInfo}
+                  </p>
+                )}
+                <p>
+                  본 리포트는 현재 입력값으로 계산 엔진이 산출한 동일 결과를 요약한 참고 자료입니다. 실제 계약·신고·급여 정산 시에는 공식 기관 안내 및 담당 전문가 확인을 권장합니다.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handlePrintPdf}
+                className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg bg-[#263B53] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1D2E42] print:hidden"
+              >
+                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>리포트 인쇄 · PDF 저장</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {actionSlot && (
         <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-[#CBD5E1]/70 pt-4 print:hidden">

@@ -5,6 +5,7 @@ import {formatNumber, formatWon, parseNumberInput} from '../utils/formatters';
 import {calculateWeeklyAllowance} from '../utils/salaryCalculations';
 import {NumberInputField} from './NumberInputField';
 import {CalculationResultSection} from './CalculationResultSection';
+import {ScenarioComparisonCard} from './ScenarioComparisonCard';
 
 interface WeeklyAllowanceCalculatorProps {
   prefilledHourlyWage?: number | null;
@@ -29,6 +30,7 @@ export function WeeklyAllowanceCalculator({
   const [errors, setErrors] = useState<WeeklyErrors>({});
   const [result, setResult] = useState<WeeklyAllowanceResult | null>(null);
   const [isStale, setIsStale] = useState<boolean>(false);
+  const [compareMode, setCompareMode] = useState<'plus5' | 'threshold15'>('threshold15');
 
   useEffect(() => {
     if (prefilledHourlyWage && prefilledHourlyWage > 0) {
@@ -322,6 +324,83 @@ export function WeeklyAllowanceCalculator({
           ]}
         />
       )}
+
+      {result && (() => {
+        const altHours =
+          compareMode === 'threshold15'
+            ? result.weeklyScheduledHours >= 15
+              ? 14
+              : 15
+            : Math.min(52, Math.round((result.weeklyScheduledHours + 5) * 100) / 100);
+        const alt = calculateWeeklyAllowance({
+          hourlyWage: result.hourlyWage,
+          weeklyScheduledHours: altHours,
+          weeklyWorkDays: result.weeklyWorkDays,
+          dailyScheduledHours:
+            result.weeklyWorkDays > 0
+              ? Number((altHours / result.weeklyWorkDays).toFixed(2))
+              : result.dailyScheduledHours,
+        });
+        const allowDiff = alt.weeklyAllowance - result.weeklyAllowance;
+        const totalDiff = alt.weeklyTotalWithAllowance - result.weeklyTotalWithAllowance;
+        const monthDiff = alt.monthlyEstimatedAllowance - result.monthlyEstimatedAllowance;
+        return (
+          <ScenarioComparisonCard
+            title="근무시간별 주휴수당 · 주급 비교"
+            subtitle="동일 시급에서 주 15시간 경계 또는 근무시간을 5시간 늘렸을 때 주휴수당과 주급 차이를 비교합니다."
+            presets={[
+              {
+                id: 'threshold15',
+                label: result.weeklyScheduledHours >= 15 ? '주 14시간 비교' : '주 15시간 비교',
+              },
+              {id: 'plus5', label: '주 +5시간 근무'},
+            ]}
+            activePresetId={compareMode}
+            onSelectPreset={(id) => setCompareMode(id as 'plus5' | 'threshold15')}
+            baseLabel={`현재 입력 (주 ${formatNumber(result.weeklyScheduledHours, 2)}시간)`}
+            basePrimary={`주휴 ${formatWon(result.weeklyAllowance)}`}
+            baseSub={`주 총 예상 ${formatWon(result.weeklyTotalWithAllowance)}`}
+            altLabel={`비교 조건 (주 ${formatNumber(altHours, 2)}시간)`}
+            altPrimary={`주휴 ${formatWon(alt.weeklyAllowance)}`}
+            altSub={`주 총 예상 ${formatWon(alt.weeklyTotalWithAllowance)}`}
+            deltaSummary={`비교 조건 시 1주 주휴수당은 ${allowDiff >= 0 ? '+' : ''}${formatWon(allowDiff)}, 1주 총 예상 급여는 ${totalDiff >= 0 ? '+' : ''}${formatWon(totalDiff)} 차이납니다.`}
+            rows={[
+              {
+                label: '인정 주휴시간',
+                baseValue: `${formatNumber(result.weeklyHolidayHours, 2)}시간`,
+                altValue: `${formatNumber(alt.weeklyHolidayHours, 2)}시간`,
+                deltaText: `${alt.weeklyHolidayHours - result.weeklyHolidayHours >= 0 ? '+' : ''}${formatNumber(alt.weeklyHolidayHours - result.weeklyHolidayHours, 2)}시간`,
+                tone: 'neutral',
+              },
+              {
+                label: '1주 주휴수당',
+                baseValue: formatWon(result.weeklyAllowance),
+                altValue: formatWon(alt.weeklyAllowance),
+                deltaText: `${allowDiff >= 0 ? '+' : ''}${formatWon(allowDiff)}`,
+                tone: allowDiff > 0 ? 'positive' : allowDiff < 0 ? 'negative' : 'neutral',
+              },
+              {
+                label: '월 환산 주휴수당 (4.345주)',
+                baseValue: formatWon(result.monthlyEstimatedAllowance),
+                altValue: formatWon(alt.monthlyEstimatedAllowance),
+                deltaText: `${monthDiff >= 0 ? '+' : ''}${formatWon(monthDiff)}`,
+                tone: monthDiff > 0 ? 'positive' : monthDiff < 0 ? 'negative' : 'neutral',
+              },
+              {
+                label: '1주 총 예상 급여',
+                baseValue: formatWon(result.weeklyTotalWithAllowance),
+                altValue: formatWon(alt.weeklyTotalWithAllowance),
+                deltaText: `${totalDiff >= 0 ? '+' : ''}${formatWon(totalDiff)}`,
+                tone: totalDiff > 0 ? 'positive' : totalDiff < 0 ? 'negative' : 'neutral',
+              },
+            ]}
+            explanations={[
+              '주휴수당은 주 15시간 미만에서는 0원이지만, 주 15시간 이상 개근 시 “(주 소정근로시간 ÷ 40) × 8시간”만큼 비례 발생합니다.',
+              '주 40시간 이상은 주휴시간 상한이 8시간이므로, 주 40시간을 초과하더라도 주휴수당은 더 늘어나지 않습니다.',
+            ]}
+          />
+        );
+      })()}
     </div>
   );
 }

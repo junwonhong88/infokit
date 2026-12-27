@@ -6,6 +6,7 @@ import {formatNumber, formatWon, parseNumberInput} from '../utils/formatters';
 import {CalculationResultSection} from './CalculationResultSection';
 import {LoanAmortizationChart} from './LoanAmortizationChart';
 import {NumberInputField} from './NumberInputField';
+import {ScenarioComparisonCard} from './ScenarioComparisonCard';
 
 interface LoanInterestErrors {
   principal?: string;
@@ -27,6 +28,7 @@ export function LoanInterestCalculator() {
   const [errors, setErrors] = useState<LoanInterestErrors>({});
   const [result, setResult] = useState<LoanInterestResult | null>(null);
   const [isStale, setIsStale] = useState(false);
+  const [compareMode, setCompareMode] = useState<'rate_up' | 'rate_down' | 'term_long'>('rate_up');
 
   const markDirty = () => {
     if (result) setIsStale(true);
@@ -400,6 +402,94 @@ export function LoanInterestCalculator() {
           ]}
         />
       )}
+
+      {result && (() => {
+        const altRate =
+          compareMode === 'rate_up'
+            ? Math.min(50, Math.round((result.annualRatePercent + 1) * 100) / 100)
+            : compareMode === 'rate_down'
+              ? Math.max(0, Math.round((result.annualRatePercent - 1) * 100) / 100)
+              : result.annualRatePercent;
+        const altTermMonths =
+          compareMode === 'term_long'
+            ? Math.min(600, result.termMonths + 120)
+            : result.termMonths;
+        const alt = calculateLoanInterest({
+          principal: result.principal,
+          annualRatePercent: altRate,
+          termMonths: altTermMonths,
+          graceMonths:
+            result.repaymentMethod === 'bullet'
+              ? 0
+              : Math.min(result.graceMonths, Math.max(0, altTermMonths - 1)),
+          repaymentMethod: result.repaymentMethod,
+        });
+        const monthlyDiff = alt.averageMonthlyPayment - result.averageMonthlyPayment;
+        const interestDiff = alt.totalInterest - result.totalInterest;
+        const totalDiff = alt.totalRepayment - result.totalRepayment;
+        const altLabel =
+          compareMode === 'rate_up'
+            ? `금리 +1.0%p (${formatNumber(altRate, 2)}%)`
+            : compareMode === 'rate_down'
+              ? `금리 -1.0%p (${formatNumber(altRate, 2)}%)`
+              : `기간 +10년 (${Math.round(altTermMonths / 12 * 10) / 10}년)`;
+        return (
+          <ScenarioComparisonCard
+            title="금리 · 상환기간 조건별 비교"
+            subtitle="동일 원금·상환방식에서 금리가 1%p 달라지거나 상환기간을 10년 늘렸을 때 월 납입액과 총 이자 차이를 비교합니다."
+            presets={[
+              {id: 'rate_up', label: '금리 +1.0%p'},
+              {id: 'rate_down', label: '금리 -1.0%p'},
+              {id: 'term_long', label: '상환기간 +10년'},
+            ]}
+            activePresetId={compareMode}
+            onSelectPreset={(id) => setCompareMode(id as 'rate_up' | 'rate_down' | 'term_long')}
+            baseLabel={`현재 조건 (${formatNumber(result.annualRatePercent, 2)}% · ${result.termMonths}개월)`}
+            basePrimary={`월 평균 ${formatWon(result.averageMonthlyPayment)}`}
+            baseSub={`총 이자 ${formatWon(result.totalInterest)}`}
+            altLabel={altLabel}
+            altPrimary={`월 평균 ${formatWon(alt.averageMonthlyPayment)}`}
+            altSub={`총 이자 ${formatWon(alt.totalInterest)}`}
+            deltaSummary={`비교 조건 선택 시 월 평균 상환액은 ${monthlyDiff >= 0 ? '+' : ''}${formatWon(monthlyDiff)}, 총 이자는 ${interestDiff >= 0 ? '+' : ''}${formatWon(interestDiff)} 차이납니다.`}
+            rows={[
+              {
+                label: '첫 회차 상환액',
+                baseValue: formatWon(result.firstMonthPayment),
+                altValue: formatWon(alt.firstMonthPayment),
+                deltaText: `${alt.firstMonthPayment - result.firstMonthPayment >= 0 ? '+' : ''}${formatWon(alt.firstMonthPayment - result.firstMonthPayment)}`,
+                tone: alt.firstMonthPayment > result.firstMonthPayment ? 'negative' : 'positive',
+              },
+              {
+                label: '평균 월 상환액',
+                baseValue: formatWon(result.averageMonthlyPayment),
+                altValue: formatWon(alt.averageMonthlyPayment),
+                deltaText: `${monthlyDiff >= 0 ? '+' : ''}${formatWon(monthlyDiff)}`,
+                tone: monthlyDiff > 0 ? 'negative' : monthlyDiff < 0 ? 'positive' : 'neutral',
+              },
+              {
+                label: '총 이자 합계',
+                baseValue: formatWon(result.totalInterest),
+                altValue: formatWon(alt.totalInterest),
+                deltaText: `${interestDiff >= 0 ? '+' : ''}${formatWon(interestDiff)}`,
+                tone: interestDiff > 0 ? 'negative' : interestDiff < 0 ? 'positive' : 'neutral',
+              },
+              {
+                label: '총 상환액 (원금+이자)',
+                baseValue: formatWon(result.totalRepayment),
+                altValue: formatWon(alt.totalRepayment),
+                deltaText: `${totalDiff >= 0 ? '+' : ''}${formatWon(totalDiff)}`,
+                tone: totalDiff > 0 ? 'negative' : totalDiff < 0 ? 'positive' : 'neutral',
+              },
+            ]}
+            explanations={[
+              compareMode === 'term_long'
+                ? '상환기간을 늘리면 매월 내는 원금 부담은 줄어들지만, 원금을 천천히 갚는 만큼 전체 기간 누적 이자는 크게 늘어납니다.'
+                : '변동금리 대출에서는 금리가 1%p만 움직여도 장기간 누적되는 이자 총액 차이가 커집니다.',
+              '중도상환수수료 조건이 유리하다면 기간을 길게 잡아 현금흐름 여유를 확보한 뒤 여윳돈으로 조기 상환하는 전략을 검토할 수 있습니다.',
+            ]}
+          />
+        );
+      })()}
     </div>
   );
 }

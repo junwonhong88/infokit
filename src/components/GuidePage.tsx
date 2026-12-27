@@ -1,4 +1,4 @@
-import {ArrowRight, BookOpen, ExternalLink, HelpCircle} from 'lucide-react';
+import {ArrowRight, BookOpen, CheckSquare, Compass, ExternalLink, FileSpreadsheet, HelpCircle} from 'lucide-react';
 import {CALCULATOR_DEFINITIONS} from '../config/calculatorMeta';
 import {getFaqItemsByCategory} from '../config/faqContent';
 import {
@@ -7,6 +7,7 @@ import {
   getGuideCategoryById,
   type GuideCategoryId,
 } from '../config/guideContent';
+import {LIFE_WORK_SOLUTION_HUBS} from '../config/solutionHubs';
 import {sanitizeExternalUrl} from '../utils/security';
 import {toTrailingSlashPath} from '../config/routes';
 import {CATEGORY_COLOR_THEME, CategoryIconBadge, ToolIconBadge} from './CategoryIcon';
@@ -78,6 +79,141 @@ export function GuidePage({categoryId, onNavigate}: GuidePageProps) {
               </a>
             );
           })}
+        </section>
+
+        {/* 상황별 문제 해결 허브 (8개 주제) */}
+        <section id="solution-hubs" aria-labelledby="solution-hubs-heading" className="space-y-5">
+          <div className="rounded-2xl border border-[#D2DCE6] bg-white p-6 sm:p-8">
+            <div className="inline-flex items-center gap-2 rounded-lg border border-[#D5E4F7] bg-[#EEF4FC] px-3 py-1 text-xs font-semibold text-[#2B63B8]">
+              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>상황별 문제 해결 허브</span>
+            </div>
+            <h2 id="solution-hubs-heading" className="mt-3 text-xl font-bold text-[#273444] sm:text-2xl">
+              지금 필요한 생활·업무 상황별 해결 가이드 (8개 주제)
+            </h2>
+            <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[#64748B]">
+              월급·퇴사·입사·대출·창업·가계부·이사·업무 문서 작성까지 상황별 점검 체크리스트와 바로 쓸 계산기·엑셀·문서 양식, 공식 기관 출처를 한 번에 모았습니다.
+            </p>
+            <nav aria-label="상황별 주제 바로가기" className="mt-4 flex flex-wrap gap-2">
+              {LIFE_WORK_SOLUTION_HUBS.map((hub) => (
+                <a
+                  key={hub.id}
+                  href={`#hub-${hub.id}`}
+                  className="inline-flex min-h-[34px] items-center rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1 text-xs font-semibold text-[#1E334A] transition-colors hover:border-[#2B63B8] hover:bg-[#EEF4FC] hover:text-[#2B63B8]"
+                >
+                  {hub.title}
+                </a>
+              ))}
+            </nav>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            {LIFE_WORK_SOLUTION_HUBS.map((hub) => (
+              <article
+                key={hub.id}
+                id={`hub-${hub.id}`}
+                className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_3px_rgba(38,59,83,0.04)]"
+              >
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="text-lg font-bold text-[#1E334A]">{hub.title}</h3>
+                    <p className="mt-0.5 text-xs font-semibold text-[#2B63B8]">{hub.tagline}</p>
+                    <p className="mt-2 text-xs leading-relaxed text-[#475569] sm:text-sm">
+                      {hub.summary}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                    <p className="flex items-center gap-1.5 text-xs font-bold text-[#1E334A]">
+                      <CheckSquare className="h-3.5 w-3.5 text-[#31966B]" aria-hidden="true" />
+                      <span>실행 체크리스트</span>
+                    </p>
+                    <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[#334155]">
+                      {hub.checklist.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#31966B]" aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <p className="text-[11px] font-bold text-[#64748B]">연계 계산기</p>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {hub.calculatorLinks.map((link) => (
+                          <a
+                            key={link.path}
+                            href={toTrailingSlashPath(link.path)}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              onNavigate(link.path);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1E334A] hover:border-[#263B53] hover:bg-[#F8FAFC]"
+                          >
+                            <span>{link.label}</span>
+                            <ArrowRight className="h-3 w-3 text-[#64748B]" aria-hidden="true" />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <p className="flex items-center gap-1 text-[11px] font-bold text-[#64748B]">
+                        <FileSpreadsheet className="h-3 w-3" aria-hidden="true" />
+                        <span>문서·엑셀·생산성 양식</span>
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {hub.templateLinks.map((link) => (
+                          <a
+                            key={link.path}
+                            href={toTrailingSlashPath(link.path)}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              onNavigate(link.path);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#CFEAD9] bg-[#ECF7F2]/70 px-2.5 py-1 text-[11px] font-semibold text-[#1D4B43] hover:bg-[#DCF1E7]"
+                          >
+                            <span>{link.label}</span>
+                            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#EBD3AE] bg-[#FDF8EF] px-3.5 py-2.5 text-xs leading-relaxed text-[#5C3B10]">
+                    <p className="font-bold text-[#92400E]">주의사항</p>
+                    <ul className="mt-1 space-y-1">
+                      {hub.cautions.map((c) => (
+                        <li key={c}>• {c}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[#E2E8F0] pt-3">
+                  <span className="text-[11px] font-bold text-[#64748B]">공식 출처:</span>
+                  {hub.sources.map((src) => {
+                    const safeUrl = sanitizeExternalUrl(src.url);
+                    if (!safeUrl) return null;
+                    return (
+                      <a
+                        key={src.url + src.title}
+                        href={safeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#263B53] hover:underline"
+                      >
+                        <span>{src.institution}</span>
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    );
+                  })}
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
 
         <section className="rounded-2xl border border-[#E2E8F0] bg-[#EFF3F7]/70 p-6 sm:p-8">

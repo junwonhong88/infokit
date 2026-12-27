@@ -9,6 +9,7 @@ import {
 import {isValidIsoDate} from '../utils/security';
 import {NumberInputField} from './NumberInputField';
 import {CalculationResultSection} from './CalculationResultSection';
+import {ScenarioComparisonCard} from './ScenarioComparisonCard';
 
 interface SeveranceErrors {
   startDate?: string;
@@ -42,6 +43,16 @@ export function SeveranceCalculator() {
   const [errors, setErrors] = useState<SeveranceErrors>({});
   const [result, setResult] = useState<SeveranceResult | null>(null);
   const [isStale, setIsStale] = useState<boolean>(false);
+  const [compareMonths, setCompareMonths] = useState<'6' | '12'>('12');
+
+  const addMonthsIso = (iso: string, monthsToAdd: number): string => {
+    const [y, m, d] = iso.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1 + monthsToAdd, d));
+    const yy = dt.getUTCFullYear();
+    const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getUTCDate()).padStart(2, '0');
+    return `${yy}-${mm}-${dd}`;
+  };
 
   const markDirty = () => {
     if (result) setIsStale(true);
@@ -471,6 +482,71 @@ export function SeveranceCalculator() {
           ]}
         />
       )}
+
+      {result && (() => {
+        const addedMonths = compareMonths === '6' ? 6 : 12;
+        const altEndDate = addMonthsIso(result.endDate, addedMonths);
+        const alt = calculateSeverancePay({
+          startDate: result.startDate,
+          endDate: altEndDate,
+          recentThreeMonthsSalary: result.recentThreeMonthsSalary,
+          bonusAndLeaveAllowance: result.bonusAndLeaveAllowance,
+          dailyHours: result.dailyHours,
+          customDailyOrdinaryWage:
+            result.ordinaryWageSource === 'custom' ? result.dailyOrdinaryWage : null,
+        });
+        const sevDiff = alt.estimatedSeverancePay - result.estimatedSeverancePay;
+        const dayDiff = alt.serviceDuration.totalDays - result.serviceDuration.totalDays;
+        return (
+          <ScenarioComparisonCard
+            title="퇴직 시점별 예상 퇴직금 비교"
+            subtitle="동일한 임금 조건으로 퇴사일을 늦췄을 때 근속일수와 예상 퇴직금이 얼마나 달라지는지 비교합니다."
+            presets={[
+              {id: '6', label: '+6개월 뒤 퇴사'},
+              {id: '12', label: '+1년 뒤 퇴사'},
+            ]}
+            activePresetId={compareMonths}
+            onSelectPreset={(id) => setCompareMonths(id as '6' | '12')}
+            baseLabel={`현재 입력 (${result.endDate})`}
+            basePrimary={formatWon(result.estimatedSeverancePay)}
+            baseSub={`근속 ${result.serviceDuration.formattedLabel} (${formatNumber(result.serviceDuration.totalDays)}일)`}
+            altLabel={`+${addedMonths}개월 (${altEndDate})`}
+            altPrimary={formatWon(alt.estimatedSeverancePay)}
+            altSub={`근속 ${alt.serviceDuration.formattedLabel} (${formatNumber(alt.serviceDuration.totalDays)}일)`}
+            deltaSummary={`퇴사일을 ${addedMonths}개월 늦추면 근속일수가 +${formatNumber(dayDiff)}일 늘어나 예상 퇴직금이 ${sevDiff >= 0 ? '+' : ''}${formatWon(sevDiff)} 변동됩니다.`}
+            rows={[
+              {
+                label: '예상 퇴직금',
+                baseValue: formatWon(result.estimatedSeverancePay),
+                altValue: formatWon(alt.estimatedSeverancePay),
+                deltaText: `${sevDiff >= 0 ? '+' : ''}${formatWon(sevDiff)}`,
+                tone: sevDiff > 0 ? 'positive' : 'neutral',
+              },
+              {
+                label: '계속근로일수',
+                baseValue: `${formatNumber(result.serviceDuration.totalDays)}일`,
+                altValue: `${formatNumber(alt.serviceDuration.totalDays)}일`,
+                deltaText: `+${formatNumber(dayDiff)}일`,
+                tone: 'neutral',
+              },
+              {
+                label: '적용 1일 임금',
+                baseValue: formatWon(result.appliedDailyWage),
+                altValue: formatWon(alt.appliedDailyWage),
+                deltaText: `${alt.appliedDailyWage - result.appliedDailyWage >= 0 ? '+' : ''}${formatWon(alt.appliedDailyWage - result.appliedDailyWage)}`,
+                tone: 'neutral',
+              },
+            ]}
+            explanations={[
+              '퇴직금은 “적용 1일 임금 × 30일 × (계속근로일수 ÷ 365)” 구조로 비례 증가합니다.',
+              '퇴사 직전 3개월의 실제 일수(28~31일 조합) 차이에 따라 1일 평균임금이 소폭 달라질 수 있습니다.',
+              !result.isEligible && alt.isEligible
+                ? '현재 퇴사일은 1년 미만으로 지급 대상이 아니지만, 비교 시점은 1년 이상을 충족해 퇴직금이 발생합니다.'
+                : '동일 급여가 유지된다는 가정이며, 실제로는 임금 인상·상여금 지급 시점이 반영될 수 있습니다.',
+            ]}
+          />
+        );
+      })()}
     </div>
   );
 }

@@ -960,6 +960,37 @@ export function deleteSavedDoc(docId: string): SavedDocumentRecord[] {
   return next;
 }
 
+export const SUPPLIER_PROFILE_STORAGE_KEY = 'infokit_docs_supplier_profile_v1';
+
+/** Additive helper: reuse issuer/supplier info across quotation/invoice/receipt/statement */
+export function saveSupplierProfile(party: PartyInfo): boolean {
+  try {
+    window.localStorage.setItem(SUPPLIER_PROFILE_STORAGE_KEY, JSON.stringify(party));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadSupplierProfile(): PartyInfo | null {
+  try {
+    const raw = window.localStorage.getItem(SUPPLIER_PROFILE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PartyInfo>;
+    if (!parsed || typeof parsed !== 'object') return null;
+    return {
+      companyName: typeof parsed.companyName === 'string' ? parsed.companyName : '',
+      contactName: typeof parsed.contactName === 'string' ? parsed.contactName : '',
+      regNo: typeof parsed.regNo === 'string' ? parsed.regNo : '',
+      address: typeof parsed.address === 'string' ? parsed.address : '',
+      phone: typeof parsed.phone === 'string' ? parsed.phone : '',
+      email: typeof parsed.email === 'string' ? parsed.email : '',
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** Safe logo image validation — disallows SVG to avoid embedded script XSS */
 export function readAndValidateLogoFile(file: File): Promise<string> {
   return new Promise((resolve, reject) => {

@@ -92,7 +92,7 @@ export function DocsSuitePage({slug, onNavigate}: DocsSuitePageProps) {
         slug === 'invoice' ||
         slug === 'receipt' ||
         slug === 'transaction-statement') && (
-        <BusinessDocTool slug={slug} locale={locale} />
+        <BusinessDocTool slug={slug} locale={locale} onNavigate={onNavigate} />
       )}
       {slug === 'contracts' && <ContractsTool locale={locale} />}
       {slug === 'meeting-minutes' && <MeetingMinutesTool locale={locale} />}

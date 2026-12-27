@@ -5,6 +5,7 @@ import {formatNumber, formatWon, parseNumberInput} from '../utils/formatters';
 import {calculateOvertimePay} from '../utils/salaryCalculations';
 import {NumberInputField} from './NumberInputField';
 import {CalculationResultSection} from './CalculationResultSection';
+import {ScenarioComparisonCard} from './ScenarioComparisonCard';
 
 interface OvertimeCalculatorProps {
   prefilledHourlyWage?: number | null;
@@ -46,6 +47,7 @@ export function OvertimeCalculator({prefilledHourlyWage}: OvertimeCalculatorProp
   const [errors, setErrors] = useState<OvertimeErrors>({});
   const [result, setResult] = useState<OvertimeResult | null>(null);
   const [isStale, setIsStale] = useState<boolean>(false);
+  const [extraHours, setExtraHours] = useState<'4' | '8'>('4');
 
   useEffect(() => {
     if (prefilledHourlyWage && prefilledHourlyWage > 0) {
@@ -307,6 +309,69 @@ export function OvertimeCalculator({prefilledHourlyWage}: OvertimeCalculatorProp
           ]}
         />
       )}
+
+      {result && (() => {
+        const deltaH = extraHours === '4' ? 4 : 8;
+        const alt = calculateOvertimePay({
+          hourlyWage: result.hourlyWage,
+          overtimeHours: result.overtimeHours + deltaH,
+          companySize: result.companySize,
+        });
+        const baseVal = result.appliedPay ?? result.premiumPay;
+        const altVal = alt.appliedPay ?? alt.premiumPay;
+        const diff = altVal - baseVal;
+        const addedDiff = alt.addedPay - result.addedPay;
+        return (
+          <ScenarioComparisonCard
+            title="연장근로시간별 예상 수당 비교"
+            subtitle="동일 통상시급과 사업장 규모 기준에서 연장근로가 더 발생했을 때 수당 차이를 비교합니다."
+            presets={[
+              {id: '4', label: '+4시간 연장'},
+              {id: '8', label: '+8시간 연장'},
+            ]}
+            activePresetId={extraHours}
+            onSelectPreset={(id) => setExtraHours(id as '4' | '8')}
+            baseLabel={`현재 입력 (${formatNumber(result.overtimeHours, 2)}시간)`}
+            basePrimary={formatWon(baseVal)}
+            baseSub={result.multiplierLabel}
+            altLabel={`비교 조건 (${formatNumber(alt.overtimeHours, 2)}시간)`}
+            altPrimary={formatWon(altVal)}
+            altSub={alt.multiplierLabel}
+            deltaSummary={`연장근로가 +${deltaH}시간 늘어나면 예상 수당은 +${formatWon(diff)} 증가합니다.${
+              result.companySize === 'unknown' ? ' (5인 이상 1.5배 기준 비교)' : ''
+            }`}
+            rows={[
+              {
+                label: '기본 임금 (1.0배)',
+                baseValue: formatWon(result.basePay),
+                altValue: formatWon(alt.basePay),
+                deltaText: `+${formatWon(alt.basePay - result.basePay)}`,
+                tone: 'neutral',
+              },
+              {
+                label: '법정 가산수당 (0.5배)',
+                baseValue: result.companySize === 'under_5' ? '0원' : formatWon(result.addedPay),
+                altValue: result.companySize === 'under_5' ? '0원' : formatWon(alt.addedPay),
+                deltaText: result.companySize === 'under_5' ? '0원' : `+${formatWon(addedDiff)}`,
+                tone: result.companySize === 'under_5' ? 'neutral' : 'positive',
+              },
+              {
+                label: '비교 기준 수당 합계',
+                baseValue: formatWon(baseVal),
+                altValue: formatWon(altVal),
+                deltaText: `+${formatWon(diff)}`,
+                tone: 'positive',
+              },
+            ]}
+            explanations={[
+              result.companySize === 'under_5'
+                ? '5인 미만 사업장은 법정 50% 가산 의무가 없어 추가 시간 × 1.0배만큼만 증가합니다.'
+                : '5인 이상 사업장은 추가 연장근로 1시간마다 통상시급의 1.5배(기본 1.0 + 가산 0.5)가 더해집니다.',
+              '주 52시간 한도(법정 40시간 + 연장 최대 12시간)와 실제 근로시간 기록을 함께 관리하는 것이 안전합니다.',
+            ]}
+          />
+        );
+      })()}
     </div>
   );
 }

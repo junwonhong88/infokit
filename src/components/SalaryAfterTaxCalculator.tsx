@@ -16,6 +16,7 @@ import {formatNumber, formatWon, parseNumberInput} from '../utils/formatters';
 import {calculateSalaryAfterTax} from '../utils/taxInsuranceCalculations';
 import {CalculationResultSection} from './CalculationResultSection';
 import {NumberInputField} from './NumberInputField';
+import {ScenarioComparisonCard} from './ScenarioComparisonCard';
 
 interface SalaryAfterTaxErrors {
   amount?: string;
@@ -39,6 +40,7 @@ export function SalaryAfterTaxCalculator() {
   const [errors, setErrors] = useState<SalaryAfterTaxErrors>({});
   const [result, setResult] = useState<SalaryAfterTaxResult | null>(null);
   const [isStale, setIsStale] = useState<boolean>(false);
+  const [compareTier, setCompareTier] = useState<'low' | 'mid' | 'high'>('mid');
 
   const selectedConfig = SOCIAL_INSURANCE_CONFIGS[yearPeriod];
 
@@ -641,6 +643,117 @@ export function SalaryAfterTaxCalculator() {
           ]}
         />
       )}
+
+      {result && (() => {
+        const isAnnual = result.payType === 'annual';
+        const isPreToPost = result.direction === 'pre_to_post';
+        const tierDeltas = isAnnual
+          ? {low: 3_000_000, mid: 5_000_000, high: 10_000_000}
+          : {low: 300_000, mid: 500_000, high: 1_000_000};
+        const deltaAmount = tierDeltas[compareTier];
+        const baseInputAmount = isPreToPost
+          ? isAnnual
+            ? result.annualGross
+            : result.monthlyGross
+          : isAnnual
+            ? result.annualNet
+            : result.monthlyNet;
+        const altInputAmount = baseInputAmount + deltaAmount;
+        const altResult = calculateSalaryAfterTax({
+          direction: result.direction,
+          payType: result.payType,
+          amount: altInputAmount,
+          dependentsCount: result.dependentsCount,
+          childrenUnder20Count: result.childrenUnder20Count,
+          nonTaxableMonthly: result.nonTaxableMonthly,
+          yearPeriod: result.yearPeriod,
+          withholdingRatio: result.withholdingRatio,
+          annualDivisorMode: result.annualDivisorMode,
+        });
+
+        const diffGrossMonthly = altResult.monthlyGross - result.monthlyGross;
+        const diffInsMonthly = altResult.totalInsurance - result.totalInsurance;
+        const diffTaxMonthly = altResult.totalTax - result.totalTax;
+        const diffDeductionsMonthly = altResult.totalDeductions - result.totalDeductions;
+        const diffNetMonthly = altResult.monthlyNet - result.monthlyNet;
+        const diffNetAnnual = altResult.annualNet - result.annualNet;
+        const netKeepRate =
+          diffGrossMonthly > 0 ? Math.round((diffNetMonthly / diffGrossMonthly) * 1000) / 10 : 0;
+
+        const fmtDelta = (val: number) => `${val >= 0 ? '+' : ''}${formatWon(val)}`;
+        const presets = isAnnual
+          ? [
+              {id: 'low', label: isPreToPost ? '연봉 +300만원' : '세후 연 +300만원'},
+              {id: 'mid', label: isPreToPost ? '연봉 +500만원' : '세후 연 +500만원'},
+              {id: 'high', label: isPreToPost ? '연봉 +1,000만원' : '세후 연 +1,000만원'},
+            ]
+          : [
+              {id: 'low', label: isPreToPost ? '월급 +30만원' : '세후 월 +30만원'},
+              {id: 'mid', label: isPreToPost ? '월급 +50만원' : '세후 월 +50만원'},
+              {id: 'high', label: isPreToPost ? '월급 +100만원' : '세후 월 +100만원'},
+            ];
+
+        return (
+          <ScenarioComparisonCard
+            title="급여 인상·협상 조건별 실수령액 비교"
+            subtitle="동일한 부양가족·비과세·적용 연도 조건에서 급여가 올랐을 때 4대보험·세금과 실제 수령액 변화를 비교합니다."
+            presets={presets}
+            activePresetId={compareTier}
+            onSelectPreset={(id) => setCompareTier(id as 'low' | 'mid' | 'high')}
+            baseLabel="현재 조건"
+            basePrimary={formatWon(result.monthlyNet)}
+            baseSub={`월 세전 ${formatWon(result.monthlyGross)} · 연 실수령 ${formatWon(result.annualNet)}`}
+            altLabel={`비교 조건 (+${formatWon(deltaAmount)})`}
+            altPrimary={formatWon(altResult.monthlyNet)}
+            altSub={`월 세전 ${formatWon(altResult.monthlyGross)} · 연 실수령 ${formatWon(altResult.annualNet)}`}
+            deltaSummary={`월 세전 ${fmtDelta(diffGrossMonthly)} 변동 시 → 월 실수령액 ${fmtDelta(diffNetMonthly)} (연 ${fmtDelta(diffNetAnnual)}) · 증가분 중 약 ${netKeepRate}% 실수령`}
+            rows={[
+              {
+                label: '월 세전 급여',
+                baseValue: formatWon(result.monthlyGross),
+                altValue: formatWon(altResult.monthlyGross),
+                deltaText: fmtDelta(diffGrossMonthly),
+                tone: 'neutral',
+              },
+              {
+                label: '4대보험 합계 (월)',
+                baseValue: formatWon(result.totalInsurance),
+                altValue: formatWon(altResult.totalInsurance),
+                deltaText: fmtDelta(diffInsMonthly),
+                tone: diffInsMonthly > 0 ? 'negative' : 'neutral',
+              },
+              {
+                label: '소득세·지방소득세 (월)',
+                baseValue: formatWon(result.totalTax),
+                altValue: formatWon(altResult.totalTax),
+                deltaText: fmtDelta(diffTaxMonthly),
+                tone: diffTaxMonthly > 0 ? 'negative' : 'neutral',
+              },
+              {
+                label: '총 공제액 (월)',
+                baseValue: formatWon(result.totalDeductions),
+                altValue: formatWon(altResult.totalDeductions),
+                deltaText: fmtDelta(diffDeductionsMonthly),
+                tone: diffDeductionsMonthly > 0 ? 'negative' : 'neutral',
+              },
+              {
+                label: '월 예상 실수령액',
+                baseValue: formatWon(result.monthlyNet),
+                altValue: formatWon(altResult.monthlyNet),
+                deltaText: fmtDelta(diffNetMonthly),
+                tone: diffNetMonthly >= 0 ? 'positive' : 'negative',
+              },
+            ]}
+            explanations={[
+              `세전 급여가 월 ${formatWon(diffGrossMonthly)} 늘어나도 4대보험(${fmtDelta(diffInsMonthly)})과 근로소득세·지방소득세(${fmtDelta(diffTaxMonthly)})가 함께 증가하므로 실제 통장 입금액은 ${fmtDelta(diffNetMonthly)} 늘어납니다.`,
+              '과세 급여가 높아질수록 간이세액표 구간이 올라가면서 세금 비중이 점진적으로 커집니다(누진 구조). 다만 국민연금은 기준소득월액 상한액을 초과하면 더 늘어나지 않습니다.',
+              isPreToPost
+                ? '이직·연봉 협상 시에는 명목 연봉 증가액뿐 아니라 월 실수령액 차이와 비과세 수당 포함 여부를 함께 비교하는 것이 정확합니다.'
+                : '세후 목표액을 맞추려면 늘어나는 공제분까지 감안해야 하므로, 목표 실수령 증가액보다 더 큰 폭의 세전 급여 인상이 필요합니다.',
+            ]}
+          />
+        );
+      })()}
     </div>
   );
 }
