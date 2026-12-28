@@ -30,7 +30,7 @@ import {
 } from './photoStudioMeta';
 import {getProductivityToolMetaBySlug} from './productivityMeta';
 import {getProductivityStrings} from './productivityI18n';
-import {INFO_PAGES, SITE_ORIGIN, toCanonicalUrl, type AppRoute} from './routes';
+import {INFO_PAGES, SITE_ORIGIN, getSeoForRoute, toCanonicalUrl, type AppRoute} from './routes';
 
 export function buildStructuredDataForRoute(route: AppRoute): Record<string, unknown> {
   if (route.type === 'global-home') {
@@ -551,7 +551,7 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
       {
         '@type': 'WebApplication',
         name: calc.tabTitle,
-        url: toCanonicalUrl(calc.path),
+        url: getSeoForRoute(route).canonicalUrl ?? toCanonicalUrl(calc.path),
         applicationCategory: 'UtilitiesApplication',
         operatingSystem: 'All',
         inLanguage: 'ko',

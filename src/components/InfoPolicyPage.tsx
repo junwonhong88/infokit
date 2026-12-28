@@ -71,7 +71,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-[#273444]">2. 현재 제공 중인 서비스 범위</h2>
               <p>
-                infokit은 현재 한국어 기준 핵심 도구 <strong>201종</strong>과 해외 11개국 지역별 계산기 <strong>51종</strong>(추가 검증 중인 준비 항목 9종 별도, 검색엔진 제외)을 운영하고 있습니다.
+                infokit은 현재 한국어 기준 핵심 도구 <strong>216종</strong>(PDF 3종 통합 기준 고유 213종)과 해외 11개국 지역별 계산기 <strong>51종</strong>(추가 검증 중인 준비 항목 9종 별도, 검색엔진 제외)을 운영하고 있습니다.
               </p>
               <ul className="list-disc space-y-2 pl-5">
                 <li>
@@ -291,7 +291,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-[#273444]">2. 서비스 범위 및 무료 이용</h2>
               <p>
-                infokit은 현재 한국어 기준 핵심 도구 <strong>201종</strong>(한국어 전용 계산·도구 61종, 엑셀·데이터 6종, 업무 문서 9종, 생산성 5종, 글로벌 공통 유틸리티 120종)과 해외 11개국 지역별 계산기 <strong>51종</strong>(준비 중 항목 제외), 생활정보 가이드(6개 분야) 및 FAQ(24건)를 회원가입 없이 무료로 제공합니다. 법령 변경·오류 수정·운영상 필요에 따라 일부 기능이 조정되거나 추가·중단될 수 있습니다.
+                infokit은 현재 한국어 기준 핵심 도구 <strong>216종</strong>(PDF 3종 통합 기준 고유 213종: 한국어 전용 계산·도구 61종, 엑셀·데이터 6종, 업무 문서 9종, 파일 스튜디오 8종, 사진 스튜디오 7종, 생산성 5종, 글로벌 공통 유틸리티 120종)과 해외 11개국 지역별 계산기 <strong>51종</strong>(준비 중 항목 제외), 생활정보 가이드(6개 분야) 및 FAQ(24건)를 회원가입 없이 무료로 제공합니다. 법령 변경·오류 수정·운영상 필요에 따라 일부 기능이 조정되거나 추가·중단될 수 있습니다.
               </p>
             </section>
 

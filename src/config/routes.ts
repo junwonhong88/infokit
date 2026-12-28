@@ -109,7 +109,7 @@ export const INFO_PAGES: InfoPageMeta[] = [
     label: '사이트 소개',
     seoTitle: '사이트 소개 – 인포킷(infokit) 생활 도구 플랫폼 | 인포킷',
     seoDescription:
-      '인포킷(infokit)의 운영 목적, 핵심 도구 201종(한국어 전용 61종·엑셀·문서·생산성·글로벌 유틸리티 120종)과 해외 11개국 계산기 51종 제공 원칙, 브라우저 내 처리 구조와 업데이트 기준을 소개합니다.',
+      '인포킷(infokit)의 운영 목적, 핵심 도구 216종(PDF 3종 통합 기준 고유 213종: 한국어 전용 61종·엑셀 6종·문서 9종·파일 스튜디오 8종·사진 스튜디오 7종·생산성 5종·글로벌 유틸리티 120종)과 해외 11개국 계산기 51종 제공 원칙, 브라우저 내 처리 구조와 업데이트 기준을 소개합니다.',
   },
   {
     id: 'contact',
@@ -528,6 +528,9 @@ export function resolveRoute(rawPathname: string): AppRoute {
 }
 
 export function getHreflangsForRoute(route: AppRoute): HreflangLink[] {
+  if (route.type === 'home' && route.path === '/kr/') {
+    return [];
+  }
   if (route.type === 'home' || route.type === 'global-home') {
     const links: HreflangLink[] = [];
     for (const code of GLOBAL_COUNTRY_ORDER) {
@@ -576,6 +579,58 @@ export function getOgLocaleForRoute(route: AppRoute): string {
   }
   return GLOBAL_LOCALES[getLocaleForRoute(route)].ogLocale;
 }
+
+const KO_DEFAULT_KEYWORDS =
+  '인포킷, infokit, 인포킷 계산기, 월급 계산기, 월급 실수령액 계산기, 시급 계산기, 주휴수당 계산기, 퇴직금 계산기, 연차수당 계산기, 최저임금 계산기, 통상임금 계산기';
+
+const LOCALE_OG_IMAGE_ALT: Record<GlobalLocaleCode, string> = {
+  'ko-KR': '인포킷(infokit) – 무료 생활 계산기 및 온라인 도구 모음',
+  'en-US': 'infokit – Free online calculators and browser utilities',
+  'en-GB': 'infokit – Free online calculators and browser utilities',
+  'en-CA': 'infokit – Free online calculators and browser utilities',
+  'en-AU': 'infokit – Free online calculators and browser utilities',
+  'en-IN': 'infokit – Free online calculators and browser utilities',
+  'de-DE': 'infokit – Kostenlose Online-Rechner und Browser-Tools',
+  'ja-JP': 'infokit – 無料オンライン計算機・ブラウザツール',
+  'zh-CN': 'infokit – 免费在线计算器与浏览器工具',
+  'fr-FR': 'infokit – Calculateurs en ligne et outils gratuits dans le navigateur',
+  'fr-CA': 'infokit – Calculateurs en ligne et outils gratuits dans le navigateur',
+  'pt-BR': 'infokit – Calculadoras online e ferramentas gratuitas no navegador',
+  'es-ES': 'infokit – Calculadoras online y herramientas gratuitas en el navegador',
+};
+
+export function getBrandMetaForRoute(route: AppRoute): {
+  ogSiteName: string;
+  ogImageAlt: string;
+  keywords: string | null;
+} {
+  if (route.type === 'global-common-hub' || route.type === 'global-common-tool') {
+    return {
+      ogSiteName: 'infokit',
+      ogImageAlt: LOCALE_OG_IMAGE_ALT['en-US'],
+      keywords: null,
+    };
+  }
+  const locale = getLocaleForRoute(route);
+  if (locale === 'ko-KR') {
+    return {
+      ogSiteName: '인포킷 (infokit)',
+      ogImageAlt: LOCALE_OG_IMAGE_ALT['ko-KR'],
+      keywords: KO_DEFAULT_KEYWORDS,
+    };
+  }
+  return {
+    ogSiteName: 'infokit',
+    ogImageAlt: LOCALE_OG_IMAGE_ALT[locale],
+    keywords: null,
+  };
+}
+
+const PDF_REPRESENTATIVE_CANONICAL: Partial<Record<CalculatorId, string>> = {
+  'pdf-merge': toCanonicalUrl('/platform/file-studio/pdf-merge'),
+  'pdf-split': toCanonicalUrl('/platform/file-studio/pdf-split'),
+  'image-to-pdf': toCanonicalUrl('/platform/file-studio/image-to-pdf'),
+};
 
 export function getSeoForRoute(route: AppRoute): {
   title: string;
@@ -737,7 +792,7 @@ export function getSeoForRoute(route: AppRoute): {
     return {
       title: calc.seoTitle,
       description: calc.seoDescription,
-      canonicalUrl: toCanonicalUrl(calc.path),
+      canonicalUrl: PDF_REPRESENTATIVE_CANONICAL[route.calculatorId] ?? toCanonicalUrl(calc.path),
       robots: 'index, follow',
     };
   }
@@ -803,7 +858,7 @@ export function getSeoForRoute(route: AppRoute): {
     return {
       title: '전체 사이트맵 – 계산기·생활정보·FAQ 안내 | 인포킷',
       description:
-        '인포킷(infokit)에서 운영하는 핵심 도구 201종, 해외 11개국 계산기 51종, 분야별 생활정보 가이드(6개), 자주 묻는 질문(FAQ 24건), 정책 페이지를 한눈에 확인할 수 있습니다.',
+        '인포킷(infokit)에서 운영하는 핵심 도구 216종(고유 213종), 해외 11개국 계산기 51종, 분야별 생활정보 가이드(6개), 자주 묻는 질문(FAQ 24건), 정책 페이지를 한눈에 확인할 수 있습니다.',
       canonicalUrl: toCanonicalUrl('/sitemap'),
       robots: 'index, follow',
     };

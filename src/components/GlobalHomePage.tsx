@@ -397,7 +397,8 @@ export function GlobalHomePage({
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                if (toolMatches[0]) handleOpenTool(toolMatches[0]);
+                const firstAvailable = toolMatches.find((t) => t.status === 'available');
+                if (firstAvailable) handleOpenTool(firstAvailable);
                 else if (studioMatches[0]) {
                   saveCountryPreference(country, activeLocale);
                   setQuery('');
@@ -496,6 +497,30 @@ export function GlobalHomePage({
                         <ul className="divide-y divide-[#F1F5F9]">
                           {toolMatches.map((tool) => {
                             const style = CATEGORY_STYLE[tool.categoryKey];
+                            if (tool.status !== 'available') {
+                              return (
+                                <li key={tool.id}>
+                                  <div
+                                    aria-disabled="true"
+                                    className="flex cursor-default items-center justify-between gap-3 bg-[#F8FAFC]/60 px-4 py-3 opacity-80"
+                                  >
+                                    <div className="min-w-0">
+                                      <div className="flex items-center gap-2">
+                                        <span className="text-sm font-bold text-[#475569]">
+                                          {tool.name}
+                                        </span>
+                                        <span className="text-xs font-semibold text-[#64748B]">
+                                          {dict.sections.comingSoonBadge}
+                                        </span>
+                                      </div>
+                                      <p className="mt-0.5 truncate text-xs text-[#64748B]">
+                                        {tool.shortDesc}
+                                      </p>
+                                    </div>
+                                  </div>
+                                </li>
+                              );
+                            }
                             return (
                               <li key={tool.id}>
                                 <a
@@ -512,9 +537,7 @@ export function GlobalHomePage({
                                         {tool.name}
                                       </span>
                                       <span className={`text-xs font-semibold ${style.text}`}>
-                                        {tool.status === 'available'
-                                          ? dict.sections.availableBadge
-                                          : dict.sections.comingSoonBadge}
+                                        {dict.sections.availableBadge}
                                       </span>
                                     </div>
                                     <p className="mt-0.5 truncate text-xs text-[#64748B]">
@@ -1056,14 +1079,10 @@ export function GlobalHomePage({
 
           <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {plannedTools.map((tool) => (
-              <a
+              <div
                 key={tool.id}
-                href={tool.path}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(tool.path);
-                }}
-                className="flex flex-col justify-between rounded-xl border border-dashed border-[#CBD5E1] bg-white/80 p-5 transition-colors hover:border-[#94A3B8] hover:bg-white"
+                aria-disabled="true"
+                className="flex flex-col justify-between rounded-xl border border-dashed border-[#CBD5E1] bg-white/80 p-5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -1081,11 +1100,10 @@ export function GlobalHomePage({
                     {tool.shortDesc}
                   </p>
                 </div>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#475569]">
-                  <span>{dict.sections.viewDetails}</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#64748B]">
+                  {dict.sections.comingSoonBadge}
                 </span>
-              </a>
+              </div>
             ))}
           </div>
         </section>

@@ -276,9 +276,9 @@ export function CategoryDirectoryPage({
                 </li>
                 <li>
                   <strong className="text-[#1E334A]">제출 파일 정리:</strong>{' '}
-                  <a href="/pdf-merge/" onClick={(e) => { e.preventDefault(); onNavigate('/pdf-merge'); }} className="font-semibold text-[#2B63B8] hover:underline">PDF 병합</a>,{' '}
-                  <a href="/pdf-split/" onClick={(e) => { e.preventDefault(); onNavigate('/pdf-split'); }} className="font-semibold text-[#2B63B8] hover:underline">PDF 분할</a>,{' '}
-                  <a href="/image-to-pdf/" onClick={(e) => { e.preventDefault(); onNavigate('/image-to-pdf'); }} className="font-semibold text-[#2B63B8] hover:underline">이미지 PDF 변환</a>,{' '}
+                  <a href="/platform/file-studio/pdf-merge/" onClick={(e) => { e.preventDefault(); onNavigate('/platform/file-studio/pdf-merge'); }} className="font-semibold text-[#2B63B8] hover:underline">PDF 병합</a>,{' '}
+                  <a href="/platform/file-studio/pdf-split/" onClick={(e) => { e.preventDefault(); onNavigate('/platform/file-studio/pdf-split'); }} className="font-semibold text-[#2B63B8] hover:underline">PDF 분할</a>,{' '}
+                  <a href="/platform/file-studio/image-to-pdf/" onClick={(e) => { e.preventDefault(); onNavigate('/platform/file-studio/image-to-pdf'); }} className="font-semibold text-[#2B63B8] hover:underline">이미지 PDF 변환</a>,{' '}
                   <a href="/csv-excel-converter/" onClick={(e) => { e.preventDefault(); onNavigate('/csv-excel-converter'); }} className="font-semibold text-[#2B63B8] hover:underline">CSV·엑셀 변환기</a>를 함께 활용할 수 있습니다.
                 </li>
               </ul>

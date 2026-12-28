@@ -17,6 +17,7 @@ import {getCalculatorById} from './config/calculatorMeta';
 import {TOOLS_CATALOG, getCategoryLabel} from './config/catalog';
 import {
   INFO_PAGES,
+  getBrandMetaForRoute,
   getCountryForRoute,
   getHreflangsForRoute,
   getHtmlLangForRoute,
@@ -257,9 +258,9 @@ const HOME_CATEGORY_REPRESENTATIVES: Record<
     {label: '영수증 생성기', path: '/platform/docs/receipt'},
   ],
   'pdf-files': [
-    {label: 'PDF 합치기', path: '/pdf-merge'},
+    {label: 'PDF 합치기', path: '/platform/file-studio/pdf-merge'},
     {label: 'PDF 압축', path: '/global/pdf-compress/'},
-    {label: 'PDF 분할하기', path: '/pdf-split'},
+    {label: 'PDF 분할하기', path: '/platform/file-studio/pdf-split'},
     {label: '이미지 포맷 변환', path: '/global/image-format-converter/'},
     {label: '이미지 압축기', path: '/tools/image-compressor'},
     {label: 'QR코드 생성기', path: '/qr-generator'},
@@ -391,12 +392,16 @@ export default function App({initialPath}: AppProps) {
       }
     };
 
+    const brandMeta = getBrandMetaForRoute(currentRoute);
     upsertMeta('name', 'description', seo.description);
+    upsertMeta('name', 'keywords', brandMeta.keywords);
     upsertMeta('name', 'robots', seo.robots);
+    upsertMeta('property', 'og:site_name', brandMeta.ogSiteName);
     upsertMeta('property', 'og:title', seo.ogTitle ?? seo.title);
     upsertMeta('property', 'og:description', seo.description);
     upsertMeta('property', 'og:url', seo.canonicalUrl);
     upsertMeta('property', 'og:locale', getOgLocaleForRoute(currentRoute));
+    upsertMeta('property', 'og:image:alt', brandMeta.ogImageAlt);
     upsertMeta('name', 'twitter:title', seo.ogTitle ?? seo.title);
     upsertMeta('name', 'twitter:description', seo.description);
 

@@ -5,8 +5,9 @@ import {renderToString} from 'react-dom/server';
 import App from '../src/App';
 import {CALCULATOR_DEFINITIONS, getCalculatorById} from '../src/config/calculatorMeta';
 import {ALL_CATEGORIES} from '../src/config/catalog';
-import {FAQ_CATEGORIES, FAQ_ITEMS, getFaqByPath} from '../src/config/faqContent';
-import {GUIDE_CATEGORIES, getGuideCategoryById} from '../src/config/guideContent';
+import {FAQ_CATEGORIES, FAQ_HUB_SEO, FAQ_ITEMS, getFaqByPath} from '../src/config/faqContent';
+import {GUIDE_CATEGORIES, GUIDE_HUB_SEO, getGuideCategoryById} from '../src/config/guideContent';
+import {POLICY_META_MAP} from '../src/components/PolicyToolWidgets';
 import {
   GLOBAL_COUNTRIES,
   GLOBAL_COUNTRY_ORDER,
@@ -25,6 +26,7 @@ import {PHOTO_STUDIO_HUB_META, PHOTO_STUDIO_TOOLS} from '../src/config/photoStud
 import {PRODUCTIVITY_SUITE_TOOLS} from '../src/config/productivityMeta';
 import {
   INFO_PAGES,
+  getBrandMetaForRoute,
   getHreflangsForRoute,
   getHtmlLangForRoute,
   getOgLocaleForRoute,
@@ -160,11 +162,22 @@ function resolveLastmodForRoute(route: AppRoute): string | null {
   if (route.type === 'calculator') {
     return normalizeIsoDate(getCalculatorById(route.calculatorId).lastUpdated);
   }
-  if (route.type === 'guide' && route.categoryId) {
-    return normalizeIsoDate(getGuideCategoryById(route.categoryId).lastUpdated);
+  if (route.type === 'global-tool') {
+    return normalizeIsoDate(POLICY_META_MAP[route.country].lastVerifiedDate);
   }
-  if (route.type === 'faq' && route.faqPath) {
-    return normalizeIsoDate(getFaqByPath(route.faqPath)?.lastUpdated);
+  if (route.type === 'guide') {
+    if (route.categoryId) {
+      return normalizeIsoDate(getGuideCategoryById(route.categoryId).lastUpdated);
+    }
+    return normalizeIsoDate(GUIDE_HUB_SEO.lastUpdated);
+  }
+  if (route.type === 'faq') {
+    if (route.faqPath) {
+      return normalizeIsoDate(getFaqByPath(route.faqPath)?.lastUpdated);
+    }
+    if (!route.categoryId) {
+      return normalizeIsoDate(FAQ_HUB_SEO.lastUpdated);
+    }
   }
   return null;
 }
@@ -173,7 +186,11 @@ function buildSitemapXml(): string {
   const indexableTargets = PRERENDER_TARGETS.filter((t) => {
     if (t.routePath === '/404' || t.routePath === '/kr/') return false;
     const seo = getSeoForRoute(resolveRoute(t.routePath));
-    return Boolean(seo.canonicalUrl && seo.robots.startsWith('index'));
+    return Boolean(
+      seo.canonicalUrl &&
+        seo.robots.startsWith('index') &&
+        seo.canonicalUrl === toCanonicalUrl(t.routePath)
+    );
   });
 
   const seenLocs = new Set<string>();
@@ -260,6 +277,7 @@ function main(): void {
     const {routePath, outputRelPath} = target;
     const route = resolveRoute(routePath);
     const seo = getSeoForRoute(route);
+    const brandMeta = getBrandMetaForRoute(route);
     const htmlLang = getHtmlLangForRoute(route);
     const ogLocale = getOgLocaleForRoute(route);
     const hreflangs = getHreflangsForRoute(route);
@@ -279,10 +297,17 @@ function main(): void {
     );
 
     pageHtml = replaceMetaContent(pageHtml, 'name', 'description', seo.description);
+    if (brandMeta.keywords === null) {
+      pageHtml = pageHtml.replace(/<meta\s+[^>]*name=["']keywords["'][^>]*>\s*/i, '');
+    } else {
+      pageHtml = replaceMetaContent(pageHtml, 'name', 'keywords', brandMeta.keywords);
+    }
     pageHtml = replaceMetaContent(pageHtml, 'name', 'robots', seo.robots);
+    pageHtml = replaceMetaContent(pageHtml, 'property', 'og:site_name', brandMeta.ogSiteName);
     pageHtml = replaceMetaContent(pageHtml, 'property', 'og:title', seo.ogTitle ?? seo.title);
     pageHtml = replaceMetaContent(pageHtml, 'property', 'og:description', seo.description);
     pageHtml = replaceMetaContent(pageHtml, 'property', 'og:locale', ogLocale);
+    pageHtml = replaceMetaContent(pageHtml, 'property', 'og:image:alt', brandMeta.ogImageAlt);
     pageHtml = replaceMetaContent(pageHtml, 'name', 'twitter:title', seo.ogTitle ?? seo.title);
     pageHtml = replaceMetaContent(pageHtml, 'name', 'twitter:description', seo.description);
 

@@ -1044,30 +1044,46 @@ export function GlobalToolPage({tool, onNavigate}: GlobalToolPageProps) {
             {dict.toolPage.relatedToolsTitle}
           </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {relatedTools.map((rel) => (
-              <a
-                key={rel.id}
-                href={rel.path}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(rel.path);
-                }}
-                className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-4 transition-colors hover:border-[#CBD5E1]"
-              >
-                <div>
-                  <span className="text-[11px] font-semibold text-[#64748B]">
-                    {rel.status === 'available'
-                      ? dict.sections.availableBadge
-                      : dict.sections.comingSoonBadge}
+            {relatedTools.map((rel) =>
+              rel.status === 'available' ? (
+                <a
+                  key={rel.id}
+                  href={rel.path}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(rel.path);
+                  }}
+                  className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-4 transition-colors hover:border-[#CBD5E1]"
+                >
+                  <div>
+                    <span className="text-[11px] font-semibold text-[#247A59]">
+                      {dict.sections.availableBadge}
+                    </span>
+                    <h3 className="mt-1 text-sm font-bold text-[#1E334A]">{rel.name}</h3>
+                  </div>
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#2B63B8]">
+                    <span>{dict.sections.openCalculator}</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
                   </span>
-                  <h3 className="mt-1 text-sm font-bold text-[#1E334A]">{rel.name}</h3>
+                </a>
+              ) : (
+                <div
+                  key={rel.id}
+                  aria-disabled="true"
+                  className="flex flex-col justify-between rounded-xl border border-dashed border-[#CBD5E1] bg-white/80 p-4"
+                >
+                  <div>
+                    <span className="text-[11px] font-semibold text-[#64748B]">
+                      {dict.sections.comingSoonBadge}
+                    </span>
+                    <h3 className="mt-1 text-sm font-bold text-[#475569]">{rel.name}</h3>
+                  </div>
+                  <span className="mt-3 text-xs font-medium text-[#64748B]">
+                    {dict.sections.comingSoonBadge}
+                  </span>
                 </div>
-                <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#2B63B8]">
-                  <span>{dict.sections.openCalculator}</span>
-                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                </span>
-              </a>
-            ))}
+              )
+            )}
           </div>
         </section>
       )}

@@ -258,8 +258,8 @@ export const LIFE_WORK_SOLUTION_HUBS: SolutionHubItem[] = [
       '관련 CSV·엑셀 데이터 정리 및 PDF 병합·분할로 제출 문서 완성',
     ],
     calculatorLinks: [
-      {label: 'PDF 병합 도구', path: '/pdf-merge'},
-      {label: 'PDF 분할 도구', path: '/pdf-split'},
+      {label: 'PDF 병합 도구', path: '/platform/file-studio/pdf-merge'},
+      {label: 'PDF 분할 도구', path: '/platform/file-studio/pdf-split'},
       {label: 'CSV·엑셀 변환기', path: '/csv-excel-converter'},
       {label: '글자수 세기', path: '/character-counter'},
     ],
