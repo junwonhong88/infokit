@@ -627,7 +627,7 @@ export function ProductivityTodoTool({ui}: ProductivityTodoToolProps) {
                               {item.title}
                             </h4>
                             <span
-                              className={`shrink-0 text-[11px] font-semibold ${priorityTextColor(item.priority)}`}
+                              className={`shrink-0 text-xs font-semibold ${priorityTextColor(item.priority)}`}
                             >
                               {priorityLabel(item.priority)}
                             </span>
@@ -639,7 +639,7 @@ export function ProductivityTodoTool({ui}: ProductivityTodoToolProps) {
                             </p>
                           )}
 
-                          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#64748B]">
+                          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#64748B]">
                             <span>{item.category}</span>
                             {item.dueDate && (
                               <span
@@ -690,14 +690,14 @@ export function ProductivityTodoTool({ui}: ProductivityTodoToolProps) {
                                   <button
                                     type="button"
                                     onClick={() => handleDelete(item.id)}
-                                    className="min-h-[36px] rounded-md bg-[#B91C1C] px-2 text-[11px] font-semibold text-white"
+                                    className="min-h-[36px] rounded-md bg-[#B91C1C] px-2 text-xs font-semibold text-white"
                                   >
                                     {ui.common.confirmDelete}
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteId(null)}
-                                    className="min-h-[36px] rounded-md border border-[#CBD5E1] px-2 text-[11px] text-[#475569]"
+                                    className="min-h-[36px] rounded-md border border-[#CBD5E1] px-2 text-xs text-[#475569]"
                                   >
                                     {ui.common.cancel}
                                   </button>

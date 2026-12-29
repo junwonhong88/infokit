@@ -300,7 +300,7 @@ export function OrdinaryWageCalculator() {
                       원
                     </span>
                   </div>
-                  <p className="text-[11px] leading-snug text-[#718096]">{item.hint}</p>
+                  <p className="text-xs leading-snug text-[#718096]">{item.hint}</p>
                 </div>
 
                 {/* 지급 주기 */}

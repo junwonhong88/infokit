@@ -211,7 +211,7 @@ export function SocialInsuranceCalculator() {
                   }`}
                 >
                   <span className="text-xs font-bold text-[#273444]">{cfg.label}</span>
-                  <span className="mt-1 text-[11px] leading-snug text-[#718096]">
+                  <span className="mt-1 text-xs leading-snug text-[#718096]">
                     연금 {(cfg.nationalPension.totalRate * 100).toFixed(1)}% · 건보{' '}
                     {(cfg.healthInsurance.totalRate * 100).toFixed(2)}%
                   </span>
@@ -235,7 +235,7 @@ export function SocialInsuranceCalculator() {
               </p>
             </div>
             <div className="rounded-xl border border-[#CFEAD9] bg-[#ECF7F2] px-3.5 py-2 text-right">
-              <p className="text-[11px] font-semibold text-[#31966B]">합산 세전 월 급여</p>
+              <p className="text-xs font-semibold text-[#31966B]">합산 세전 월 급여</p>
               <p className="font-mono-num text-base font-bold text-[#1D4B43]">
                 {formatWon(liveGrossTotal)}
               </p>

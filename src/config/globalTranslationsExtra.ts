@@ -131,89 +131,145 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
       about: {
         title: '关于 infokit 中国版',
         seoTitle: '关于我们 | infokit 中国',
-        seoDescription: '了解 infokit 中国版已上线的本地参考计算器、隐私优先原则及仍在核验的项目。',
-        lead: 'infokit 中国版是 infokit 全球多语言平台的简体中文站点，提供无需注册、浏览器本地运行的实用计算工具。',
+        seoDescription: '了解 infokit 中国版已上线的本地参考计算器、浏览器处理方式及仍在核验的项目。',
+        lead: 'infokit 中国版是 infokit 多语言工具平台的简体中文站点，提供无需注册、直接在浏览器内运行的实用计算与文件处理工具。',
         sections: [
           {
-            heading: '当前服务范围与核验原则',
+            heading: '当前已上线工具与核验原则',
             paragraphs: [
-              '中国版目前已上线个人所得税、增值税与等额本息房贷 3 款参考计算器，并配有通用浏览器实用工具。五险一金与住房公积金因涉及城市差异仍在核验中（暂不对搜索引擎开放索引），不展示未经核实的估算数据。',
+              '中国版目前已上线个人所得税、增值税与等额本息房贷 3 款参考计算器，并可访问通用的 PDF、图片、文本、换算等浏览器本地工具。五险一金与住房公积金因涉及各城市基数与比例差异仍在核验中（暂不对搜索引擎开放索引），不展示未经核实的估算数据。',
             ],
           },
           {
-            heading: '本地计算与隐私保护',
+            heading: '浏览器本地处理与透明度',
             paragraphs: [
-              '网站无需登录账号，通用工具和未来上线的本地计算器均在浏览器本地完成运算，您输入的数字不会上传或保存至 infokit 服务器。',
+              '网站无需登录账号，也不设会员数据库。您输入的金额、税率假设或打开的本地文件均在当前浏览器内存中完成处理，不会上传或保存至 infokit 服务器。',
+            ],
+          },
+          {
+            heading: '参考结果说明',
+            paragraphs: [
+              '各计算器均注明参考规则、公式及适用范围，并提供国家税务总局、中国人民银行等官方来源链接，便于您在申报或签约前核对最新规定。',
             ],
           },
         ],
       },
       contact: {
-        title: '联系我们',
+        title: '联系我们 — infokit 中国',
         seoTitle: '联系我们 | infokit 中国',
-        seoDescription: '向 infokit 团队反馈建议、报告页面问题或提出中国区新工具需求。',
-        lead: '欢迎通过电子邮件 business0808@naver.com 与我们联系。',
+        seoDescription: '向 infokit 运营者反馈计算问题、页面显示异常或中国区新工具建议。',
+        lead: '欢迎通过电子邮件 business0808@naver.com 直接联系 infokit 运营者，无需注册账号或填写第三方工单。',
         sections: [
           {
-            heading: '反馈说明',
+            heading: '反馈时建议提供的信息',
             paragraphs: [
-              '请在邮件中注明相关页面链接、使用的浏览器以及建议内容，以便我们快速定位问题。请勿在邮件中发送身份证件、银行卡信息或敏感财务文件。',
-              '我们欢迎错误反馈、显示问题报告以及对中国区实用工具的建议，但恕不提供一对一税务、法律或理财咨询。',
+              '为便于快速复现和排查问题，您可以在邮件中附上以下基本信息：',
+            ],
+            bullets: [
+              '相关页面地址（例如：/cn/iit-calculator/）。',
+              '使用的示例输入数值、页面显示结果以及您预期的结果。',
+              '使用的设备类型与浏览器（例如：手机 Safari 或电脑 Chrome）。',
+            ],
+          },
+          {
+            heading: '隐私提醒与服务范围',
+            paragraphs: [
+              '请勿在邮件中发送身份证件、银行卡信息、工资单或敏感财务文件；使用虚构示例数字即可完成排查。我们欢迎错误报告、显示改进建议及新工具需求，但恕不提供一对一税务、法律或理财咨询。',
             ],
           },
         ],
       },
       privacy: {
-        title: '隐私政策',
+        title: '隐私政策 — infokit 中国',
         seoTitle: '隐私政策 | infokit 中国',
-        seoDescription: '说明 infokit 中国版在本地存储、IP 国家识别、天气服务、统计分析与广告方面的隐私保护原则。',
-        lead: 'infokit 不要求注册账号，也不在服务器收集或保存用户输入的财务数值。',
+        seoDescription: '说明 infokit 中国版的浏览器本地处理、本地存储、天气与汇率请求、访问统计及广告政策。',
+        lead: 'infokit 不要求注册账号，也不会将您输入的财务数值或处理的文件上传至自有服务器。更新日期：2026-12-28。',
         sections: [
           {
-            heading: '本地存储与第三方服务',
+            heading: '1. 本地处理与浏览器存储',
             paragraphs: [
-              '国家与语言偏好、天气城市选择仅保存在浏览器 localStorage 中，您可随时通过浏览器设置清除。首次访问根域名且无已保存偏好时，系统可能通过 GeoJS 进行一次 HTTPS 国家代码查询（不保存 IP 地址）。',
-              '网站使用 Google Analytics 4 进行汇总访问统计、Google AdSense 展示广告、Open-Meteo 获取所选城市天气，并在通用汇率换算器中通过 Frankfurter API 仅按基准币种查询参考汇率（不发送个人数据或金额）。上述第三方服务可能依据各自政策使用 Cookie 或处理必要的网络请求信息。',
+              '所有计算和 PDF、图片等工具均在您的浏览器本地执行，站点不设用户数据库。浏览器本地存储仅用于保存国家与语言偏好、天气城市选择、最近使用记录以及短时天气/参考汇率缓存，您可随时在浏览器设置中清除。',
+            ],
+          },
+          {
+            heading: '2. 特定功能使用的外部服务',
+            paragraphs: [
+              '仅当您使用相关功能时，浏览器才会直接向对应服务发送必要请求：',
+            ],
+            bullets: [
+              '天气小组件（Open-Meteo）：仅发送您所选城市的经纬度，或您在点击定位按钮并授权后的当前位置坐标。',
+              '通用汇率换算器（Frankfurter）：仅发送基准币种代码以获取欧洲央行参考汇率，不发送个人信息或换算金额。',
+              'IP 国家自动识别（当前已暂停）：站点当前以韩语优先模式运行，访问根域名时不会发送自动国家识别请求。',
+              '网页字体（Google Fonts）：浏览器为加载显示字体会向 Google 服务器发出常规网页请求。',
+              '邮件联系：发送至 business0808@naver.com 的邮件直接通过您的邮件应用发出。',
+            ],
+            links: [
+              {label: 'Open-Meteo 官方说明', href: 'https://open-meteo.com/en/terms'},
+              {label: 'Frankfurter 官方网站', href: 'https://www.frankfurter.app/'},
+              {label: 'Google 隐私政策', href: 'https://policies.google.com/privacy'},
+            ],
+          },
+          {
+            heading: '3. Cookie、访问统计与广告',
+            paragraphs: [
+              '本站使用 Google Analytics 4 进行汇总访问统计，并使用 Google AdSense 展示广告以维持工具免费运行。计算器输入内容及本地文件名/内容不会发送给统计工具。第三方广告供应商可能依据其自身政策使用 Cookie，您可通过浏览器设置或以下官方页面进行管理或停用。',
+            ],
+            links: [
+              {label: 'Google 广告与 Cookie 说明', href: 'https://policies.google.com/technologies/ads'},
+              {label: 'Google 我的广告中心', href: 'https://myadcenter.google.com/'},
+              {label: 'Google Analytics 停用插件', href: 'https://tools.google.com/dlpage/gaoptout'},
+            ],
+          },
+          {
+            heading: '4. 外部链接与联系方式',
+            paragraphs: [
+              '页面中的政府及官方机构链接遵循各自网站的隐私政策。如对本政策有疑问，请联系 business0808@naver.com。',
             ],
           },
         ],
       },
       terms: {
-        title: '使用条款',
+        title: '使用条款 — infokit 中国',
         seoTitle: '使用条款 | infokit 中国',
-        seoDescription: 'infokit 中国版服务使用条款与责任范围说明。',
-        lead: 'infokit 中国版免费提供信息浏览与通用在线工具入口，仅供参考使用。',
+        seoDescription: 'infokit 中国版免费使用范围、文件备份提示、禁止行为与责任声明。',
+        lead: 'infokit 中国版免费且无需注册即可访问，所有工具仅供一般信息参考与日常测算。更新日期：2026-12-28。',
         sections: [
           {
-            heading: '使用范围与合规要求',
+            heading: '1. 使用范围与禁止行为',
             paragraphs: [
-              '您可出于个人学习、日常计算和信息参考目的免费访问本网站。请勿进行影响网站正常运行的自动化抓取，亦不得未经授权复制并商业转售站点页面与文案。',
+              '您可出于个人学习、日常计算与信息参考目的在浏览器中免费使用本站工具。请勿进行影响网站运行的自动化抓取，亦不得未经授权复制或商业转售站点界面、文案与代码。',
             ],
           },
           {
-            heading: '免责与变更',
+            heading: '2. 本地文件处理与备份提示',
             paragraphs: [
-              '我们将持续完善区域内容与本地化体验，并根据政策变化调整页面信息。具体税务、社保及合同事项请以国家官方机构发布的最新规定为准。',
+              'PDF、图片及表格等浏览器工具在本地内存中处理文件，不会自动修改或删除您设备上的原文件。受浏览器内存与格式差异影响，重要文档请务必提前备份，并在正式提交前核查导出结果。',
+            ],
+          },
+          {
+            heading: '3. 更新说明与免责声明',
+            paragraphs: [
+              '我们将根据政策变化与技术维护需要调整、暂停或更新部分页面。本站不构成税务、法律、会计或信贷建议，具体事项请以国家税务总局、人社部门及金融机构的最新规定为准。',
             ],
           },
         ],
       },
       disclaimer: {
-        title: '计算基准与免责声明',
+        title: '计算基准与免责声明 — infokit 中国',
         seoTitle: '免责声明 | infokit 中国',
         seoDescription: 'infokit 中国版已上线参考计算器的适用范围与免责声明。',
         lead: 'infokit 中国版已上线个人所得税、增值税与房贷参考计算器，所有结果仅供一般性测算参考。',
         sections: [
           {
-            heading: '不构成专业建议',
+            heading: '计算前提与适用限制',
             paragraphs: [
-              '页面结果与外部官方链接仅用于信息参考，不构成税务、法律、会计或信贷建议。涉及个税申报、五险一金缴纳或贷款签约时，请核对国家税务总局、人社部门及金融机构的官方说明。',
+              '个人所得税采用年度综合所得 7 级超额累进税率及 60,000 元减除费用，需用户自行填入社保公积金个人扣除与专项附加扣除；增值税涵盖常见税率/征收率（13%、9%、6%、3%、1%）；房贷按固定利率等额本息公式估算，未包含 LPR 波动、提前还款或组合贷款。',
             ],
           },
           {
-            heading: '严谨发布原则',
+            heading: '不构成专业建议',
             paragraphs: [
-              '五险一金与住房公积金等仍在准备中的项目暂不展示估算结果；已上线工具基于公开规则简化估算，如政策调整请以官方公告为准。',
+              '页面结果与外部官方链接仅用于信息参考，不构成税务、法律、会计或信贷建议。涉及个税申报、五险一金缴纳或贷款签约时，请核对国家税务总局、中国人民银行及金融机构的官方说明。',
             ],
           },
         ],
@@ -345,71 +401,137 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
       about: {
         title: 'À propos d’infokit France',
         seoTitle: 'À propos | infokit France',
-        seoDescription: 'Présentation des calculateurs disponibles sur infokit France, des outils en préparation et de la confidentialité.',
-        lead: 'infokit France propose des outils fiables, clairs et gratuits en français, exécutés directement dans votre navigateur.',
+        seoDescription: 'Présentation des calculateurs disponibles sur infokit France, des outils en préparation et du traitement local dans le navigateur.',
+        lead: 'infokit France propose des outils clairs et gratuits en français (EUR €, JJ/MM/AAAA), exécutés directement dans votre navigateur sans inscription.',
         sections: [
           {
             heading: 'Outils disponibles et vérification',
             paragraphs: [
-              'Trois calculateurs sont actuellement actifs : impôt sur le revenu, TVA et crédit immobilier (en plus des utilitaires universels). Les outils salaire net et cotisations sociales restent en préparation (non indexés) tant que leur vérification n’est pas achevée.',
+              'Trois calculateurs sont actuellement actifs : impôt sur le revenu, TVA et crédit immobilier, en complément des utilitaires PDF, image et texte. Les outils salaire net et cotisations sociales restent en préparation (non indexés) tant que leur vérification n’est pas achevée.',
+            ],
+          },
+          {
+            heading: 'Traitement local sans compte',
+            paragraphs: [
+              'Vos montants saisis et vos fichiers ouverts restent dans la mémoire de votre navigateur et ne sont ni téléversés ni stockés sur un serveur infokit.',
             ],
           },
         ],
       },
       contact: {
-        title: 'Contact',
+        title: 'Contact — infokit France',
         seoTitle: 'Contact | infokit France',
-        seoDescription: 'Contacter l’équipe infokit pour suggérer un outil ou signaler une amélioration.',
-        lead: 'Écrivez-nous à l’adresse business0808@naver.com.',
+        seoDescription: 'Contacter l’équipe infokit pour signaler un problème ou proposer un nouvel outil.',
+        lead: 'Écrivez-nous directement à business0808@naver.com pour toute correction, remarque ou idée de calculateur.',
         sections: [
           {
-            heading: 'Conseil avant envoi',
+            heading: 'Informations utiles à préciser',
             paragraphs: [
-              'Indiquez l’URL concernée, le navigateur utilisé et la description du problème ou de votre suggestion. Évitez de transmettre des documents fiscaux, pièces d’identité ou données sensibles.',
-              'Nous acceptons volontiers les signalements de bugs et les idées de nouveaux outils, sans fournir de conseil fiscal ou juridique personnalisé.',
+              'Indiquez si possible l’URL de la page concernée, des valeurs d’exemple fictives ainsi que le navigateur utilisé afin de faciliter la vérification.',
+            ],
+          },
+          {
+            heading: 'Sécurité et portée',
+            paragraphs: [
+              'N’envoyez jamais de documents fiscaux, pièces d’identité, fiches de paie ou données sensibles. Nous acceptons les signalements de bugs et suggestions, sans fournir de conseil fiscal ou juridique personnalisé.',
             ],
           },
         ],
       },
       privacy: {
-        title: 'Politique de confidentialité (RGPD)',
+        title: 'Politique de confidentialité — infokit France',
         seoTitle: 'Confidentialité | infokit France',
-        seoDescription: 'Informations RGPD sur le stockage local, la détection de pays, la météo Open-Meteo, Google Analytics et AdSense.',
-        lead: 'infokit fonctionne sans création de compte et ne stocke aucune donnée de calcul sur ses serveurs.',
+        seoDescription: 'Informations sur le stockage local, la météo, la conversion de devises, Google Analytics et Google AdSense.',
+        lead: 'infokit fonctionne sans création de compte et ne conserve ni les montants saisis ni les fichiers locaux sur ses serveurs. Mise à jour : 2026-12-28.',
         sections: [
           {
-            heading: 'Stockage local & services tiers',
+            heading: '1. Traitement local et stockage du navigateur',
             paragraphs: [
-              'Vos préférences de pays, langue et ville météo sont conservées uniquement dans le localStorage de votre navigateur. Lors de la première visite sur la racine sans préférence enregistrée, une requête HTTPS ponctuelle via GeoJS peut identifier uniquement le code pays à deux lettres sans conserver votre adresse IP.',
-              'Le site utilise Google Analytics 4, Google AdSense, Open-Meteo et l’API Frankfurter (convertisseur de devises universel : seul le code de devise de base est transmis, sans donnée personnelle ni montant). Conformément au RGPD, vous disposez de droits d’accès, de rectification, d’effacement et d’opposition auprès des prestataires concernés.',
+              'Vos préférences de pays, langue et ville météo, ainsi que l’historique récent et les caches temporaires (météo, taux de référence), restent dans le stockage local de votre navigateur et peuvent être supprimés à tout moment via ses paramètres.',
+            ],
+          },
+          {
+            heading: '2. Services externes sollicités',
+            paragraphs: [
+              'Les fonctionnalités optionnelles ci-dessous communiquent directement avec des prestataires tiers lorsqu’elles sont utilisées :',
+            ],
+            bullets: [
+              'Open-Meteo (météo) : reçoit uniquement les coordonnées de la ville choisie ou votre position après clic explicite.',
+              'Frankfurter (convertisseur de devises partagé) : reçoit uniquement le code de devise de base pour obtenir les taux de référence de la BCE (sans montant ni donnée personnelle).',
+              'Détection de pays par IP (actuellement en pause) : désactivée tant que le site fonctionne en mode coréen prioritaire ; aucune requête automatique n’est effectuée à la racine.',
+              'Google Fonts : requêtes standard du navigateur pour charger les polices.',
+              'Contact e-mail : les messages adressés à business0808@naver.com partent directement depuis votre messagerie.',
+            ],
+            links: [
+              {label: 'Conditions Open-Meteo', href: 'https://open-meteo.com/en/terms'},
+              {label: 'Projet Frankfurter', href: 'https://www.frankfurter.app/'},
+              {label: 'Règles de confidentialité Google', href: 'https://policies.google.com/privacy'},
+            ],
+          },
+          {
+            heading: '3. Cookies, statistiques et publicité',
+            paragraphs: [
+              'Le site utilise Google Analytics 4 pour mesurer la fréquentation globale et Google AdSense pour afficher des publicités. Les saisies des calculateurs et le contenu des fichiers locaux ne sont pas envoyés aux outils de mesure. Vous pouvez gérer les cookies dans votre navigateur ou via les liens officiels ci-dessous.',
+            ],
+            links: [
+              {label: 'Publicité et cookies Google', href: 'https://policies.google.com/technologies/ads'},
+              {label: 'Mon centre publicitaire Google', href: 'https://myadcenter.google.com/'},
+              {label: 'Module de désactivation GA', href: 'https://tools.google.com/dlpage/gaoptout'},
+            ],
+          },
+          {
+            heading: '4. Liens externes et contact',
+            paragraphs: [
+              'Les sites officiels liés (impots.gouv.fr, URSSAF) disposent de leurs propres politiques de confidentialité. Pour toute question, écrivez à business0808@naver.com.',
             ],
           },
         ],
       },
       terms: {
-        title: 'Conditions d’utilisation',
+        title: 'Conditions d’utilisation — infokit France',
         seoTitle: 'Conditions d’utilisation | infokit France',
         seoDescription: 'Conditions générales d’utilisation de l’édition française d’infokit.',
-        lead: 'Les contenus d’infokit France sont accessibles gratuitement et sans inscription à titre informatif.',
+        lead: 'Les contenus d’infokit France sont accessibles gratuitement et sans inscription à titre purement informatif. Mise à jour : 2026-12-28.',
         sections: [
           {
-            heading: 'Usage autorisé et responsabilité',
+            heading: '1. Usage autorisé et évolution du service',
             paragraphs: [
-              'Vous pouvez consulter infokit France pour un usage personnel et informatif directement dans votre navigateur. L’extraction automatisée massive ou la reproduction commerciale du contenu sans autorisation est interdite.',
-              'Les pages et outils peuvent évoluer à tout moment sans préavis. Vérifiez toujours vos obligations fiscales et sociales auprès des administrations françaises compétentes (impots.gouv.fr, URSSAF).',
+              'Vous pouvez utiliser infokit France librement pour un usage personnel et informatif dans votre navigateur. L’extraction automatisée massive ou la reproduction commerciale du contenu, du design ou du code sans autorisation est interdite.',
+              'Les outils et formules peuvent évoluer ou être suspendus selon les changements réglementaires ou techniques.',
+            ],
+          },
+          {
+            heading: '2. Fichiers locaux et sauvegarde',
+            paragraphs: [
+              'Les utilitaires PDF, image et tableur traitent vos fichiers localement sans modifier les originaux. Conservez toujours une copie de sauvegarde des documents importants et vérifiez les fichiers exportés.',
+            ],
+          },
+          {
+            heading: '3. Responsabilité',
+            paragraphs: [
+              'Les estimations fournies ne constituent pas un conseil fiscal, juridique ou financier. Vérifiez toujours vos obligations auprès des administrations compétentes (impots.gouv.fr, URSSAF).',
             ],
           },
         ],
       },
       disclaimer: {
-        title: 'Base de calcul et avertissement',
+        title: 'Base de calcul et avertissement — infokit France',
         seoTitle: 'Avertissement | infokit France',
-        seoDescription: 'Précisions sur les calculateurs disponibles d’infokit France et l’absence de conseil fiscal.',
-        lead: 'Les calculateurs d’impôt sur le revenu, TVA et crédit immobilier fournissent uniquement des estimations indicatives.',
+        seoDescription: 'Précisions sur les calculateurs disponibles d’infokit France, leurs limites et l’absence de conseil fiscal.',
+        lead: 'Les calculateurs d’impôt sur le revenu, de TVA et de crédit immobilier fournissent uniquement des estimations indicatives dans votre navigateur.',
         sections: [
           {
-            heading: 'Aucune donnée simulée trompeuse',
-            paragraphs: ['Les outils salaire brut-net et cotisations sociales en préparation n’affichent aucune estimation non vérifiée. Vérifiez toujours vos obligations auprès des administrations officielles.'],
+            heading: '1. Portée et limites des calculs',
+            paragraphs: [
+              'Les simulateurs actifs reposent sur des barèmes simplifiés destinés à un premier ordre de grandeur. Ils n’intègrent pas l’ensemble des niches fiscales, situations familiales particulières, frais bancaires ou assurances emprunteur spécifiques.',
+              'Les outils salaire brut-net et cotisations sociales en préparation n’affichent aucune estimation non vérifiée.',
+            ],
+          },
+          {
+            heading: '2. Vérification auprès des sources officielles',
+            paragraphs: [
+              'Les résultats affichés ne remplacent pas un avis d’imposition, une fiche de paie, une offre de prêt bancaire ni l’accompagnement d’un professionnel qualifié. Vérifiez systématiquement vos démarches auprès des administrations officielles (impots.gouv.fr, URSSAF, service-public.fr).',
+            ],
           },
         ],
       },
@@ -540,8 +662,8 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
       about: {
         title: 'About infokit Canada',
         seoTitle: 'About | infokit Canada',
-        seoDescription: 'Learn about infokit Canada’s live bilingual calculators, tools in verification, and privacy model.',
-        lead: 'infokit Canada serves both English-speaking and French-speaking Canadians with dedicated URLs (/ca/ and /ca/fr/) and four live reference calculators.',
+        seoDescription: 'Learn about infokit Canada’s live bilingual calculators, tools in verification, and browser-only design.',
+        lead: 'infokit Canada serves both English-speaking and French-speaking Canadians with dedicated URLs (/ca/ and /ca/fr/) and four live reference calculators in CAD ($) and YYYY-MM-DD format.',
         sections: [
           {
             heading: 'Live tools & ongoing verification',
@@ -550,9 +672,9 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
             ],
           },
           {
-            heading: 'Independent country & language preferences',
+            heading: 'Browser-only privacy & separate preferences',
             paragraphs: [
-              'Your selected country (Canada) and language (English or Français) are stored separately in browser localStorage so you can switch seamlessly without losing your region.',
+              'All calculations run locally in your browser without accounts or server uploads. Your selected country (Canada) and language (English or Français) are saved independently in browser local storage.',
             ],
           },
         ],
@@ -560,58 +682,106 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
       contact: {
         title: 'Contact infokit Canada',
         seoTitle: 'Contact | infokit Canada',
-        seoDescription: 'Send feedback or request Canadian calculators on infokit.',
-        lead: 'Email us at business0808@naver.com with feedback or suggestions.',
+        seoDescription: 'Send feedback, bug reports, or calculator suggestions for infokit Canada.',
+        lead: 'Email us directly at business0808@naver.com with feedback, corrections, or suggestions for Canadian calculators.',
         sections: [
           {
-            heading: 'Privacy tip',
+            heading: '1. How to reach us & topics we welcome',
             paragraphs: [
-              'Please avoid emailing SINs, tax returns, or sensitive personal documents. Include the page URL and browser details if reporting an issue.',
-              'We welcome bug reports and suggestions for Canadian tools, though we cannot provide individual tax, legal, or financial advice.',
+              'You can contact us via your email app for calculation discrepancies, broken links, translation suggestions (English or French), or ideas for Canadian browser utilities.',
+            ],
+            bullets: [
+              'Include the page URL (for example, /ca/gst-hst-calculator/) and your browser name.',
+              'Share hypothetical sample numbers rather than real personal figures so issues can be reproduced safely.',
+            ],
+          },
+          {
+            heading: '2. Privacy reminder & response scope',
+            paragraphs: [
+              'Please do not email Social Insurance Numbers (SINs), tax returns, pay stubs, or sensitive personal records. infokit provides general informational utilities only and cannot answer individual tax, legal, or financial planning inquiries.',
             ],
           },
         ],
       },
       privacy: {
-        title: 'Privacy Policy (Canada / PIPEDA)',
+        title: 'Privacy Policy — infokit Canada',
         seoTitle: 'Privacy Policy | infokit Canada',
-        seoDescription: 'Privacy details for infokit Canada covering localStorage, optional country detection, weather lookups, analytics, and ads.',
-        lead: 'infokit requires no account and does not transmit calculator inputs to any infokit server.',
+        seoDescription: 'Privacy details for infokit Canada covering browser storage, optional weather and FX requests, analytics, and ads.',
+        lead: 'infokit requires no account and does not transmit calculator inputs or local files to infokit servers. Last updated: 2026-12-28.',
         sections: [
           {
-            heading: 'Local preferences & third-party services',
+            heading: '1. Local storage & third-party services',
             paragraphs: [
-              'Selected country, language, and weather city stay inside your browser localStorage. On an initial visit to the root domain without saved preferences, a one-time GeoJS HTTPS check retrieves only a two-letter country code without storing your IP address.',
-              'We use Google Analytics 4, Google AdSense, Open-Meteo, and the Frankfurter API (shared currency converter: sends base currency code only, no personal data or amounts) in alignment with Canadian transparency principles (PIPEDA / Quebec Law 25 awareness).',
+              'Selected country, language, weather city, recent tool history, and short-lived weather or exchange-rate caches stay inside your browser storage and can be cleared anytime.',
+            ],
+            bullets: [
+              'Open-Meteo (weather widget): receives only coordinates for your chosen city or your location after you press the location button.',
+              'Frankfurter (shared currency converter): receives only the base currency code for ECB reference rates (no amounts or personal data).',
+              'IP-based country detection (currently paused): disabled under Korean-first default mode, so no automatic country lookup runs on the root page.',
+              'Google Fonts: standard browser requests to load page typography.',
+              'Email inquiries: messages to business0808@naver.com are sent directly via your email client.',
+            ],
+            links: [
+              {label: 'Open-Meteo terms', href: 'https://open-meteo.com/en/terms'},
+              {label: 'Frankfurter project', href: 'https://www.frankfurter.app/'},
+              {label: 'Google Privacy Policy', href: 'https://policies.google.com/privacy'},
+            ],
+          },
+          {
+            heading: '2. Cookies, analytics, and advertising',
+            paragraphs: [
+              'We use Google Analytics 4 for aggregate page statistics and Google AdSense for advertising. Calculator inputs and local files are not sent to analytics. Manage cookies in your browser or use the official links below.',
+            ],
+            links: [
+              {label: 'Google advertising & cookies', href: 'https://policies.google.com/technologies/ads'},
+              {label: 'Google My Ad Center', href: 'https://myadcenter.google.com/'},
+              {label: 'Google Analytics opt-out', href: 'https://tools.google.com/dlpage/gaoptout'},
             ],
           },
         ],
       },
       terms: {
-        title: 'Terms of Use',
+        title: 'Terms of Use — infokit Canada',
         seoTitle: 'Terms of Use | infokit Canada',
         seoDescription: 'Terms of use for infokit Canada.',
-        lead: 'infokit Canada is provided free of charge without sign-up for general reference.',
+        lead: 'infokit Canada is provided free of charge without sign-up for general informational reference. Last updated: 2026-12-28.',
         sections: [
           {
-            heading: 'Use & no professional advice',
+            heading: '1. Permitted use & intellectual property',
             paragraphs: [
-              'Pages are intended for personal informational reference directly in your browser. Automated scraping or unauthorized commercial republication is not permitted.',
-              'Always confirm official tax, payroll, and mortgage obligations with the Canada Revenue Agency (CRA) or licensed professionals.',
+              'You may use infokit Canada calculators and local browser utilities freely for personal, educational, and general planning purposes. Automated scraping, mirroring, or unauthorized commercial republication of site content, design, or code is not permitted.',
+            ],
+          },
+          {
+            heading: '2. User responsibility & local backups',
+            paragraphs: [
+              'PDF, image, and data tools process files directly inside your browser without altering your originals. Always keep backup copies of important documents and review exported files before relying on them.',
+            ],
+          },
+          {
+            heading: '3. Service changes & limitations',
+            paragraphs: [
+              'Calculators, reference parameters, and site features may be updated, paused, or removed without prior notice as official tax rules or browser technologies change. Estimates do not constitute tax, legal, or financial advice—confirm obligations with the Canada Revenue Agency (CRA) or licensed professionals.',
             ],
           },
         ],
       },
       disclaimer: {
-        title: 'Calculation Basis & Disclaimer',
+        title: 'Calculation Basis & Disclaimer — infokit Canada',
         seoTitle: 'Disclaimer | infokit Canada',
         seoDescription: 'Scope and disclaimer for infokit Canada live calculators and tools in verification.',
         lead: 'Federal income tax, GST/HST, RRSP, and mortgage calculators provide general estimates only. Provincial tax and paycheque calculators remain in verification.',
         sections: [
           {
-            heading: 'Verification before launch',
+            heading: '1. Limits of live estimates',
             paragraphs: [
-              'We never publish unverified provincial or federal tax formulas. Official resources listed on the site are for reference only and do not constitute tax, legal, or financial advice.',
+              'The 2026 Federal Tax Calculator covers federal brackets and the Basic Personal Amount only—it does not include provincial/territorial taxes, surtaxes, CPP/QPP, EI, or specialized tax credits. Mortgage outputs use standard amortization and exclude lender fees, CMHC insurance, or closing costs.',
+            ],
+          },
+          {
+            heading: '2. Verification before publishing',
+            paragraphs: [
+              'We never publish unverified provincial or federal tax formulas. Provincial income tax and paycheque estimators remain paused until full table review is complete. Always verify final returns and payroll figures against official CRA or Revenu Québec publications.',
             ],
           },
         ],
@@ -753,68 +923,116 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
             ],
           },
           {
-            heading: 'Pays et langue séparés',
+            heading: 'Traitement local et préférences séparées',
             paragraphs: [
-              'Votre choix de pays (Canada) et de langue (Français ou English) est sauvegardé séparément dans votre navigateur.',
+              'Tous les calculs s’effectuent dans votre navigateur sans compte. Votre choix de pays (Canada) et de langue (Français ou English) est sauvegardé séparément.',
             ],
           },
         ],
       },
       contact: {
-        title: 'Nous joindre',
+        title: 'Nous joindre — infokit Canada (FR)',
         seoTitle: 'Contact | infokit Canada (FR)',
         seoDescription: 'Transmettre vos commentaires ou demandes d’outils pour le Canada.',
-        lead: 'Écrivez-nous à business0808@naver.com.',
+        lead: 'Écrivez-nous directement à business0808@naver.com pour signaler un problème ou proposer une amélioration.',
         sections: [
           {
-            heading: 'Protection des renseignements',
+            heading: '1. Sujets acceptés et informations utiles',
             paragraphs: [
-              'Ne transmettez aucun numéro d’assurance sociale ni document fiscal personnel. Indiquez l’URL de la page concernée pour faciliter la vérification.',
-              'Les suggestions d’outils canadiens et signalements de bogues sont les bienvenus; aucun conseil fiscal individuel n’est fourni.',
+              'Vous pouvez nous contacter pour signaler une erreur de calcul, un lien rompu, une amélioration de traduction française ou suggérer un nouvel utilitaire canadien.',
+            ],
+            bullets: [
+              'Précisez l’URL de la page concernée et le navigateur utilisé.',
+              'Utilisez des montants fictifs afin de reproduire un problème sans partager de données réelles.',
+            ],
+          },
+          {
+            heading: '2. Protection des renseignements et portée',
+            paragraphs: [
+              'Ne transmettez aucun numéro d’assurance sociale (NAS), relevé fiscal, talon de paie ni document personnel sensible. Aucun conseil fiscal, juridique ou financier individuel n’est fourni.',
             ],
           },
         ],
       },
       privacy: {
-        title: 'Politique de confidentialité (LPRPDE / Loi 25)',
+        title: 'Politique de confidentialité — infokit Canada (FR)',
         seoTitle: 'Confidentialité | infokit Canada (FR)',
-        seoDescription: 'Transparence sur le stockage local, la détection géographique, Open-Meteo, Google Analytics et AdSense.',
-        lead: 'Aucun compte n’est requis et aucune donnée financière saisie n’est envoyée aux serveurs d’infokit.',
+        seoDescription: 'Transparence sur le stockage local, la météo, la conversion de devises, Google Analytics et AdSense.',
+        lead: 'Aucun compte n’est requis et aucune donnée financière saisie n’est envoyée aux serveurs d’infokit. Mise à jour : 2026-12-28.',
         sections: [
           {
-            heading: 'Renseignements locaux et services tiers',
+            heading: '1. Stockage local et services tiers',
             paragraphs: [
-              'Vos préférences de pays, de langue et de ville météo demeurent dans le localStorage de votre navigateur. Lors d’une première visite à la racine, une requête HTTPS unique via GeoJS récupère uniquement le code pays sans sauvegarder d’adresse IP.',
-              'Google Analytics 4, Google AdSense, Open-Meteo et l’API Frankfurter (convertisseur de devises universel : seul le code de devise de base est transmis, sans donnée personnelle ni montant) peuvent traiter certaines données techniques selon leurs propres politiques de confidentialité.',
+              'Vos préférences de pays, de langue, de ville météo et vos caches temporaires demeurent dans le stockage local de votre navigateur et peuvent être effacés à tout moment.',
+            ],
+            bullets: [
+              'Open-Meteo (météo) : reçoit uniquement les coordonnées de la ville choisie ou votre position après clic explicite.',
+              'Frankfurter (convertisseur de devises partagé) : transmet uniquement le code de devise de base pour les taux de référence de la BCE (sans montant ni donnée personnelle).',
+              'Détection de pays par IP (actuellement en pause) : désactivée en mode coréen prioritaire ; aucune requête automatique n’est effectuée à la racine.',
+              'Google Fonts : requêtes standard pour le chargement des polices.',
+              'Contact e-mail : les messages à business0808@naver.com passent directement par votre application de messagerie.',
+            ],
+            links: [
+              {label: 'Conditions Open-Meteo', href: 'https://open-meteo.com/en/terms'},
+              {label: 'Projet Frankfurter', href: 'https://www.frankfurter.app/'},
+              {label: 'Règles de confidentialité Google', href: 'https://policies.google.com/privacy'},
+            ],
+          },
+          {
+            heading: '2. Cookies, analyse et publicité',
+            paragraphs: [
+              'Nous utilisons Google Analytics 4 (statistiques agrégées) et Google AdSense (publicité). Les saisies des calculateurs et fichiers locaux ne sont pas envoyés aux outils d’analyse.',
+            ],
+            links: [
+              {label: 'Publicité et cookies Google', href: 'https://policies.google.com/technologies/ads'},
+              {label: 'Mon centre publicitaire Google', href: 'https://myadcenter.google.com/'},
+              {label: 'Désactivation Google Analytics', href: 'https://tools.google.com/dlpage/gaoptout'},
             ],
           },
         ],
       },
       terms: {
-        title: 'Conditions d’utilisation',
+        title: 'Conditions d’utilisation — infokit Canada (FR)',
         seoTitle: 'Conditions d’utilisation | infokit Canada (FR)',
         seoDescription: 'Conditions d’utilisation d’infokit Canada en français.',
-        lead: 'infokit Canada (FR) est offert gratuitement et sans inscription à titre de référence.',
+        lead: 'infokit Canada (FR) est offert gratuitement et sans inscription à titre de référence informative. Mise à jour : 2026-12-28.',
         sections: [
           {
-            heading: 'Utilisation et limitation de responsabilité',
+            heading: '1. Usage autorisé',
             paragraphs: [
-              'Les pages sont destinées à un usage personnel et informatif dans votre navigateur. La reproduction commerciale ou l’extraction automatisée sans autorisation est interdite.',
-              'Consultez toujours l’Agence du revenu du Canada (ARC), Revenu Québec ou un professionnel qualifié pour vos décisions fiscales et financières.',
+              'Les pages et utilitaires sont destinés à un usage personnel, éducatif et informatif directement dans votre navigateur. La reproduction commerciale, la copie intégrale ou l’extraction automatisée sans autorisation sont interdites.',
+            ],
+          },
+          {
+            heading: '2. Responsabilité et sauvegardes locales',
+            paragraphs: [
+              'Les outils PDF, image et tableur traitent vos fichiers localement sans modifier les originaux. Conservez toujours des copies de sauvegarde de vos documents importants et vérifiez le résultat avant usage.',
+            ],
+          },
+          {
+            heading: '3. Évolution et interruption du service',
+            paragraphs: [
+              'Les calculateurs, barèmes de référence et fonctionnalités peuvent être modifiés, suspendus ou retirés sans préavis selon l’évolution réglementaire ou technique. Consultez l’Agence du revenu du Canada (ARC), Revenu Québec ou un professionnel qualifié pour vos décisions officielles.',
             ],
           },
         ],
       },
       disclaimer: {
-        title: 'Base de calcul et avertissement',
+        title: 'Base de calcul et avertissement — infokit Canada (FR)',
         seoTitle: 'Avertissement | infokit Canada (FR)',
         seoDescription: 'Portée et avertissement des calculateurs actifs d’infokit Canada (FR).',
         lead: 'Les calculateurs d’impôt fédéral, TPS/TVH, REER et hypothèque fournissent des estimations générales seulement; les outils provinciaux et de paie restent en vérification.',
         sections: [
           {
-            heading: 'Exactitude avant publication',
+            heading: '1. Limites des estimations actives',
             paragraphs: [
-              'Aucune formule provinciale ou fédérale non vérifiée n’est affichée. Les liens officiels servent uniquement de référence documentaire.',
+              'Le calculateur d’impôt fédéral 2026 couvre uniquement les paliers fédéraux et le montant personnel de base, sans les impôts provinciaux, les cotisations RRQ/RPC, l’assurance-emploi ni les crédits spécialisés. Les calculs hypothécaires excluent les frais de clôture et l’assurance prêt.',
+            ],
+          },
+          {
+            heading: '2. Vérification officielle avant publication',
+            paragraphs: [
+              'Aucune formule provinciale ou fédérale non vérifiée n’est affichée. Vérifiez toujours vos obligations auprès de l’ARC, de Revenu Québec ou d’un professionnel autorisé avant toute déclaration.',
             ],
           },
         ],
@@ -946,70 +1164,127 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
       about: {
         title: 'About infokit Australia',
         seoTitle: 'About | infokit Australia',
-        seoDescription: 'Learn about infokit Australia’s five live reference calculators and privacy-first browser architecture.',
-        lead: 'infokit Australia provides five browser-based reference calculators tailored for Australian English, AUD formatting, and DD/MM/YYYY dates.',
+        seoDescription: 'Learn about infokit Australia’s live reference calculators, service scope, and browser-only design.',
+        lead: 'infokit Australia provides five browser-based reference calculators tailored for Australian English, AUD ($) formatting, and DD/MM/YYYY dates.',
         sections: [
           {
-            heading: 'What is available now',
-            paragraphs: ['Income tax, Medicare levy, superannuation, GST, and home loan calculators are live alongside shared global utilities. All calculations run locally in your browser without requiring an account.'],
+            heading: '1. Purpose & available calculators',
+            paragraphs: [
+              'Our goal is to make everyday Australian tax, superannuation, and repayment checks quick, transparent, and distraction-free without accounts or paywalls.',
+              'Live calculators currently include Income Tax (2025–26 & 2026–27 ATO resident brackets), Medicare Levy (2% standard), Superannuation Guarantee (12.0%), GST (10%), and Home Loan principal-and-interest repayments, alongside shared PDF, image, CSV/JSON, and text utilities.',
+            ],
+          },
+          {
+            heading: '2. Service scope & local processing',
+            paragraphs: [
+              'All calculations and file tools run locally inside your browser without uploading entered values or documents to infokit servers. infokit Australia does not provide personal financial, tax, or credit advice, and does not include a per-pay-cycle PAYG withholding-table calculator.',
+            ],
           },
         ],
       },
       contact: {
         title: 'Contact infokit Australia',
         seoTitle: 'Contact | infokit Australia',
-        seoDescription: 'Reach the infokit team with Australian calculator suggestions.',
-        lead: 'Contact us anytime at business0808@naver.com.',
+        seoDescription: 'Reach the infokit team with Australian calculator suggestions or bug reports.',
+        lead: 'Email us directly at business0808@naver.com with feedback, bug reports, or new calculator ideas.',
         sections: [
           {
-            heading: 'Helpful note',
+            heading: '1. Inquiry topics & helpful details',
             paragraphs: [
-              'Please do not send TFNs or sensitive personal records by email. Sharing the relevant page URL and browser version helps us investigate issues faster.',
-              'Suggestions for Australian calculators and bug reports are welcome, though individual tax or financial advice cannot be provided.',
+              'Get in touch to report a calculation discrepancy, suggest an update when ATO thresholds change, flag a display bug, or propose a practical browser utility.',
+            ],
+            bullets: [
+              'Include the page URL and browser version used.',
+              'Provide hypothetical sample figures instead of personal financial data.',
+            ],
+          },
+          {
+            heading: '2. Privacy reminder & scope',
+            paragraphs: [
+              'Please do not send TFNs, payslips, tax assessments, or sensitive personal records by email. We cannot offer individual tax, superannuation, legal, or lending advice.',
             ],
           },
         ],
       },
       privacy: {
-        title: 'Privacy Policy (Australia)',
+        title: 'Privacy Policy — infokit Australia',
         seoTitle: 'Privacy Policy | infokit Australia',
-        seoDescription: 'Privacy details covering browser localStorage, GeoJS country lookup, Open-Meteo weather, GA4, and AdSense.',
-        lead: 'No account is required and entered calculator figures stay on your device.',
+        seoDescription: 'Privacy details covering browser storage, optional weather and FX lookups, analytics, and ads.',
+        lead: 'No account is required and entered calculator figures stay on your device. Last updated: 2026-12-28.',
         sections: [
           {
-            heading: 'Browser storage & third parties',
+            heading: '1. Browser storage & external services',
             paragraphs: [
-              'Region, language, and weather city preferences are saved locally in localStorage. Root-page region detection uses a one-time GeoJS HTTPS country-code lookup without storing IP addresses.',
-              'Google Analytics 4, Google AdSense, Open-Meteo, and the Frankfurter API (shared currency converter: sends base currency code only, no personal data or amounts) operate under their respective privacy policies.',
+              'Region, language, weather city, recent tool history, and short-lived weather or exchange-rate caches stay inside your browser storage and can be cleared anytime.',
+            ],
+            bullets: [
+              'Open-Meteo (weather widget): receives only coordinates for your chosen city or your location after you press the location button.',
+              'Frankfurter (shared currency converter): receives only the base currency code for ECB reference rates (no amounts or personal data).',
+              'IP-based country detection (currently paused): disabled under Korean-first default mode, so no automatic lookup runs on the root page.',
+              'Google Fonts: standard browser requests to load page fonts.',
+              'Email inquiries: messages to business0808@naver.com go directly through your email app.',
+            ],
+            links: [
+              {label: 'Open-Meteo terms', href: 'https://open-meteo.com/en/terms'},
+              {label: 'Frankfurter project', href: 'https://www.frankfurter.app/'},
+              {label: 'Google Privacy Policy', href: 'https://policies.google.com/privacy'},
+            ],
+          },
+          {
+            heading: '2. Cookies, analytics, and advertising',
+            paragraphs: [
+              'We use Google Analytics 4 for aggregate visit stats and Google AdSense for advertising. Calculator inputs and local files are not sent to analytics. Manage cookies in your browser or via the official links below.',
+            ],
+            links: [
+              {label: 'Google advertising & cookies', href: 'https://policies.google.com/technologies/ads'},
+              {label: 'Google My Ad Center', href: 'https://myadcenter.google.com/'},
+              {label: 'Google Analytics opt-out', href: 'https://tools.google.com/dlpage/gaoptout'},
             ],
           },
         ],
       },
       terms: {
-        title: 'Terms of Use',
+        title: 'Terms of Use — infokit Australia',
         seoTitle: 'Terms of Use | infokit Australia',
         seoDescription: 'Terms of use for infokit Australia.',
-        lead: 'Free informational platform available without sign-up or financial-advice warranties.',
+        lead: 'Free informational platform available without sign-up or financial-advice warranties. Last updated: 2026-12-28.',
         sections: [
           {
-            heading: 'Use & official guidance',
+            heading: '1. Permitted use',
             paragraphs: [
-              'Use infokit Australia for general browser-based reference only; automated scraping or unauthorized commercial redistribution is prohibited.',
-              'Always verify tax, super, and loan obligations via the ATO, Moneysmart, or licensed advisers.',
+              'infokit Australia is provided for personal and general informational reference directly in your browser. Automated scraping, mirroring, or unauthorized commercial redistribution of site content, design, or code is prohibited.',
+            ],
+          },
+          {
+            heading: '2. User responsibility & backups',
+            paragraphs: [
+              'Local PDF, image, and data tools do not overwrite original files, but you should always keep backup copies of important documents and review generated outputs before use.',
+            ],
+          },
+          {
+            heading: '3. Service changes & limitations',
+            paragraphs: [
+              'Calculators and reference thresholds may be updated, paused, or removed without notice as statutory rules or browser capabilities evolve. Always verify tax, super, and loan obligations via the ATO, Moneysmart, or licensed advisers.',
             ],
           },
         ],
       },
       disclaimer: {
-        title: 'Calculation Basis & Disclaimer',
+        title: 'Calculation Basis & Disclaimer — infokit Australia',
         seoTitle: 'Disclaimer | infokit Australia',
         seoDescription: 'Scope and general-information disclaimer for infokit Australia calculators.',
         lead: 'Australian income tax, Medicare levy, superannuation, GST, and home loan calculators provide general estimates only—not personal financial, tax, or credit advice.',
         sections: [
           {
-            heading: 'Reference thresholds only',
+            heading: '1. Scope & calculation limits',
             paragraphs: [
-              'Always confirm final tax, superannuation, and loan details with the ATO, Moneysmart, or a licensed adviser. External official links are provided purely for general information.',
+              'Reference calculations assume standard resident rules and exclude Medicare Levy Surcharge (MLS), low-income phase-ins, HELP/HECS repayments, offsets, salary sacrifice, lender fees, and offset-account effects. Superannuation estimates reflect the standard 12.0% SG rate capped at the annual earnings base.',
+            ],
+          },
+          {
+            heading: '2. Checking official guidance',
+            paragraphs: [
+              'Before lodging tax returns, setting payroll, or committing to a loan, confirm current thresholds and individual rules with the ATO, Moneysmart, your super fund, or a licensed adviser.',
             ],
           },
         ],
@@ -1142,11 +1417,19 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         title: 'About infokit India',
         seoTitle: 'About | infokit India',
         seoDescription: 'Overview of infokit India’s live income tax, GST, EPF, and home loan EMI calculators.',
-        lead: 'infokit India offers four live reference calculators formatted for INR currency, Indian numbering (lakhs/crores via Intl en-IN), and DD-MM-YYYY dates.',
+        lead: 'infokit India offers four live reference calculators formatted for INR currency, Indian numbering (lakhs/crores), and DD-MM-YYYY dates.',
         sections: [
           {
-            heading: 'Available tools & future languages',
-            paragraphs: ['Income tax, GST, EPF, and home loan EMI calculators run directly in your browser without sign-up. Because country and language are managed independently, additional Indian regional languages can be added smoothly over time.'],
+            heading: '1. Purpose & live features',
+            paragraphs: [
+              'infokit India helps residents run quick, clear estimates without sign-up or clutter. Live calculators cover New Regime Income Tax (FY 2025–26 / 2026–27), GST (0%–28% with CGST/SGST split), EPF contributions (12% employee / 8.33% EPS / 3.67% EPF), and reducing-balance Home Loan EMI, alongside shared PDF, image, CSV/JSON, and text tools.',
+            ],
+          },
+          {
+            heading: '2. Service scope & local design',
+            paragraphs: [
+              'Every calculation and file utility executes inside your browser with no server uploads. Note that Old Tax Regime deductions (such as Section 80C or HRA) are not currently modeled, and outputs are strictly informational rather than tax filing or investment advice.',
+            ],
           },
         ],
       },
@@ -1154,56 +1437,105 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
         title: 'Contact infokit India',
         seoTitle: 'Contact | infokit India',
         seoDescription: 'Send feedback or request India calculators via email.',
-        lead: 'Reach us at business0808@naver.com.',
+        lead: 'Reach us directly at business0808@naver.com with bug reports, formula updates, or suggestions.',
         sections: [
           {
-            heading: 'Privacy reminder',
+            heading: '1. What you can write to us about',
             paragraphs: [
-              'Please do not send PAN, Aadhaar, or sensitive financial documents. Include the page URL and browser details if reporting a bug or layout issue.',
-              'We welcome suggestions for Indian utilities and calculators, though individual tax or legal advice is not provided.',
+              'Use email to report calculation or formatting errors, notify us of updated statutory slabs, flag broken links, or suggest practical utilities for India.',
+            ],
+            bullets: [
+              'Share the page URL and browser version.',
+              'Include hypothetical sample numbers only rather than real personal figures.',
+            ],
+          },
+          {
+            heading: '2. Privacy reminder & scope',
+            paragraphs: [
+              'Please do not send PAN, Aadhaar, payslips, bank statements, or sensitive financial documents by email. Individual tax, EPF, or legal advice is not provided.',
             ],
           },
         ],
       },
       privacy: {
-        title: 'Privacy Policy (India / DPDP)',
+        title: 'Privacy Policy — infokit India',
         seoTitle: 'Privacy Policy | infokit India',
-        seoDescription: 'Privacy disclosures for infokit India including localStorage, GeoJS, Open-Meteo, GA4, and AdSense.',
-        lead: 'infokit requires no login and stores calculator preferences solely inside your browser.',
+        seoDescription: 'Privacy details for infokit India covering browser storage, optional weather and FX requests, analytics, and ads.',
+        lead: 'infokit requires no login and stores calculator preferences solely inside your browser. Last updated: 2026-12-28.',
         sections: [
           {
-            heading: 'Data minimisation',
+            heading: '1. Local storage & external services',
             paragraphs: [
-              'Entered values are never uploaded to infokit servers. Initial root country detection may call GeoJS once via HTTPS to read only the country code without storing IP addresses. Google Analytics 4, Google AdSense, Open-Meteo, and the Frankfurter API (shared currency converter: sends base currency code only, no personal data or amounts) handle requests under their own privacy policies.',
+              'Entered values and local files are never uploaded to infokit servers. Browser storage holds only optional preferences (region, language, weather city, history, and short-lived weather or exchange-rate caches).',
+            ],
+            bullets: [
+              'Open-Meteo (weather widget): receives only coordinates for your chosen city or your location after you press the location button.',
+              'Frankfurter (shared currency converter): receives only the base currency code for ECB reference rates (no amounts or personal data).',
+              'IP-based country detection (currently paused): disabled under Korean-first default mode, so no automatic lookup runs on the root page.',
+              'Google Fonts: standard browser requests to load display fonts.',
+              'Email inquiries: messages to business0808@naver.com go straight through your email app.',
+            ],
+            links: [
+              {label: 'Open-Meteo terms', href: 'https://open-meteo.com/en/terms'},
+              {label: 'Frankfurter project', href: 'https://www.frankfurter.app/'},
+              {label: 'Google Privacy Policy', href: 'https://policies.google.com/privacy'},
+            ],
+          },
+          {
+            heading: '2. Cookies, analytics, and advertising',
+            paragraphs: [
+              'Google Analytics 4 measures aggregate page traffic and Google AdSense serves ads. Calculator inputs and local files are not sent to analytics. Manage cookies in your browser or via the official links below.',
+            ],
+            links: [
+              {label: 'Google advertising & cookies', href: 'https://policies.google.com/technologies/ads'},
+              {label: 'Google My Ad Center', href: 'https://myadcenter.google.com/'},
+              {label: 'Google Analytics opt-out', href: 'https://tools.google.com/dlpage/gaoptout'},
             ],
           },
         ],
       },
       terms: {
-        title: 'Terms of Use',
+        title: 'Terms of Use — infokit India',
         seoTitle: 'Terms of Use | infokit India',
         seoDescription: 'Terms of use for infokit India.',
-        lead: 'infokit India is provided free of charge without registration for general reference.',
+        lead: 'infokit India is provided free of charge without registration for general reference. Last updated: 2026-12-28.',
         sections: [
           {
-            heading: 'Permitted use & official sources',
+            heading: '1. Permitted use',
             paragraphs: [
-              'Pages are intended for personal informational browsing directly in your browser. Automated scraping or unauthorized commercial republication is not permitted.',
-              'Always confirm final tax or GST filings with official government portals or a Chartered Accountant.',
+              'Pages and utilities may be used freely for personal and informational reference directly in your browser. Automated scraping, mirroring, or unauthorized commercial republication is not permitted.',
+            ],
+          },
+          {
+            heading: '2. User responsibility & backups',
+            paragraphs: [
+              'Browser-local document, image, and spreadsheet utilities leave your original files untouched. Always keep backups of important files and verify downloaded results.',
+            ],
+          },
+          {
+            heading: '3. Service changes & official verification',
+            paragraphs: [
+              'Tools and reference parameters may be updated, suspended, or removed without notice when statutory rates or browser features change. Confirm final tax, EPF, or GST filings with official government portals or a Chartered Accountant.',
             ],
           },
         ],
       },
       disclaimer: {
-        title: 'Calculation Basis & Disclaimer',
+        title: 'Calculation Basis & Disclaimer — infokit India',
         seoTitle: 'Disclaimer | infokit India',
         seoDescription: 'Reference scope and disclaimer for infokit India calculators.',
         lead: 'India income tax, GST, EPF, and home loan EMI calculators provide general estimates only—not tax, legal, or financial advice.',
         sections: [
           {
-            heading: 'Verify against official rules',
+            heading: '1. Calculation assumptions & limits',
             paragraphs: [
-              'Always confirm final tax, GST, and statutory figures against the latest Income Tax Department, GST Council, or EPFO guidance. Links to external government portals are provided for informational convenience only.',
+              'The Income Tax Calculator models the New Regime only (₹75,000 standard deduction, Section 87A rebate, and 4% cess) and excludes Old Regime exemptions, capital gains, and surcharges. GST outputs show standard slabs with CGST/SGST split and omit special cesses; EMI calculations assume fixed reducing-balance rates without processing fees.',
+            ],
+          },
+          {
+            heading: '2. Verify against official rules',
+            paragraphs: [
+              'Always confirm final tax, GST, EPF, and loan terms against the latest Income Tax Department, GST Council, EPFO, or lender documentation before acting on any estimate.',
             ],
           },
         ],
@@ -1335,70 +1667,126 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
       about: {
         title: 'Sobre o infokit Brasil',
         seoTitle: 'Sobre | infokit Brasil',
-        seoDescription: 'Conheça as calculadoras ativas do infokit Brasil e a arquitetura local no navegador.',
+        seoDescription: 'Conheça as calculadoras ativas do infokit Brasil, seu escopo e o processamento local no navegador.',
         lead: 'O infokit Brasil oferece quatro calculadoras gratuitas e sem cadastro adaptadas ao português do Brasil, ao real (R$) e ao formato DD/MM/AAAA.',
         sections: [
           {
-            heading: 'Ferramentas disponíveis',
-            paragraphs: ['Estão ativas as calculadoras de INSS, salário líquido, FGTS e financiamento, além dos utilitários universais no navegador. Os resultados são estimativas de referência baseadas em tabelas simplificadas.'],
+            heading: '1. Propósito e ferramentas disponíveis',
+            paragraphs: [
+              'O objetivo do site é tornar consultas cotidianas rápidas e claras, sem login nem envio de arquivos. Estão ativas as calculadoras de INSS, salário líquido, FGTS e financiamento, além dos utilitários universais no navegador (PDF, imagem, CSV/JSON, texto e conversões).',
+            ],
+          },
+          {
+            heading: '2. Escopo e processamento local',
+            paragraphs: [
+              'Todos os cálculos e ferramentas de arquivos rodam diretamente no navegador, sem envio de valores ou documentos para servidores próprios. O infokit Brasil não oferece consultoria contábil, jurídica ou financeira individual.',
+            ],
           },
         ],
       },
       contact: {
-        title: 'Contato',
+        title: 'Contato — infokit Brasil',
         seoTitle: 'Contato | infokit Brasil',
-        seoDescription: 'Fale com a equipe do infokit para sugestões ou correções.',
-        lead: 'Envie sua mensagem para business0808@naver.com.',
+        seoDescription: 'Fale com a equipe do infokit para sugestões, correções ou relato de erros.',
+        lead: 'Envie sua mensagem diretamente para business0808@naver.com.',
         sections: [
           {
-            heading: 'Segurança e orientações',
+            heading: '1. Assuntos atendidos e dados úteis',
             paragraphs: [
-              'Não envie CPF, comprovantes ou documentos pessoais sensíveis por e-mail. Se reportar um problema, informe a URL da página e o navegador utilizado.',
-              'Sugestões de novas calculadoras para o Brasil são bem-vindas; não oferecemos consultoria contábil, jurídica ou financeira individual.',
+              'Você pode entrar em contato pelo seu aplicativo de e-mail para relatar diferenças de cálculo, sugerir ajustes de tabela, avisar sobre links quebrados ou propor novos utilitários.',
+            ],
+            bullets: [
+              'Informe a URL da página e o navegador utilizado.',
+              'Use apenas valores fictícios de exemplo ao descrever um problema.',
+            ],
+          },
+          {
+            heading: '2. Privacidade e limites de atendimento',
+            paragraphs: [
+              'Não envie CPF, holerites, comprovantes ou documentos pessoais sensíveis por e-mail. Não prestamos consultoria tributária, trabalhista, jurídica ou financeira individual.',
             ],
           },
         ],
       },
       privacy: {
-        title: 'Política de Privacidade (LGPD)',
+        title: 'Política de Privacidade — infokit Brasil',
         seoTitle: 'Privacidade | infokit Brasil',
-        seoDescription: 'Informações sobre localStorage, detecção de país, clima Open-Meteo, Google Analytics e AdSense.',
-        lead: 'O infokit não exige conta e não armazena valores digitados em servidores próprios.',
+        seoDescription: 'Informações sobre armazenamento local, clima, conversão de moedas, Google Analytics e AdSense.',
+        lead: 'O infokit não exige conta e não armazena valores digitados nem arquivos locais em servidores próprios. Atualização: 2026-12-28.',
         sections: [
           {
-            heading: 'Dados locais e serviços de terceiros',
+            heading: '1. Dados locais e serviços externos',
             paragraphs: [
-              'Preferências de país, idioma e cidade do clima ficam apenas no localStorage do navegador. Na primeira visita à raiz, uma consulta HTTPS única ao GeoJS lê apenas o código do país sem gravar seu IP.',
-              'Google Analytics 4, Google AdSense, Open-Meteo e a API Frankfurter (conversor de moedas universal: envia apenas o código da moeda base, sem dados pessoais ou valores) seguem suas próprias políticas de privacidade em conformidade com a LGPD.',
+              'Preferências de país, idioma, cidade do clima, histórico recente e caches temporários ficam apenas no armazenamento local do navegador e podem ser apagados a qualquer momento.',
+            ],
+            bullets: [
+              'Open-Meteo (clima): envia apenas coordenadas da cidade escolhida ou sua localização após clique explícito.',
+              'Frankfurter (conversor de moedas compartilhado): envia apenas o código da moeda base para taxas de referência do BCE (sem valores ou dados pessoais).',
+              'Detecção de país por IP (pausada no momento): desativada no modo padrão em coreano; nenhuma consulta automática é feita na página raiz.',
+              'Google Fonts: requisições padrão do navegador para carregar as fontes da página.',
+              'Contato por e-mail: mensagens para business0808@naver.com são enviadas diretamente pelo seu aplicativo de e-mail.',
+            ],
+            links: [
+              {label: 'Termos Open-Meteo', href: 'https://open-meteo.com/en/terms'},
+              {label: 'Projeto Frankfurter', href: 'https://www.frankfurter.app/'},
+              {label: 'Política de Privacidade do Google', href: 'https://policies.google.com/privacy'},
+            ],
+          },
+          {
+            heading: '2. Cookies, análise e publicidade',
+            paragraphs: [
+              'Google Analytics 4 mede estatísticas agregadas de visitas e Google AdSense exibe anúncios. Entradas de calculadoras e arquivos locais não são enviados para análise. Gerencie cookies no navegador ou nos links oficiais abaixo.',
+            ],
+            links: [
+              {label: 'Publicidade e cookies do Google', href: 'https://policies.google.com/technologies/ads'},
+              {label: 'Minha Central de Anúncios Google', href: 'https://myadcenter.google.com/'},
+              {label: 'Desativar Google Analytics', href: 'https://tools.google.com/dlpage/gaoptout'},
             ],
           },
         ],
       },
       terms: {
-        title: 'Termos de Uso',
+        title: 'Termos de Uso — infokit Brasil',
         seoTitle: 'Termos de Uso | infokit Brasil',
         seoDescription: 'Termos de uso do infokit Brasil.',
-        lead: 'Conteúdo gratuito e sem cadastro destinado exclusivamente a consultas informativas.',
+        lead: 'Conteúdo gratuito e sem cadastro destinado exclusivamente a consultas informativas. Atualização: 2026-12-28.',
         sections: [
           {
-            heading: 'Uso permitido e responsabilidade',
+            heading: '1. Uso permitido',
             paragraphs: [
-              'O acesso é destinado ao uso pessoal e informativo diretamente no navegador. Não é permitido realizar coleta automatizada excessiva ou reprodução comercial sem autorização.',
-              'Confirme sempre obrigações fiscais e trabalhistas junto aos órgãos oficiais (Receita Federal, Banco Central) ou profissional habilitado.',
+              'O acesso é destinado ao uso pessoal e informativo diretamente no navegador. Não é permitido realizar coleta automatizada excessiva, espelhamento ou reprodução comercial sem autorização.',
+            ],
+          },
+          {
+            heading: '2. Responsabilidade do usuário e backups',
+            paragraphs: [
+              'Os utilitários locais de PDF, imagem e dados não alteram seus arquivos originais. Ainda assim, mantenha sempre cópias de backup de documentos importantes e revise o resultado exportado.',
+            ],
+          },
+          {
+            heading: '3. Alterações e disponibilidade',
+            paragraphs: [
+              'Calculadoras e parâmetros de referência podem ser atualizados, suspensos ou descontinuados sem aviso prévio conforme mudanças legais ou técnicas. Confirme obrigações fiscais e trabalhistas na Receita Federal, no Banco Central ou com profissional habilitado.',
             ],
           },
         ],
       },
       disclaimer: {
-        title: 'Base de Cálculo e Aviso Legal',
+        title: 'Base de Cálculo e Aviso Legal — infokit Brasil',
         seoTitle: 'Aviso legal | infokit Brasil',
         seoDescription: 'Escopo e aviso legal das calculadoras ativas do infokit Brasil.',
-        lead: 'As calculadoras de INSS, salário líquido, FGTS e financiamento fornecem apenas estimativas informativas.',
+        lead: 'As calculadoras de INSS, salário líquido, FGTS e financiamento fornecem apenas estimativas informativas baseadas em regras simplificadas.',
         sections: [
           {
-            heading: 'Transparência',
+            heading: '1. Limitações das estimativas',
             paragraphs: [
-              'Os resultados e links oficiais exibidos no site servem apenas como referência informativa e não constituem aconselhamento profissional.',
+              'Os cálculos não incluem todos os adicionais, benefícios flexíveis, pensões, descontos sindicais, seguros ou tarifas bancárias específicas de cada contrato ou folha de pagamento.',
+            ],
+          },
+          {
+            heading: '2. Verificação em fontes oficiais',
+            paragraphs: [
+              'Os resultados não substituem a folha de pagamento oficial, a apuração da Receita Federal ou a proposta formal do banco. Consulte sempre órgãos oficiais ou profissional qualificado antes de tomar decisões financeiras.',
             ],
           },
         ],
@@ -1530,72 +1918,126 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
       about: {
         title: 'Acerca de infokit España',
         seoTitle: 'Acerca de | infokit España',
-        seoDescription: 'Información sobre las calculadoras activas de infokit España y el procesamiento local.',
+        seoDescription: 'Información sobre las calculadoras activas de infokit España, su alcance y el procesamiento local.',
         lead: 'infokit España ofrece tres calculadoras gratuitas y sin registro adaptadas al español, al euro (€) y al formato DD/MM/AAAA.',
         sections: [
           {
-            heading: 'Herramientas disponibles',
+            heading: '1. Propósito y herramientas disponibles',
             paragraphs: [
-              'Actualmente están activas las calculadoras de nómina neta, IVA e hipoteca junto con las utilidades universales. Todas se ejecutan localmente en tu navegador con resultados orientativos.',
+              'Nuestro objetivo es ofrecer consultas prácticas y directas desde el navegador sin necesidad de crear cuenta. Están activas las calculadoras de nómina neta, IVA e hipoteca junto con las utilidades universales (PDF, imagen, CSV/JSON, texto y conversiones).',
+            ],
+          },
+          {
+            heading: '2. Alcance del servicio y procesamiento local',
+            paragraphs: [
+              'Todos los cálculos y utilidades de archivos se ejecutan localmente en tu navegador sin subir tus documentos a servidores propios. infokit España no presta asesoramiento fiscal, laboral, legal ni financiero personalizado.',
             ],
           },
         ],
       },
       contact: {
-        title: 'Contacto',
+        title: 'Contacto — infokit España',
         seoTitle: 'Contacto | infokit España',
-        seoDescription: 'Contacta con el equipo de infokit para sugerencias o incidencias.',
-        lead: 'Escríbenos a business0808@naver.com.',
+        seoDescription: 'Contacta con el equipo de infokit para sugerencias, correcciones o incidencias.',
+        lead: 'Escríbenos directamente a business0808@naver.com.',
         sections: [
           {
-            heading: 'Nota de privacidad',
+            heading: '1. Motivos de contacto y datos útiles',
             paragraphs: [
-              'Evita enviar DNI, declaraciones o documentos sensibles por correo electrónico. Indica la URL de la página y el navegador utilizado para ayudarnos a revisar cualquier incidencia.',
-              'Aceptamos sugerencias de herramientas y avisos de errores, pero no prestamos asesoramiento fiscal o legal individual.',
+              'Puedes escribirnos para informar sobre posibles errores de cálculo, enlaces rotos, mejoras de texto o nuevas herramientas prácticas para España.',
+            ],
+            bullets: [
+              'Incluye la URL de la página afectada y el navegador utilizado.',
+              'Usa exclusivamente cantidades ficticias de ejemplo al describir una incidencia.',
+            ],
+          },
+          {
+            heading: '2. Privacidad y alcance',
+            paragraphs: [
+              'Evita enviar DNI, declaraciones, nóminas o documentos sensibles por correo electrónico. No prestamos asesoramiento fiscal, laboral o legal individual.',
             ],
           },
         ],
       },
       privacy: {
-        title: 'Política de Privacidad (RGPD)',
+        title: 'Política de Privacidad — infokit España',
         seoTitle: 'Privacidad | infokit España',
-        seoDescription: 'Aviso RGPD sobre almacenamiento local, GeoJS, Open-Meteo, Google Analytics y AdSense.',
-        lead: 'infokit funciona sin registro y no envía los importes introducidos a servidores propios.',
+        seoDescription: 'Aviso sobre almacenamiento local, clima, conversión de divisas, Google Analytics y AdSense.',
+        lead: 'infokit funciona sin registro y no envía los importes introducidos ni los archivos locales a servidores propios. Actualización: 2026-12-28.',
         sections: [
           {
-            heading: 'Datos locales y terceros',
+            heading: '1. Datos locales y servicios externos',
             paragraphs: [
-              'Las preferencias de país, idioma y ciudad del tiempo se guardan únicamente en localStorage. En la primera visita a la raíz, una única consulta HTTPS a GeoJS lee el código de país sin almacenar la dirección IP.',
-              'Google Analytics 4, Google AdSense, Open-Meteo y la API Frankfurter (conversor de divisas universal: solo envía el código de la divisa base, sin datos personales ni importes) operan bajo sus propias políticas conforme al RGPD.',
+              'Las preferencias de país, idioma, ciudad del tiempo, historial reciente y cachés temporales se guardan únicamente en el almacenamiento local de tu navegador y pueden borrarse cuando quieras.',
+            ],
+            bullets: [
+              'Open-Meteo (tiempo): envía solo las coordenadas de la ciudad elegida o tu ubicación tras pulsar explícitamente el botón.',
+              'Frankfurter (conversor de divisas compartido): solo envía el código de la divisa base para consultar los tipos de referencia del BCE (sin importes ni datos personales).',
+              'Detección de país por IP (actualmente en pausa): desactivada en el modo predeterminado en coreano; no se realiza ninguna consulta automática en la raíz.',
+              'Google Fonts: solicitudes estándar del navegador para cargar tipografías.',
+              'Contacto por correo: los mensajes a business0808@naver.com se envían directamente desde tu aplicación de correo.',
+            ],
+            links: [
+              {label: 'Términos de Open-Meteo', href: 'https://open-meteo.com/en/terms'},
+              {label: 'Proyecto Frankfurter', href: 'https://www.frankfurter.app/'},
+              {label: 'Política de Privacidad de Google', href: 'https://policies.google.com/privacy'},
+            ],
+          },
+          {
+            heading: '2. Cookies, analítica y publicidad',
+            paragraphs: [
+              'Google Analytics 4 mide estadísticas agregadas de visita y Google AdSense muestra anuncios. Las entradas de calculadoras y archivos locales no se envían a analítica. Gestiona las cookies en tu navegador o mediante los enlaces oficiales.',
+            ],
+            links: [
+              {label: 'Publicidad y cookies de Google', href: 'https://policies.google.com/technologies/ads'},
+              {label: 'Mi centro de anuncios de Google', href: 'https://myadcenter.google.com/'},
+              {label: 'Complemento de inhabilitación GA', href: 'https://tools.google.com/dlpage/gaoptout'},
             ],
           },
         ],
       },
       terms: {
-        title: 'Condiciones de Uso',
+        title: 'Condiciones de Uso — infokit España',
         seoTitle: 'Condiciones de uso | infokit España',
         seoDescription: 'Condiciones generales de uso de infokit España.',
-        lead: 'Acceso gratuito y sin registro con fines exclusivamente informativos.',
+        lead: 'Acceso gratuito y sin registro con fines exclusivamente informativos. Actualización: 2026-12-28.',
         sections: [
           {
-            heading: 'Uso permitido y responsabilidad',
+            heading: '1. Uso permitido',
             paragraphs: [
-              'El sitio puede utilizarse libremente para consulta personal en el navegador. No se permite la extracción automatizada masiva ni la reutilización comercial sin autorización.',
-              'Verifica cualquier cálculo fiscal o laboral en fuentes oficiales (Agencia Tributaria, Seguridad Social) o con un asesor autorizado.',
+              'El sitio puede utilizarse libremente para consulta personal e informativa en el navegador. No se permite la extracción automatizada masiva ni la reutilización comercial sin autorización.',
+            ],
+          },
+          {
+            heading: '2. Responsabilidad y copias de seguridad',
+            paragraphs: [
+              'Las utilidades locales de PDF, imagen y datos no modifican tus archivos originales. Conserva siempre copias de seguridad de documentos importantes y comprueba los archivos exportados.',
+            ],
+          },
+          {
+            heading: '3. Cambios y disponibilidad del servicio',
+            paragraphs: [
+              'Las calculadoras y referencias pueden actualizarse, suspenderse o retirarse sin previo aviso por cambios normativos o técnicos. Verifica cualquier obligación en la Agencia Tributaria, la Seguridad Social o con un asesor autorizado.',
             ],
           },
         ],
       },
       disclaimer: {
-        title: 'Base de Cálculo y Aviso Legal',
+        title: 'Base de Cálculo y Aviso Legal — infokit España',
         seoTitle: 'Aviso legal | infokit España',
         seoDescription: 'Alcance y aviso legal de las calculadoras activas de infokit España.',
         lead: 'Las calculadoras de nómina neta, IVA e hipoteca ofrecen únicamente estimaciones orientativas.',
         sections: [
           {
-            heading: 'Rigor y fuentes oficiales',
+            heading: '1. Límites de las estimaciones',
             paragraphs: [
-              'Comprueba siempre cualquier cálculo fiscal o laboral en fuentes oficiales (Agencia Tributaria, Seguridad Social) o con un asesor autorizado. Los enlaces externos son meramente informativos.',
+              'Los resultados emplean supuestos simplificados y no contemplan particularidades autonómicas, deducciones personales, pagas extraordinarias especiales, comisiones bancarias ni seguros vinculados.',
+            ],
+          },
+          {
+            heading: '2. Verificación con organismos oficiales',
+            paragraphs: [
+              'Comprueba siempre cualquier cálculo fiscal, laboral o hipotecario en fuentes oficiales (Agencia Tributaria, Seguridad Social, Banco de España) o con un profesional autorizado antes de tomar decisiones.',
             ],
           },
         ],

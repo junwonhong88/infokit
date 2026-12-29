@@ -269,7 +269,7 @@ export function ClockWeatherWidget({
                     · {labels.humidityLabel} {weather.humidityPercent}%
                   </span>
                   {isStaleFallback && (
-                    <span className="text-[11px] text-[#64748B]">{labels.staleLabel}</span>
+                    <span className="text-xs text-[#64748B]">{labels.staleLabel}</span>
                   )}
                 </div>
               </div>

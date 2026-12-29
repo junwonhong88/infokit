@@ -178,7 +178,7 @@ export function RandomPickerTool() {
               />
               <div>
                 <span className="block text-xs font-bold text-[#273444]">중복 당첨 허용</span>
-                <span className="block text-[11px] text-[#718096]">
+                <span className="block text-xs text-[#718096]">
                   체크 해제 시 한 사람은 한 번만 뽑힙니다 (비복원 추첨)
                 </span>
               </div>
@@ -245,7 +245,7 @@ export function RandomPickerTool() {
                   </span>
                   <div className="min-w-0">
                     <p className="truncate text-base font-extrabold text-[#263B53]">{winner}</p>
-                    <p className="text-[11px] text-[#718096]">당첨 순번 {idx + 1}</p>
+                    <p className="text-xs text-[#718096]">당첨 순번 {idx + 1}</p>
                   </div>
                 </div>
               ))}

@@ -277,7 +277,7 @@ export function ComprehensiveIncomeTaxCalculator() {
                 <button
                   type="button"
                   onClick={handleApply60PercentOtherExpense}
-                  className="rounded-lg border border-[#CFEAD9] bg-[#ECF7F2] px-2.5 py-1 text-[11px] font-semibold text-[#1D4B43] hover:bg-[#DCF1E7]"
+                  className="rounded-lg border border-[#CFEAD9] bg-[#ECF7F2] px-2.5 py-1 text-xs font-semibold text-[#1D4B43] hover:bg-[#DCF1E7]"
                 >
                   필요경비 60% 자동 입력
                 </button>

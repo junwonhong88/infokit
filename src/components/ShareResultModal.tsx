@@ -148,7 +148,7 @@ export function ShareResultModal({
             </button>
           </div>
 
-          <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-[#718096]">
+          <p className="flex items-start gap-1.5 text-xs leading-relaxed text-[#718096]">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#31966B]" aria-hidden="true" />
             <span>
               개인정보 보호를 위해 공유 링크 URL에는 상세 입력값이 포함되지 않으며, 아래 공유 메시지는 전송 전 직접 편집하거나 민감한 항목을 지울 수 있습니다.

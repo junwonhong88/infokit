@@ -919,7 +919,7 @@ export default function App({initialPath}: AppProps) {
 
                   {/* 자주 찾는 도구 바로가기 */}
                   <div className="mt-4">
-                    <p className="mb-2 text-center text-[11px] font-semibold tracking-wide text-[#64748B]">
+                    <p className="mb-2 text-center text-xs font-semibold tracking-wide text-[#64748B]">
                       자주 찾는 도구 바로가기
                     </p>
                     <div className="flex flex-wrap items-center justify-center gap-2">
@@ -953,7 +953,7 @@ export default function App({initialPath}: AppProps) {
                         <div className="max-h-96 overflow-y-auto">
                           {homeStudioSearchResults.length > 0 && (
                             <div>
-                              <p className="border-b border-[#E2E8F0] bg-[#EFF6FF] px-4 py-1.5 text-[11px] font-bold text-[#1D4ED8]">
+                              <p className="border-b border-[#E2E8F0] bg-[#EFF6FF] px-4 py-1.5 text-xs font-bold text-[#1D4ED8]">
                                 전문 작업실 (PDF·문서 · 사진)
                               </p>
                               <ul className="divide-y divide-[#F1F5F9]">
@@ -1016,7 +1016,7 @@ export default function App({initialPath}: AppProps) {
                           )}
                           {homeWorkspaceSearchResults.length > 0 && (
                             <div>
-                              <p className="border-b border-[#E2E8F0] bg-[#ECF6FC]/70 px-4 py-1.5 text-[11px] font-bold text-[#1D6A96]">
+                              <p className="border-b border-[#E2E8F0] bg-[#ECF6FC]/70 px-4 py-1.5 text-xs font-bold text-[#1D6A96]">
                                 업무 문서 · 엑셀 · 생산성 도구
                               </p>
                               <ul className="divide-y divide-[#F1F5F9]">
@@ -1089,7 +1089,7 @@ export default function App({initialPath}: AppProps) {
                           )}
                           {homeSearchResults.length > 0 && (
                             <div>
-                              <p className="border-y border-[#F1F5F9] bg-[#F8FAFC] px-4 py-1.5 text-[11px] font-bold text-[#475569]">
+                              <p className="border-y border-[#F1F5F9] bg-[#F8FAFC] px-4 py-1.5 text-xs font-bold text-[#475569]">
                                 {krSharedCopy.regionalSearchHeading}
                               </p>
                               <ul className="divide-y divide-[#F1F5F9]">
@@ -1143,7 +1143,7 @@ export default function App({initialPath}: AppProps) {
                           )}
                           {homeSharedSearchResults.length > 0 && (
                             <div>
-                              <p className="border-y border-[#E2E8F0] bg-[#EEF4FC]/70 px-4 py-1.5 text-[11px] font-bold text-[#2B63B8]">
+                              <p className="border-y border-[#E2E8F0] bg-[#EEF4FC]/70 px-4 py-1.5 text-xs font-bold text-[#2B63B8]">
                                 {krSharedCopy.globalSearchHeading}
                               </p>
                               <ul className="divide-y divide-[#F1F5F9]">
@@ -1354,7 +1354,7 @@ export default function App({initialPath}: AppProps) {
                     className="group flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3.5 transition-colors hover:border-[#3975C6] hover:bg-[#F8FAFC]"
                   >
                     <div className="min-w-0">
-                      <p className={`text-[11px] font-semibold ${tool.accent}`}>
+                      <p className={`text-xs font-semibold ${tool.accent}`}>
                         {tool.categoryLabel}
                       </p>
                       <p className="mt-0.5 truncate text-sm font-bold text-[#1E334A] group-hover:text-[#2B63B8]">
@@ -1419,7 +1419,7 @@ export default function App({initialPath}: AppProps) {
                             </span>
                             <div>
                               <span
-                                className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-bold ${studio.badgeBg}`}
+                                className={`inline-block rounded-md px-2 py-0.5 text-xs font-bold ${studio.badgeBg}`}
                               >
                                 {studio.badgeText}
                               </span>
@@ -1740,7 +1740,7 @@ export default function App({initialPath}: AppProps) {
                             saveCountryPreference('ca', 'fr-CA');
                             handleNavigate('/ca/fr/');
                           }}
-                          className={`text-[11px] hover:text-[#1E334A] hover:underline ${
+                          className={`text-xs hover:text-[#1E334A] hover:underline ${
                             activeCountry === 'ca' && activeLocale === 'fr-CA'
                               ? 'font-bold text-[#1E334A]'
                               : 'text-[#64748B]'
@@ -1872,7 +1872,7 @@ export default function App({initialPath}: AppProps) {
                               saveCountryPreference('ca', 'fr-CA');
                               handleNavigate('/ca/fr/');
                             }}
-                            className="text-[11px] text-[#64748B] hover:text-[#1E334A] hover:underline"
+                            className="text-xs text-[#64748B] hover:text-[#1E334A] hover:underline"
                           >
                             (FR)
                           </a>

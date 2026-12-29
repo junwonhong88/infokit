@@ -437,7 +437,7 @@ export function PlatformCategoryPage({
                         <ToolIcon className="h-4 w-4" aria-hidden="true" />
                       </span>
                       {subLabel && (
-                        <span className={`text-[11px] font-semibold ${category.accentText}`}>
+                        <span className={`text-xs font-semibold ${category.accentText}`}>
                           {subLabel}
                         </span>
                       )}

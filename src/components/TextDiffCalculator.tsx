@@ -216,10 +216,10 @@ export function TextDiffCalculator() {
                           : 'bg-white text-[#273444]'
                     }
                   >
-                    <td className="w-10 select-none border-r border-[#E2E8F0] px-2 py-1 text-right text-[11px] text-[#718096]">
+                    <td className="w-10 select-none border-r border-[#E2E8F0] px-2 py-1 text-right text-xs text-[#718096]">
                       {line.leftLineNumber ?? ''}
                     </td>
-                    <td className="w-10 select-none border-r border-[#E2E8F0] px-2 py-1 text-right text-[11px] text-[#718096]">
+                    <td className="w-10 select-none border-r border-[#E2E8F0] px-2 py-1 text-right text-xs text-[#718096]">
                       {line.rightLineNumber ?? ''}
                     </td>
                     <td className="w-6 select-none px-2 py-1 text-center font-bold">

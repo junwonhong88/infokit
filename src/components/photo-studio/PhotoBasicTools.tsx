@@ -101,7 +101,7 @@ function SelectedFileQueue({
               <p className="truncate text-xs font-semibold text-[#1E334A] sm:text-sm">
                 {item.file.name}
               </p>
-              <p className="text-[11px] text-[#64748B]">{formatByteSize(item.file.size)}</p>
+              <p className="text-xs text-[#64748B]">{formatByteSize(item.file.size)}</p>
             </div>
             <button
               type="button"
@@ -201,10 +201,10 @@ function BatchResultList({
                 />
               </div>
               <p className="mt-2 truncate text-xs font-bold text-[#1E334A]">{r.outputName}</p>
-              <p className="mt-0.5 text-[11px] text-[#475569]">
+              <p className="mt-0.5 text-xs text-[#475569]">
                 {r.origWidth}×{r.origHeight} → <strong>{r.outputWidth}×{r.outputHeight}</strong>px
               </p>
-              <p className="mt-0.5 text-[11px] text-[#64748B]">
+              <p className="mt-0.5 text-xs text-[#64748B]">
                 {formatByteSize(r.origBytes)} → {formatByteSize(r.outputBytes)}{' '}
                 {r.outputBytes < r.origBytes ? (
                   <span className="font-bold text-[#059669]">(-{r.reductionPercent}%)</span>
@@ -213,7 +213,7 @@ function BatchResultList({
                 ) : null}
               </p>
               {r.note && (
-                <p className="mt-1.5 rounded-md bg-[#FFFBEB] px-2 py-1 text-[11px] leading-snug text-[#92400E]">
+                <p className="mt-1.5 rounded-md bg-[#FFFBEB] px-2 py-1 text-xs leading-snug text-[#92400E]">
                   {r.note}
                 </p>
               )}
@@ -359,7 +359,7 @@ export function PhotoResizerTool() {
                 }`}
               >
                 <p className="text-xs font-bold text-[#1E334A]">최대 너비·높이 맞춤 (권장)</p>
-                <p className="mt-0.5 text-[11px] text-[#64748B]">
+                <p className="mt-0.5 text-xs text-[#64748B]">
                   작은 사진은 확대하지 않고 큰 사진만 비율을 지켜 축소
                 </p>
               </button>
@@ -373,7 +373,7 @@ export function PhotoResizerTool() {
                 }`}
               >
                 <p className="text-xs font-bold text-[#1E334A]">가로·세로 픽셀 지정</p>
-                <p className="mt-0.5 text-[11px] text-[#64748B]">
+                <p className="mt-0.5 text-xs text-[#64748B]">
                   원하는 픽셀 크기로 직접 변경 (비율 유지 선택 가능)
                 </p>
               </button>
@@ -609,7 +609,7 @@ export function PhotoCompressorTool() {
                   onChange={(e) => setQuality(Number(e.target.value))}
                   className="w-full accent-[#0D9488]"
                 />
-                <span className="flex justify-between text-[11px] text-[#64748B]">
+                <span className="flex justify-between text-xs text-[#64748B]">
                   <span>최대 압축 (작은 용량)</span>
                   <span>균형 권장 (70~85%)</span>
                   <span>고화질</span>

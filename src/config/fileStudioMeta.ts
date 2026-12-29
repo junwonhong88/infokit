@@ -376,6 +376,55 @@ export const FILE_STUDIO_TOOLS: FileStudioToolMeta[] = [
   },
 ];
 
+export interface StudioWorkedExample {
+  scenario: string;
+  input: string;
+  output: string;
+}
+
+export const FILE_STUDIO_EXAMPLES: Record<FileStudioSlug, StudioWorkedExample> = {
+  'pdf-merge': {
+    scenario: '입사·지원 제출 서류 통합',
+    input: '이력서.pdf (2쪽) + 자기소개서.pdf (1쪽) + 경력증명서.pdf (1쪽) 드래그 순서 정렬',
+    output: '총 4쪽짜리 단일 PDF 1개로 병합 다운로드 (원본 3개 파일은 변경되지 않음)',
+  },
+  'pdf-split': {
+    scenario: '스캔 묶음 PDF에서 거래처별 발췌',
+    input: '12쪽 월말 스캔본 PDF → 다중 구간 입력: 1-3; 4-7; 8-12',
+    output: '구간별 3개 PDF 파일(3쪽·4쪽·5쪽)로 각각 분리 저장',
+  },
+  'pdf-organizer': {
+    scenario: '방향이 섞인 계약서 스캔본 보정',
+    input: '5쪽 PDF에서 2쪽 90° 회전, 4쪽 빈 페이지 삭제, 3쪽을 2쪽 앞으로 이동',
+    output: '정렬·회전·삭제가 반영된 4쪽짜리 정리본 PDF 다운로드',
+  },
+  'file-renamer': {
+    scenario: '영수증·증빙 파일명 규칙 통일',
+    input: 'IMG_2041.jpg, scan01.pdf → 접두어 "2026_경비_", 3자리 순번(001부터) 지정',
+    output: '2026_경비_001.jpg, 2026_경비_002.pdf 미리보기 및 변경 대장 CSV/스크립트 제공',
+  },
+  'image-to-pdf': {
+    scenario: '모바일로 촬영한 증빙 사진 문서화',
+    input: 'JPG 사진 4장 추가 → A4 세로 · 여백 보통 · 비율 맞춤 선택',
+    output: '4쪽 A4 PDF 1개로 변환 저장 (이메일·포털 제출용 규격 맞춤)',
+  },
+  'pdf-to-image': {
+    scenario: '보고서 표지를 발표용 이미지로 추출',
+    input: '10쪽 발표자료 PDF → 1, 3쪽 선택 · PNG 형식 · 해상도 배율 설정',
+    output: '선명한 개별 PNG 이미지 2장(또는 ZIP 묶음)으로 다운로드',
+  },
+  'pdf-compress': {
+    scenario: '고용량 스캔 PDF 업로드 용량 절감',
+    input: '이미지가 많이 포함된 18MB 스캔 PDF → 압축 수준 선택 후 실행',
+    output: '전후 용량과 절감률(%)을 비교한 뒤 경량화된 PDF 다운로드',
+  },
+  organizer: {
+    scenario: '프로젝트 종료 후 문서·사진·정산표 일괄 정리',
+    input: 'PDF 8개 + 현장 JPG 24개 + CSV/XLSX 3개 등록 → 형식별 폴더 + SHA-256 중복 검사 실행',
+    output: '폴더 분류·중복 확인이 끝난 ZIP 묶음과 TXT/CSV 정리 보고서 동시 다운로드',
+  },
+};
+
 export const FILE_STUDIO_SLUGS: FileStudioSlug[] = FILE_STUDIO_TOOLS.map((t) => t.slug);
 
 export function isFileStudioSlug(value: string): value is FileStudioSlug {

@@ -140,7 +140,7 @@ export function GuidePage({categoryId, onNavigate}: GuidePageProps) {
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <p className="text-[11px] font-bold text-[#64748B]">연계 계산기</p>
+                      <p className="text-xs font-bold text-[#64748B]">연계 계산기</p>
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {hub.calculatorLinks.map((link) => (
                           <a
@@ -150,7 +150,7 @@ export function GuidePage({categoryId, onNavigate}: GuidePageProps) {
                               e.preventDefault();
                               onNavigate(link.path);
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1E334A] hover:border-[#263B53] hover:bg-[#F8FAFC]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-semibold text-[#1E334A] hover:border-[#263B53] hover:bg-[#F8FAFC]"
                           >
                             <span>{link.label}</span>
                             <ArrowRight className="h-3 w-3 text-[#64748B]" aria-hidden="true" />
@@ -159,7 +159,7 @@ export function GuidePage({categoryId, onNavigate}: GuidePageProps) {
                       </div>
                     </div>
                     <div>
-                      <p className="flex items-center gap-1 text-[11px] font-bold text-[#64748B]">
+                      <p className="flex items-center gap-1 text-xs font-bold text-[#64748B]">
                         <FileSpreadsheet className="h-3 w-3" aria-hidden="true" />
                         <span>문서·엑셀·생산성 양식</span>
                       </p>
@@ -172,7 +172,7 @@ export function GuidePage({categoryId, onNavigate}: GuidePageProps) {
                               e.preventDefault();
                               onNavigate(link.path);
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#CFEAD9] bg-[#ECF7F2]/70 px-2.5 py-1 text-[11px] font-semibold text-[#1D4B43] hover:bg-[#DCF1E7]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#CFEAD9] bg-[#ECF7F2]/70 px-2.5 py-1 text-xs font-semibold text-[#1D4B43] hover:bg-[#DCF1E7]"
                           >
                             <span>{link.label}</span>
                             <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -193,7 +193,7 @@ export function GuidePage({categoryId, onNavigate}: GuidePageProps) {
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[#E2E8F0] pt-3">
-                  <span className="text-[11px] font-bold text-[#64748B]">공식 출처:</span>
+                  <span className="text-xs font-bold text-[#64748B]">공식 출처:</span>
                   {hub.sources.map((src) => {
                     const safeUrl = sanitizeExternalUrl(src.url);
                     if (!safeUrl) return null;
@@ -203,7 +203,7 @@ export function GuidePage({categoryId, onNavigate}: GuidePageProps) {
                         href={safeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#263B53] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#263B53] hover:underline"
                       >
                         <span>{src.institution}</span>
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />

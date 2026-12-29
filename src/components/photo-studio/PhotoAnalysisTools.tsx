@@ -218,7 +218,7 @@ export function DuplicateFinderTool() {
             {files.slice(0, 12).map((f) => (
               <div
                 key={f.id}
-                className="relative flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-1 pr-2 text-[11px]"
+                className="relative flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-1 pr-2 text-xs"
               >
                 <img src={f.previewUrl} alt={f.file.name} className="h-7 w-7 rounded object-cover" />
                 <span className="max-w-[110px] truncate text-[#334155]">{f.file.name}</span>
@@ -299,7 +299,7 @@ export function DuplicateFinderTool() {
                       예상 절약: {formatByteSize(grp.wastedBytes)}
                     </span>
                   </div>
-                  <p className="break-all font-mono text-[11px] text-[#64748B]">
+                  <p className="break-all font-mono text-xs text-[#64748B]">
                     SHA-256: {grp.hash}
                   </p>
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -316,7 +316,7 @@ export function DuplicateFinderTool() {
                         <div className="min-w-0 text-xs">
                           <p className="truncate font-bold text-[#1E334A]">{f.name}</p>
                           <p className="text-[#475569]">{formatByteSize(f.size)}</p>
-                          <p className="text-[11px] text-[#64748B]">
+                          <p className="text-xs text-[#64748B]">
                             {f.width > 0 ? `${f.width}×${f.height}px` : '해상도 확인 불가'}
                           </p>
                         </div>
@@ -517,7 +517,7 @@ export function SimilarFinderTool() {
               onChange={(e) => handleThresholdChange(Number(e.target.value))}
               className="w-full accent-[#0D9488]"
             />
-            <span className="flex justify-between text-[11px] text-[#64748B]">
+            <span className="flex justify-between text-xs text-[#64748B]">
               <span>넓게 탐색 (70%)</span>
               <span>연사·미세 차이 (85%)</span>
               <span>거의 동일 (95%+)</span>
@@ -578,7 +578,7 @@ export function SimilarFinderTool() {
                   className="mx-auto max-h-64 w-full rounded bg-white object-contain"
                 />
                 <p className="mt-2 truncate text-xs font-bold text-[#1E334A]">{img.name}</p>
-                <p className="text-[11px] text-[#64748B]">
+                <p className="text-xs text-[#64748B]">
                   {img.width}×{img.height}px · {formatByteSize(img.size)}
                 </p>
               </div>
@@ -614,7 +614,7 @@ export function SimilarFinderTool() {
                         : `${grp.minSimilarity}~${grp.maxSimilarity}%`}
                     </p>
                     <span
-                      className={`text-[11px] font-bold ${
+                      className={`text-xs font-bold ${
                         grp.containsExactDuplicate ? 'text-[#B45309]' : 'text-[#0F766E]'
                       }`}
                     >
@@ -649,10 +649,10 @@ export function SimilarFinderTool() {
                           alt={img.name}
                           className="aspect-[4/3] w-full rounded bg-white object-contain"
                         />
-                        <p className="mt-1.5 truncate text-[11px] font-bold text-[#1E334A]">
+                        <p className="mt-1.5 truncate text-xs font-bold text-[#1E334A]">
                           {img.name}
                         </p>
-                        <p className="text-[10px] text-[#64748B]">
+                        <p className="text-xs text-[#64748B]">
                           {img.width}×{img.height} · {formatByteSize(img.size)}
                         </p>
                       </button>

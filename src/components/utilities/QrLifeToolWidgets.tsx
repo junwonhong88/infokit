@@ -425,8 +425,8 @@ export function QrLifeToolWidget({
               </select>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <div><label className="text-[11px] font-semibold">FG</label><input type="color" value={qrFg} onChange={(e) => setQrFg(e.target.value)} className="mt-1.5 h-9 w-full cursor-pointer rounded border border-[#CBD5E1]" /></div>
-              <div><label className="text-[11px] font-semibold">BG</label><input type="color" value={qrBg} onChange={(e) => setQrBg(e.target.value)} className="mt-1.5 h-9 w-full cursor-pointer rounded border border-[#CBD5E1]" /></div>
+              <div><label className="text-xs font-semibold">FG</label><input type="color" value={qrFg} onChange={(e) => setQrFg(e.target.value)} className="mt-1.5 h-9 w-full cursor-pointer rounded border border-[#CBD5E1]" /></div>
+              <div><label className="text-xs font-semibold">BG</label><input type="color" value={qrBg} onChange={(e) => setQrBg(e.target.value)} className="mt-1.5 h-9 w-full cursor-pointer rounded border border-[#CBD5E1]" /></div>
             </div>
           </div>
 
@@ -678,7 +678,7 @@ export function QrLifeToolWidget({
                   <Download className="h-3.5 w-3.5" /> PNG
                 </button>
               </div>
-              <p className="text-[11px] text-[#64748B]">Encoded value: <strong className="font-mono">{encoded.normalizedValue}</strong></p>
+              <p className="text-xs text-[#64748B]">Encoded value: <strong className="font-mono">{encoded.normalizedValue}</strong></p>
             </>
           ) : (
             <p className="rounded-lg border border-[#F5D0D6] bg-[#FFF5F6] p-3 text-xs font-semibold text-[#B64758]">
@@ -1056,7 +1056,7 @@ export function QrLifeToolWidget({
                     <td className="px-3 py-2 font-mono-num font-bold text-[#475569] tabular-nums">{String(utcH).padStart(2, '0')}:00</td>
                     {cityTimes.map((t) => (
                       <td key={t.id} className={`px-3 py-2 font-mono-num tabular-nums ${t.inWork ? 'font-bold text-[#247A59]' : 'text-[#94A3B8]'}`}>
-                        {t.text} <span className="text-[10px] font-normal opacity-75">({t.dateText})</span>
+                        {t.text} <span className="text-xs font-normal opacity-75">({t.dateText})</span>
                       </td>
                     ))}
                     <td className="px-3 py-2 font-semibold">
@@ -1416,7 +1416,7 @@ export function QrLifeToolWidget({
             <div key={city.id} className="rounded-xl border border-[#E2E8F0] bg-white p-4">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-bold text-[#1E334A]">{city.label}</p>
-                <span className="text-[11px] font-semibold text-[#64748B]">{city.tz}</span>
+                <span className="text-xs font-semibold text-[#64748B]">{city.tz}</span>
               </div>
               <p className="mt-2 font-mono-num text-3xl font-extrabold text-[#1E334A] tabular-nums">{timeStr}</p>
               <p className="mt-1 text-xs text-[#64748B]">{dateStr}</p>

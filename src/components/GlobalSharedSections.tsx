@@ -134,7 +134,7 @@ export function GlobalSharedSections({
                 <p className="truncate text-xs font-bold text-[#1E334A] group-hover:text-[#2B63B8] sm:text-[13px]">
                   {copy.labels[slug]}
                 </p>
-                <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-[#64748B]">
+                <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-[#64748B]">
                   {localizedDesc}
                 </p>
               </div>

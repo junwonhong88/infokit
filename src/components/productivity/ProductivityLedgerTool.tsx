@@ -672,14 +672,14 @@ export function ProductivityLedgerTool({
                                 <button
                                   type="button"
                                   onClick={() => handleDelete(entry.id)}
-                                  className="min-h-[32px] rounded-md bg-[#B91C1C] px-2 text-[11px] font-semibold text-white"
+                                  className="min-h-[32px] rounded-md bg-[#B91C1C] px-2 text-xs font-semibold text-white"
                                 >
                                   {ui.common.confirmDelete}
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(null)}
-                                  className="min-h-[32px] rounded-md border border-[#CBD5E1] px-2 text-[11px]"
+                                  className="min-h-[32px] rounded-md border border-[#CBD5E1] px-2 text-xs"
                                 >
                                   {ui.common.cancel}
                                 </button>

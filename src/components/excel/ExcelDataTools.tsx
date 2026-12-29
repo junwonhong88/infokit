@@ -612,7 +612,7 @@ export function ExcelCsvEditorTool({
                 {headers.map((h, ci) => (
                   <th key={ci} className="border border-[#E2E8F0] px-2 py-2 text-left">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="font-mono text-[10px] text-[#247A59]">
+                      <span className="font-mono text-xs text-[#247A59]">
                         {indexToColLetters(ci)}
                       </span>
                       <div className="flex items-center gap-1">
@@ -659,7 +659,7 @@ export function ExcelCsvEditorTool({
                 const isDupe = highlightDupes && dupeRowKeys.has(key);
                 return (
                   <tr key={rowIdx} className={isDupe ? 'bg-[#FFFBEB]' : ''}>
-                    <td className="border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-center font-mono text-[11px] text-[#64748B]">
+                    <td className="border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-center font-mono text-xs text-[#64748B]">
                       {rowIdx + 1}
                     </td>
                     {headers.map((_, ci) => {
@@ -959,30 +959,30 @@ export function ExcelDataAnalyzerTool({locale}: {locale: GlobalLocaleCode}) {
 
           {chartType === 'line' && (
             <div className="overflow-x-auto">
-              <svg viewBox="0 0 560 210" className="h-52 w-full min-w-[360px]">
-                <line x1="40" y1="170" x2="540" y2="170" stroke="#CBD5E1" />
+              <svg viewBox="0 0 640 215" className="h-52 w-full min-w-[560px]">
+                <line x1="40" y1="170" x2="600" y2="170" stroke="#CBD5E1" />
                 <polyline
                   fill="none"
                   stroke="#2B63B8"
                   strokeWidth="2.5"
                   points={chartData
                     .map((d, i) => {
-                      const x = chartData.length === 1 ? 290 : 40 + (i / (chartData.length - 1)) * 490;
+                      const x = chartData.length === 1 ? 320 : 50 + (i / (chartData.length - 1)) * 540;
                       const y = 170 - (d.value / maxVal) * 140;
                       return `${x},${y}`;
                     })
                     .join(' ')}
                 />
                 {chartData.map((d, i) => {
-                  const x = chartData.length === 1 ? 290 : 40 + (i / (chartData.length - 1)) * 490;
+                  const x = chartData.length === 1 ? 320 : 50 + (i / (chartData.length - 1)) * 540;
                   const y = 170 - (d.value / maxVal) * 140;
                   return (
                     <g key={d.label}>
                       <circle cx={x} cy={y} r="4" fill="#2B63B8" />
-                      <text x={x} y="190" textAnchor="middle" fontSize="10" fill="#475569">
+                      <text x={x} y="192" textAnchor="middle" fontSize="11" fill="#475569">
                         {d.label.slice(0, 10)}
                       </text>
-                      <text x={x} y={y - 8} textAnchor="middle" fontSize="10" fill="#1E334A">
+                      <text x={x} y={y - 9} textAnchor="middle" fontSize="11" fill="#1E334A">
                         {d.value.toLocaleString()}
                       </text>
                     </g>
@@ -1223,7 +1223,7 @@ export function ExcelTemplatesTool({
                     : activeTemplate.descEn}
               </p>
               {isKo && activeTemplate.autoCalcLabelKo && (
-                <p className="pt-1 text-[11px] font-semibold text-[#247A59]">
+                <p className="pt-1 text-xs font-semibold text-[#247A59]">
                   자동 계산 기준: {activeTemplate.autoCalcLabelKo}
                 </p>
               )}
@@ -1235,7 +1235,7 @@ export function ExcelTemplatesTool({
                 </p>
                 <ul className="space-y-1 text-xs text-[#334155]">
                   {(isKo ? activeTemplate.formulaTipsKo : activeTemplate.formulaTipsEn)!.map((tip) => (
-                    <li key={tip} className="rounded border border-[#E2E8F0] bg-white px-2.5 py-1 font-mono text-[11px]">
+                    <li key={tip} className="rounded border border-[#E2E8F0] bg-white px-2.5 py-1 font-mono text-xs">
                       {tip}
                     </li>
                   ))}
@@ -1271,7 +1271,7 @@ export function ExcelTemplatesTool({
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-1">
                   {(isKo ? tpl.featuresKo : tpl.featuresEn).map((f) => (
-                    <span key={f} className="rounded bg-[#F8FAFC] px-1.5 py-0.5 text-[10px] font-semibold text-[#475569]">
+                    <span key={f} className="rounded bg-[#F8FAFC] px-1.5 py-0.5 text-xs font-semibold text-[#475569]">
                       {f}
                     </span>
                   ))}

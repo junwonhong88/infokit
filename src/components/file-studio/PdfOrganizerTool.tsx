@@ -322,7 +322,7 @@ export function PdfOrganizerTool() {
                   }`}
                 >
                   <div className="mb-2 flex items-center justify-between gap-1">
-                    <span className="text-[11px] font-bold text-[#1E334A]">
+                    <span className="text-xs font-bold text-[#1E334A]">
                       {idx + 1}. 원본 {p.pageNumber}쪽
                     </span>
                     <button
@@ -392,7 +392,7 @@ export function PdfOrganizerTool() {
                     </button>
                   </div>
                   {p.rotationDelta !== 0 && (
-                    <p className="mt-1 text-center text-[10px] font-semibold text-[#3975C6]">
+                    <p className="mt-1 text-center text-xs font-semibold text-[#3975C6]">
                       +{p.rotationDelta}° 회전 적용
                     </p>
                   )}

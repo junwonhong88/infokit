@@ -864,7 +864,7 @@ export function DocumentGeneratorTool() {
             </div>
           )}
 
-          <p className="mt-8 border-t border-slate-200 pt-3 text-[11px] leading-relaxed text-slate-500">
+          <p className="mt-8 border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-500">
             ※ 안내: {DOCUMENT_LEGAL_DISCLAIMER}
           </p>
         </div>

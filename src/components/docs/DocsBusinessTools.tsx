@@ -254,7 +254,7 @@ export function BusinessDocTool({slug, locale, onNavigate}: BusinessDocToolProps
                 key={target.slug}
                 type="button"
                 onClick={() => handleConvertDoc(target)}
-                className="min-h-[30px] rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1E334A] transition-colors hover:border-[#3975C6] hover:text-[#2B63B8]"
+                className="min-h-[30px] rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-semibold text-[#1E334A] transition-colors hover:border-[#3975C6] hover:text-[#2B63B8]"
               >
                 {isKo ? target.labelKo : target.labelEn}
               </button>
@@ -344,7 +344,7 @@ export function BusinessDocTool({slug, locale, onNavigate}: BusinessDocToolProps
       {/* Issuer & Client */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#475569]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569]">
             <Building2 className="h-3.5 w-3.5 text-[#263B53]" aria-hidden="true" />
             <span>{isKo ? '공급자(내 회사) 정보 재사용' : 'Reuse My Company Info'}</span>
           </span>
@@ -352,7 +352,7 @@ export function BusinessDocTool({slug, locale, onNavigate}: BusinessDocToolProps
             <button
               type="button"
               onClick={handleSaveSupplierProfile}
-              className="rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1E334A] hover:border-[#263B53]"
+              className="rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-semibold text-[#1E334A] hover:border-[#263B53]"
             >
               {isKo ? '내 회사 정보 저장' : 'Save Profile'}
             </button>
@@ -360,7 +360,7 @@ export function BusinessDocTool({slug, locale, onNavigate}: BusinessDocToolProps
               type="button"
               onClick={handleLoadSupplierProfile}
               disabled={!hasSupplierProfile}
-              className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold ${
+              className={`rounded-md border px-2.5 py-1 text-xs font-semibold ${
                 hasSupplierProfile
                   ? 'border-[#31966B] bg-[#ECF7F2] text-[#1D4B43] hover:bg-[#DCF1E7]'
                   : 'cursor-not-allowed border-[#E2E8F0] bg-[#F1F5F9] text-[#94A3B8]'
@@ -371,7 +371,7 @@ export function BusinessDocTool({slug, locale, onNavigate}: BusinessDocToolProps
           </div>
         </div>
         {profileNotice && (
-          <p role="status" className="inline-flex items-center gap-1 px-1 text-[11px] font-semibold text-[#1D6B4F]">
+          <p role="status" className="inline-flex items-center gap-1 px-1 text-xs font-semibold text-[#1D6B4F]">
             <Check className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{profileNotice}</span>
           </p>
@@ -443,7 +443,7 @@ export function BusinessDocTool({slug, locale, onNavigate}: BusinessDocToolProps
                 className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-[#64748B] tabular-nums">
+                  <span className="text-xs font-semibold text-[#64748B] tabular-nums">
                     #{idx + 1}
                   </span>
                   <button
@@ -780,11 +780,11 @@ export function BusinessDocTool({slug, locale, onNavigate}: BusinessDocToolProps
 
       {/* Signature & Disclaimer */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-t border-[#E2E8F0] pt-5">
-        <p className="max-w-sm text-[11px] leading-relaxed text-[#64748B]">
+        <p className="max-w-sm text-xs leading-relaxed text-[#64748B]">
           {ui.nonStatutoryNotice}
         </p>
         <div className="min-w-[160px] text-center">
-          <p className="text-[11px] font-semibold text-[#64748B]">{doc.signatureLabel}</p>
+          <p className="text-xs font-semibold text-[#64748B]">{doc.signatureLabel}</p>
           <div className="mt-6 border-b border-[#475569] pb-1 text-xs font-semibold text-[#1E334A]">
             {doc.signatureName || '\u00A0'}
           </div>

@@ -301,7 +301,7 @@ function TimeZoneWidget() {
               />
             )}
           </div>
-          <span className="text-[11px] text-[#64748B]">DST-aware via IANA Intl.DateTimeFormat</span>
+          <span className="text-xs text-[#64748B]">DST-aware via IANA Intl.DateTimeFormat</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {WORLD_TIMEZONES.map((item) => {
@@ -317,7 +317,7 @@ function TimeZoneWidget() {
                       : [...prev, item.tz]
                   )
                 }
-                className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${
+                className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
                   active ? 'border-[#2B63B8] bg-[#EEF4FC] text-[#1E334A]' : 'border-[#CBD5E1] text-[#64748B]'
                 }`}
               >
@@ -351,7 +351,7 @@ function TimeZoneWidget() {
             <div key={item.tz} className="rounded-xl border border-[#E2E8F0] bg-white p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-[#64748B]">{item.label.split(' (')[0]}</p>
-                <span className="font-mono text-[11px] font-semibold text-[#2B63B8]">{tzName}</span>
+                <span className="font-mono text-xs font-semibold text-[#2B63B8]">{tzName}</span>
               </div>
               <p className="mt-1 font-mono-num text-2xl font-extrabold text-[#1E334A] tabular-nums">{timeStr}</p>
               <p className="mt-0.5 text-xs text-[#64748B]">{dateStr}</p>
@@ -1092,11 +1092,11 @@ export function CommonToolPage({
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2.5">
-          <span className="rounded-md bg-[#EEF4FC] px-2.5 py-1 text-[11px] font-bold text-[#2B63B8]">
+          <span className="rounded-md bg-[#EEF4FC] px-2.5 py-1 text-xs font-bold text-[#2B63B8]">
             {ui.categories[tool.unifiedCategory]}
           </span>
           {isPhase3 && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#EAF6F1] px-2.5 py-1 text-[11px] font-semibold text-[#247A59]">
+            <span className="inline-flex items-center gap-1 rounded-md bg-[#EAF6F1] px-2.5 py-1 text-xs font-semibold text-[#247A59]">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               {ui.privacyBadge}
             </span>
@@ -1143,13 +1143,13 @@ export function CommonToolPage({
             </h3>
             <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <p className="text-[11px] font-semibold text-[#64748B]">Input</p>
+                <p className="text-xs font-semibold text-[#64748B]">Input</p>
                 <p className="mt-0.5 break-words font-mono-num text-xs font-medium text-[#1E293B] sm:text-sm">
                   {enrich.example.input}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-[#64748B]">Output</p>
+                <p className="text-xs font-semibold text-[#64748B]">Output</p>
                 <p className="mt-0.5 break-words font-mono-num text-xs font-semibold text-[#1E334A] sm:text-sm">
                   {enrich.example.output}
                 </p>

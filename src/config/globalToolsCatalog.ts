@@ -89,7 +89,7 @@ export const GLOBAL_TOOLS_CATALOG: GlobalToolDefinition[] = [
     path: '/us/mortgage-calculator/',
     status: 'available',
     categoryKey: 'mortgage-loan',
-    name: 'Mortgage Calculator',
+    name: 'US Mortgage Calculator',
     shortDesc: 'Estimate monthly P&I, property tax, home insurance, HOA dues, and total interest.',
     referenceYear: '2026 (Standard amortization)',
     scopeNote:
@@ -129,7 +129,7 @@ export const GLOBAL_TOOLS_CATALOG: GlobalToolDefinition[] = [
     path: '/us/tip-calculator/',
     status: 'available',
     categoryKey: 'everyday',
-    name: 'Tip Calculator',
+    name: 'US Tip & Bill Split Calculator',
     shortDesc: 'Compute restaurant tips (pre-tax or post-tax) and split totals evenly per person.',
     referenceYear: '2026',
     scopeNote:
@@ -203,7 +203,7 @@ export const GLOBAL_TOOLS_CATALOG: GlobalToolDefinition[] = [
     path: '/us/income-tax-calculator/',
     status: 'available',
     categoryKey: 'tax-salary',
-    name: 'Income Tax Calculator',
+    name: 'US Federal Income Tax Calculator',
     shortDesc: 'Estimate 2026 U.S. federal income tax using IRS brackets and standard deduction.',
     referenceYear: '2026 (Federal IRS brackets)',
     scopeNote:
@@ -279,7 +279,7 @@ export const GLOBAL_TOOLS_CATALOG: GlobalToolDefinition[] = [
     path: '/uk/mortgage-calculator/',
     status: 'available',
     categoryKey: 'mortgage-loan',
-    name: 'Mortgage Calculator',
+    name: 'UK Mortgage Calculator',
     shortDesc: 'Compare UK repayment and interest-only monthly payments and LTV in GBP (£).',
     referenceYear: '2026 (Standard formula)',
     scopeNote:
@@ -354,7 +354,7 @@ export const GLOBAL_TOOLS_CATALOG: GlobalToolDefinition[] = [
     path: '/uk/income-tax-calculator/',
     status: 'available',
     categoryKey: 'tax-salary',
-    name: 'Income Tax Calculator',
+    name: 'UK Income Tax Calculator',
     shortDesc: '2026/27 UK Income Tax estimator for England/Wales/NI (20/40/45%) and Scotland (19–48%).',
     referenceYear: '2026/27 Tax Year (HMRC & Revenue Scotland)',
     scopeNote:
@@ -369,6 +369,16 @@ export const GLOBAL_TOOLS_CATALOG: GlobalToolDefinition[] = [
         question: 'When does Scottish Income Tax differ from rUK?',
         answer:
           'Scotland sets its own Income Tax bands (Starter 19% to Top 48%), while National Insurance remains identical across the UK.',
+      },
+      {
+        question: 'Why does the effective rate rise sharply between £100,000 and £125,140?',
+        answer:
+          'Because the standard £12,570 Personal Allowance tapers by £1 for every £2 earned above £100,000, income in that band is taxed both directly and through lost tax-free allowance.',
+      },
+      {
+        question: 'Does this calculator include National Insurance or student loan repayments?',
+        answer:
+          'No. This page isolates Income Tax only. Use the UK Salary Take-Home Calculator for combined Income Tax and Class 1 National Insurance estimates.',
       },
     ],
     officialLinks: [
@@ -399,6 +409,16 @@ export const GLOBAL_TOOLS_CATALOG: GlobalToolDefinition[] = [
         question: 'What are the 2026/27 employee National Insurance rates?',
         answer:
           'Employees pay 0% up to £12,570/year, 8% between £12,570 and £50,270, and 2% on earnings above £50,270.',
+      },
+      {
+        question: 'How does Class 4 National Insurance differ for self-employed workers?',
+        answer:
+          'On annual profits, self-employed Class 4 NI uses a 6% main rate between £12,570 and £50,270, and 2% above £50,270.',
+      },
+      {
+        question: 'Are Scottish National Insurance thresholds different?',
+        answer:
+          'No. Although Income Tax bands differ in Scotland, National Insurance thresholds and rates apply UK-wide.',
       },
     ],
     officialLinks: [

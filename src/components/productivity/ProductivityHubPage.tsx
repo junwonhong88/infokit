@@ -209,7 +209,7 @@ export function ProductivityHubPage({onNavigate}: ProductivityHubPageProps) {
                   {stat.primary}
                 </p>
                 {stat.secondary && (
-                  <p className="mt-0.5 text-[11px] font-semibold text-[#B45309]">
+                  <p className="mt-0.5 text-xs font-semibold text-[#B45309]">
                     {stat.secondary}
                   </p>
                 )}

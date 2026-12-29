@@ -295,7 +295,7 @@ export function MinimumWageCalculator() {
                     }`}
                   >
                     <p className="text-xs font-bold">{opt.label}</p>
-                    <p className="mt-0.5 text-[11px] leading-tight text-[#718096]">
+                    <p className="mt-0.5 text-xs leading-tight text-[#718096]">
                       {opt.subLabel}
                     </p>
                   </button>

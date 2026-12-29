@@ -46,20 +46,20 @@ export function SuiteRichGuideSection({
         </h3>
         <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <p className="text-[11px] font-semibold text-[#64748B]">입력 예시</p>
+            <p className="text-xs font-semibold text-[#64748B]">입력 예시</p>
             <p className="mt-0.5 break-words font-mono-num text-xs font-medium text-[#1E293B]">
               {guide.exampleInput}
             </p>
           </div>
           <div>
-            <p className="text-[11px] font-semibold text-[#64748B]">결과 예시</p>
+            <p className="text-xs font-semibold text-[#64748B]">결과 예시</p>
             <p className="mt-0.5 break-words font-mono-num text-xs font-semibold text-[#1E334A]">
               {guide.exampleOutput}
             </p>
           </div>
         </div>
         {guide.exampleNote && (
-          <p className="mt-2 text-[11px] leading-relaxed text-[#64748B] sm:text-xs">
+          <p className="mt-2 text-xs leading-relaxed text-[#64748B] sm:text-xs">
             {guide.exampleNote}
           </p>
         )}

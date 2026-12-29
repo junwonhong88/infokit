@@ -333,7 +333,7 @@ export function ContractsTool({locale}: {locale: GlobalLocaleCode}) {
         </div>
       </div>
 
-      <p className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[11px] leading-relaxed text-[#64748B]">
+      <p className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs leading-relaxed text-[#64748B]">
         {ui.legalNotice}
       </p>
     </article>
@@ -986,7 +986,7 @@ export function ChecklistTool({locale}: {locale: GlobalLocaleCode}) {
                 <span className={`truncate text-sm ${item.done ? 'line-through text-[#94A3B8]' : 'text-[#1E293B]'}`}>
                   {item.text}
                 </span>
-                <span className="shrink-0 text-[11px] text-[#64748B]">· {item.category}</span>
+                <span className="shrink-0 text-xs text-[#64748B]">· {item.category}</span>
               </label>
               <button
                 type="button"
@@ -1164,7 +1164,7 @@ export function DocsTemplatesTool({
               <p className="mt-1.5 text-xs leading-relaxed text-[#64748B]">
                 {isKo ? tpl.descKo : tpl.descEn}
               </p>
-              <ul className="mt-3 space-y-1 text-[11px] text-[#475569]">
+              <ul className="mt-3 space-y-1 text-xs text-[#475569]">
                 {(isKo ? tpl.highlightsKo : tpl.highlightsEn).map((h) => (
                   <li key={h}>· {h}</li>
                 ))}

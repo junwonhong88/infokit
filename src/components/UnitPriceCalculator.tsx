@@ -195,7 +195,7 @@ export function UnitPriceCalculator() {
                   <button
                     type="button"
                     onClick={() => handleRemoveProduct(item.id)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#4A5568] hover:bg-[#F4F6F8]"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-semibold text-[#4A5568] hover:bg-[#F4F6F8]"
                   >
                     <Trash2 className="h-3 w-3" aria-hidden="true" />
                     <span>삭제</span>
@@ -205,7 +205,7 @@ export function UnitPriceCalculator() {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 <div className="lg:col-span-2">
-                  <label className="block text-[11px] font-semibold text-[#718096]">
+                  <label className="block text-xs font-semibold text-[#718096]">
                     상품명 (구분용)
                   </label>
                   <input
@@ -216,7 +216,7 @@ export function UnitPriceCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#718096]">
+                  <label className="block text-xs font-semibold text-[#718096]">
                     판매 가격 (원)
                   </label>
                   <input
@@ -230,7 +230,7 @@ export function UnitPriceCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#718096]">
+                  <label className="block text-xs font-semibold text-[#718096]">
                     1개 용량 · 단위
                   </label>
                   <div className="mt-1 flex gap-1.5">
@@ -264,7 +264,7 @@ export function UnitPriceCalculator() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#718096]">
+                  <label className="block text-xs font-semibold text-[#718096]">
                     묶음 개수 (팩/입)
                   </label>
                   <input
@@ -349,7 +349,7 @@ export function UnitPriceCalculator() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span
-                        className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                        className={`inline-block rounded-md px-2 py-0.5 text-xs font-bold ${
                           item.isCheapest
                             ? 'bg-[#EEF7F0] text-[#357345]'
                             : 'bg-[#F4F6F8] text-[#4A5568]'
@@ -360,7 +360,7 @@ export function UnitPriceCalculator() {
                       <h4 className="mt-1.5 text-base font-bold text-[#273444]">{item.name}</h4>
                     </div>
                     <div className="text-right">
-                      <p className="text-[11px] font-semibold text-[#718096]">
+                      <p className="text-xs font-semibold text-[#718096]">
                         {item.standardLabel} 단가
                       </p>
                       <p className="font-mono-num text-xl font-extrabold text-[#263B53]">

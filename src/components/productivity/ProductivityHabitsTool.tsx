@@ -554,7 +554,7 @@ export function ProductivityHabitsTool({ui}: ProductivityHabitsToolProps) {
                               type="button"
                               title={dayKey}
                               onClick={() => toggleCheckIn(habit.id, dayKey)}
-                              className={`flex h-9 w-9 flex-col items-center justify-center rounded-md border text-[11px] tabular-nums transition-colors ${
+                              className={`flex h-9 w-9 flex-col items-center justify-center rounded-md border text-xs tabular-nums transition-colors ${
                                 done
                                   ? 'border-[#0F766E] bg-[#0F766E] font-bold text-white'
                                   : isToday
@@ -688,7 +688,7 @@ export function ProductivityHabitsTool({ui}: ProductivityHabitsToolProps) {
                           </p>
                         )}
                         {goal.targetDate && (
-                          <p className="mt-1 text-[11px] tabular-nums text-[#64748B]">
+                          <p className="mt-1 text-xs tabular-nums text-[#64748B]">
                             {ui.habits.targetDate}: {goal.targetDate}
                           </p>
                         )}
@@ -735,7 +735,7 @@ export function ProductivityHabitsTool({ui}: ProductivityHabitsToolProps) {
                           <button
                             type="button"
                             onClick={() => handleDeleteGoal(goal.id)}
-                            className="min-h-[36px] rounded-md bg-[#B91C1C] px-2 text-[11px] font-semibold text-white"
+                            className="min-h-[36px] rounded-md bg-[#B91C1C] px-2 text-xs font-semibold text-white"
                           >
                             {ui.common.confirmDelete}
                           </button>
@@ -779,7 +779,7 @@ export function ProductivityHabitsTool({ui}: ProductivityHabitsToolProps) {
                           {goal.title}
                         </h4>
                         {goal.completedAt && (
-                          <p className="mt-1 text-[11px] tabular-nums text-[#64748B]">
+                          <p className="mt-1 text-xs tabular-nums text-[#64748B]">
                             {goal.completedAt}
                           </p>
                         )}

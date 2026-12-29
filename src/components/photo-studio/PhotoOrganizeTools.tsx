@@ -308,7 +308,7 @@ export function PhotoRenamerTool() {
                 변경 미리보기 ({files.length}장 · {formatByteSize(totalBytes)})
               </p>
               {preview.duplicateCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded bg-[#FEE2E2] px-2 py-0.5 text-[11px] font-bold text-[#B91C1C]">
+                <span className="inline-flex items-center gap-1 rounded bg-[#FEE2E2] px-2 py-0.5 text-xs font-bold text-[#B91C1C]">
                   <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                   중복 {preview.duplicateCount}건 (ZIP 저장 시 자동 번호로 충돌 방지)
                 </span>
@@ -541,7 +541,7 @@ export function ContactSheetTool() {
               {files.map((f) => (
                 <div
                   key={f.id}
-                  className="flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-1 pr-2 text-[11px]"
+                  className="flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-1 pr-2 text-xs"
                 >
                   <img src={f.previewUrl} alt={f.file.name} className="h-7 w-7 rounded object-cover" />
                   <span className="max-w-[90px] truncate text-[#334155]">{f.file.name}</span>

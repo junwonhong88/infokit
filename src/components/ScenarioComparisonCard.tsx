@@ -166,7 +166,7 @@ export function ScenarioComparisonCard({
         </div>
       )}
 
-      <p className="mt-3 text-[11px] text-[#64748B]">{disclaimer}</p>
+      <p className="mt-3 text-xs text-[#64748B]">{disclaimer}</p>
     </section>
   );
 }

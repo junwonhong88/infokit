@@ -1056,7 +1056,7 @@ export function GlobalToolPage({tool, onNavigate}: GlobalToolPageProps) {
                   className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-4 transition-colors hover:border-[#CBD5E1]"
                 >
                   <div>
-                    <span className="text-[11px] font-semibold text-[#247A59]">
+                    <span className="text-xs font-semibold text-[#247A59]">
                       {dict.sections.availableBadge}
                     </span>
                     <h3 className="mt-1 text-sm font-bold text-[#1E334A]">{rel.name}</h3>
@@ -1073,7 +1073,7 @@ export function GlobalToolPage({tool, onNavigate}: GlobalToolPageProps) {
                   className="flex flex-col justify-between rounded-xl border border-dashed border-[#CBD5E1] bg-white/80 p-4"
                 >
                   <div>
-                    <span className="text-[11px] font-semibold text-[#64748B]">
+                    <span className="text-xs font-semibold text-[#64748B]">
                       {dict.sections.comingSoonBadge}
                     </span>
                     <h3 className="mt-1 text-sm font-bold text-[#475569]">{rel.name}</h3>

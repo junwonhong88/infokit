@@ -517,14 +517,14 @@ export function ProductivityCalendarTool({ui}: ProductivityCalendarToolProps) {
                         return (
                           <div
                             key={`${ev.id}-${ev.occurrenceDate}`}
-                            className={`truncate rounded border px-1.5 py-0.5 text-[11px] font-medium ${cs.bg} ${cs.border} ${cs.text}`}
+                            className={`truncate rounded border px-1.5 py-0.5 text-xs font-medium ${cs.bg} ${cs.border} ${cs.text}`}
                           >
                             {ev.startTime} {ev.title}
                           </div>
                         );
                       })}
                       {list.length > 3 && (
-                        <div className="px-1 text-[10px] font-medium text-[#64748B]">
+                        <div className="px-1 text-xs font-medium text-[#64748B]">
                           {ui.calendar.moreEvents.replace('{count}', String(list.length - 3))}
                         </div>
                       )}
@@ -541,7 +541,7 @@ export function ProductivityCalendarTool({ui}: ProductivityCalendarToolProps) {
           <div className="overflow-x-auto">
             <div className="min-w-[720px]">
               <div className="grid grid-cols-[60px_repeat(7,1fr)] border-b border-[#E2E8F0]">
-                <div className="p-2 text-[11px] text-[#94A3B8]">Time</div>
+                <div className="p-2 text-xs text-[#94A3B8]">Time</div>
                 {weekDays.map((dayKey, i) => {
                   const dt = parseLocalDateKey(dayKey)!;
                   const isToday = dayKey === todayKey;
@@ -567,7 +567,7 @@ export function ProductivityCalendarTool({ui}: ProductivityCalendarToolProps) {
                       key={hour}
                       className="grid min-h-[44px] grid-cols-[60px_repeat(7,1fr)]"
                     >
-                      <div className="p-1.5 text-right text-[11px] tabular-nums text-[#94A3B8]">
+                      <div className="p-1.5 text-right text-xs tabular-nums text-[#94A3B8]">
                         {hourPrefix}00
                       </div>
                       {weekDays.map((dayKey) => {
@@ -586,7 +586,7 @@ export function ProductivityCalendarTool({ui}: ProductivityCalendarToolProps) {
                                   key={`${ev.id}-${ev.occurrenceDate}`}
                                   type="button"
                                   onClick={() => handleEdit(ev)}
-                                  className={`block w-full truncate rounded border px-1.5 py-0.5 text-left text-[11px] font-medium ${cs.bg} ${cs.border} ${cs.text}`}
+                                  className={`block w-full truncate rounded border px-1.5 py-0.5 text-left text-xs font-medium ${cs.bg} ${cs.border} ${cs.text}`}
                                 >
                                   {ev.startTime} {ev.title}
                                 </button>
@@ -659,14 +659,14 @@ export function ProductivityCalendarTool({ui}: ProductivityCalendarToolProps) {
                             <button
                               type="button"
                               onClick={() => handleDelete(ev.id)}
-                              className="min-h-[36px] rounded-md bg-[#B91C1C] px-2 text-[11px] font-semibold text-white"
+                              className="min-h-[36px] rounded-md bg-[#B91C1C] px-2 text-xs font-semibold text-white"
                             >
                               {ui.common.confirmDelete}
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="min-h-[36px] rounded-md border border-[#CBD5E1] bg-white px-2 text-[11px] text-[#334155]"
+                              className="min-h-[36px] rounded-md border border-[#CBD5E1] bg-white px-2 text-xs text-[#334155]"
                             >
                               {ui.common.cancel}
                             </button>

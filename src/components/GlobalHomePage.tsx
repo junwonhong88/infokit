@@ -51,6 +51,7 @@ import {saveCountryPreference} from '../utils/geoDetection';
 import {toTrailingSlashPath} from '../config/routes';
 import {ClockWeatherWidget} from './ClockWeatherWidget';
 import {GlobalSharedSections} from './GlobalSharedSections';
+import {ENGLISH_COUNTRY_HOME_GUIDES} from '../config/globalCountryGuides';
 
 interface GlobalHomePageProps {
   country: RegionalCountryCode;
@@ -180,6 +181,9 @@ export function GlobalHomePage({
   const tools = getGlobalToolsByCountry(country);
   const availableTools = tools.filter((t) => t.status === 'available');
   const plannedTools = tools.filter((t) => t.status === 'coming_soon');
+  const countryGuide = activeLocale.startsWith('en-')
+    ? ENGLISH_COUNTRY_HOME_GUIDES[country]
+    : undefined;
 
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
@@ -451,7 +455,7 @@ export function GlobalHomePage({
                   <div className="max-h-96 overflow-y-auto">
                     {studioMatches.length > 0 && (
                       <div>
-                        <p className="border-b border-[#F1F5F9] bg-[#EEF2FF]/70 px-4 py-1.5 text-[11px] font-bold text-[#4338CA]">
+                        <p className="border-b border-[#F1F5F9] bg-[#EEF2FF]/70 px-4 py-1.5 text-xs font-bold text-[#4338CA]">
                           {homePack.sections.searchStudiosHeading}
                         </p>
                         <ul className="divide-y divide-[#F1F5F9]">
@@ -473,7 +477,7 @@ export function GlobalHomePage({
                                     <span className="text-sm font-bold text-[#1E334A]">
                                       {studio.title}
                                     </span>
-                                    <span className="text-[11px] font-semibold text-[#4338CA]">
+                                    <span className="text-xs font-semibold text-[#4338CA]">
                                       {studio.badge}
                                     </span>
                                   </div>
@@ -491,7 +495,7 @@ export function GlobalHomePage({
 
                     {toolMatches.length > 0 && (
                       <div>
-                        <p className="border-b border-[#F1F5F9] bg-[#F8FAFC] px-4 py-1.5 text-[11px] font-bold text-[#475569]">
+                        <p className="border-b border-[#F1F5F9] bg-[#F8FAFC] px-4 py-1.5 text-xs font-bold text-[#475569]">
                           {commonCopy.regionalSearchHeading}
                         </p>
                         <ul className="divide-y divide-[#F1F5F9]">
@@ -555,7 +559,7 @@ export function GlobalHomePage({
 
                     {commonMatches.length > 0 && (
                       <div>
-                        <p className="border-y border-[#E2E8F0] bg-[#EEF4FC]/70 px-4 py-1.5 text-[11px] font-bold text-[#2B63B8]">
+                        <p className="border-y border-[#E2E8F0] bg-[#EEF4FC]/70 px-4 py-1.5 text-xs font-bold text-[#2B63B8]">
                           {commonCopy.globalSearchHeading}
                         </p>
                         <ul className="divide-y divide-[#F1F5F9]">
@@ -592,7 +596,7 @@ export function GlobalHomePage({
 
                     {unifiedCatMatches.length > 0 && (
                       <div>
-                        <p className="border-y border-[#F1F5F9] bg-[#F8FAFC] px-4 py-1.5 text-[11px] font-bold text-[#475569]">
+                        <p className="border-y border-[#F1F5F9] bg-[#F8FAFC] px-4 py-1.5 text-xs font-bold text-[#475569]">
                           {homePack.sections.searchCatsHeading}
                         </p>
                         <ul className="divide-y divide-[#F1F5F9]">
@@ -740,7 +744,7 @@ export function GlobalHomePage({
                     </span>
                     <div className="min-w-0">
                       <span
-                        className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-bold ${theme.badgeBg}`}
+                        className={`inline-block rounded-md px-2 py-0.5 text-xs font-bold ${theme.badgeBg}`}
                       >
                         {studio.badge}
                       </span>
@@ -755,7 +759,7 @@ export function GlobalHomePage({
                   </p>
 
                   {studio.uiLangNote && (
-                    <p className="mt-2 rounded-lg bg-[#EEF2FF] px-2.5 py-1.5 text-[11px] font-medium text-[#3730A3]">
+                    <p className="mt-2 rounded-lg bg-[#EEF2FF] px-2.5 py-1.5 text-xs font-medium text-[#3730A3]">
                       {studio.uiLangNote}
                     </p>
                   )}
@@ -850,7 +854,7 @@ export function GlobalHomePage({
                       >
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
-                      <span className="text-[11px] font-semibold text-[#247A59]">
+                      <span className="text-xs font-semibold text-[#247A59]">
                         {dict.sections.availableBadge}
                       </span>
                     </div>
@@ -877,6 +881,43 @@ export function GlobalHomePage({
               );
             })}
           </div>
+        </section>
+      )}
+
+      {/* 3b. Country-specific overview guide (US / UK / CA / AU / IN) */}
+      {countryGuide && (
+        <section
+          id="global-country-guide"
+          aria-labelledby="global-country-guide-heading"
+          className="scroll-mt-24 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6"
+        >
+          <div className="border-b border-[#F1F5F9] pb-3.5">
+            <h2
+              id="global-country-guide-heading"
+              className="text-lg font-bold text-[#1E334A] sm:text-xl"
+            >
+              {countryGuide.title}
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#64748B] sm:text-sm">
+              {countryGuide.subtitle}
+            </p>
+          </div>
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {countryGuide.cards.map((card) => (
+              <article
+                key={card.heading}
+                className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/70 p-4"
+              >
+                <h3 className="text-sm font-bold text-[#1E334A]">{card.heading}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#475569] sm:text-sm">
+                  {card.body}
+                </p>
+              </article>
+            ))}
+          </div>
+          <p className="mt-4 text-xs leading-relaxed text-[#64748B]">
+            {countryGuide.scopeNote}
+          </p>
         </section>
       )}
 
@@ -1089,7 +1130,7 @@ export function GlobalHomePage({
                     <span className="text-xs font-semibold text-[#64748B]">
                       {dict.categories[tool.categoryKey].label}
                     </span>
-                    <span className="text-[11px] font-semibold text-[#64748B]">
+                    <span className="text-xs font-semibold text-[#64748B]">
                       {dict.sections.comingSoonBadge}
                     </span>
                   </div>

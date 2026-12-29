@@ -84,7 +84,7 @@ export function LoanAmortizationChart({
                   />
                 </div>
               </div>
-              <span className="font-mono-num text-[11px] font-medium text-[#718096]">
+              <span className="font-mono-num text-xs font-medium text-[#718096]">
                 {row.month}회
               </span>
             </div>

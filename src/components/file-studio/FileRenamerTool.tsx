@@ -298,7 +298,7 @@ export function FileRenamerTool() {
                 미리보기 ({files.length}개)
               </p>
               {preview.duplicateCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-[#FEE2E2] px-2 py-0.5 text-[11px] font-bold text-[#B91C1C]">
+                <span className="inline-flex items-center gap-1 rounded-md bg-[#FEE2E2] px-2 py-0.5 text-xs font-bold text-[#B91C1C]">
                   <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                   중복 {preview.duplicateCount}건 감지
                 </span>

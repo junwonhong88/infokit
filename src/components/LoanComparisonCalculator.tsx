@@ -264,7 +264,7 @@ export function LoanComparisonCalculator() {
                           style={{height: `${Math.max(4, Math.round((row.epPayment / maxChartVal) * 100))}%`}}
                         />
                       </div>
-                      <span className="font-mono-num text-[11px] text-[#718096]">{row.month}회</span>
+                      <span className="font-mono-num text-xs text-[#718096]">{row.month}회</span>
                     </div>
                   ))}
                 </div>

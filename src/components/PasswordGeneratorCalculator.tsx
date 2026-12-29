@@ -165,7 +165,7 @@ export function PasswordGeneratorCalculator() {
           <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F4F6F8]/70 px-4 py-3">
             <div>
               <span className="block text-xs font-bold text-[#273444]">헷갈리는 유사 문자 제외</span>
-              <span className="mt-0.5 block text-[11px] text-[#718096]">
+              <span className="mt-0.5 block text-xs text-[#718096]">
                 숫자 0·1, 영문 O·o·l·I·| 문자를 제외합니다.
               </span>
             </div>

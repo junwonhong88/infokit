@@ -555,6 +555,21 @@ export function FaqPage({categoryId, faqPath, onNavigate}: FaqPageProps) {
             </div>
           )}
 
+          <p className="text-xs leading-relaxed text-[#64748B]">
+            질문을 제출하면 입력하신 내용(선택 시 이메일 포함)이 외부 메일 전달 서비스를 통해 운영자 이메일로 전달되며, 답변·검토 목적 외에 사용되지 않습니다. 자세한 내용은{' '}
+            <a
+              href="/privacy/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/privacy');
+              }}
+              className="font-semibold text-[#263B53] underline underline-offset-2"
+            >
+              개인정보처리방침
+            </a>
+            에서 확인하실 수 있습니다.
+          </p>
+
           <button
             type="submit"
             disabled={suggestStatus.type === 'submitting'}

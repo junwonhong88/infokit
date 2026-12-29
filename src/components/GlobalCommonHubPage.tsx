@@ -217,7 +217,7 @@ export function GlobalCommonHubPage({onNavigate}: {onNavigate: (path: string) =>
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{ui.categories[catId]}</span>
-              {count > 0 && <span className={`tabular-nums text-[10px] ${active ? 'text-white/80' : 'text-[#64748B]'}`}>{count}</span>}
+              {count > 0 && <span className={`tabular-nums text-xs ${active ? 'text-white/80' : 'text-[#64748B]'}`}>{count}</span>}
             </button>
           );
         })}
@@ -336,7 +336,7 @@ export function GlobalCommonHubPage({onNavigate}: {onNavigate: (path: string) =>
                       className="flex h-full flex-col justify-between pr-6"
                     >
                       <div>
-                        <span className="text-[11px] font-semibold text-[#2B63B8]">
+                        <span className="text-xs font-semibold text-[#2B63B8]">
                           {ui.categories[tool.unifiedCategory]}
                         </span>
                         <h3 className="mt-1.5 text-base font-bold text-[#1E334A] group-hover:text-[#2B63B8]">

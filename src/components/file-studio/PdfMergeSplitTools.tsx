@@ -568,7 +568,7 @@ export function PdfSplitTool() {
                 }`}
               >
                 <p className="text-xs font-bold text-[#1E334A]">{opt.label}</p>
-                <p className="mt-0.5 text-[11px] text-[#64748B]">{opt.desc}</p>
+                <p className="mt-0.5 text-xs text-[#64748B]">{opt.desc}</p>
               </button>
             ))}
           </div>
@@ -666,7 +666,7 @@ export function PdfSplitTool() {
                         alt={`${thumb.pageNumber}페이지 미리보기`}
                         className="mx-auto aspect-[3/4] w-full rounded bg-white object-contain"
                       />
-                      <span className="mt-1 block text-[11px] font-semibold text-[#334155]">
+                      <span className="mt-1 block text-xs font-semibold text-[#334155]">
                         {thumb.pageNumber}쪽
                       </span>
                     </button>

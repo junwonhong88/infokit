@@ -273,7 +273,7 @@ export function ImageCompressorTool() {
                   key={preset.value}
                   type="button"
                   onClick={() => setQuality(preset.value)}
-                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
                     Math.abs(quality - preset.value) < 0.01
                       ? 'border-[#263B53] bg-[#263B53] text-white'
                       : 'border-[#CBD5E1] bg-white text-[#273444] hover:bg-[#E8EFF5]'
@@ -303,7 +303,7 @@ export function ImageCompressorTool() {
                 </option>
               ))}
             </select>
-            <p className="mt-1.5 text-[11px] text-[#718096]">
+            <p className="mt-1.5 text-xs text-[#718096]">
               비율은 자동으로 유지되며 작은 이미지는 확대하지 않습니다.
             </p>
           </div>
@@ -325,7 +325,7 @@ export function ImageCompressorTool() {
               <option value="image/jpeg">JPG 변환 (범용 호환)</option>
               <option value="image/png">PNG 변환 (무손실·투명 유지)</option>
             </select>
-            <p className="mt-1.5 text-[11px] text-[#718096]">
+            <p className="mt-1.5 text-xs text-[#718096]">
               PNG를 더 작게 줄이려면 WebP 또는 JPG 형식을 선택해 보세요.
             </p>
           </div>

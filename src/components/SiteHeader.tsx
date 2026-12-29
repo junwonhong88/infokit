@@ -355,7 +355,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                   <div className="grid grid-cols-1 sm:grid-cols-12">
                     {/* Left: 6 Core Categories */}
                     <div className="p-4 sm:col-span-7 sm:p-5">
-                      <p className="mb-2.5 px-2 text-[11px] font-bold tracking-wide text-[#64748B]">
+                      <p className="mb-2.5 px-2 text-xs font-bold tracking-wide text-[#64748B]">
                         {isRegional ? homePack.header.coreCategoriesTitle : '주요 카테고리 (6대 분야)'}
                       </p>
                       <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
@@ -380,7 +380,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                                       <span className="block break-words text-xs font-bold text-[#1E334A] group-hover:text-[#2B63B8]">
                                         {cat.label}
                                       </span>
-                                      <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-[#64748B]">
+                                      <span className="mt-0.5 line-clamp-2 block text-xs leading-snug text-[#64748B]">
                                         {cat.shortDesc}
                                       </span>
                                     </span>
@@ -409,7 +409,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                                       <span className="block text-xs font-bold text-[#1E334A] group-hover:text-[#2B63B8]">
                                         {cat.label}
                                       </span>
-                                      <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-[#64748B]">
+                                      <span className="mt-0.5 line-clamp-2 block text-xs leading-snug text-[#64748B]">
                                         {cat.shortDesc}
                                       </span>
                                     </span>
@@ -422,7 +422,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
 
                     {/* Right: Distinct Specialized Studios Section */}
                     <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:col-span-5 sm:border-l sm:border-t-0 sm:p-5">
-                      <p className="mb-2.5 text-[11px] font-bold tracking-wide text-[#1E334A]">
+                      <p className="mb-2.5 text-xs font-bold tracking-wide text-[#1E334A]">
                         {isRegional ? homePack.header.studiosMenuTitle : '전문 작업실 (브라우저 로컬 처리)'}
                       </p>
                       <div className="space-y-2.5">
@@ -457,7 +457,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                                           aria-hidden="true"
                                         />
                                       </div>
-                                      <p className="mt-0.5 text-[11px] leading-snug text-[#64748B]">
+                                      <p className="mt-0.5 text-xs leading-snug text-[#64748B]">
                                         {studio.menuDesc}
                                       </p>
                                     </div>
@@ -493,7 +493,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                                           aria-hidden="true"
                                         />
                                       </div>
-                                      <p className="mt-0.5 text-[11px] leading-snug text-[#64748B]">
+                                      <p className="mt-0.5 text-xs leading-snug text-[#64748B]">
                                         {studio.menuDesc}
                                       </p>
                                     </div>
@@ -568,7 +568,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
           <div className="mx-auto max-w-6xl space-y-4">
             {/* Specialized Studios (Prominent on Mobile) */}
             <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-              <p className="mb-2 px-1 text-[11px] font-bold text-[#475569]">
+              <p className="mb-2 px-1 text-xs font-bold text-[#475569]">
                 {isRegional ? homePack.header.studiosMenuTitle : '전문 작업실'}
               </p>
               <div className="grid grid-cols-1 gap-2">
@@ -596,7 +596,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                             <span className="block truncate text-sm font-bold text-[#1E334A]">
                               {studio.title}
                             </span>
-                            <span className="block truncate text-[11px] text-[#64748B]">
+                            <span className="block truncate text-xs text-[#64748B]">
                               {studio.menuDesc}
                             </span>
                           </span>
@@ -625,7 +625,7 @@ export function SiteHeader({currentRoute, onNavigate}: SiteHeaderProps) {
                             <span className="block text-sm font-bold text-[#1E334A]">
                               {studio.title}
                             </span>
-                            <span className="block truncate text-[11px] text-[#64748B]">
+                            <span className="block truncate text-xs text-[#64748B]">
                               {studio.menuDesc}
                             </span>
                           </span>

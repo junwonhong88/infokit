@@ -285,7 +285,7 @@ export function SplitBillCalculator() {
                 >
                   <span className="block text-xs font-bold">{mode.label}</span>
                   <span
-                    className={`block text-[10px] ${
+                    className={`block text-xs ${
                       remainderMode === mode.value ? 'text-white/80' : 'text-[#718096]'
                     }`}
                   >
@@ -335,7 +335,7 @@ export function SplitBillCalculator() {
                       placeholder="추가 부담 (0원)"
                       className="w-full min-h-[40px] rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 pr-8 text-xs font-semibold text-[#273444] tabular-nums"
                     />
-                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#718096]">
+                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#718096]">
                       원
                     </span>
                   </div>
@@ -447,7 +447,7 @@ export function SplitBillCalculator() {
                       <td className="px-4 py-3 font-semibold text-[#273444]">
                         {p.name}
                         {p.isOrganizer && (
-                          <span className="ml-2 rounded-md bg-[#FDF0F2] px-2 py-0.5 text-[11px] font-bold text-[#B64758]">
+                          <span className="ml-2 rounded-md bg-[#FDF0F2] px-2 py-0.5 text-xs font-bold text-[#B64758]">
                             총무
                           </span>
                         )}

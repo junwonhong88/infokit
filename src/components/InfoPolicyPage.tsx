@@ -37,7 +37,7 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
               <h1 className="text-2xl font-bold tracking-tight text-[#273444] sm:text-3xl">
                 {pageMeta.label}
               </h1>
-              <p className="mt-1.5 text-xs text-[#718096]">최종 업데이트: 2026-12-20</p>
+              <p className="mt-1.5 text-xs text-[#718096]">최종 업데이트: {pageId === 'privacy' || pageId === 'terms' ? '2026-12-28' : '2026-12-20'}</p>
             </div>
           </div>
 
@@ -87,10 +87,10 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
                   <strong>PDF · 파일 및 생활 도구 (글로벌 공통 120종 연계):</strong> PDF 병합·분할·회전·추출·워터마크, 이미지 압축·변환·크기 조정, 텍스트 정리·비교, QR·바코드, 날짜·시간·단위 변환, 실시간 참고 환율, 개발자 유틸리티 등 120종의 브라우저 로컬 유틸리티를 제공합니다.
                 </li>
                 <li>
-                  <strong>전문 작업실 (브라우저 로컬 처리):</strong> PDF·문서 작업실(8종: 합치기·분할·페이지 정리·이름 변경·이미지↔PDF·압축·통합 파일 정리), 사진 작업실(7종: 크기 조절·압축·형식 변환·중복/유사 사진 탐색 등), 그리고 PDF·사진·TXT·CSV·XLSX 파일을 한 번에 분류·검증·무압축 ZIP(PKZIP STORE, UTF-8 파일명 플래그 0x0800, 150MB 권장 안내/180MB 상한)으로 패키징하는 통합 파일 정리 작업실(<code className="rounded bg-[#F4F6F8] px-1 py-0.5 text-xs">/platform/file-studio/organizer/</code>)을 운영합니다.
+                  <strong>전문 작업실 (브라우저 로컬 처리):</strong> PDF·문서 작업실(8종: 합치기·분할·페이지 정리·이름 변경·이미지↔PDF·압축·통합 파일 정리), 사진 작업실(7종: 크기 조절·압축·형식 변환·중복/유사 사진 탐색 등), 그리고 PDF·사진·텍스트·표·엑셀 파일을 한 번에 분류·중복 확인·ZIP 묶음 파일(브라우저 메모리 안전 한도 적용)로 저장하는 통합 파일 정리 작업실(<code className="rounded bg-[#F4F6F8] px-1 py-0.5 text-xs">/platform/file-studio/organizer/</code>)을 운영합니다.
                 </li>
                 <li>
-                  <strong>업무 · 생산성 도구 (5종):</strong> 할 일·칸반, 일정·주간 계획표, 가계부, 습관·목표 트래커, 집중력·포모도로 타이머를 별도 계정 없이 브라우저 로컬 저장소(<code className="rounded bg-[#F4F6F8] px-1 py-0.5 text-xs">localStorage</code>)에 저장해 사용할 수 있습니다.
+                  <strong>업무 · 생산성 도구 (5종):</strong> 할 일·칸반, 일정·주간 계획표, 가계부, 습관·목표 트래커, 집중력·포모도로 타이머를 별도 계정 없이 현재 브라우저의 로컬 저장소에 저장해 사용할 수 있습니다.
                 </li>
                 <li>
                   <strong>글로벌 공통 유틸리티 및 국가별 계산기:</strong> 한국 외 11개국(미국·영국·독일·일본·중국·프랑스·캐나다(EN/FR)·호주·인도·브라질·스페인) 12개 지역 언어 홈과 현지 세금·모기지·급여 참고 계산기 51종을 운영 중입니다.
@@ -195,42 +195,76 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
         {pageId === 'privacy' && (
           <>
             <section className="space-y-3">
-              <h2 className="text-xl font-bold text-[#273444]">1. 개인정보 최소 수집 및 로컬 처리 원칙</h2>
+              <h2 className="text-xl font-bold text-[#273444]">1. 개인정보 최소 수집 및 브라우저 내 처리 원칙</h2>
               <p>
-                infokit은 회원가입 및 로그인 기능을 제공하지 않으며, 자체 백엔드 서버나 사용자 데이터베이스를 운영하지 않습니다.
+                infokit은 회원가입과 로그인 기능을 제공하지 않으며, 자체 회원 서버나 데이터베이스를 운영하지 않습니다. 이용자가 계산기에 입력하는 급여·세금·금융 수치나 각종 작업실에서 불러오는 파일은 외부 서버로 업로드하지 않고 현재 사용 중인 웹 브라우저 안에서 직접 처리합니다.
               </p>
               <p>
-                이용자가 계산기, 엑셀·데이터 도구, 업무 문서 생성기, 전문 작업실(PDF·문서 작업실 8종, 사진 작업실 7종, 통합 파일 정리 작업실), 생산성 도구에 입력하거나 불러오는 데이터는 모두 이용자의 웹 브라우저 메모리에서만 처리됩니다. 특히 통합 파일 정리 작업실의 파일 미리보기, Web Crypto 기반 SHA-256 완전 중복 검사, 가상 폴더 분류 및 PKZIP(STORE) 아카이브 생성 역시 외부 서버로 파일을 업로드하지 않으며 파일명과 내용도 분석 도구(GA4)로 전송되지 않습니다. 즐겨찾기, 최근 사용 기록, 국가·언어 선택, 업무 문서 초안, 생산성 도구 기록, 날씨·환율 임시 캐시는 이용자 브라우저의 <code className="rounded bg-[#F4F6F8] px-1.5 py-0.5 text-xs">localStorage</code>에만 저장되며, 브라우저 저장소 삭제 시 함께 제거됩니다.
+                PDF·문서 작업실, 사진 작업실, 통합 파일 정리 작업실의 미리보기·중복 확인·폴더 분류·ZIP 묶음 생성 과정 역시 기기 내부에서만 동작하며, 파일명과 파일 내용은 외부 서버나 웹 분석 도구로 전송되지 않습니다.
               </p>
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-xl font-bold text-[#273444]">2. 실제 사용하는 외부 API 및 전송 데이터 안내</h2>
+              <h2 className="text-xl font-bold text-[#273444]">2. 브라우저 로컬 저장소 이용 안내</h2>
               <p>
-                infokit은 아래의 실제 연동 서비스 외에 추가 외부 데이터 전송 API를 사용하지 않습니다.
+                편의 기능을 제공하기 위해 아래 정보는 이용자 기기의 브라우저 내부 저장소에만 임시 보관됩니다. 이 정보는 infokit 서버로 전송되지 않으며, 브라우저의 인터넷 사용 기록 및 사이트 데이터 삭제 기능으로 언제든 직접 지울 수 있습니다.
+              </p>
+              <ul className="list-disc space-y-2 pl-5">
+                <li>
+                  <strong>환경 및 이용 기록:</strong> 즐겨찾기, 최근 사용한 도구, 최근 계산 이력, 선택한 국가·언어 설정
+                </li>
+                <li>
+                  <strong>작성 및 관리 데이터:</strong> 업무 문서 초안, 공급자 기본 정보, 할 일·일정·가계부·습관·집중 타이머 기록
+                </li>
+                <li>
+                  <strong>임시 캐시 및 화면 전환 정보:</strong> 선택한 날씨 도시와 최근 날씨 조회 결과, 마지막으로 불러온 참고 환율 스냅샷, 카테고리·템플릿 이동 시의 일회성 화면 전달 정보
+                </li>
+              </ul>
+            </section>
+
+            <section className="space-y-3">
+              <h2 className="text-xl font-bold text-[#273444]">3. 외부 연동 서비스 및 전송 정보</h2>
+              <p>
+                infokit은 특정 기능을 제공하는 경우에만 아래의 외부 서비스와 최소한의 통신을 수행합니다.
               </p>
               <ul className="list-disc space-y-2.5 pl-5">
                 <li>
-                  <strong>Open-Meteo (날씨 API · <code className="text-xs">api.open-meteo.com</code>):</strong> 메인 화면의 날씨 위젯에서 이용자가 선택한 도시 또는 직접 &ldquo;내 위치&rdquo; 버튼을 눌러 위치 권한을 허용한 경우에 한해 위도·경도 좌표만 HTTPS로 전송해 현재 기상 정보를 조회합니다. 좌표는 인포킷 서버에 저장하거나 광고·분석에 사용하지 않습니다.
+                  <strong>날씨 정보 조회 (Open-Meteo):</strong> 메인 화면의 날씨 위젯에서 도시를 선택하거나 이용자가 직접 현재 위치 버튼을 눌러 브라우저 위치 권한을 허용한 경우에 한해 해당 지역의 위도·경도 좌표만 전송하여 현재 기상 정보를 불러옵니다. 위치 좌표는 별도로 저장하거나 광고·분석에 사용하지 않습니다.{' '}
+                  <a
+                    href="https://open-meteo.com/en/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#263B53] underline underline-offset-2 hover:text-[#1D2E42]"
+                  >
+                    Open-Meteo 공식 안내
+                  </a>
                 </li>
                 <li>
-                  <strong>Frankfurter API (환율 API · <code className="text-xs">api.frankfurter.app</code>):</strong> 글로벌 환율 변환기(<code className="text-xs">/global/currency-converter/</code>) 이용 시 유럽중앙은행(ECB) 참고 환율을 불러오기 위해 기준 통화 코드(예: <code className="text-xs">from=USD</code>)만 요청합니다. 이름·이메일·계좌번호·환전 금액 등 개인정보나 입력 금액은 전송되지 않으며, 마지막 조회 스냅샷만 브라우저 로컬 저장소에 임시 캐시됩니다.
+                  <strong>참고 환율 조회 (Frankfurter):</strong> 글로벌 환율 변환기를 이용할 때 유럽중앙은행(ECB) 참고 환율을 불러오기 위해 선택한 기준 통화 코드만 요청합니다. 이름·이메일·입력 금액 등 개인정보는 전송되지 않습니다.{' '}
+                  <a
+                    href="https://www.frankfurter.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#263B53] underline underline-offset-2 hover:text-[#1D2E42]"
+                  >
+                    Frankfurter 공식 안내
+                  </a>
                 </li>
                 <li>
-                  <strong>GeoJS (국가 코드 조회 · <code className="text-xs">get.geojs.io</code>):</strong>{' '}
+                  <strong>IP 기반 국가 자동 감지 (현재 비활성화):</strong>{' '}
                   {KOREAN_FIRST_MODE
-                    ? '현재 한국어 우선 운영 모드 적용 중으로 IP 기반 국가 자동 감지 요청이 일시 중지되어 있으며, 루트(/) 접속 시 GeoJS로 어떠한 요청도 전송되지 않습니다. 향후 해당 기능을 다시 활성화하는 경우, 저장된 국가 설정 없이 루트(/)에 최초 접속한 경우에 한해 2자리 국가 코드(예: KR, US)만 확인하기 위해 HTTPS 요청을 보냅니다.'
-                    : '검색로봇이 아닌 방문자가 저장된 국가 설정 없이 루트(/)에 최초 접속한 경우에 한해 2자리 국가 코드(예: KR, US)만 확인하기 위해 클라이언트가 직접 HTTPS 요청을 보냅니다. 표준 HTTP 요청 특성상 접속 IP가 GeoJS 서버에 도달하나, infokit은 IP 주소를 수집·저장·분석하거나 광고 목적으로 사용하지 않습니다.'}
+                    ? '현재 한국어 우선 운영 모드 적용 중으로 IP 기반 국가 자동 감지 기능이 중지되어 있습니다. 첫 화면 접속 시 국가 확인을 위한 외부 조회 요청은 전송되지 않으며, 향후 해당 기능을 다시 켜는 경우 본 방침을 통해 미리 안내하겠습니다.'
+                    : '저장된 국가 설정 없이 첫 화면에 최초 접속한 일반 방문자에 한해 2자리 국가 코드만 확인하는 외부 조회 요청을 수행할 수 있으며, infokit은 접속 IP 주소를 수집·저장·분석하지 않습니다.'}
                 </li>
                 <li>
-                  <strong>FormSubmit (문의 메일 중계 · <code className="text-xs">formsubmit.co</code>):</strong> 이용자가{' '}
+                  <strong>문의 메일 전달 서비스 (FormSubmit):</strong> 이용자가{' '}
                   <a
                     href="/contact/"
                     onClick={(e) => {
                       e.preventDefault();
                       onNavigate('/contact');
                     }}
-                    className="font-semibold text-[#263B53] underline-offset-2 hover:underline"
+                    className="font-semibold text-[#263B53] underline underline-offset-2 hover:text-[#1D2E42]"
                   >
                     문의하기 페이지
                   </a>{' '}
@@ -241,39 +275,100 @@ export function InfoPolicyPage({pageId, onNavigate}: InfoPolicyPageProps) {
                       e.preventDefault();
                       onNavigate('/faq');
                     }}
-                    className="font-semibold text-[#263B53] underline-offset-2 hover:underline"
+                    className="font-semibold text-[#263B53] underline underline-offset-2 hover:text-[#1D2E42]"
                   >
-                    FAQ 질문 폼
+                    FAQ 질문 제안 폼
                   </a>
-                  을 직접 제출한 경우에 한해 이름(닉네임), 회신 이메일, 문의 유형·제목·내용을 운영자 이메일(business0808@naver.com)로 전달하기 위해 사용합니다. 문의 처리 및 답변 완료 후 지체 없이 파기합니다. (이메일 앱 <code className="text-xs">mailto:</code> 방식 선택 시 FormSubmit을 거치지 않습니다.)
+                  을 직접 작성해 제출한 경우에만 이름(또는 닉네임), 회신 이메일, 문의 유형·제목·내용을 운영자 이메일(business0808@naver.com)로 전달하기 위해 외부 폼 전달 서비스를 이용합니다. 문의 처리와 답변이 완료되면 확인 후 지체 없이 파기합니다. 이메일 앱으로 직접 메일을 보내시는 경우 해당 서비스를 거치지 않습니다.{' '}
+                  <a
+                    href="https://formsubmit.co/privacy.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#263B53] underline underline-offset-2 hover:text-[#1D2E42]"
+                  >
+                    FormSubmit 개인정보 안내(PDF)
+                  </a>
+                </li>
+                <li>
+                  <strong>웹 글꼴 (Google Fonts):</strong> 화면 가독성을 높이기 위해 웹 폰트를 불러오는 과정에서 이용자의 브라우저가 Google 서버와 표준 웹 요청을 주고받습니다.{' '}
+                  <a
+                    href="https://policies.google.com/privacy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#263B53] underline underline-offset-2 hover:text-[#1D2E42]"
+                  >
+                    Google 개인정보처리방침
+                  </a>
                 </li>
               </ul>
             </section>
 
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-[#273444]">
-                3. 쿠키(Cookie), 웹 분석(Google Analytics 4) 및 광고(Google AdSense)
+                4. 쿠키, 방문 통계(Google Analytics 4) 및 광고(Google AdSense)
               </h2>
               <p>
-                본 사이트는 방문 통계 파악 및 서비스 품질 개선을 위해 Google LLC의 Google Analytics 4(<code className="text-xs">G-GYFCG84FP7</code>)를 사용하며, Google AdSense(<code className="text-xs">ca-pub-5105545605708726</code>) 광고 게재 시 제3자 공급업체(Google 포함)가 쿠키를 사용하여 이전 방문 기록 등을 바탕으로 광고를 제공할 수 있습니다.
+                infokit은 전반적인 페이지 이용 현황을 파악하고 사이트 품질을 개선하기 위해 Google Analytics 4를 사용하며, 무료 서비스 운영을 위해 Google AdSense 광고를 게재합니다.
               </p>
               <ul className="list-disc space-y-2 pl-5">
                 <li>
-                  Google Analytics는 방문 페이지 경로·제목 등 익명화된 이용 통계를 수집하며, 계산기·문서·파일 도구에 입력한 수치나 파일 내용은 수집·전송하지 않습니다.
+                  <strong>방문 통계 수집 범위:</strong> 페이지 조회 경로·제목 등 통계성 이용 정보만 집계하며, 계산기 입력값, 문서 작성 내용, 파일 작업실에 올린 파일명 및 내용은 수집·전송하지 않습니다.
                 </li>
                 <li>
-                  이용자는 웹 브라우저 설정(쿠키 차단·삭제) 또는 Google Analytics 차단 브라우저 부가기능을 통해 통계 수집을 거부할 수 있습니다.
+                  <strong>광고 쿠키 이용:</strong> Google을 포함한 제3자 광고 공급업체는 쿠키를 사용하여 이용자의 이전 방문 기록을 바탕으로 광고를 표시할 수 있습니다.
                 </li>
                 <li>
-                  맞춤형 광고 쿠키 사용을 원하지 않는 경우 Google 광고 설정(adssettings.google.com)에서 비활성화할 수 있습니다.
+                  <strong>수집 및 맞춤형 광고 거부 방법:</strong> 이용자는 웹 브라우저 설정에서 쿠키를 차단하거나 삭제할 수 있으며, 아래 공식 경로에서 방문 통계 차단 또는 맞춤형 광고 설정 변경이 가능합니다.
+                </li>
+              </ul>
+              <ul className="list-disc space-y-1.5 pl-5 text-sm">
+                <li>
+                  <a
+                    href="https://policies.google.com/technologies/ads"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#263B53] underline underline-offset-2 hover:text-[#1D2E42]"
+                  >
+                    Google 광고 및 쿠키 기술 안내
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://myadcenter.google.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#263B53] underline underline-offset-2 hover:text-[#1D2E42]"
+                  >
+                    Google 내 광고 센터 (맞춤형 광고 관리)
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://tools.google.com/dlpage/gaoptout"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#263B53] underline underline-offset-2 hover:text-[#1D2E42]"
+                  >
+                    Google Analytics 차단 브라우저 부가기능
+                  </a>
                 </li>
               </ul>
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-xl font-bold text-[#273444]">4. 외부 링크, 방침 변경 및 문의처</h2>
+              <h2 className="text-xl font-bold text-[#273444]">5. 외부 링크, 방침 변경 및 문의처</h2>
               <p>
-                공식 법령·세율 출처 안내를 위해 정부·공공기관 등 외부 웹사이트 링크가 포함될 수 있으며, 외부 사이트 이동 후의 개인정보 처리는 해당 기관의 방침을 따릅니다. 법령 또는 연동 서비스 변경 시 본 페이지에 시행일과 변경 내용을 공지합니다. 문의: business0808@naver.com (기준일: 2026-12-20)
+                각종 법령·세율·기준의 공식 출처 안내를 위해 정부 및 공공기관 등 외부 웹사이트 링크가 포함될 수 있습니다. 외부 사이트로 이동한 뒤의 개인정보 처리는 해당 기관의 방침을 따릅니다.
+              </p>
+              <p>
+                연동 서비스나 운영 기준이 변경되는 경우 본 페이지의 시행일과 안내 내용을 갱신하여 공지합니다. 개인정보 및 사이트 이용 관련 문의는{' '}
+                <a
+                  href="mailto:business0808@naver.com"
+                  className="font-semibold text-[#263B53] underline underline-offset-2 hover:text-[#1D2E42]"
+                >
+                  business0808@naver.com
+                </a>
+                으로 연락해 주시기 바랍니다. (시행·갱신일: 2026-12-28)
               </p>
             </section>
           </>

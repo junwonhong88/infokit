@@ -440,7 +440,7 @@ export function CalculationResultSection({
                         {metric.value}
                       </p>
                       {metric.subText && (
-                        <p className="mt-0.5 text-[11px] text-[#64748B]">{metric.subText}</p>
+                        <p className="mt-0.5 text-xs text-[#64748B]">{metric.subText}</p>
                       )}
                     </li>
                   ))}

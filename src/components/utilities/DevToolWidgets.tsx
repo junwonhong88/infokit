@@ -370,7 +370,7 @@ export function DevToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}) 
             <label className="text-xs font-semibold text-[#1E334A]">Test text (max 10,000 chars analyzed)</label>
             <textarea rows={5} value={input} onChange={(e) => setInput(e.target.value)} className={TEXTAREA_CLS} />
             {wasCapped && (
-              <p className="mt-1.5 text-[11px] font-semibold text-[#B64758]">
+              <p className="mt-1.5 text-xs font-semibold text-[#B64758]">
                 Input truncated to first 10,000 characters to prevent browser slowdown.
               </p>
             )}
@@ -474,7 +474,7 @@ export function DevToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}) 
             </select>
           </div>
           <textarea rows={11} value={input} onChange={(e) => setInput(e.target.value)} className={TEXTAREA_CLS} />
-          <p className="text-[11px] text-[#64748B]">Code is formatted strictly as plain text and is never executed or rendered as live HTML/JS.</p>
+          <p className="text-xs text-[#64748B]">Code is formatted strictly as plain text and is never executed or rendered as live HTML/JS.</p>
         </div>
         <div className="space-y-3 rounded-2xl border border-[#D5E4F7] bg-[#F8FBFF] p-5">
           <label className="text-sm font-bold text-[#1E334A]">{ui.outputLabel}</label>
@@ -568,7 +568,7 @@ export function DevToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}) 
               {hashOut || 'Select a file or enter text to compute the hash.'}
             </p>
           )}
-          <p className="text-[11px] text-[#64748B]">Computed locally using Web Crypto SubtleCrypto. Files never leave your browser. MD5 is intentionally omitted because it is cryptographically broken.</p>
+          <p className="text-xs text-[#64748B]">Computed locally using Web Crypto SubtleCrypto. Files never leave your browser. MD5 is intentionally omitted because it is cryptographically broken.</p>
           <CopyReset value={hashOut} onReset={() => { setInput(''); setHashOut(''); setHashFileInfo(''); setHashError(''); }} ui={ui} />
         </div>
       </div>
@@ -624,7 +624,7 @@ export function DevToolWidget({slug, ui}: {slug: string; ui: UtilityUiStrings}) 
             </p>
           </>
         )}
-        <p className="text-[11px] text-[#64748B]">Generated via Web Crypto CSPRNG (`crypto.getRandomValues`). Passwords are never saved to localStorage or sent to any server.</p>
+        <p className="text-xs text-[#64748B]">Generated via Web Crypto CSPRNG (`crypto.getRandomValues`). Passwords are never saved to localStorage or sent to any server.</p>
         <CopyReset value={pwResult.password} onReset={regen} ui={ui} />
       </div>
     </div>

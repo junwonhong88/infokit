@@ -353,6 +353,50 @@ export const PHOTO_STUDIO_TOOLS: PhotoStudioToolMeta[] = [
   },
 ];
 
+export interface PhotoWorkedExample {
+  scenario: string;
+  input: string;
+  output: string;
+}
+
+export const PHOTO_STUDIO_EXAMPLES: Record<PhotoStudioSlug, PhotoWorkedExample> = {
+  resizer: {
+    scenario: '블로그·쇼핑몰 이미지 가로폭 일괄 통일',
+    input: '4032×3024px 스마트폰 JPG 15장 → 최대 너비 1200px · 비율 유지',
+    output: '1200×900px JPG 15장으로 왜곡 없이 축소 후 ZIP 일괄 다운로드',
+  },
+  compressor: {
+    scenario: '웹 업로드 용량 제한 맞춤 압축',
+    input: '평균 4.2MB JPEG 10장 → 품질 80% 설정 후 일괄 실행',
+    output: '파일별 전후 용량·절감률(%)과 시각적 미리보기 확인 후 선택 다운로드',
+  },
+  converter: {
+    scenario: '투명 없는 대용량 PNG를 WebP로 변환',
+    input: '배경 사진 PNG 8장 → 출력 형식 WebP · 품질 옵션 지정',
+    output: '웹 게시용 경량 WebP 8장 및 전후 크기 비교표 제공',
+  },
+  'duplicate-finder': {
+    scenario: '백업 폴더에 중복 저장된 사진 확인',
+    input: '사진 45장 등록(예: IMG_001.jpg와 IMG_001_복사.jpg 포함)',
+    output: 'SHA-256 내용 해시가 100% 동일한 그룹만 안전하게 표시(자동 삭제 없음)',
+  },
+  'similar-finder': {
+    scenario: '연사 촬영 사진 중 유사 컷 비교',
+    input: '비슷한 구도로 찍은 사진 30장 → 민감도(해밍 거리) 슬라이더 조정',
+    output: '외부 AI 없이 기기 내 dHash 계산으로 유사 후보 그룹을 나란히 미리보기',
+  },
+  renamer: {
+    scenario: '행사·출장 사진 날짜순 파일명 정리',
+    input: 'DSC0102.jpg 등 20장 → 접두어 "2026_세미나_" + 2자리 순번 적용',
+    output: '2026_세미나_01.jpg ~ 20.jpg 규칙 미리보기 및 변경 목록 CSV 제공',
+  },
+  'contact-sheet': {
+    scenario: '시공·점검 사진 보고용 한 장 시트 제작',
+    input: '현장 사진 12장 → 4열 격자 · 간격 보통 · 파일명 표시 켜기',
+    output: '3×4 격자 Contact Sheet PNG/JPG 저장 또는 바로 인쇄 가능',
+  },
+};
+
 export const PHOTO_STUDIO_SLUGS: PhotoStudioSlug[] = PHOTO_STUDIO_TOOLS.map((t) => t.slug);
 
 export function isPhotoStudioSlug(value: string): value is PhotoStudioSlug {

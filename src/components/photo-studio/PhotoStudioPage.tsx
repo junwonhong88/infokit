@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import {
+  PHOTO_STUDIO_EXAMPLES,
   PHOTO_STUDIO_HUB_META,
   PHOTO_STUDIO_TOOLS,
   getPhotoStudioToolBySlug,
@@ -136,6 +137,29 @@ export function PhotoStudioPage({slug, onNavigate}: PhotoStudioPageProps) {
           </ul>
         </div>
       </section>
+
+      {PHOTO_STUDIO_EXAMPLES[slug] && (
+        <section className="rounded-2xl border border-[#CCFBF1] bg-[#F0FDFA] p-6 print:hidden">
+          <h2 className="text-base font-bold text-[#1E334A]">실제 작업 예시</h2>
+          <p className="mt-1.5 text-sm font-semibold text-[#0F766E]">
+            {PHOTO_STUDIO_EXAMPLES[slug].scenario}
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-[#E2E8F0] bg-white p-4">
+              <p className="text-xs font-semibold text-[#64748B]">입력 예시</p>
+              <p className="mt-1 text-sm leading-relaxed text-[#334155]">
+                {PHOTO_STUDIO_EXAMPLES[slug].input}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#E2E8F0] bg-white p-4">
+              <p className="text-xs font-semibold text-[#0F766E]">결과 예시</p>
+              <p className="mt-1 text-sm leading-relaxed text-[#334155]">
+                {PHOTO_STUDIO_EXAMPLES[slug].output}
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-6 print:hidden">
         <h2 className="text-base font-bold text-[#1E334A]">처리 방식 및 제한 안내</h2>
@@ -266,7 +290,7 @@ function PhotoStudioHubView({onNavigate}: {onNavigate: (path: string) => void}) 
                 <p className="mt-1.5 flex-1 text-xs leading-relaxed text-[#64748B]">
                   {tool.shortDesc}
                 </p>
-                <p className="mt-3 text-[11px] font-medium text-[#64748B]">
+                <p className="mt-3 text-xs font-medium text-[#64748B]">
                   지원: {tool.supportedFormats}
                 </p>
                 <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#0F766E]">

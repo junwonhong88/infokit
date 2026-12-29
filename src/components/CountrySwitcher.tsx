@@ -174,7 +174,7 @@ export function CountrySwitcher({
           aria-label={dict.switcherAriaLabel}
           className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-[0_12px_28px_-8px_rgba(30,51,74,0.16)]"
         >
-          <p className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+          <p className="px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-[#64748B]">
             {dict.switcherTitle}
           </p>
           <div className="max-h-96 overflow-y-auto pr-0.5 space-y-0.5">
@@ -210,7 +210,7 @@ export function CountrySwitcher({
                       </span>
                       <span className="min-w-0 truncate">
                         <span className="block truncate">{item.nativeName}</span>
-                        <span className="block truncate text-[11px] font-normal text-[#64748B]">
+                        <span className="block truncate text-xs font-normal text-[#64748B]">
                           {item.languageDisplay} · {item.currency.code}
                         </span>
                       </span>
@@ -233,7 +233,7 @@ export function CountrySwitcher({
                               e.preventDefault();
                               handleChoose(code, loc);
                             }}
-                            className={`inline-flex min-h-[28px] items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                            className={`inline-flex min-h-[28px] items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold transition-colors ${
                               isActiveLoc
                                 ? 'border-[#2B63B8] bg-white text-[#2B63B8]'
                                 : 'border-[#CBD5E1] bg-white/80 text-[#475569] hover:border-[#94A3B8]'

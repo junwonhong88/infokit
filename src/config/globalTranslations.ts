@@ -113,7 +113,12 @@ export interface GlobalUiDictionary {
       seoTitle: string;
       seoDescription: string;
       lead: string;
-      sections: Array<{heading: string; paragraphs: string[]}>;
+      sections: Array<{
+        heading: string;
+        paragraphs: string[];
+        bullets?: string[];
+        links?: Array<{label: string; href: string}>;
+      }>;
     }
   >;
 }
@@ -415,87 +420,189 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
       about: {
         title: 'About infokit US',
         seoTitle: 'About infokit US | Free Browser-Based Calculators',
-        seoDescription: 'Learn how infokit US builds free, privacy-first calculators for sales tax, mortgages, and everyday spending directly in your browser.',
-        lead: 'infokit US is the United States regional edition of infokit, delivering clean, fast financial calculators without sign-ups or hidden data collection.',
+        seoDescription: 'Learn how infokit US builds free, browser-based calculators for federal tax, sales tax, mortgages, paychecks, and everyday spending without accounts.',
+        lead: 'infokit US is the United States regional edition of infokit, built to deliver fast, readable financial calculators and everyday browser utilities without sign-ups, installs, or server uploads.',
         sections: [
           {
-            heading: 'Privacy-first local calculation',
+            heading: 'What infokit US offers',
             paragraphs: [
-              'Every calculation runs strictly inside your web browser. Dollar amounts, mortgage terms, and bill totals you type are never transmitted to or stored on an infokit server.',
+              'The US edition focuses on everyday American dollar ($) calculations formatted with MM/DD/YYYY dates, paired with our shared library of browser-based document, image, spreadsheet, and conversion utilities.',
+            ],
+            bullets: [
+              'Tax and income estimators: US Federal Income Tax (2026 IRS brackets & standard deduction) and Paycheck Estimator (federal, FICA, optional 401(k), and verified no-tax or flat-rate states).',
+              'Everyday spending and housing: Sales Tax Calculator (user-supplied rates), US Mortgage Calculator (P&I with optional property tax, insurance, and HOA), and US Tip & Bill Split Calculator.',
+              'Shared browser utilities: PDF merging/splitting, image resizing/compression, text tools, currency conversion using ECB reference rates, and unit converters.',
             ],
           },
           {
-            heading: 'Transparent formula policy',
+            heading: 'Privacy-first local calculation',
             paragraphs: [
-              'Mathematical calculators such as Sales Tax, Mortgage P&I, and Tip calculators are available immediately with disclosed formulas. Complex statutory tools covering federal and 50-state payroll or income taxes are clearly marked as pending verification rather than showing unverified tax brackets.',
+              'Every calculation and file operation runs directly inside your web browser. Dollar amounts, mortgage terms, paycheck figures, and files you open are not uploaded to or stored on an infokit server.',
+            ],
+          },
+          {
+            heading: 'Transparent scope and verification',
+            paragraphs: [
+              'Each calculator states its reference year, formula summary, and exclusions—such as state-specific progressive income tax tables, local county surtaxes, or lender-specific escrow adjustments—so you can see exactly what is and is not included before relying on an estimate.',
             ],
           },
         ],
       },
       contact: {
-        title: 'Contact infokit',
+        title: 'Contact infokit US',
         seoTitle: 'Contact | infokit US',
-        seoDescription: 'Report a calculation issue, suggest a new U.S. calculator, or reach the infokit team by email.',
-        lead: 'Questions, corrections, or suggestions for new U.S. calculators are always welcome.',
+        seoDescription: 'Report a calculation issue, share feedback, or suggest a new US calculator by emailing the infokit operator directly.',
+        lead: 'We welcome bug reports, formula corrections, display issue notices, and ideas for new US calculators. Reach the infokit operator directly by email—no support portal account or contact form tracking is required.',
         sections: [
           {
-            heading: 'Email support',
+            heading: 'What to include for faster review',
             paragraphs: [
-              'Reach us at business0808@naver.com. Please include the calculator URL and the inputs that produced an unexpected result (avoid sending sensitive personal financial documents).',
+              'When reporting an unexpected calculation result or layout issue on desktop or mobile, including a few basic details helps us reproduce and verify the problem quickly:',
+            ],
+            bullets: [
+              'The calculator name or full page URL (for example, /us/mortgage-calculator/).',
+              'The sample input values you entered and whether you expected a different figure.',
+              'Your device type and web browser (for example, iPhone Safari or desktop Chrome).',
+            ],
+          },
+          {
+            heading: 'Please do not send sensitive personal information',
+            paragraphs: [
+              'Email messages should never include Social Security numbers, W-2 or tax return PDFs, bank statements, credit card numbers, or private loan disclosures. Simplified hypothetical sample numbers are always enough for us to test a formula.',
+            ],
+          },
+          {
+            heading: 'Scope of email support',
+            paragraphs: [
+              'Messages are reviewed for site maintenance, accuracy checks, translation fixes, and future tool planning. infokit does not provide individualized tax preparation, legal counsel, mortgage underwriting, or financial planning advice.',
             ],
           },
         ],
       },
       privacy: {
-        title: 'Privacy Policy (US)',
+        title: 'Privacy Policy — infokit US',
         seoTitle: 'Privacy Policy | infokit US',
-        seoDescription: 'Read how infokit US handles browser storage, optional IP country detection, Open-Meteo weather requests, analytics, advertising, and CCPA rights.',
-        lead: 'infokit requires no account and does not collect or store the financial figures you enter into calculators.',
+        seoDescription: 'Learn how infokit US handles browser-local calculations, local storage preferences, optional weather and exchange-rate requests, analytics, and advertising.',
+        lead: 'infokit requires no account and does not collect or store the financial figures or files you process in its calculators and browser tools. Last updated: 2026-12-28.',
         sections: [
           {
-            heading: 'Client-side calculator inputs',
+            heading: '1. Local processing and no user database',
             paragraphs: [
-              'All calculations execute locally in your browser. Preferences such as your selected country, weather city, and recent tool list are saved solely in your browser localStorage and can be cleared anytime.',
+              'infokit runs as a static website without user accounts, login forms, or an application database. Dollar amounts, tax assumptions, loan inputs, and files opened in PDF, image, or spreadsheet tools are processed strictly inside your browser memory and are not uploaded to infokit servers.',
             ],
           },
           {
-            heading: 'Region detection & weather widget',
+            heading: '2. Browser local storage',
             paragraphs: [
-              'On an initial visit to the root domain without a saved country preference, infokit may perform a one-time HTTPS lookup via GeoJS to obtain only your two-letter country code (no IP address is stored by infokit). When you view the weather widget, coordinates for your chosen city—or your device location only after you click the location button—are sent to Open-Meteo. In the shared currency converter, only the base currency code is sent to the Frankfurter API (no personal data or amounts).',
+              'To remember your preferences across visits, infokit stores small pieces of non-sensitive information in your browser’s local storage. You can remove all saved items at any time by clearing site data in your browser settings.',
+            ],
+            bullets: [
+              'Selected country and language edition.',
+              'Recently used tools and favorites.',
+              'Selected weather city and short-lived weather or exchange-rate reference cache.',
             ],
           },
           {
-            heading: 'Analytics, advertising & California privacy notice (CCPA)',
+            heading: '3. External services used for specific features',
             paragraphs: [
-              'We use Google Analytics 4 (GA4) to understand aggregate page visits and Google AdSense to display advertisements. Third-party vendors may use cookies in accordance with their own privacy policies. California residents have the right to request disclosure or deletion of personal information collected by third-party ad partners; we do not sell personal information entered into our calculators.',
+              'When you use certain optional features, your browser communicates directly with the corresponding third-party service below:',
+            ],
+            bullets: [
+              'Weather widget (Open-Meteo): sends only latitude and longitude coordinates for your selected city—or your device location only after you press the location button and approve permission—to fetch current weather data.',
+              'Currency converter (Frankfurter): sends only the base currency code to retrieve European Central Bank reference exchange rates. Personal details and entered conversion amounts are not sent.',
+              'IP-based country detection (currently paused): automatic country detection on the root page is disabled while the site operates in Korean-first default mode, so no automatic country lookup request is sent when you visit the root URL.',
+              'Web fonts (Google Fonts): your browser makes standard web requests to Google servers to load display fonts.',
+              'Direct email contact: on infokit US, inquiries go straight through your email app to business0808@naver.com without passing through an embedded third-party form relay.',
+            ],
+            links: [
+              {label: 'Open-Meteo terms', href: 'https://open-meteo.com/en/terms'},
+              {label: 'Frankfurter project', href: 'https://www.frankfurter.app/'},
+              {label: 'Google Privacy Policy', href: 'https://policies.google.com/privacy'},
+            ],
+          },
+          {
+            heading: '4. Cookies, analytics, and advertising',
+            paragraphs: [
+              'infokit uses Google Analytics 4 to understand aggregate page visits and improve site usability, and Google AdSense to display ads that keep the tools free. Calculator inputs, document text, and local file names or contents are not sent to analytics.',
+              'Third-party advertising vendors, including Google, may use cookies to serve ads based on prior visits to this or other websites. You can block or delete cookies in your browser settings and manage ad personalization or opt out of Google Analytics using the official links below.',
+            ],
+            links: [
+              {label: 'How Google uses cookies in advertising', href: 'https://policies.google.com/technologies/ads'},
+              {label: 'Google My Ad Center', href: 'https://myadcenter.google.com/'},
+              {label: 'Google Analytics opt-out add-on', href: 'https://tools.google.com/dlpage/gaoptout'},
+            ],
+          },
+          {
+            heading: '5. External links and contact',
+            paragraphs: [
+              'Official agency links (such as IRS or CFPB resources) are included for verification. External websites operate under their own privacy policies. If you have questions about this notice, email business0808@naver.com.',
             ],
           },
         ],
       },
       terms: {
-        title: 'Terms of Use',
+        title: 'Terms of Use — infokit US',
         seoTitle: 'Terms of Use | infokit US',
-        seoDescription: 'Terms governing use of infokit US calculators, intellectual property, and limitation of liability.',
-        lead: 'By accessing infokit US, you agree to use the calculators and guides for informational purposes under these terms.',
+        seoDescription: 'Clear terms governing free access, informational use, acceptable behavior, local file handling, and limitations of liability on infokit US.',
+        lead: 'By accessing infokit US, you agree to use its calculators, guides, and browser utilities for general informational purposes under the terms below. Last updated: 2026-12-28.',
         sections: [
           {
-            heading: 'Informational use only',
+            heading: '1. Free informational service',
             paragraphs: [
-              'Tools are provided "as is" without warranties of completeness or legal suitability. Always confirm tax filings, loan disclosures, and contractual obligations with official agencies or qualified professionals.',
+              'infokit US provides free, no-account browser calculators and general reference utilities covering US federal income tax estimates, paycheck withholding approximations, sales tax, mortgages, tipping, and everyday conversions.',
+              'Content, formulas, and available tools may be updated, paused, or removed as tax-year brackets, technical standards, or maintenance priorities change.',
+            ],
+          },
+          {
+            heading: '2. Not tax, legal, or financial advice',
+            paragraphs: [
+              'All calculations and explanatory notes are provided for illustration and planning estimates only. They do not constitute tax preparation, accounting, legal, mortgage lending, or investment advice.',
+              'Actual tax bills, paycheck withholding, and loan payments depend on personal deductions, credits, state and local tax rules, lender fees, escrow items, and official agency determinations. Always verify final figures with official agencies (such as the IRS, SSA, or your state department of revenue) or a qualified professional.',
+            ],
+          },
+          {
+            heading: '3. Local file processing and backups',
+            paragraphs: [
+              'When using linked browser-based PDF, image, or spreadsheet tools, files stay in your browser memory and your original files are not deleted or overwritten automatically. Because browser memory limits and format differences can affect output quality, always keep backup copies of important documents and review exported files before sending or filing them.',
+            ],
+          },
+          {
+            heading: '4. Acceptable use and intellectual property',
+            paragraphs: [
+              'You are free to use infokit US for personal, educational, and general workplace estimates. Automated scraping that disrupts service availability, injecting malicious inputs, or copying and reselling the site’s interface, copy, or code without permission is not permitted.',
+            ],
+          },
+          {
+            heading: '5. Limitation of liability and external links',
+            paragraphs: [
+              'Tools are provided on an "as is" basis without warranties of completeness, uninterrupted availability, or suitability for a particular legal or financial purpose. To the extent permitted by applicable law, infokit is not responsible for decisions or outcomes resulting solely from relying on estimated tool outputs or content on linked third-party websites.',
+            ],
+          },
+          {
+            heading: '6. Contact for corrections',
+            paragraphs: [
+              'If you spot a formula discrepancy, outdated rate reference, or broken link, please email business0808@naver.com so we can review and update the page.',
             ],
           },
         ],
       },
       disclaimer: {
-        title: 'Calculation Basis & Disclaimer',
+        title: 'Calculation Basis & Disclaimer — infokit US',
         seoTitle: 'Calculation Disclaimer | infokit US',
-        seoDescription: 'Understand how infokit US estimates sales tax, mortgages, and tips, and review limitations on federal/state tax calculations.',
-        lead: 'All infokit US results are estimates based on standard mathematical formulas and user-supplied rates.',
+        seoDescription: 'Understand how infokit US estimates federal taxes, paychecks, sales tax, mortgages, and tips, plus key exclusions to verify.',
+        lead: 'All infokit US results are estimates based on standard mathematical formulas, disclosed reference thresholds, and user-supplied inputs.',
         sections: [
           {
-            heading: 'No tax or financial advice',
+            heading: 'Federal and state tax exclusions',
             paragraphs: [
-              'Sales tax varies by state, county, city, and product exemption. Mortgage estimates exclude lender-specific fees, PMI unless noted, and escrow adjustments. infokit is not a tax preparer, lender, or licensed financial advisor.',
+              'Federal income tax and paycheck estimates use published ordinary income brackets and standard deductions for the stated tax year. They do not model itemized deductions, tax credits (such as the Child Tax Credit), AMT, capital gains rates, progressive state income taxes, local city taxes, or custom W-4 adjustments.',
+            ],
+          },
+          {
+            heading: 'Sales tax, mortgages, and tipping',
+            paragraphs: [
+              'Sales tax depends on state, county, city, and product exemptions, so rates are supplied directly by the user. Mortgage estimates show principal and interest plus any optional tax, insurance, or HOA figures you enter, and exclude closing costs, lender origination fees, and PMI unless accounted for separately.',
+              'infokit is not a tax preparer, payroll provider, lender, or licensed financial advisor. Always check official IRS, SSA, CFPB, or state agency resources before filing or signing.',
             ],
           },
         ],
@@ -626,13 +733,25 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
       about: {
         title: 'About infokit UK',
         seoTitle: 'About infokit UK | Free Online Calculators',
-        seoDescription: 'Learn about infokit UK, our browser-based calculation policy, and our verification process for HMRC tax tools.',
-        lead: 'infokit UK provides fast, clutter-free financial calculators tailored to United Kingdom formats and tax rates.',
+        seoDescription: 'Learn about infokit UK, our live GBP calculators for Income Tax, NI, VAT, Stamp Duty, mortgages, and pensions, and our browser-only approach.',
+        lead: 'infokit UK provides fast, clutter-free financial calculators formatted in GBP (£) and DD/MM/YYYY dates—running directly in your browser without registration.',
         sections: [
           {
-            heading: 'Accuracy first',
+            heading: 'Live UK calculators',
             paragraphs: [
-              'Tools with exact statutory or mathematical definitions—such as the 20% / 5% VAT calculator and mortgage repayment estimator—are live now. Regional salary and National Insurance tools remain marked as coming soon until every current tax year band is verified against GOV.UK.',
+              'Our UK edition includes estimators for take-home pay, Income Tax (England/Wales/NI and Scotland), Class 1 and Class 4 National Insurance, VAT (20%, 5%, 0%), Stamp Duty, mortgages (repayment and interest-only), and pension contributions, alongside shared browser document and image tools.',
+            ],
+          },
+          {
+            heading: 'Browser-only processing',
+            paragraphs: [
+              'Salary figures, VAT invoices, loan balances, and opened files stay strictly inside your browser memory. Nothing you enter into a calculator is uploaded to or stored on an infokit server.',
+            ],
+          },
+          {
+            heading: 'Transparent reference basis',
+            paragraphs: [
+              'Every tool states the tax year, formula summary, and exclusions (such as student loan plans, non-standard tax codes, or devolved property tax differences) and links to GOV.UK or HMRC for final verification.',
             ],
           },
         ],
@@ -640,69 +759,120 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
       contact: {
         title: 'Contact infokit UK',
         seoTitle: 'Contact | infokit UK',
-        seoDescription: 'Contact the infokit team with UK calculator feedback or corrections.',
-        lead: 'Send feedback, bug reports, or new calculator requests to business0808@naver.com.',
+        seoDescription: 'Contact the infokit team with UK calculator feedback, HMRC rate updates, or bug reports.',
+        lead: 'Send feedback, bug reports, or new UK calculator requests directly to business0808@naver.com.',
         sections: [
           {
             heading: 'Helpful details to include',
             paragraphs: [
-              'Please share the page URL, browser used, and sample figures so we can reproduce any issue quickly without needing personal information. Do not include National Insurance numbers or private financial documents.',
-              'Reports on VAT rate changes, mortgage rounding behavior, and ideas for new UK calculators are welcome at any time; individual tax or financial advice cannot be provided.',
+              'Please share the relevant page URL, browser used, and hypothetical sample figures so we can reproduce any calculation or display issue quickly without needing personal information.',
+            ],
+            bullets: [
+              'Page URL (for example, /uk/salary-take-home-calculator/).',
+              'Sample input numbers and the output you expected.',
+              'Device and browser (for example, desktop Chrome or mobile Safari).',
+            ],
+          },
+          {
+            heading: 'Data safety and support scope',
+            paragraphs: [
+              'Do not send National Insurance numbers, payslips, P60s, or private financial records by email. Reports on VAT or tax-band updates are always welcome, though individual tax or financial advice cannot be provided.',
             ],
           },
         ],
       },
       privacy: {
-        title: 'Privacy Policy (UK GDPR)',
+        title: 'Privacy Policy — infokit UK',
         seoTitle: 'Privacy Policy | infokit UK',
-        seoDescription: 'UK GDPR privacy notice covering local browser calculation, localStorage, Open-Meteo weather, analytics, and advertising cookies.',
-        lead: 'infokit processes calculator inputs solely inside your browser under a strict data-minimisation approach.',
+        seoDescription: 'Read how infokit UK handles local browser calculation, browser storage, optional weather and exchange-rate requests, analytics, and advertising.',
+        lead: 'infokit processes calculator inputs solely inside your browser without requiring an account or operating a user database. Last updated: 2026-12-28.',
         sections: [
           {
-            heading: 'Data controller & local storage',
+            heading: '1. Local processing and browser storage',
             paragraphs: [
-              'Your entered amounts are never uploaded to our servers. Browser localStorage holds only optional preferences (region, weather city, recent tools). You may erase these anytime via your browser settings.',
+              'Your entered amounts and local tool files are never uploaded to infokit servers. Your browser’s local storage holds only optional convenience preferences such as your chosen region, weather city, recently used tools, and temporary weather or exchange-rate reference cache. You can clear these anytime in your browser settings.',
             ],
           },
           {
-            heading: 'External services & UK GDPR rights',
+            heading: '2. External services',
             paragraphs: [
-              'We use Google Analytics 4 for aggregate traffic insights, Google AdSense for advertising, Open-Meteo for optional city weather lookups, the Frankfurter API in the shared currency converter (base currency code only, no personal data or amounts), and a one-time keyless GeoJS lookup on the root page solely to detect your country code without storing IP addresses. Under UK GDPR you have rights to access, rectify, erase, or object to personal data processing by third-party processors.',
+              'Optional features communicate with specific third-party providers only when used:',
+            ],
+            bullets: [
+              'Open-Meteo (weather widget): receives only coordinates for your chosen city, or your device location only after you press the location button.',
+              'Frankfurter (shared currency converter): receives only the base currency code to fetch ECB reference rates, with no personal data or amounts.',
+              'IP-based country detection (currently paused): disabled while the site operates in Korean-first default mode, so no automatic country lookup request runs when visiting the root page.',
+              'Google Fonts: standard web requests made by your browser to load page fonts.',
+              'Email inquiries: messages sent to business0808@naver.com go directly through your email application.',
+            ],
+            links: [
+              {label: 'Open-Meteo terms', href: 'https://open-meteo.com/en/terms'},
+              {label: 'Frankfurter project', href: 'https://www.frankfurter.app/'},
+              {label: 'Google Privacy Policy', href: 'https://policies.google.com/privacy'},
+            ],
+          },
+          {
+            heading: '3. Cookies, analytics, and advertising',
+            paragraphs: [
+              'We use Google Analytics 4 for aggregate visit statistics and Google AdSense for advertising. Calculator inputs and local files are not sent to analytics. Third-party ad vendors may use cookies according to their own privacy policies; you can block cookies in your browser or use the official controls below.',
+            ],
+            links: [
+              {label: 'Google advertising & cookies', href: 'https://policies.google.com/technologies/ads'},
+              {label: 'Google My Ad Center', href: 'https://myadcenter.google.com/'},
+              {label: 'Google Analytics opt-out', href: 'https://tools.google.com/dlpage/gaoptout'},
+            ],
+          },
+          {
+            heading: '4. External links and inquiries',
+            paragraphs: [
+              'Links to GOV.UK, HMRC, and MoneyHelper are provided for reference and follow their own privacy notices. For privacy questions, email business0808@naver.com.',
             ],
           },
         ],
       },
       terms: {
-        title: 'Terms of Use',
+        title: 'Terms of Use — infokit UK',
         seoTitle: 'Terms of Use | infokit UK',
-        seoDescription: 'Terms of use for infokit UK calculators and guides.',
-        lead: 'infokit UK calculators are provided free of charge for general reference.',
+        seoDescription: 'Terms of use for infokit UK calculators and informational browser utilities.',
+        lead: 'infokit UK calculators are provided free of charge for general reference without registration. Last updated: 2026-12-28.',
         sections: [
           {
-            heading: 'Permitted use & service changes',
+            heading: '1. Permitted use and service updates',
             paragraphs: [
-              'You may use infokit UK free of charge for personal and informational estimates directly in your browser without creating an account. Automated scraping or republishing of site layouts and copy for commercial resale is not permitted.',
-              'Calculators, reference text, and supported features may be updated or paused without prior notice as official HMRC rates or technical standards change.',
+              'You may use infokit UK free of charge for personal and general informational estimates directly in your browser. Automated scraping or republishing of site layouts, code, and copy for commercial resale is not permitted.',
+              'Calculators, reference notes, and supported features may be updated or paused as official HMRC tax bands or technical standards change.',
             ],
           },
           {
-            heading: 'Limitation of liability',
+            heading: '2. Backups and local tools',
             paragraphs: [
-              'We aim to maintain accurate mathematical logic but accept no liability for decisions made solely on indicative calculator results. Always check official GOV.UK guidance.',
+              'Browser-based PDF, image, and spreadsheet tools process files locally and do not modify original files on your device. Always keep backups of important documents and review exported results before sharing them.',
+            ],
+          },
+          {
+            heading: '3. Limitation of liability',
+            paragraphs: [
+              'Tools are provided "as is" for reference only and do not constitute regulated financial, mortgage, or tax advice. Always confirm official tax, NI, VAT, and property obligations with HMRC, GOV.UK, or a qualified adviser.',
             ],
           },
         ],
       },
       disclaimer: {
-        title: 'Calculation Basis & Disclaimer',
+        title: 'Calculation Basis & Disclaimer — infokit UK',
         seoTitle: 'Disclaimer | infokit UK',
-        seoDescription: 'Basis of calculations, UK VAT rates, and mortgage limitations on infokit UK.',
-        lead: 'UK VAT rates reflect HMRC published standard (20%) and reduced (5%) rates; exemptions and zero-rating depend on the specific goods or services supplied.',
+        seoDescription: 'Basis of calculations, UK VAT rates, Income Tax regional differences, and mortgage limitations on infokit UK.',
+        lead: 'UK results are indicative browser estimates based on published HMRC rates and standard formulas.',
         sections: [
           {
-            heading: 'Regional tax differences',
+            heading: 'VAT and regional tax differences',
             paragraphs: [
-              'Income Tax bands differ between Scotland and England, Wales, and Northern Ireland. Mortgage calculations exclude arrangement fees, stamp duty (SDLT/LBTT/LTT), and insurance unless entered manually.',
+              'VAT rates reflect standard (20%), reduced (5%), and zero (0%) categories; exemptions depend on the specific goods or services supplied. Income Tax bands differ between Scotland and England, Wales, and Northern Ireland, while Class 1/4 National Insurance uses standard UK-wide thresholds.',
+            ],
+          },
+          {
+            heading: 'Mortgages and official verification',
+            paragraphs: [
+              'Mortgage estimates exclude arrangement fees, valuation costs, insurance, and Stamp Duty (SDLT/LBTT/LTT) unless checked separately. Always confirm final figures with GOV.UK, HMRC, MoneyHelper, or a regulated adviser.',
             ],
           },
         ],
@@ -833,78 +1003,136 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
       about: {
         title: 'Über infokit Deutschland',
         seoTitle: 'Über uns | infokit Deutschland',
-        seoDescription: 'Informationen über infokit Deutschland, Datenschutz im Browser und unser Qualitätsprinzip für Steuerrechner.',
-        lead: 'infokit Deutschland stellt übersichtliche, kostenlose Online-Rechner für Euro-Beträge und deutsche Datumsformate bereit.',
+        seoDescription: 'Informationen über infokit Deutschland, lokale Berechnung im Browser und unser Qualitätsprinzip.',
+        lead: 'infokit Deutschland stellt übersichtliche, kostenlose Online-Rechner in Euro (€) und deutschem Datumsformat (TT.MM.JJJJ) ohne Registrierung bereit.',
         sections: [
           {
-            heading: 'Keine ungeprüften Steuersätze',
+            heading: 'Verfügbare Rechner & Prüfprinzip',
             paragraphs: [
-              'Mathematisch eindeutige Rechner (Mehrwertsteuer 19 % / 7 %, Brutto-Gehaltsvergleich) stehen sofort bereit. Komplexe Lohnsteuer- und Sozialversicherungsrechner sind bis zur vollständigen Prüfung klar als „Demnächst“ gekennzeichnet.',
+              'Sofort nutzbar sind Rechner für Mehrwertsteuer (19 % / 7 %), Einkommensteuer, Sozialversicherung, Baufinanzierung, Mietkaution und Gehaltsvergleich sowie lokale PDF-, Bild- und Tabellen-Werkzeuge.',
+              'Komplexe Konstellationen, die erst vollständig geprüft werden müssen, bleiben ausdrücklich als „Demnächst“ gekennzeichnet (und von Suchmaschinen ausgeschlossen).',
+            ],
+          },
+          {
+            heading: 'Lokale Verarbeitung im Browser',
+            paragraphs: [
+              'Alle Berechnungen und Dateiverarbeitungen erfolgen direkt im Arbeitsspeicher Ihres Browsers. Ihre Eingaben werden weder an infokit-Server hochgeladen noch in einer Benutzerdatenbank gespeichert.',
             ],
           },
         ],
       },
       contact: {
-        title: 'Kontakt',
+        title: 'Kontakt — infokit Deutschland',
         seoTitle: 'Kontakt | infokit Deutschland',
         seoDescription: 'Kontaktmöglichkeit für Hinweise, Korrekturen oder neue Rechnervorschläge auf infokit Deutschland.',
-        lead: 'Bei Fragen oder Korrekturhinweisen erreichen Sie uns per E-Mail unter business0808@naver.com.',
+        lead: 'Bei Fragen, Fehlerhinweisen oder Vorschlägen für weitere Werkzeuge erreichen Sie uns direkt per E-Mail unter business0808@naver.com.',
         sections: [
           {
-            heading: 'Hinweis zur Anfrage',
+            heading: 'Hilfreiche Angaben für eine schnelle Prüfung',
             paragraphs: [
-              'Bitte nennen Sie die URL des Rechners, Ihren Browser und Beispielwerte – senden Sie jedoch keine Steuer-IDs, Gehaltsabrechnungen oder sensiblen persönlichen Dokumente.',
-              'Rückmeldungen zu Steuersätzen, Darstellungsfehlern sowie Vorschläge für weitere Werkzeuge auf infokit Deutschland sind jederzeit willkommen; eine individuelle Steuerberatung wird nicht angeboten.',
+              'Bitte nennen Sie bei Darstellungs- oder Rechenfehlern die URL des Rechners, Ihren Browser sowie unverbindliche Beispielwerte, damit wir das Verhalten nachvollziehen können.',
+            ],
+          },
+          {
+            heading: 'Keine sensiblen Dokumente senden',
+            paragraphs: [
+              'Bitte senden Sie keine Steuer-IDs, Gehaltsabrechnungen, Kontoauszüge oder Ausweisdokumente per E-Mail. Eine individuelle Steuer-, Rechts- oder Finanzberatung wird nicht angeboten.',
             ],
           },
         ],
       },
       privacy: {
-        title: 'Datenschutzerklärung (DSGVO)',
+        title: 'Datenschutzerklärung — infokit Deutschland',
         seoTitle: 'Datenschutzerklärung | infokit Deutschland',
-        seoDescription: 'DSGVO-Hinweise zu lokalen Browser-Berechnungen, localStorage, Open-Meteo, Google Analytics und Google AdSense.',
-        lead: 'Ihre eingegebenen Rechenwerte werden ausschließlich lokal in Ihrem Browser verarbeitet und nicht an infokit-Server übertragen.',
+        seoDescription: 'Hinweise zu lokalen Browser-Berechnungen, Browserspeicher, Wetter- und Wechselkursabfragen, Statistik und Werbung.',
+        lead: 'infokit benötigt kein Benutzerkonto. Ihre eingegebenen Rechenwerte und Dateien werden ausschließlich lokal in Ihrem Browser verarbeitet. Stand: 2026-12-28.',
         sections: [
           {
-            heading: 'Speicherung & Drittdienste',
+            heading: '1. Lokale Verarbeitung & Browserspeicher',
             paragraphs: [
-              'Im localStorage Ihres Browsers werden nur optionale Komforteinstellungen (gewählte Region, Wetter-Stadt, Verlauf) gespeichert. Bei erstmaligem Aufruf der Startseite ohne Regionswahl kann eine einmalige HTTPS-Abfrage über GeoJS ausschließlich den zweistelligen Ländercode ermitteln (ohne Speicherung der IP-Adresse).',
-              'Zudem werden Google Analytics 4 (Reichweitenmessung), Google AdSense (Werbung), Open-Meteo (Wetterdaten) und die Frankfurter API (gemeinsamer Währungsrechner: nur Basiswährungscode, keine personenbezogenen Daten oder Beträge) eingesetzt. Es gelten Ihre Rechte nach DSGVO (Auskunft, Berichtigung, Löschung, Widerspruch).',
+              'infokit betreibt keine eigene Benutzerdatenbank. Im lokalen Speicher Ihres Browsers verbleiben lediglich optionale Komforteinstellungen (gewählte Region, Wetter-Stadt, Verlauf sowie kurzzeitige Wetter- und Referenzkurs-Zwischenspeicher). Diese Daten können Sie jederzeit über die Browser-Einstellungen löschen.',
+            ],
+          },
+          {
+            heading: '2. Externe Dienste bei Nutzung einzelner Funktionen',
+            paragraphs: [
+              'Bestimmte Zusatzfunktionen greifen nur bei aktiver Nutzung direkt auf folgende externe Dienste zu:',
+            ],
+            bullets: [
+              'Open-Meteo (Wetter-Widget): übermittelt nur Koordinaten der gewählten Stadt bzw. Ihres Standorts nach ausdrücklicher Freigabe.',
+              'Frankfurter (gemeinsamer Währungsrechner): übermittelt ausschließlich den Code der Basiswährung zum Abruf von EZB-Referenzkursen (keine Beträge oder personenbezogenen Daten).',
+              'IP-basierte Ländererkennung (derzeit pausiert): im aktiven koreanisch-vorrangigen Standardmodus ist die automatische Länderabfrage auf der Startseite deaktiviert; es erfolgt kein automatischer Abruf.',
+              'Google Fonts: Standard-Webanfragen Ihres Browsers zum Laden der Schriftarten.',
+              'E-Mail-Kontakt: Anfragen an business0808@naver.com werden direkt über Ihr eigenes E-Mail-Programm versandt.',
+            ],
+            links: [
+              {label: 'Open-Meteo Hinweise', href: 'https://open-meteo.com/en/terms'},
+              {label: 'Frankfurter Projekt', href: 'https://www.frankfurter.app/'},
+              {label: 'Google Datenschutzerklärung', href: 'https://policies.google.com/privacy'},
+            ],
+          },
+          {
+            heading: '3. Cookies, Statistik und Werbung',
+            paragraphs: [
+              'Zur anonymen Auswertung von Seitenaufrufen nutzen wir Google Analytics 4 und zur Finanzierung des kostenlosen Angebots Google AdSense. Eingaben in Rechnern sowie Inhalte lokaler Dateien werden nicht an Analysedienste übermittelt. Über Ihre Browser-Einstellungen sowie die folgenden offiziellen Links können Sie Cookies verwalten und personalisierte Werbung oder Statistiken einschränken.',
+            ],
+            links: [
+              {label: 'Google Werbung & Cookies', href: 'https://policies.google.com/technologies/ads'},
+              {label: 'Google Mein Anzeigen-Center', href: 'https://myadcenter.google.com/'},
+              {label: 'Google Analytics Deaktivierung', href: 'https://tools.google.com/dlpage/gaoptout'},
+            ],
+          },
+          {
+            heading: '4. Externe Links & Kontakt',
+            paragraphs: [
+              'Links zu offiziellen Stellen (z. B. BMF oder Gesetze im Internet) unterliegen deren eigenen Datenschutzhinweisen. Fragen richten Sie bitte an business0808@naver.com.',
             ],
           },
         ],
       },
       terms: {
-        title: 'Nutzungsbedingungen',
+        title: 'Nutzungsbedingungen — infokit Deutschland',
         seoTitle: 'Nutzungsbedingungen | infokit Deutschland',
         seoDescription: 'Nutzungsbedingungen für die kostenlosen Rechner von infokit Deutschland.',
-        lead: 'Die Nutzung der infokit-Rechner erfolgt kostenlos und auf eigene Verantwortung zu Informationszwecken.',
+        lead: 'Die Nutzung von infokit Deutschland erfolgt kostenlos, ohne Registrierung und ausschließlich zu Informationszwecken. Stand: 2026-12-28.',
         sections: [
           {
-            heading: 'Nutzungsumfang & Änderungen',
+            heading: '1. Nutzungsumfang & Änderungen',
             paragraphs: [
-              'Die Werkzeuge stehen ohne Registrierung kostenlos für private und allgemeine Informationszwecke direkt im Browser bereit. Eine automatisierte Massenabfrage oder kommerzielle Weiterverbreitung der Inhalte ohne Genehmigung ist untersagt.',
-              'Bei Gesetzesänderungen oder technischen Anpassungen können Berechnungslogik, Texte und Funktionsumfang jederzeit aktualisiert oder vorübergehend pausiert werden.',
+              'Die Werkzeuge stehen für private und allgemeine Informationszwecke direkt im Browser bereit. Automatisierte Massenabfragen oder die ungenehmigte kommerzielle Weiterverbreitung von Layout, Texten oder Code sind nicht gestattet.',
+              'Bei Gesetzesänderungen oder technischen Anpassungen können Berechnungslogik, Hinweise und Funktionsumfang jederzeit aktualisiert oder pausiert werden.',
             ],
           },
           {
-            heading: 'Haftung',
+            heading: '2. Lokale Dateien & Datensicherung',
             paragraphs: [
-              'Trotz sorgfältiger Prüfung wird keine Gewähr für die Vollständigkeit oder steuerrechtliche Verbindlichkeit der Ergebnisse übernommen.',
+              'PDF-, Bild- und Tabellen-Werkzeuge arbeiten lokal im Browser und verändern keine Originaldateien auf Ihrem Gerät. Bewahren Sie von wichtigen Unterlagen stets eine Sicherungskopie auf und prüfen Sie exportierte Ergebnisse vor der Weiterverwendung.',
+            ],
+          },
+          {
+            heading: '3. Haftungsbeschränkung',
+            paragraphs: [
+              'Es wird keine Gewähr für Vollständigkeit oder steuerrechtliche Verbindlichkeit übernommen. Verbindliche Auskünfte erhalten Sie beim Finanzamt, über offizielle BMF-Angebote oder bei einem Steuerberater.',
             ],
           },
         ],
       },
       disclaimer: {
-        title: 'Berechnungsgrundlage & Haftungsausschluss',
+        title: 'Berechnungsgrundlage & Haftungsausschluss — infokit Deutschland',
         seoTitle: 'Haftungsausschluss | infokit Deutschland',
-        seoDescription: 'Hinweise zu Mehrwertsteuersätzen (19 % / 7 %) seit 2026 und zum unverbindlichen Charakter der Ergebnisse.',
-        lead: 'Der Mehrwertsteuer-Rechner unterstützt den Regelsteuersatz (19 %), den ermäßigten Satz (7 %, inkl. Speisen in der Gastronomie ab 01.01.2026; Getränke weiterhin 19 %) sowie freie Sätze.',
+        seoDescription: 'Hinweise zu Mehrwertsteuersätzen (19 % / 7 %) und zum unverbindlichen Charakter der Ergebnisse.',
+        lead: 'Alle Ergebnisse auf infokit Deutschland sind unverbindliche Orientierungswerte auf Basis veröffentlichter Tarife und Ihrer Eingaben.',
         sections: [
           {
-            heading: 'Keine Steuerberatung',
+            heading: 'Mehrwertsteuer & Gehaltsvergleich',
             paragraphs: [
-              'Der Gehaltsvergleich vergleicht ausschließlich Bruttobeträge vor Steuern und Sozialabgaben. Für rechtsverbindliche Auskünfte nutzen Sie bitte den offiziellen BMF-Rechner oder einen Steuerberater.',
+              'Der Mehrwertsteuer-Rechner unterstützt den Regelsteuersatz (19 %), den ermäßigten Satz (7 %, inkl. Speisen in der Gastronomie ab 01.01.2026; Getränke weiterhin 19 %) sowie freie Sätze. Der Brutto-Gehaltsvergleich berücksichtigt keine individuellen Steuerklassen oder Freibeträge.',
+            ],
+          },
+          {
+            heading: 'Keine Steuer- oder Rechtsberatung',
+            paragraphs: [
+              'Für rechtsverbindliche Berechnungen zu Steuern, Sozialabgaben, Mietrecht oder Baufinanzierungen nutzen Sie bitte offizielle Stellen oder qualifizierte Fachberater.',
             ],
           },
         ],
@@ -1035,100 +1263,139 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
       about: {
         title: 'infokit 日本版について',
         seoTitle: 'サイトについて | infokit 日本',
-        seoDescription: 'infokit 日本版の運営方針、ブラウザ内計算のプライバシー保護、税率検証ポリシーをご紹介します。',
-        lead: 'infokit 日本版は、日常や家計の計算をシンプルに行える無料オンラインツールプラットフォームです。',
+        seoDescription: 'infokit 日本版の運営方針、ブラウザ内計算の仕組み、提供ツールをご紹介します。',
+        lead: 'infokit 日本版は、会員登録やインストール不要で日常や家計の計算を行える無料のオンラインツール集です。',
         sections: [
           {
-            heading: '正確な計算式を優先',
+            heading: '公開中の計算ツールと検証方針',
             paragraphs: [
-              '消費税（10%・8%）や住宅ローン返済計算など数式・税率が明確なツールを先行公開しています。給与手取りや社会保険料など条件分岐が複雑なツールは、正確な基準を確認するまで「準備中」として明示しています。',
+              '消費税（10%・8%）、住宅ローン返済、所得税、住民税の概算ツールに加え、PDF・画像・テキスト等のブラウザ内ユーティリティを提供しています。給与手取りや社会保険料など自治体・控除条件の差異が大きいツールは、基準を確認するまで「準備中」（検索非公開）として区別しています。',
             ],
           },
           {
-            heading: 'ブラウザ内処理とプライバシー',
+            heading: 'ブラウザ内処理と公式情報との併用',
             paragraphs: [
-              '会員登録は不要で、入力した金額や条件はすべてご利用の端末ブラウザ内でのみ計算されます。計算データがinfokitのサーバーへ送信・保存されることはありません。通貨は日本円（¥）、日付は西暦表示に対応しています。',
-            ],
-          },
-          {
-            heading: '公式情報との併用について',
-            paragraphs: [
-              '各ツールの結果は一般的な数式および公表基準に基づく参考値です。実際の税務申告、給与計算、住宅ローン契約では、国税庁・日本年金機構・各金融機関の最新案内をあわせてご確認ください。',
+              '入力した金額や作業中のファイルはご利用のブラウザ内でのみ処理され、infokitのサーバーへ送信・保存されません。表示される数値は参考値ですので、正式な申告や契約前には国税庁・日本年金機構・各金融機関の最新案内をご確認ください。',
             ],
           },
         ],
       },
       contact: {
-        title: 'お問い合わせ',
+        title: 'お問い合わせ — infokit 日本',
         seoTitle: 'お問い合わせ | infokit 日本',
         seoDescription: 'infokit 日本版へのご意見・不具合報告・新規ツールのリクエスト窓口です。',
-        lead: 'ご意見や計算結果に関するご連絡は business0808@naver.com までお送りください。',
+        lead: 'ご意見、計算結果のご指摘、表示不具合のご報告は business0808@naver.com までメールでお送りください。',
         sections: [
           {
-            heading: 'ご連絡時のお願い',
+            heading: 'ご連絡時に添えていただくと助かる情報',
             paragraphs: [
-              '対象ページのURL、入力値の例、表示された結果と想定される結果をご記載いただけると確認がスムーズです。マイナンバー、源泉徴収票、口座番号などの個人情報や機密書類は絶対に送付しないでください。',
+              '迅速な確認のため、可能な範囲で以下をご記載ください。',
+            ],
+            bullets: [
+              '対象ページのURL（例：/jp/consumption-tax-calculator/）',
+              '入力したサンプル数値、表示された結果、想定される結果',
+              'ご利用の端末とブラウザ（例：スマートフォンSafari、PC Chrome）',
             ],
           },
           {
-            heading: '受付可能な内容',
+            heading: '個人情報・受付範囲に関するご注意',
             paragraphs: [
-              '計算ロジックの誤り報告、スマートフォンや各ブラウザでの表示不具合、追加してほしい日本向け計算ツールのご提案などを受け付けております。個別の税務・法務・融資相談には回答いたしかねますのでご了承ください。',
+              'マイナンバー、源泉徴収票、口座番号などの個人情報や機密書類は絶対に送付しないでください。不具合報告や新ツールの提案は随時受け付けておりますが、個別の税務・法務・融資相談には対応しておりません。',
             ],
           },
         ],
       },
       privacy: {
-        title: 'プライバシーポリシー',
+        title: 'プライバシーポリシー — infokit 日本',
         seoTitle: 'プライバシーポリシー | infokit 日本',
-        seoDescription: 'ブラウザ内計算、localStorage、位置情報・天気、GA4、Google AdSense、GeoJS地域判定に関する方針です。',
-        lead: '入力された金額や条件はすべてブラウザ内で処理され、infokitのサーバーには送信・保存されません。',
+        seoDescription: 'ブラウザ内計算、保存情報、天気・為替連携、アクセス解析、広告配信に関するご案内です。',
+        lead: 'infokitはアカウント登録を必要とせず、入力された金額や処理中のファイルを自社サーバーに送信・保存しません。更新日：2026-12-28。',
         sections: [
           {
-            heading: '利用する外部サービスと保存情報',
+            heading: '1. ブラウザ内処理と保存情報',
             paragraphs: [
-              'ブラウザのlocalStorageには地域設定・天気の都市・最近使ったツール履歴のみ保存されます。ルートページ初回アクセス時のみ、保存設定がない場合にGeoJSのHTTPS通信で国コードのみを判定します（IPアドレスの保存は行いません）。',
-              'アクセス解析（Google Analytics 4）、広告配信（Google AdSense）、天気情報（Open-Meteo）、および共通通貨換算ツールのFrankfurter API（基準通貨コードのみ送信し、個人情報や入力金額は送信しません）を利用しており、各サービス提供元のポリシーに従ってCookie等が利用される場合があります。ブラウザ設定からCookieやローカルストレージをいつでも削除できます。',
+              '計算ツールへの入力値やPDF・画像等のファイルは端末のブラウザ内でのみ処理されます。ブラウザのローカル保存領域には、地域・言語設定、天気の選択都市、最近使ったツール履歴、天気・参考為替の一時キャッシュのみを保持し、ブラウザ設定からいつでも削除できます。',
+            ],
+          },
+          {
+            heading: '2. 特定機能で利用する外部サービス',
+            paragraphs: [
+              '以下の機能を利用された場合のみ、ブラウザから各提供元へ必要最小限のリクエストが行われます。',
+            ],
+            bullets: [
+              '天気ウィジェット（Open-Meteo）：選択した都市の座標、またはユーザーが現在地ボタンを押して許可した場合のみ位置座標を送信します。',
+              '共通通貨換算ツール（Frankfurter）：欧州中央銀行の参考為替レート取得のため基準通貨コードのみを送信し、金額や個人情報は送信しません。',
+              'IPによる国自動判定（現在は停止中）：現在は韓国語優先モードで運用しているため、トップページ初回アクセス時の外部国判定リクエストは送信されません。',
+              'Webフォント（Google Fonts）：画面表示用フォント読み込みのためブラウザがGoogleサーバーと通信します。',
+              'メールでのお問い合わせ：business0808@naver.com 宛のメールはご利用のメールアプリから直接送信されます。',
+            ],
+            links: [
+              {label: 'Open-Meteo 利用案内', href: 'https://open-meteo.com/en/terms'},
+              {label: 'Frankfurter 公式サイト', href: 'https://www.frankfurter.app/'},
+              {label: 'Google プライバシーポリシー', href: 'https://policies.google.com/privacy'},
+            ],
+          },
+          {
+            heading: '3. Cookie・アクセス解析・広告配信',
+            paragraphs: [
+              'サイトの利用状況把握のため Google Analytics 4、無料運営のため Google AdSense を利用しています。計算ツールの入力値やローカルファイル名・内容は解析ツールへ送信されません。広告配信事業者は過去のアクセス情報に基づき Cookie を使用する場合があります。ブラウザ設定または下記の公式ページから管理・停止が可能です。',
+            ],
+            links: [
+              {label: 'Google 広告と Cookie について', href: 'https://policies.google.com/technologies/ads'},
+              {label: 'Google マイ アド センター', href: 'https://myadcenter.google.com/'},
+              {label: 'Google アナリティクス オプトアウト', href: 'https://tools.google.com/dlpage/gaoptout'},
+            ],
+          },
+          {
+            heading: '4. 外部リンクおよびお問い合わせ先',
+            paragraphs: [
+              '国税庁・総務省等の公的リンク先は各機関のプライバシー方針に従います。本方針に関するお問い合わせは business0808@naver.com までご連絡ください。',
             ],
           },
         ],
       },
       terms: {
-        title: '利用規約',
+        title: '利用規約 — infokit 日本',
         seoTitle: '利用規約 | infokit 日本',
-        seoDescription: 'infokit 日本版の利用条件・免責に関する規約です。',
-        lead: '当サイトのツールは無料・登録不要・情報提供目的で提供されます。',
+        seoDescription: 'infokit 日本版の利用条件・禁止事項・免責に関する規約です。',
+        lead: '当サイトのツールは無料・登録不要で、一般的な情報確認および参考計算のために提供されます。更新日：2026-12-28。',
         sections: [
           {
-            heading: '利用条件と禁止事項',
+            heading: '1. 利用条件と禁止事項',
             paragraphs: [
-              '個人利用および一般的な参考計算のために自由にご利用いただけます。サイト運営を妨害する自動化された大量アクセスや、デザイン・文章の無断複製・商用再配布はご遠慮ください。',
+              '個人利用や日常の試算目的で自由にご利用いただけます。サイト運営を妨げる自動化された大量アクセスや、デザイン・文章・コードの無断複製および商用再配布はご遠慮ください。',
             ],
           },
           {
-            heading: 'サービス変更・免責事項',
+            heading: '2. ファイル作業ツールの利用とバックアップ',
             paragraphs: [
-              '法令改正や技術改善に伴い、事前予告なく計算式・表示内容・提供ツールを変更または休止する場合があります。計算結果の正確性には努めておりますが、最終的な税務・契約・融資判断は必ず公的機関や専門家へご確認ください。',
+              'PDF・画像等のブラウザ処理ツールは端末内の元ファイルを直接上書き・削除しません。ブラウザのメモリ上限や形式差による影響を避けるため、大切な書類や写真は必ずバックアップを保管し、出力結果をご確認の上でご利用ください。',
+            ],
+          },
+          {
+            heading: '3. 内容変更および免責事項',
+            paragraphs: [
+              '法令改正や技術改善に伴い、予告なく計算式・表示内容・提供ツールを変更または休止する場合があります。計算結果の正確性には努めておりますが、最終的な税務・契約・融資判断は必ず公的機関や専門家へご確認ください。',
             ],
           },
         ],
       },
       disclaimer: {
-        title: '計算基準・免責事項',
+        title: '計算基準・免責事項 — infokit 日本',
         seoTitle: '免責事項 | infokit 日本',
-        seoDescription: '消費税10%・8%と住宅ローン計算の前提条件および免責案内です。',
-        lead: '消費税計算は標準税率10%・軽減税率8%（飲食料品のテイクアウト・宅配等）を基準としています。',
+        seoDescription: '消費税10%・8%、所得税、住民税、住宅ローン計算の前提条件および免責案内です。',
+        lead: '消費税計算は標準税率10%・軽減税率8%を基準とし、所得税・住民税・住宅ローン計算は公開基準に基づく概算シミュレーションです。',
         sections: [
           {
-            heading: '端数処理と住宅ローン条件',
+            heading: '端数処理・各種控除・ローン条件',
             paragraphs: [
-              '実際のインボイス制度での端数処理（切捨て・四捨五入・切上げ）は事業者設定により異なります。住宅ローン計算には諸費用・団体信用生命保険・ボーナス返済・金利変動リスク等は含まれていません。',
+              'インボイス制度での端数処理（切捨て・四捨五入・切上げ）は事業者設定により異なります。所得税・住民税の概算では個別の税額控除や自治体独自の超過課税等は反映されない場合があります。住宅ローン計算には諸費用・団体信用生命保険・ボーナス返済・金利変動リスク等は含まれていません。',
             ],
           },
           {
             heading: '専門的助言ではないこと',
             paragraphs: [
-              '本サイトは税理士・社会保険労務士・弁護士・金融アドバイザーによる個別助言を提供するものではありません。確定申告、インボイス発行、融資審査に関する正確な判断は国税庁や各金融機関の公式案内をご参照ください。',
+              '本サイトは税理士・社会保険労務士・弁護士・金融アドバイザーによる個別助言を提供するものではありません。確定申告や融資審査に関する正確な判断は国税庁・総務省・各金融機関の公式案内をご参照ください。',
             ],
           },
         ],

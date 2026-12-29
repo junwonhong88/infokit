@@ -601,7 +601,7 @@ export function TextToolWidget({
         <div className="rounded-2xl border border-[#D5E4F7] bg-white p-5">
           <div className="mb-3 flex items-center justify-between border-b border-[#E2E8F0] pb-2">
             <span className="text-sm font-bold text-[#1E334A]">Safe Preview</span>
-            <span className="text-[11px] font-semibold text-[#247A59]">No raw HTML executed</span>
+            <span className="text-xs font-semibold text-[#247A59]">No raw HTML executed</span>
           </div>
           <div className="space-y-3 text-sm leading-relaxed text-[#334155]">
             {blocks.map((block, i) => {

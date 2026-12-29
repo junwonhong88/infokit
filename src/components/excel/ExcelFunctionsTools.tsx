@@ -247,14 +247,14 @@ export function ExcelFunctionsTool({
                 </div>
 
                 {(fn.sheetsNoteKo || fn.sheetsNoteEn) && (
-                  <p className="mt-2 text-[11px] text-[#9F5528]">
+                  <p className="mt-2 text-xs text-[#9F5528]">
                     {isKo ? fn.sheetsNoteKo : fn.sheetsNoteEn}
                   </p>
                 )}
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-[#F1F5F9] pt-3">
-                <span className="text-[11px] font-semibold text-[#64748B]">
+                <span className="text-xs font-semibold text-[#64748B]">
                   {isKo ? '유사 함수:' : 'Related:'}
                 </span>
                 {fn.related.map((r) => (
@@ -265,7 +265,7 @@ export function ExcelFunctionsTool({
                       setCat('all');
                       setQuery(r);
                     }}
-                    className="rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#334155] hover:border-[#247A59]"
+                    className="rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono text-xs font-semibold text-[#334155] hover:border-[#247A59]"
                   >
                     {r}
                   </button>
@@ -628,7 +628,7 @@ export function ExcelPracticeLabTool({locale}: {locale: GlobalLocaleCode}) {
                 <span className="font-semibold text-[#334155]">
                   {isKo ? ch.labelKo : ch.labelEn}
                 </span>
-                <span className="font-mono text-[11px] text-[#247A59]">
+                <span className="font-mono text-xs text-[#247A59]">
                   ({res.ok ? res.display : 'err'})
                 </span>
               </button>
@@ -664,12 +664,12 @@ export function ExcelPracticeLabTool({locale}: {locale: GlobalLocaleCode}) {
         <table className="w-full min-w-[520px] border-collapse text-xs sm:text-sm">
           <thead>
             <tr className="bg-[#F8FAFC]">
-              <th className="w-10 border border-[#E2E8F0] px-2 py-2 text-center font-mono text-[11px] text-[#64748B]">
+              <th className="w-10 border border-[#E2E8F0] px-2 py-2 text-center font-mono text-xs text-[#64748B]">
                 #
               </th>
               {headers.map((h, ci) => (
                 <th key={ci} className="border border-[#E2E8F0] px-2 py-2 text-left">
-                  <div className="font-mono text-[10px] text-[#247A59]">
+                  <div className="font-mono text-xs text-[#247A59]">
                     {indexToColLetters(ci)}1
                   </div>
                   <input
@@ -687,7 +687,7 @@ export function ExcelPracticeLabTool({locale}: {locale: GlobalLocaleCode}) {
           <tbody>
             {rows.map((row, ri) => (
               <tr key={ri}>
-                <td className="border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-center font-mono text-[11px] text-[#64748B]">
+                <td className="border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-center font-mono text-xs text-[#64748B]">
                   {ri + 2}
                 </td>
                 {row.map((cell, ci) => (

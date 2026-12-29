@@ -613,13 +613,13 @@ export function PdfToImageTool() {
                     alt={`${out.pageNumber}페이지 변환 이미지`}
                     className="mx-auto aspect-[3/4] w-full rounded bg-[#F8FAFC] object-contain"
                   />
-                  <p className="mt-1.5 truncate text-[11px] font-bold text-[#1E334A]">
+                  <p className="mt-1.5 truncate text-xs font-bold text-[#1E334A]">
                     {out.pageNumber}쪽 · {formatByteSize(out.blob.size)}
                   </p>
                   <button
                     type="button"
                     onClick={() => downloadBlobSafe(out.blob, out.fileName)}
-                    className="mt-1.5 flex w-full items-center justify-center gap-1 rounded-md border border-[#CBD5E1] py-1.5 text-[11px] font-semibold text-[#1E334A] hover:bg-[#F1F5F9]"
+                    className="mt-1.5 flex w-full items-center justify-center gap-1 rounded-md border border-[#CBD5E1] py-1.5 text-xs font-semibold text-[#1E334A] hover:bg-[#F1F5F9]"
                   >
                     <Download className="h-3 w-3" aria-hidden="true" />
                     저장
@@ -794,7 +794,7 @@ export function PdfCompressTool() {
                 }`}
               >
                 <p className="text-xs font-bold text-[#1E334A]">{opt.title}</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#64748B]">{opt.desc}</p>
+                <p className="mt-1 text-xs leading-relaxed text-[#64748B]">{opt.desc}</p>
               </button>
             ))}
           </div>
@@ -824,7 +824,7 @@ export function PdfCompressTool() {
                   onChange={(e) => setQuality(Number(e.target.value))}
                   className="w-full accent-[#3975C6]"
                 />
-                <span className="flex justify-between text-[11px] text-[#64748B]">
+                <span className="flex justify-between text-xs text-[#64748B]">
                   <span>작은 용량</span>
                   <span>높은 화질</span>
                 </span>
@@ -892,19 +892,19 @@ export function PdfCompressTool() {
           extra={
             <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#E2E8F0] bg-white p-3 text-center">
               <div>
-                <p className="text-[11px] text-[#64748B]">압축 전</p>
+                <p className="text-xs text-[#64748B]">압축 전</p>
                 <p className="text-sm font-bold text-[#1E334A]">
                   {formatByteSize(result.beforeBytes)}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#64748B]">압축 후</p>
+                <p className="text-xs text-[#64748B]">압축 후</p>
                 <p className="text-sm font-bold text-[#1E334A]">
                   {formatByteSize(result.afterBytes)}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#64748B]">절감률</p>
+                <p className="text-xs text-[#64748B]">절감률</p>
                 <p
                   className={`text-sm font-bold ${
                     result.keptOriginal ? 'text-[#64748B]' : 'text-[#059669]'

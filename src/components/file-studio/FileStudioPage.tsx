@@ -19,6 +19,7 @@ import {
   getOrganizerI18n,
 } from '../../config/fileOrganizerI18n';
 import {
+  FILE_STUDIO_EXAMPLES,
   FILE_STUDIO_HUB_META,
   FILE_STUDIO_TOOLS,
   getFileStudioToolBySlug,
@@ -221,6 +222,29 @@ export function FileStudioPage({slug, onNavigate}: FileStudioPageProps) {
         </div>
       </section>
 
+      {!orgPack && FILE_STUDIO_EXAMPLES[slug] && (
+        <section className="rounded-2xl border border-[#D5E4F7] bg-[#F8FBFF] p-6">
+          <h2 className="text-base font-bold text-[#1E334A]">실제 작업 예시</h2>
+          <p className="mt-1.5 text-sm font-semibold text-[#263B53]">
+            {FILE_STUDIO_EXAMPLES[slug].scenario}
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-[#E2E8F0] bg-white p-4">
+              <p className="text-xs font-semibold text-[#64748B]">입력 예시</p>
+              <p className="mt-1 text-sm leading-relaxed text-[#334155]">
+                {FILE_STUDIO_EXAMPLES[slug].input}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#E2E8F0] bg-white p-4">
+              <p className="text-xs font-semibold text-[#3975C6]">결과 예시</p>
+              <p className="mt-1 text-sm leading-relaxed text-[#334155]">
+                {FILE_STUDIO_EXAMPLES[slug].output}
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-6">
         <h2 className="text-base font-bold text-[#1E334A]">
           {orgPack ? orgPack.page.limitationsTitle : '주의사항 및 제한 안내'}
@@ -356,7 +380,7 @@ function FileStudioHubView({onNavigate}: {onNavigate: (path: string) => void}) {
                 <p className="mt-1.5 flex-1 text-xs leading-relaxed text-[#64748B]">
                   {tool.shortDesc}
                 </p>
-                <p className="mt-3 text-[11px] font-medium text-[#64748B]">
+                <p className="mt-3 text-xs font-medium text-[#64748B]">
                   {tool.supportedFormats}
                 </p>
                 <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#3975C6]">

@@ -159,7 +159,7 @@ export function DocsSplitWorkspace({
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-bold text-[#1E334A]">{rec.title}</p>
-                      <p className="mt-0.5 text-[11px] text-[#64748B] tabular-nums">
+                      <p className="mt-0.5 text-xs text-[#64748B] tabular-nums">
                         {formatDocDate(new Date(rec.updatedAt).toISOString().slice(0, 10), locale)}
                       </p>
                     </div>
@@ -170,7 +170,7 @@ export function DocsSplitWorkspace({
                           onLoadDoc(rec);
                           setShowSavedPanel(false);
                         }}
-                        className="rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1E334A] hover:border-[#3975C6]"
+                        className="rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-semibold text-[#1E334A] hover:border-[#3975C6]"
                       >
                         {ui.loadDoc}
                       </button>
@@ -230,7 +230,7 @@ export function DocsSplitWorkspace({
           <div className="doc-print-area rounded-xl border border-[#CBD5E1] bg-white p-6 shadow-[0_8px_24px_-12px_rgba(30,51,74,0.12)] sm:p-8 print:rounded-none print:border-0 print:p-0 print:shadow-none">
             {previewContent}
           </div>
-          <p className="mt-2.5 text-center text-[11px] text-[#64748B] print:hidden">
+          <p className="mt-2.5 text-center text-xs text-[#64748B] print:hidden">
             {locale === 'ko-KR'
               ? '브라우저 인쇄 창에서 “PDF로 저장”을 선택하면 한글·다국어 글꼴이 선명한 A4 PDF로 저장됩니다.'
               : 'Choose “Save as PDF” in your browser print dialog for crisp multilingual A4 PDF output.'}
@@ -375,7 +375,7 @@ export function LogoUploader({logoDataUrl, onChange, ui}: LogoUploaderProps) {
           </button>
         </div>
       )}
-      <span className="text-[11px] text-[#64748B]">PNG / JPG / WebP · ≤ 1MB</span>
+      <span className="text-xs text-[#64748B]">PNG / JPG / WebP · ≤ 1MB</span>
       {error && <p className="w-full text-xs text-red-600">{error}</p>}
     </div>
   );
@@ -468,7 +468,7 @@ export function SpreadsheetImportBar({ui, locale, onImport}: SpreadsheetImportBa
             <span>{isKo ? '엑셀 편집기 데이터 가져오기' : 'Pull from Excel Editor'}</span>
           </button>
         </div>
-        <span className="text-[11px] text-[#64748B]">
+        <span className="text-xs text-[#64748B]">
           {isKo
             ? '지원 열: 품목, 규격, 수량, 단가, 날짜, 거래처 (최대 100행·15MB)'
             : 'Columns: item, spec, qty, price, date, client (max 100 rows / 15MB)'}
