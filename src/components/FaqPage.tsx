@@ -69,6 +69,13 @@ export function FaqPage({categoryId, faqPath, onNavigate}: FaqPageProps) {
       });
       return;
     }
+    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setSuggestStatus({
+        type: 'error',
+        message: '회신받을 이메일 주소를 올바른 형식으로 입력해 주세요.',
+      });
+      return;
+    }
 
     setSuggestStatus({type: 'submitting'});
     try {

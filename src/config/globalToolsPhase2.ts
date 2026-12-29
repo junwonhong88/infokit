@@ -76,19 +76,24 @@ export const GLOBAL_TOOLS_PHASE2: GlobalToolDefinition[] = [
     categoryKey: 'tax-salary',
     name: '401(k) Contribution & Growth Calculator',
     shortDesc: 'Project 401(k) retirement savings against the 2026 IRS $24,500 elective deferral limit.',
-    referenceYear: '2026 (IRS limit $24,500 / +$8,000 catch-up 50+)',
+    referenceYear: '2026 (IRS $24,500 base / $8,000 50+ / $11,250 ages 60–63)',
     scopeNote:
-      'Applies the 2026 IRS elective deferral limit ($24,500 under age 50; $32,500 age 50+ with standard $8,000 catch-up). Employer match is modeled as a simple % of salary cap and does not count against the employee elective deferral limit. Investment returns are hypothetical.',
+      'Models the 2026 IRS elective deferral limit ($24,500 under age 50) and standard catch-up (+$8,000 for ages 50+, $32,500 total). Note: under SECURE 2.0, participants turning 60–63 in 2026 have a higher $11,250 catch-up ($35,750 total), and participants age 50+ with prior-year FICA wages above $150,000 must make catch-ups on a Roth basis—neither special rule is toggled inside this calculator yet. Employer match is modeled as a simple % of salary cap. Investment returns are hypothetical.',
     formulaSummary: 'Annual Employee Contribution = min(Salary × Deferral%, 2026 IRS Cap). Future value compounds monthly.',
     seoTitle: '401(k) Calculator (2026 IRS $24,500 Limit & Match) | infokit',
     seoDescription:
-      'Project U.S. 401(k) balance, employer match, and 2026 IRS contribution cap ($24,500 + $8,000 catch-up for age 50+) with compound growth.',
-    keywords: ['401k', 'retirement', 'irs limit 2026', 'employer match', 'catch-up contribution'],
+      'Project U.S. 401(k) balance, employer match, and 2026 IRS contribution cap ($24,500 + $8,000 standard catch-up; notes $11,250 ages 60–63 rule).',
+    keywords: ['401k', 'retirement', 'irs limit 2026', 'employer match', 'catch-up contribution', '11250'],
     faqs: [
       {
-        question: 'What is the 2026 401(k) employee contribution limit?',
+        question: 'What are the 2026 401(k) employee contribution limits?',
         answer:
-          'For 2026, the IRS elective deferral limit is $24,500 for participants under age 50, plus an $8,000 standard catch-up contribution ($32,500 total) for age 50 and older.',
+          'For 2026, the IRS elective deferral limit is $24,500 (ages 49 and under). Standard catch-up is $8,000 ($32,500 total) for ages 50–59 and 64+. Participants turning 60, 61, 62, or 63 in 2026 qualify for a higher $11,250 catch-up ($35,750 total). This calculator currently models the $24,500 base and $8,000 standard catch-up only.',
+      },
+      {
+        question: 'Does the 2026 Roth catch-up rule affect me?',
+        answer:
+          'Under SECURE 2.0 starting in 2026, age 50+ participants whose prior-year FICA wages with their plan sponsor exceeded $150,000 must make catch-up contributions on an after-tax Roth basis. Confirm plan rules with your employer or the IRS.',
       },
       {
         question: 'Does employer matching count toward the $24,500 limit?',
@@ -947,18 +952,18 @@ export const GLOBAL_TOOLS_PHASE2: GlobalToolDefinition[] = [
     status: 'available',
     categoryKey: 'tax-salary',
     name: 'EPF Contribution Calculator',
-    shortDesc: 'Calculate monthly employee 12% EPF, employer 8.33% EPS (with optional ₹15,000 cap) and 3.67% EPF split.',
-    referenceYear: '2026 (EPFO 12% / 8.33% EPS)',
+    shortDesc: 'Calculate monthly employee 12% EPF, employer 8.33% EPS (optional legacy ₹15,000 cap) and 3.67% EPF split.',
+    referenceYear: '2026 (EPFO 12% / 8.33% EPS · legacy ₹15,000 cap toggle)',
     scopeNote:
-      'Models statutory 12% employee share and 12% employer share split between EPS (8.33%, capped at ₹1,250/mo when wage ceiling ₹15,000 applies) and EPF (remaining balance). Excludes EDLI/admin charges and annual EPFO interest compounding.',
+      'Models statutory 12% employee share and 12% employer share split between EPS (8.33%) and EPF (remaining balance). Important update: the optional cap toggle in this calculator still reflects the historical ₹15,000/month ceiling (max ₹1,250 EPS). Per Gazette Notification S.O. 5109(E) effective 17 September 2026, the EPFO statutory wage ceiling increased to ₹25,000/month (max ₹2,083 EPS). Excludes EDLI/admin charges and annual EPFO interest compounding.',
     formulaSummary: 'Employee = 12% of Basic+DA. Employer EPS = min(Basic+DA, cap) × 8.33%; remainder goes to EPF.',
     seoTitle: 'India EPF Calculator – 12% Employee, 8.33% EPS & 3.67% EPF | infokit',
-    seoDescription: 'Calculate monthly Employees’ Provident Fund (EPF) and EPS contributions in INR (₹) with optional ₹15,000 statutory cap.',
-    keywords: ['epf calculator', 'eps 8.33%', 'pf contribution', 'epfo'],
+    seoDescription: 'Calculate monthly Employees’ Provident Fund (EPF) and EPS contributions in INR (₹) with legacy ₹15,000 cap note and 2026 ₹25,000 EPFO update.',
+    keywords: ['epf calculator', 'eps 8.33%', 'pf contribution', 'epfo', '25000 ceiling'],
     faqs: [
       {
-        question: 'Why does employer EPS cap at ₹1,250 per month?',
-        answer: 'When the statutory wage ceiling of ₹15,000/month applies, 8.33% of ₹15,000 equals ₹1,250 to EPS, and the remainder of the employer’s 12% contribution flows into EPF.',
+        question: 'Why does the cap toggle in this calculator show ₹1,250 per month?',
+        answer: 'The toggle uses the historical ₹15,000/month statutory ceiling (8.33% = ₹1,250). Following Gazette Notification S.O. 5109(E) effective 17 September 2026, the revised statutory EPFO wage ceiling is ₹25,000/month (max 8.33% EPS = ₹2,083). Confirm current payroll deductions against EPFO guidance.',
       },
     ],
     officialLinks: [{label: 'EPFO India', url: 'https://www.epfindia.gov.in/'}],

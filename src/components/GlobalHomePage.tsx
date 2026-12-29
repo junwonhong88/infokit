@@ -891,16 +891,21 @@ export function GlobalHomePage({
           aria-labelledby="global-country-guide-heading"
           className="scroll-mt-24 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6"
         >
-          <div className="border-b border-[#F1F5F9] pb-3.5">
-            <h2
-              id="global-country-guide-heading"
-              className="text-lg font-bold text-[#1E334A] sm:text-xl"
-            >
-              {countryGuide.title}
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#64748B] sm:text-sm">
-              {countryGuide.subtitle}
-            </p>
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#F1F5F9] pb-3.5">
+            <div className="min-w-0">
+              <h2
+                id="global-country-guide-heading"
+                className="text-lg font-bold text-[#1E334A] sm:text-xl"
+              >
+                {countryGuide.title}
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#64748B] sm:text-sm">
+                {countryGuide.subtitle}
+              </p>
+            </div>
+            <span className="shrink-0 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#334155]">
+              {countryGuide.referenceYear}
+            </span>
           </div>
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
             {countryGuide.cards.map((card) => (
@@ -915,9 +920,34 @@ export function GlobalHomePage({
               </article>
             ))}
           </div>
-          <p className="mt-4 text-xs leading-relaxed text-[#64748B]">
+          <dl className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/60 p-4 text-xs leading-relaxed md:grid-cols-2">
+            <div>
+              <dt className="font-bold text-[#065F46]">Supported scope</dt>
+              <dd className="mt-1 text-[#334155]">{countryGuide.supportedSummary}</dd>
+            </div>
+            <div>
+              <dt className="font-bold text-[#9A3412]">Outside current scope</dt>
+              <dd className="mt-1 text-[#334155]">{countryGuide.notSupportedSummary}</dd>
+            </div>
+          </dl>
+          <p className="mt-3 text-xs leading-relaxed text-[#64748B]">
             {countryGuide.scopeNote}
           </p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#F1F5F9] pt-3 text-xs">
+            <span className="font-semibold text-[#475569]">Official sources:</span>
+            {countryGuide.sources.map((src) => (
+              <a
+                key={src.url}
+                href={src.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-[#2B63B8] hover:underline"
+              >
+                <span>{src.label}</span>
+                <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
         </section>
       )}
 
