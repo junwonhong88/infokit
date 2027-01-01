@@ -100,6 +100,63 @@ export function ExcelFunctionsTool({
         {conv.note}
       </div>
 
+      {isKo && (
+        <section
+          aria-labelledby="excel-function-summary-table-heading"
+          className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3.5">
+            <h2
+              id="excel-function-summary-table-heading"
+              className="text-base font-bold text-[#1E334A] sm:text-lg"
+            >
+              엑셀 함수 정리표 (필수 {EXCEL_FUNCTIONS.length}종 한눈에 보기)
+            </h2>
+            <span className="text-xs text-[#64748B]">
+              함수별 문법·예제 카드로 바로 이동
+            </span>
+          </div>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#CBD5E1] bg-[#F4F6F8] text-xs font-bold text-[#273444]">
+                  <th scope="col" className="px-3.5 py-2.5 whitespace-nowrap">
+                    함수명
+                  </th>
+                  <th scope="col" className="px-3.5 py-2.5">
+                    한 줄 설명
+                  </th>
+                  <th scope="col" className="px-3.5 py-2.5 text-right whitespace-nowrap">
+                    문법·예시
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0]">
+                {EXCEL_FUNCTIONS.map((fn) => (
+                  <tr key={fn.name} className="hover:bg-[#F8FAFC]">
+                    <td className="px-3.5 py-2.5 font-mono text-xs font-bold text-[#1E334A] whitespace-nowrap sm:text-sm">
+                      {fn.name}
+                    </td>
+                    <td className="px-3.5 py-2.5 text-xs text-[#475569] sm:text-sm">
+                      {fn.summaryKo}
+                    </td>
+                    <td className="px-3.5 py-2.5 text-right whitespace-nowrap">
+                      <a
+                        href={`#fn-${fn.name.toLowerCase()}`}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#247A59] hover:underline"
+                      >
+                        <span>바로가기</span>
+                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-lg">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />

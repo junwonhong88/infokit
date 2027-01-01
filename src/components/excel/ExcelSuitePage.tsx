@@ -65,6 +65,9 @@ export function ExcelSuitePage({slug, onNavigate}: ExcelSuitePageProps) {
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#475569]">
           {desc}
+          {slug === 'functions' && locale === 'ko-KR' && (
+            <> 아래 <strong>엑셀 함수 정리표</strong>에서 필수 함수별 한 줄 설명을 빠르게 훑어보고, 각 행의 링크를 눌러 문법과 실무 예제로 바로 이동하세요.</>
+          )}
         </p>
         <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#CBE9DC] bg-[#EAF6F1] px-3 py-1 text-xs font-semibold text-[#1E5C43]">
           <ShieldCheck className="h-3.5 w-3.5" />
@@ -110,6 +113,11 @@ export function ExcelSuitePage({slug, onNavigate}: ExcelSuitePageProps) {
       {/* Related Tools */}
       <section className="border-t border-[#E2E8F0] pt-6 print:hidden">
         <h2 className="text-sm font-bold text-[#1E334A]">{ui.relatedTitle}</h2>
+        {slug === 'functions' && locale === 'ko-KR' && (
+          <p className="mt-1.5 text-xs text-[#64748B]">
+            엑셀 함수 정리표와 함께 아래 수식 생성기·실습실·편집기를 활용하면 조건별 수식을 바로 만들고 테스트할 수 있습니다.
+          </p>
+        )}
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {meta.related.map((rSlug) => {
             const rel = getExcelToolMetaBySlug(rSlug);

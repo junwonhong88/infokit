@@ -33,9 +33,9 @@ export const EXCEL_SUITE_TOOLS: ExcelToolMeta[] = [
     icon: 'file-spreadsheet',
     nameKo: '엑셀 함수 사전',
     descKo: 'SUM·IF·VLOOKUP·XLOOKUP·FILTER·DATEDIF 등 필수 엑셀 함수 40종의 문법·예제·유사 함수 사전',
-    seoTitleKo: '엑셀 함수 사전 – 필수 40종 문법·예제·구분자 안내 | 인포킷',
+    seoTitleKo: '엑셀 함수 사전 · 엑셀 함수 정리표 – 필수 40종 문법·예제·구분자 안내 | 인포킷',
     seoDescKo:
-      'SUM, AVERAGE, IF, SUMIFS, VLOOKUP, XLOOKUP, INDEX/MATCH, FILTER, UNIQUE, DATEDIF 등 핵심 엑셀 함수 40종의 쉬운 설명·인수·실무 예제와 국가별 인수 구분자(,/;)를 확인하세요.',
+      'SUM, AVERAGE, IF, SUMIFS, VLOOKUP, XLOOKUP, INDEX/MATCH, FILTER, UNIQUE, DATEDIF 등 핵심 40종을 한눈에 보는 엑셀 함수 정리표와 쉬운 설명·인수·실무 예제, 국가별 인수 구분자(,/;)를 확인하세요.',
     howToKo: [
       '함수명이나 한글 키워드(예: 중복, 합계, 날짜)를 검색하세요.',
       '카테고리 버튼으로 기본 통계·조건 집계·찾기·텍스트·날짜 함수를 걸러 볼 수 있습니다.',
