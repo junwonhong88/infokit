@@ -91,6 +91,7 @@ export type AppRoute =
   | {type: 'guide'; path: string; categoryId?: GuideCategoryId}
   | {type: 'faq'; path: string; categoryId?: GuideCategoryId; faqPath?: string}
   | {type: 'salary-table'; path: '/salary-table'}
+  | {type: 'monthly-salary-table'; path: '/monthly-salary-table'}
   | {type: 'sitemap'; path: '/sitemap'}
   | {type: 'info'; path: string; pageId: InfoPageId}
   | {type: 'not-found'; path: string};
@@ -452,6 +453,10 @@ export function resolveRoute(rawPathname: string): AppRoute {
 
   if (pathname === '/salary-table') {
     return {type: 'salary-table', path: '/salary-table'};
+  }
+
+  if (pathname === '/monthly-salary-table') {
+    return {type: 'monthly-salary-table', path: '/monthly-salary-table'};
   }
 
   if (pathname === '/sitemap') {
@@ -910,6 +915,16 @@ export function getSeoForRoute(route: AppRoute): {
       description:
         '2026년 기준 연봉 2,400만 원부터 1억 2,000만 원까지 100만 원 단위 연봉 실수령액 표입니다. 본인 1명, 비과세 식대 20만 원, 퇴직금 별도(÷12), 원천징수 100% 기준 월 실수령액과 월 공제 합계(4대보험+세금)를 확인하세요.',
       canonicalUrl: toCanonicalUrl('/salary-table'),
+      robots: 'index, follow',
+    };
+  }
+
+  if (route.type === 'monthly-salary-table') {
+    return {
+      title: '월급별 실수령액 표 (2026년 기준) | 인포킷',
+      description:
+        '2026년 기준 세전 월급 200만 원부터 1,000만 원까지 10만 원 단위 월급별 실수령액 표입니다. 본인 1명, 비과세 식대 20만 원, 퇴직금 별도, 원천징수 100% 기준 월 실수령액과 연간 실수령액을 한눈에 확인하세요.',
+      canonicalUrl: toCanonicalUrl('/monthly-salary-table'),
       robots: 'index, follow',
     };
   }

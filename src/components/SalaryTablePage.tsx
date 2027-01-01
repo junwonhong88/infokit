@@ -186,6 +186,20 @@ export function SalaryTablePage({onNavigate}: SalaryTablePageProps) {
         </div>
       </section>
 
+      <div className="flex flex-wrap items-center justify-end">
+        <a
+          href="/monthly-salary-table/"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate('/monthly-salary-table');
+          }}
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-semibold text-[#2B63B8] transition-colors hover:border-[#3975C6] hover:bg-[#EEF4FC] sm:text-sm"
+        >
+          <span>월급별 실수령액 표 보기</span>
+          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </a>
+      </div>
+
       {/* 짧은 해설 */}
       <section
         aria-labelledby="salary-table-notes-heading"

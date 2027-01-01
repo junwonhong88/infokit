@@ -259,17 +259,30 @@ export function CalculatorDetailPage({
               2,400만 원~1억 2,000만 원 (100만 원 단위 · 본인 1명 · 비과세 식대 20만 원 · 퇴직금 별도)
             </p>
           </div>
-          <a
-            href="/salary-table/"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/salary-table');
-            }}
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#2B63B8] transition-colors hover:border-[#3975C6] hover:bg-[#EEF4FC] sm:text-sm"
-          >
-            <span>연봉별 실수령액 표 보기</span>
-            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-          </a>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="/salary-table/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/salary-table');
+              }}
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#2B63B8] transition-colors hover:border-[#3975C6] hover:bg-[#EEF4FC] sm:text-sm"
+            >
+              <span>연봉별 실수령액 표 보기</span>
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </a>
+            <a
+              href="/monthly-salary-table/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/monthly-salary-table');
+              }}
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#2B63B8] transition-colors hover:border-[#3975C6] hover:bg-[#EEF4FC] sm:text-sm"
+            >
+              <span>월급별 실수령액 표 보기</span>
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       )}
 
