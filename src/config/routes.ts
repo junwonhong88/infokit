@@ -63,6 +63,7 @@ import {
   type ProductivityToolSlug,
 } from './productivityMeta';
 import {getProductivityStrings} from './productivityI18n';
+import {TEMP_WORLD_NOINDEX} from './siteMode';
 
 export type InfoPageId = 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer';
 
@@ -702,7 +703,7 @@ export function getSeoForRoute(route: AppRoute): {
       title: seo.title,
       description: seo.description,
       canonicalUrl: toCanonicalUrl(route.path),
-      robots: 'index, follow',
+      robots: TEMP_WORLD_NOINDEX ? 'noindex, follow' : 'index, follow',
     };
   }
 
@@ -713,7 +714,11 @@ export function getSeoForRoute(route: AppRoute): {
         title: tool.seoTitle,
         description: tool.seoDescription,
         canonicalUrl: toCanonicalUrl(tool.path),
-        robots: tool.status === 'available' ? 'index, follow' : 'noindex, follow',
+        robots: TEMP_WORLD_NOINDEX
+          ? 'noindex, follow'
+          : tool.status === 'available'
+            ? 'index, follow'
+            : 'noindex, follow',
       };
     }
   }
@@ -724,7 +729,11 @@ export function getSeoForRoute(route: AppRoute): {
       title: page.seoTitle,
       description: page.seoDescription,
       canonicalUrl: toCanonicalUrl(route.path),
-      robots: isGlobalInfoIndexable(route.path) ? 'index, follow' : 'noindex, follow',
+      robots: TEMP_WORLD_NOINDEX
+        ? 'noindex, follow'
+        : isGlobalInfoIndexable(route.path)
+          ? 'index, follow'
+          : 'noindex, follow',
     };
   }
 
@@ -734,7 +743,7 @@ export function getSeoForRoute(route: AppRoute): {
       description:
         '120 free browser-local utilities and calculators for currency exchange, math, dates, unit conversion, text, PDF, images, QR/barcodes, and developer workflows.',
       canonicalUrl: toCanonicalUrl('/global/'),
-      robots: 'index, follow',
+      robots: TEMP_WORLD_NOINDEX ? 'noindex, follow' : 'index, follow',
     };
   }
 
@@ -745,7 +754,7 @@ export function getSeoForRoute(route: AppRoute): {
         title: tool.seoTitle,
         description: tool.seoDescription,
         canonicalUrl: toCanonicalUrl(tool.path),
-        robots: 'index, follow',
+        robots: TEMP_WORLD_NOINDEX ? 'noindex, follow' : 'index, follow',
       };
     }
   }

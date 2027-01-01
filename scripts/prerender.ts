@@ -36,6 +36,7 @@ import {
   type AppRoute,
 } from '../src/config/routes';
 import {buildStructuredDataForRoute} from '../src/config/structuredData';
+import {TEMP_WORLD_NOINDEX} from '../src/config/siteMode';
 
 const GLOBAL_INFO_IDS: GlobalInfoPageId[] = ['about', 'contact', 'privacy', 'terms', 'disclaimer'];
 
@@ -300,7 +301,9 @@ function buildSitemapFiles(): {
 
   const indexEntries = [
     {loc: 'https://infokit.site/sitemap-ko.xml', lastmod: koMaxLastmod},
-    {loc: 'https://infokit.site/sitemap-world.xml', lastmod: worldMaxLastmod},
+    ...(!TEMP_WORLD_NOINDEX
+      ? [{loc: 'https://infokit.site/sitemap-world.xml', lastmod: worldMaxLastmod}]
+      : []),
   ].map((entry) =>
     [
       '  <sitemap>',
@@ -417,17 +420,31 @@ function main(): void {
   }
 
   const {indexXml, koXml, worldXml, koCount, worldCount} = buildSitemapFiles();
+  const distWorldSitemapPath = path.join(distDir, 'sitemap-world.xml');
+  const publicWorldSitemapPath = path.join(publicDir, 'sitemap-world.xml');
+
   fs.writeFileSync(path.join(distDir, 'sitemap.xml'), indexXml, 'utf-8');
   fs.writeFileSync(path.join(distDir, 'sitemap-ko.xml'), koXml, 'utf-8');
-  fs.writeFileSync(path.join(distDir, 'sitemap-world.xml'), worldXml, 'utf-8');
+  if (TEMP_WORLD_NOINDEX) {
+    fs.rmSync(distWorldSitemapPath, {force: true});
+  } else {
+    fs.writeFileSync(distWorldSitemapPath, worldXml, 'utf-8');
+  }
+
   if (fs.existsSync(publicDir)) {
     fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), indexXml, 'utf-8');
     fs.writeFileSync(path.join(publicDir, 'sitemap-ko.xml'), koXml, 'utf-8');
-    fs.writeFileSync(path.join(publicDir, 'sitemap-world.xml'), worldXml, 'utf-8');
+    if (TEMP_WORLD_NOINDEX) {
+      fs.rmSync(publicWorldSitemapPath, {force: true});
+    } else {
+      fs.writeFileSync(publicWorldSitemapPath, worldXml, 'utf-8');
+    }
   }
 
   console.log(
-    `Prerendered ${PRERENDER_TARGETS.length} targets and synced sitemap.xml index (ko: ${koCount}, world: ${worldCount}).`
+    TEMP_WORLD_NOINDEX
+      ? `Prerendered ${PRERENDER_TARGETS.length} targets and synced sitemap.xml index (ko: ${koCount}, world: ${worldCount}, sitemap-world.xml skipped).`
+      : `Prerendered ${PRERENDER_TARGETS.length} targets and synced sitemap.xml index (ko: ${koCount}, world: ${worldCount}).`
   );
 }
 
