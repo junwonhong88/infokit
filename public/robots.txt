@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 Sitemap: https://infokit.site/sitemap.xml
+Sitemap: https://infokit.site/sitemap-ko.xml
+Sitemap: https://infokit.site/sitemap-world.xml

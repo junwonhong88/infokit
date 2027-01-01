@@ -30,30 +30,58 @@ export interface MinimumWageYearSpec {
   year: MinimumWageYear;
   label: string;
   hourlyWage: number;
+  daily8Wage: number;
   monthly209Wage: number;
+  yoyChangeLabel: string;
+  effectivePeriod: string;
+  noticeShort: string;
   noticeRef: string;
 }
 
 export const MINIMUM_WAGE_BY_YEAR: Record<MinimumWageYear, MinimumWageYearSpec> = {
+  '2027': {
+    year: '2027',
+    label: '2027년',
+    hourlyWage: 10700,
+    daily8Wage: 85600,
+    monthly209Wage: 2236300,
+    yoyChangeLabel: '+3.7% (+380원)',
+    effectivePeriod: '2027-01-01 ~ 2027-12-31',
+    noticeShort: '고용노동부 고시 제2026-60호(2026-08-05)',
+    noticeRef:
+      '2027년 적용 최저임금 (시간급 10,700원 · 일급 85,600원 · 월 209시간 2,236,300원 · 고용노동부 고시 제2026-60호(2026-08-05))',
+  },
   '2026': {
     year: '2026',
     label: '2026년',
     hourlyWage: 10320,
+    daily8Wage: 82560,
     monthly209Wage: 2156880,
-    noticeRef: '2026년 적용 최저임금 (시간급 10,320원 · 월 209시간 2,156,880원)',
+    yoyChangeLabel: '+2.9% (+290원)',
+    effectivePeriod: '2026-01-01 ~ 2026-12-31',
+    noticeShort: '전년 대비 비교 기준',
+    noticeRef: '2026년 적용 최저임금 (전년 대비 비교 기준 · 시간급 10,320원 · 월 209시간 2,156,880원)',
   },
   '2025': {
     year: '2025',
     label: '2025년',
     hourlyWage: 10030,
+    daily8Wage: 80240,
     monthly209Wage: 2096270,
+    yoyChangeLabel: '+1.7% (+170원)',
+    effectivePeriod: '2025-01-01 ~ 2025-12-31',
+    noticeShort: '이전 연도 고시 기준',
     noticeRef: '2025년 적용 최저임금 (시간급 10,030원 · 월 209시간 2,096,270원)',
   },
   '2024': {
     year: '2024',
     label: '2024년',
     hourlyWage: 9860,
+    daily8Wage: 78880,
     monthly209Wage: 2060740,
+    yoyChangeLabel: '+2.5% (+240원)',
+    effectivePeriod: '2024-01-01 ~ 2024-12-31',
+    noticeShort: '이전 연도 고시 기준',
     noticeRef: '2024년 적용 최저임금 (시간급 9,860원 · 월 209시간 2,060,740원)',
   },
 };
@@ -224,7 +252,7 @@ export function calculateAnnualLeaveAllowance(
 }
 
 /**
- * 6. 최저임금 계산기 (최저임금법 제5조·제6조 및 2026년 기준 10,320원 반영)
+ * 6. 최저임금 계산기 (최저임금법 제5조·제6조 및 2027년 기준 10,700원 반영)
  */
 export function getMonthlyHoursForMinimumWage(
   weeklyHours: number,

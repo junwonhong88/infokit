@@ -182,7 +182,34 @@ function resolveLastmodForRoute(route: AppRoute): string | null {
   return null;
 }
 
-function buildSitemapXml(): string {
+const WORLD_PREFIXES = [
+  '/global/',
+  '/platform/',
+  ...REGIONAL_COUNTRY_ORDER.map((code) => `/${code}/`),
+];
+
+function isWorldUrl(loc: string): boolean {
+  const pathname = loc.startsWith('http') ? new URL(loc).pathname : loc;
+  return WORLD_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
+
+function buildUrlsetXml(urlNodes: string[]): string {
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urlNodes,
+    '</urlset>',
+    '',
+  ].join('\n');
+}
+
+function buildSitemapFiles(): {
+  indexXml: string;
+  koXml: string;
+  worldXml: string;
+  koCount: number;
+  worldCount: number;
+} {
   const indexableTargets = PRERENDER_TARGETS.filter((t) => {
     if (t.routePath === '/404' || t.routePath === '/kr/') return false;
     const seo = getSeoForRoute(resolveRoute(t.routePath));
@@ -194,7 +221,10 @@ function buildSitemapXml(): string {
   });
 
   const seenLocs = new Set<string>();
-  const urlNodes: string[] = [];
+  const koNodes: string[] = [];
+  const worldNodes: string[] = [];
+  let koMaxLastmod: string | null = null;
+  let worldMaxLastmod: string | null = null;
 
   for (const target of indexableTargets) {
     const route = resolveRoute(target.routePath);
@@ -250,16 +280,47 @@ function buildSitemapXml(): string {
       `    <priority>${priority}</priority>`,
       '  </url>',
     ];
-    urlNodes.push(lines.join('\n'));
+    const node = lines.join('\n');
+    if (isWorldUrl(loc)) {
+      worldNodes.push(node);
+      if (lastmod && (!worldMaxLastmod || lastmod > worldMaxLastmod)) {
+        worldMaxLastmod = lastmod;
+      }
+    } else {
+      koNodes.push(node);
+      if (lastmod && (!koMaxLastmod || lastmod > koMaxLastmod)) {
+        koMaxLastmod = lastmod;
+      }
+    }
   }
 
-  return [
+  const indexEntries = [
+    {loc: 'https://infokit.site/sitemap-ko.xml', lastmod: koMaxLastmod},
+    {loc: 'https://infokit.site/sitemap-world.xml', lastmod: worldMaxLastmod},
+  ].map((entry) =>
+    [
+      '  <sitemap>',
+      `    <loc>${entry.loc}</loc>`,
+      ...(entry.lastmod ? [`    <lastmod>${entry.lastmod}</lastmod>`] : []),
+      '  </sitemap>',
+    ].join('\n')
+  );
+
+  const indexXml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...urlNodes,
-    '</urlset>',
+    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...indexEntries,
+    '</sitemapindex>',
     '',
   ].join('\n');
+
+  return {
+    indexXml,
+    koXml: buildUrlsetXml(koNodes),
+    worldXml: buildUrlsetXml(worldNodes),
+    koCount: koNodes.length,
+    worldCount: worldNodes.length,
+  };
 }
 
 function main(): void {
@@ -351,13 +412,19 @@ function main(): void {
     fs.writeFileSync(outputPath, pageHtml, 'utf-8');
   }
 
-  const sitemapXml = buildSitemapXml();
-  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+  const {indexXml, koXml, worldXml, koCount, worldCount} = buildSitemapFiles();
+  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), indexXml, 'utf-8');
+  fs.writeFileSync(path.join(distDir, 'sitemap-ko.xml'), koXml, 'utf-8');
+  fs.writeFileSync(path.join(distDir, 'sitemap-world.xml'), worldXml, 'utf-8');
   if (fs.existsSync(publicDir)) {
-    fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+    fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), indexXml, 'utf-8');
+    fs.writeFileSync(path.join(publicDir, 'sitemap-ko.xml'), koXml, 'utf-8');
+    fs.writeFileSync(path.join(publicDir, 'sitemap-world.xml'), worldXml, 'utf-8');
   }
 
-  console.log(`Prerendered ${PRERENDER_TARGETS.length} targets and synced sitemap.xml.`);
+  console.log(
+    `Prerendered ${PRERENDER_TARGETS.length} targets and synced sitemap.xml index (ko: ${koCount}, world: ${worldCount}).`
+  );
 }
 
 main();

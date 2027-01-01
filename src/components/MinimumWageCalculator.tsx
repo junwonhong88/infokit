@@ -27,7 +27,7 @@ interface MinimumWageErrors {
   form?: string;
 }
 
-const YEAR_OPTIONS: MinimumWageYear[] = ['2026', '2025', '2024'];
+const YEAR_OPTIONS: MinimumWageYear[] = ['2027', '2026', '2025', '2024'];
 
 const WORK_PATTERN_OPTIONS: {
   id: WorkPatternOption;
@@ -40,7 +40,7 @@ const WORK_PATTERN_OPTIONS: {
 ];
 
 export function MinimumWageCalculator() {
-  const [year, setYear] = useState<MinimumWageYear>('2026');
+  const [year, setYear] = useState<MinimumWageYear>('2027');
   const [workPattern, setWorkPattern] = useState<WorkPatternOption>('5_days');
   const [payType, setPayType] = useState<MinimumWagePayType>('monthly');
   const [basePayAmountStr, setBasePayAmountStr] = useState<string>('');
@@ -170,7 +170,7 @@ export function MinimumWageCalculator() {
   };
 
   const handleReset = () => {
-    setYear('2026');
+    setYear('2027');
     setWorkPattern('5_days');
     setPayType('monthly');
     setBasePayAmountStr('');
@@ -201,10 +201,10 @@ export function MinimumWageCalculator() {
           </p>
         </div>
 
-        {/* 연도 선택 및 2026 기준 안내 */}
+        {/* 연도 선택 및 2027 기준 안내 */}
         <div className="mt-6">
           <span className="block text-sm font-semibold text-[#273444]">적용 연도 선택</span>
-          <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {YEAR_OPTIONS.map((yr) => {
               const spec = MINIMUM_WAGE_BY_YEAR[yr];
               const isSelected = year === yr;
@@ -317,7 +317,7 @@ export function MinimumWageCalculator() {
               markDirty();
             }}
             unit="원"
-            placeholder={payType === 'monthly' ? '예: 2,156,880' : '예: 10,320'}
+            placeholder={payType === 'monthly' ? '예: 2,236,300' : '예: 10,700'}
             error={errors.basePayAmount}
             helperText={
               payType === 'monthly'
@@ -327,14 +327,14 @@ export function MinimumWageCalculator() {
             presets={
               payType === 'monthly'
                 ? [
+                    {label: '2027 기준 (2,236,300)', value: '2,236,300'},
                     {label: '2026 기준 (2,156,880)', value: '2,156,880'},
-                    {label: '230만원', value: '2,300,000'},
                     {label: '250만원', value: '2,500,000'},
                   ]
                 : [
-                    {label: '10,320원', value: '10,320'},
-                    {label: '10,030원', value: '10,030'},
-                    {label: '11,000원', value: '11,000'},
+                    {label: '2027 기준 (10,700원)', value: '10,700'},
+                    {label: '2026 기준 (10,320원)', value: '10,320'},
+                    {label: '12,000원', value: '12,000'},
                   ]
             }
           />
@@ -597,6 +597,74 @@ export function MinimumWageCalculator() {
           ]}
         />
       )}
+
+      {/* 2027년 적용 기준 및 연도별 최저임금 비교표 */}
+      <section
+        aria-labelledby="minwage-table-heading"
+        className="mt-8 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_4px_rgba(38,59,83,0.04)] sm:p-6"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+          <h3 id="minwage-table-heading" className="text-base font-bold text-[#273444] sm:text-lg">
+            2027년 최저임금 및 연도별 비교표 (2024~2027년)
+          </h3>
+          <span className="text-xs text-[#64748B]">
+            근거: 고용노동부 고시 제2026-60호(2026-08-05)
+          </span>
+        </div>
+        <p className="mt-3 text-sm leading-relaxed text-[#475569]">
+          2027년 최저임금은 2027년 1월 1일부터 12월 31일까지 적용되며 시간급 <strong className="text-[#273444]">10,700원</strong>, 일급(8시간) <strong className="text-[#273444]">85,600원</strong>, 월 환산액(209시간) <strong className="text-[#273444]">2,236,300원</strong>입니다. 전년(2026년 10,320원) 대비 <strong className="text-[#273444]">3.7%(+380원)</strong> 인상되었습니다.
+        </p>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-[#CBD5E1] bg-[#F4F6F8] text-xs font-bold text-[#273444]">
+                <th className="px-3 py-2.5">적용 연도</th>
+                <th className="px-3 py-2.5 text-right">시간급</th>
+                <th className="px-3 py-2.5 text-right">일급 (8시간)</th>
+                <th className="px-3 py-2.5 text-right">월 환산 (209시간)</th>
+                <th className="px-3 py-2.5 text-right">전년 대비</th>
+                <th className="px-3 py-2.5">적용 기간 · 비고</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E2E8F0]">
+              {YEAR_OPTIONS.map((yr) => {
+                const spec = MINIMUM_WAGE_BY_YEAR[yr];
+                const isCurrent = yr === '2027';
+                return (
+                  <tr
+                    key={yr}
+                    className={isCurrent ? 'bg-[#EEF4FC]/60 font-semibold text-[#1E334A]' : 'text-[#334155]'}
+                  >
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      {spec.label}
+                      {isCurrent && (
+                        <span className="ml-1.5 inline-block rounded bg-[#263B53] px-1.5 py-0.5 text-xs font-semibold text-white">
+                          현행
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap">
+                      {formatWon(spec.hourlyWage)}
+                    </td>
+                    <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap">
+                      {formatWon(spec.daily8Wage)}
+                    </td>
+                    <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap">
+                      {formatWon(spec.monthly209Wage)}
+                    </td>
+                    <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap text-xs">
+                      {spec.yoyChangeLabel}
+                    </td>
+                    <td className="px-3 py-2.5 text-xs text-[#64748B]">
+                      {spec.effectivePeriod} ({spec.noticeShort})
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }

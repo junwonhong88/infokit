@@ -224,7 +224,7 @@ export interface AnnualLeaveResult {
 }
 
 /* 6. 최저임금 계산기 */
-export type MinimumWageYear = '2026' | '2025' | '2024';
+export type MinimumWageYear = '2027' | '2026' | '2025' | '2024';
 export type WorkPatternOption = '5_days' | '6_days' | 'custom';
 export type MinimumWagePayType = 'hourly' | 'monthly';
 

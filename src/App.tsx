@@ -170,6 +170,92 @@ const HOME_RECOMMENDED_TOOLS = [
   },
 ] as const;
 
+const HOME_POPULAR_CALCULATOR_GROUPS: Array<{
+  title: string;
+  accent: string;
+  dot: string;
+  items: Array<{label: string; path: string}>;
+}> = [
+  {
+    title: '세금·급여',
+    accent: 'text-[#2B63B8]',
+    dot: 'bg-[#2B63B8]',
+    items: [
+      {label: '세전·세후 급여 계산기', path: '/salary-after-tax/'},
+      {label: '4대보험 계산기', path: '/social-insurance/'},
+      {label: '종합소득세 예상 계산기', path: '/income-tax/'},
+      {label: '부가가치세 계산기', path: '/vat-calculator/'},
+    ],
+  },
+  {
+    title: '금융·대출',
+    accent: 'text-[#247A59]',
+    dot: 'bg-[#247A59]',
+    items: [
+      {label: 'DSR 계산기', path: '/dsr-calculator/'},
+      {label: '대출이자 계산기', path: '/loan-interest/'},
+      {label: '원리금 상환 비교', path: '/loan-comparison/'},
+      {label: '예적금 이자 계산기', path: '/deposit-interest/'},
+      {label: '신용카드 할부이자', path: '/card-installment/'},
+      {label: '연봉 인상률 비교', path: '/salary-increase-calculator/'},
+      {label: '주식 물타기 계산기', path: '/stock-average-calculator/'},
+      {label: '배당금·수익률 계산기', path: '/dividend-calculator/'},
+    ],
+  },
+  {
+    title: '부동산',
+    accent: 'text-[#664FB2]',
+    dot: 'bg-[#664FB2]',
+    items: [
+      {label: '주택담보대출 계산기', path: '/mortgage-calculator/'},
+      {label: '전세자금대출 계산기', path: '/jeonse-loan/'},
+      {label: '전세 vs 월세 비교', path: '/jeonse-vs-rent/'},
+      {label: '부동산 취득세 계산기', path: '/acquisition-tax/'},
+      {label: '부동산 중개보수(복비)', path: '/real-estate-fee/'},
+      {label: '평수·제곱미터 변환기', path: '/area-converter/'},
+    ],
+  },
+  {
+    title: '자동차',
+    accent: 'text-[#B91C1C]',
+    dot: 'bg-[#B91C1C]',
+    items: [
+      {label: '자동차세 계산기', path: '/car-tax/'},
+      {label: '자동차 할부 계산기', path: '/car-loan/'},
+      {label: '자동차 취득세 계산기', path: '/car-acquisition-tax/'},
+      {label: '자동차 유지비 계산기', path: '/car-maintenance/'},
+      {label: '자동차 유지비 상세', path: '/car-maintenance-calculator/'},
+      {label: '구매방식 비교 계산기', path: '/car-purchase-comparison/'},
+    ],
+  },
+  {
+    title: '생활·건강',
+    accent: 'text-[#C2410C]',
+    dot: 'bg-[#C2410C]',
+    items: [
+      {label: '전기요금 예상 계산기', path: '/electricity-bill/'},
+      {label: '연비·주유비 계산기', path: '/fuel-cost/'},
+      {label: '퍼센트·증감률 계산기', path: '/percent-calculator/'},
+      {label: '할인율·최종가격 계산기', path: '/discount-calculator/'},
+      {label: '생활 단위 변환기', path: '/unit-converter/'},
+      {label: '수면시간 계산기', path: '/sleep-calculator/'},
+      {label: '기초대사량·칼로리 계산기', path: '/bmr-calculator/'},
+    ],
+  },
+  {
+    title: '문서·PDF·개발',
+    accent: 'text-[#0F766E]',
+    dot: 'bg-[#0F766E]',
+    items: [
+      {label: '문서 작성기', path: '/document-generator/'},
+      {label: '이미지 PDF 변환기', path: '/image-to-pdf/'},
+      {label: 'PDF 합치기', path: '/pdf-merge/'},
+      {label: '비밀번호 생성기', path: '/password-generator/'},
+      {label: 'URL 인코더·디코더', path: '/url-encoder/'},
+    ],
+  },
+];
+
 interface HomeCategoryAccent {
   bg: string;
   border: string;
@@ -1367,6 +1453,74 @@ export default function App({initialPath}: AppProps) {
                       aria-hidden="true"
                     />
                   </a>
+                ))}
+              </div>
+            </section>
+
+            {/* ②-1 인기 계산기 (핵심 계산기 직접 링크 36종) */}
+            <section
+              id="home-popular-calculators"
+              aria-labelledby="home-popular-heading"
+              className="scroll-mt-24 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3.5">
+                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                  <h2
+                    id="home-popular-heading"
+                    className="text-lg font-bold text-[#1E334A] sm:text-xl"
+                  >
+                    인기 계산기
+                  </h2>
+                  <span className="text-xs text-[#64748B]">
+                    분야별 핵심 계산기 36종 바로가기
+                  </span>
+                </div>
+                <a
+                  href="/sitemap/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigate('/sitemap');
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#2B63B8] hover:underline whitespace-nowrap shrink-0 sm:text-sm"
+                >
+                  <span>전체 사이트맵</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {HOME_POPULAR_CALCULATOR_GROUPS.map((group) => (
+                  <div key={group.title}>
+                    <h3 className={`text-xs font-bold ${group.accent}`}>
+                      {group.title}
+                    </h3>
+                    <ul className="mt-2 grid grid-cols-1 gap-1.5">
+                      {group.items.map((item) => (
+                        <li key={item.path}>
+                          <a
+                            href={toTrailingSlashPath(item.path)}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleNavigate(item.path);
+                            }}
+                            className="group flex min-h-[38px] items-center justify-between gap-2 rounded-lg border border-[#F1F5F9] bg-[#F8FAFC]/80 px-3 py-1.5 text-xs font-semibold text-[#334155] transition-colors hover:border-[#CBD5E1] hover:bg-white hover:text-[#2B63B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B63B8]/40 sm:text-[13px]"
+                          >
+                            <span className="flex min-w-0 items-center gap-2">
+                              <span
+                                className={`h-1.5 w-1.5 shrink-0 rounded-full ${group.dot} opacity-70`}
+                                aria-hidden="true"
+                              />
+                              <span className="truncate">{item.label}</span>
+                            </span>
+                            <ArrowRight
+                              className="h-3.5 w-3.5 shrink-0 text-[#CBD5E1] transition-transform group-hover:translate-x-0.5 group-hover:text-[#2B63B8]"
+                              aria-hidden="true"
+                            />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
               </div>
             </section>

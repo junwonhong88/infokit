@@ -553,9 +553,11 @@ export function getHreflangsForRoute(route: AppRoute): HreflangLink[] {
     ];
     for (const code of REGIONAL_COUNTRY_ORDER) {
       for (const locale of GLOBAL_COUNTRIES[code].supportedLocales) {
+        const infoPath = getGlobalInfoPath(code, pageId, locale);
+        if (!isGlobalInfoIndexable(infoPath)) continue;
         links.push({
           hreflang: GLOBAL_LOCALES[locale].hreflang,
-          href: toCanonicalUrl(getGlobalInfoPath(code, pageId, locale)),
+          href: toCanonicalUrl(infoPath),
         });
       }
     }
@@ -626,6 +628,49 @@ export function getBrandMetaForRoute(route: AppRoute): {
   };
 }
 
+const THIN_GLOBAL_INFO_PATHS = new Set<string>([
+  '/de/contact/',
+  '/fr/contact/',
+  '/de/disclaimer/',
+  '/es/disclaimer/',
+  '/de/about/',
+  '/es/contact/',
+  '/ca/fr/about/',
+  '/br/contact/',
+  '/br/disclaimer/',
+  '/fr/about/',
+  '/ca/about/',
+  '/in/contact/',
+  '/au/contact/',
+  '/uk/disclaimer/',
+  '/ca/fr/contact/',
+  '/au/disclaimer/',
+  '/ca/fr/disclaimer/',
+  '/es/about/',
+  '/br/about/',
+  '/uk/contact/',
+  '/in/disclaimer/',
+  '/ca/disclaimer/',
+  '/fr/disclaimer/',
+  '/in/terms/',
+  '/cn/contact/',
+  '/ca/contact/',
+  '/br/terms/',
+  '/es/terms/',
+  '/au/terms/',
+  '/in/about/',
+  '/cn/disclaimer/',
+  '/de/terms/',
+  '/au/about/',
+  '/fr/terms/',
+  '/ca/fr/terms/',
+  '/uk/about/',
+]);
+
+export function isGlobalInfoIndexable(rawPath: string): boolean {
+  return !THIN_GLOBAL_INFO_PATHS.has(toTrailingSlashPath(rawPath));
+}
+
 const PDF_REPRESENTATIVE_CANONICAL: Partial<Record<CalculatorId, string>> = {
   'pdf-merge': toCanonicalUrl('/platform/file-studio/pdf-merge'),
   'pdf-split': toCanonicalUrl('/platform/file-studio/pdf-split'),
@@ -669,7 +714,7 @@ export function getSeoForRoute(route: AppRoute): {
       title: page.seoTitle,
       description: page.seoDescription,
       canonicalUrl: toCanonicalUrl(route.path),
-      robots: 'index, follow',
+      robots: isGlobalInfoIndexable(route.path) ? 'index, follow' : 'noindex, follow',
     };
   }
 

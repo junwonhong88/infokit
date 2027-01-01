@@ -505,7 +505,7 @@ export function AnnualLeaveCalculator() {
               presets={
                 wageInputMode === 'hourly'
                   ? [
-                      {label: '10,320원', value: '10,320'},
+                      {label: '10,700원', value: '10,700'},
                       {label: '12,000원', value: '12,000'},
                       {label: '15,000원', value: '15,000'},
                     ]
