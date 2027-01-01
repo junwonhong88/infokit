@@ -193,7 +193,7 @@ export function SalaryIncreaseCalculator() {
               }}
               className="h-4 w-4 rounded border-[#CBD5E1] accent-[#263B53]"
             />
-            <span>세후 예상 실수령액 비교 함께 보기 (2026년 4대보험·부양가족 1인 추정치)</span>
+            <span>세후 예상 실수령액 비교 함께 보기 (2027년 4대보험·부양가족 1인 추정치)</span>
           </label>
 
           {includeNetEstimate && (
@@ -319,7 +319,7 @@ export function SalaryIncreaseCalculator() {
                       </div>
                     </dl>
                     <p className="mt-2 text-xs text-[#718096]">
-                      2026년 4대보험·본인 1인·비과세 월 {formatWon(result.nonTaxableMonthly)} 기준 추정치입니다.
+                      2027년 4대보험·본인 1인·비과세 월 {formatWon(result.nonTaxableMonthly)} 기준 추정치입니다.
                     </p>
                   </div>
                 )}
@@ -332,7 +332,7 @@ export function SalaryIncreaseCalculator() {
             {label: '변경 후 연봉', value: formatWon(result.newAnnualSalary)},
             {label: '실수령 추정 비교', value: result.includeNetEstimate ? '포함 (추정치)' : '미포함'},
           ]}
-          basisInfo="세전 연봉 12분할 기준 및 2026년 하반기 간이세액·4대보험 참고 추정"
+          basisInfo="세전 연봉 12분할 기준 및 2027년 상반기 간이세액·4대보험 참고 추정"
           isStale={isStale}
         />
       )}

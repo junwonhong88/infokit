@@ -65,7 +65,7 @@ export const CATEGORIES: CategoryDefinition[] = [
       '4대보험 계산기, 프리랜서 3.3% 원천징수, 세전·세후 급여 실수령액, 부가가치세, 종합소득세 예상 계산기를 최신 공식 기준에 따라 바로 이용할 수 있습니다.',
     seoTitle: '세금·보험 계산기 모음 – 4대보험·프리랜서 3.3%·세전 세후·부가세·종합소득세 | 인포킷',
     seoDescription:
-      '인포킷(infokit)에서 2026년·2025년 4대보험 계산기, 프리랜서 3.3% 계산기, 세전·세후 급여 실수령액 역산, 부가가치세, 종합소득세 예상 계산기를 무료로 이용해 보세요.',
+      '인포킷(infokit)에서 2027년·2026년·2025년 4대보험 계산기, 프리랜서 3.3% 계산기, 세전·세후 급여 실수령액 역산, 부가가치세, 종합소득세 예상 계산기를 무료로 이용해 보세요.',
   },
   {
     id: 'finance-loan',
@@ -267,7 +267,7 @@ export const TOOLS_CATALOG: ToolItem[] = [
     categoryId: 'tax-insurance',
     name: '4대보험 계산기',
     description:
-      '2026년·2025년 요율과 국민연금 상·하한액, 비과세 급여를 반영해 국민연금·건강보험·장기요양·고용보험의 근로자·사업주 부담액을 계산합니다.',
+      '2027년·2026년·2025년 요율과 국민연금 상·하한액, 비과세 급여를 반영해 국민연금·건강보험·장기요양·고용보험의 근로자·사업주 부담액을 계산합니다.',
     status: 'available',
     calculatorId: 'social-insurance',
     path: '/social-insurance',
@@ -397,7 +397,7 @@ export const TOOLS_CATALOG: ToolItem[] = [
     categoryId: 'finance-loan',
     name: '연봉 인상률·연봉 비교 계산기',
     description:
-      '이전 연봉과 새 연봉(또는 인상률)을 비교해 연·월 세전 차액과 2026년 추정 월 실수령액 변화를 계산합니다.',
+      '이전 연봉과 새 연봉(또는 인상률)을 비교해 연·월 세전 차액과 2027년 추정 월 실수령액 변화를 계산합니다.',
     status: 'available',
     calculatorId: 'salary-increase-calculator',
     path: '/salary-increase-calculator',

@@ -34,7 +34,7 @@ export function SalaryAfterTaxCalculator() {
   const [dependentsStr, setDependentsStr] = useState<string>('1');
   const [childrenStr, setChildrenStr] = useState<string>('0');
   const [nonTaxableStr, setNonTaxableStr] = useState<string>('200,000');
-  const [yearPeriod, setYearPeriod] = useState<InsuranceYearPeriod>('2026_H2');
+  const [yearPeriod, setYearPeriod] = useState<InsuranceYearPeriod>('2027_H1');
   const [withholdingRatio, setWithholdingRatio] = useState<WithholdingRatioOption>(100);
 
   const [errors, setErrors] = useState<SalaryAfterTaxErrors>({});
@@ -125,7 +125,7 @@ export function SalaryAfterTaxCalculator() {
     setDependentsStr('1');
     setChildrenStr('0');
     setNonTaxableStr('200,000');
-    setYearPeriod('2026_H2');
+    setYearPeriod('2027_H1');
     setWithholdingRatio(100);
     setErrors({});
     setResult(null);

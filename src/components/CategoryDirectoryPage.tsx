@@ -421,7 +421,7 @@ export function CategoryDirectoryPage({
               id="salary-labor-table-link-heading"
               className="text-base font-bold text-[#1E334A] sm:text-lg"
             >
-              연봉별 월 실수령액 표 (2026년 기준)
+              연봉별 월 실수령액 표 (2027년 기준)
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[#64748B] sm:text-sm">
               연봉 2,400만 원~1억 2,000만 원까지 100만 원 단위 월 실수령액과 월 공제 합계를 표로 한눈에 비교할 수 있습니다.

@@ -40,7 +40,7 @@ export function SocialInsuranceCalculator() {
   const [fixedAllowanceStr, setFixedAllowanceStr] = useState<string>('0');
   const [monthlyBonusStr, setMonthlyBonusStr] = useState<string>('0');
   const [userRole, setUserRole] = useState<InsuranceUserRole>('employee');
-  const [yearPeriod, setYearPeriod] = useState<InsuranceYearPeriod>('2026_H2');
+  const [yearPeriod, setYearPeriod] = useState<InsuranceYearPeriod>('2027_H1');
   const [hasNonTaxable, setHasNonTaxable] = useState<boolean>(true);
   const [nonTaxableAmountStr, setNonTaxableAmountStr] = useState<string>('200,000');
   const [companyScale, setCompanyScale] = useState<EmploymentScaleOption>('under_150');
@@ -157,7 +157,7 @@ export function SocialInsuranceCalculator() {
     setFixedAllowanceStr('0');
     setMonthlyBonusStr('0');
     setUserRole('employee');
-    setYearPeriod('2026_H2');
+    setYearPeriod('2027_H1');
     setHasNonTaxable(true);
     setNonTaxableAmountStr('200,000');
     setCompanyScale('under_150');
@@ -487,7 +487,7 @@ export function SocialInsuranceCalculator() {
                 사업장 규모 (사업주 고용보험 요율 기준)
               </label>
               <p className="mt-0.5 text-xs text-[#718096]">
-                근로자 고용보험(0.9%)은 동일하며, 사업주 고용안정·직업능력개발 요율만 기업 규모에 따라 다릅니다.
+                근로자 고용보험({(selectedConfig.employmentInsurance.unemploymentEmployeeRate * 100).toFixed(1)}%)은 동일하며, 사업주 고용안정·직업능력개발 요율만 기업 규모에 따라 다릅니다.
               </p>
               <select
                 id="insurance-company-scale"

@@ -440,7 +440,7 @@ export function calculateSocialInsurance(input: SocialInsuranceInput): SocialIns
     },
     {
       label: '4단계 · 고용보험 (기업 규모별 사업주 요율 포함)',
-      formula: `근로자 0.9% / 사업주 ${formatNumber(
+      formula: `근로자 ${formatNumber(config.employmentInsurance.unemploymentEmployeeRate * 100, 1)}% / 사업주 ${formatNumber(
         (config.employmentInsurance.unemploymentEmployerRate + comp.employerExtraRate) * 100,
         2
       )}% (${scaleSpec.label})`,

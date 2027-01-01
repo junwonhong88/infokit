@@ -382,7 +382,7 @@ export interface DismissalAllowanceResult {
 }
 
 /* 9. 4대보험 계산기 */
-export type InsuranceYearPeriod = '2026_H2' | '2026_H1' | '2025_H2' | '2025_H1';
+export type InsuranceYearPeriod = '2027_H1' | '2026_H2' | '2026_H1' | '2025_H2' | '2025_H1';
 export type InsuranceUserRole = 'employee' | 'employer';
 export type EmploymentScaleOption =
   | 'under_150'

@@ -62,7 +62,7 @@ export function calculateSalaryIncrease(input: SalaryIncreaseInput): SalaryIncre
       dependentsCount: 1,
       childrenUnder20Count: 0,
       nonTaxableMonthly: cleanNonTaxable,
-      yearPeriod: '2026_H2',
+      yearPeriod: '2027_H1',
       withholdingRatio: 100,
       annualDivisorMode: '12',
     });
@@ -73,7 +73,7 @@ export function calculateSalaryIncrease(input: SalaryIncreaseInput): SalaryIncre
       dependentsCount: 1,
       childrenUnder20Count: 0,
       nonTaxableMonthly: cleanNonTaxable,
-      yearPeriod: '2026_H2',
+      yearPeriod: '2027_H1',
       withholdingRatio: 100,
       annualDivisorMode: '12',
     });
@@ -105,13 +105,13 @@ export function calculateSalaryIncrease(input: SalaryIncreaseInput): SalaryIncre
   if (input.includeNetEstimate && monthlyNetDeltaEstimate !== null && newMonthlyNetEstimate !== null && previousMonthlyNetEstimate !== null) {
     steps.push({
       label: '3단계 · 추정 월 실수령액 비교 (선택 추정치 · 세전과 구분)',
-      formula: `2026년 4대보험·부양가족 1인·비과세 월 ${formatWon(cleanNonTaxable)} 추정 기준`,
+      formula: `2027년 4대보험·부양가족 1인·비과세 월 ${formatWon(cleanNonTaxable)} 추정 기준`,
       resultText: `월 ${formatWon(previousMonthlyNetEstimate)} → ${formatWon(newMonthlyNetEstimate)} (${monthlyNetDeltaEstimate >= 0 ? '+' : ''}${formatWon(monthlyNetDeltaEstimate)})`,
     });
   }
 
   const notes = [
-    '인상률과 연봉·월 환산 차액은 퇴직금 별도 12분할 세전 계약 연봉을 기준으로 계산하며, 세후 실수령 비교는 2026년 하반기 4대보험 및 근로소득 간이세액(부양가족 1인·본인) 가정의 참고용 추정치입니다.',
+    '인상률과 연봉·월 환산 차액은 퇴직금 별도 12분할 세전 계약 연봉을 기준으로 계산하며, 세후 실수령 비교는 2027년 상반기 4대보험 및 근로소득 간이세액(부양가족 1인·본인) 가정의 참고용 추정치입니다.',
     '성과급, 식대·차량유지비 등 회사별 비과세 수당 구성과 부양가족 수·연말정산 공제에 따라 실제 통장 실수령 증가폭은 달라질 수 있습니다.',
     '상세 공제 내역이나 부양가족 수 반영 실수령액이 필요하면 세전·세후 급여 계산기에서 직접 시뮬레이션하실 수 있습니다.',
   ];

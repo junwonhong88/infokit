@@ -5,7 +5,7 @@ import type {
 
 export interface SocialInsurancePeriodConfig {
   id: InsuranceYearPeriod;
-  year: 2025 | 2026;
+  year: 2025 | 2026 | 2027;
   label: string;
   effectiveRangeLabel: string;
   referenceNote: string;
@@ -46,6 +46,7 @@ export interface SocialInsurancePeriodConfig {
 }
 
 export const SOCIAL_INSURANCE_PERIOD_ORDER: InsuranceYearPeriod[] = [
+  '2027_H1',
   '2026_H2',
   '2026_H1',
   '2025_H2',
@@ -58,22 +59,22 @@ const EMPLOYER_STABILITY_RATES: Record<
 > = {
   under_150: {
     label: '150인 미만 기업',
-    description: '고용안정·직업능력개발 사업주 추가 0.25% (합계 1.15%)',
+    description: '고용안정·직업능력개발 사업주 추가 0.25%',
     rate: 0.0025,
   },
   '150_priority': {
     label: '150인 이상 우선지원대상기업',
-    description: '고용안정·직업능력개발 사업주 추가 0.45% (합계 1.35%)',
+    description: '고용안정·직업능력개발 사업주 추가 0.45%',
     rate: 0.0045,
   },
   '150_to_1000': {
     label: '150인 이상 ~ 1,000인 미만',
-    description: '고용안정·직업능력개발 사업주 추가 0.65% (합계 1.55%)',
+    description: '고용안정·직업능력개발 사업주 추가 0.65%',
     rate: 0.0065,
   },
   over_1000: {
     label: '1,000인 이상 · 국가/지자체',
-    description: '고용안정·직업능력개발 사업주 추가 0.85% (합계 1.75%)',
+    description: '고용안정·직업능력개발 사업주 추가 0.85%',
     rate: 0.0085,
   },
 };
@@ -82,6 +83,44 @@ export const SOCIAL_INSURANCE_CONFIGS: Record<
   InsuranceYearPeriod,
   SocialInsurancePeriodConfig
 > = {
+  '2027_H1': {
+    id: '2027_H1',
+    year: 2027,
+    label: '2027년 상반기 (1월~6월)',
+    effectiveRangeLabel: '2027.01.01 ~ 2027.06.30 (국민연금 상·하한 2026.07 조정값 유지)',
+    referenceNote:
+      '보건복지부·국민건강보험공단·국민연금공단·고용노동부 2027년 고시 기준 (국민연금 10.0%, 건강보험 7.19% 동결, 장기요양 13.90%, 실업급여 2.0% · 고용보험법 시행령 대통령령 제37052호)',
+    nationalPension: {
+      totalRate: 0.1,
+      employeeRate: 0.05,
+      employerRate: 0.05,
+      minBase: 410_000,
+      maxBase: 6_590_000,
+    },
+    healthInsurance: {
+      totalRate: 0.0719,
+      employeeRate: 0.03595,
+      employerRate: 0.03595,
+      minTotalFee: 20_160,
+      maxTotalFee: 9_183_480,
+      minBase: 280_667,
+      maxBase: 127_725_731,
+    },
+    longTermCare: {
+      rateOfHealthFee: 0.139,
+    },
+    employmentInsurance: {
+      unemploymentEmployeeRate: 0.01,
+      unemploymentEmployerRate: 0.01,
+      employerStabilityRates: EMPLOYER_STABILITY_RATES,
+    },
+    childTaxCreditMonthly: {
+      oneChild: 20_830,
+      twoChildren: 45_830,
+      additionalPerChild: 33_330,
+      basisLabel: '2026년 3월 개정 근로소득 간이세액표 자녀공제 기준',
+    },
+  },
   '2026_H2': {
     id: '2026_H2',
     year: 2026,

@@ -22,7 +22,7 @@ const SALARY_TABLE_ROWS: SalaryTableRow[] = (() => {
       dependentsCount: 1,
       childrenUnder20Count: 0,
       nonTaxableMonthly: 200_000,
-      yearPeriod: '2026_H2',
+      yearPeriod: '2027_H1',
       withholdingRatio: 100,
       annualDivisorMode: '12',
     });
@@ -90,10 +90,10 @@ export function SalaryTablePage({onNavigate}: SalaryTablePageProps) {
         </nav>
 
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#273444] sm:text-4xl">
-          연봉별 월 실수령액 표 (2026년 기준)
+          연봉별 월 실수령액 표 (2027년 기준)
         </h1>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#718096] sm:text-base">
-          연봉 2,400만 원부터 1억 2,000만 원까지 100만 원 단위로 월 실수령액과 월 공제 합계(4대보험+세금)를 한눈에 비교할 수 있는 참고표입니다. 인포킷 세전·세후 급여 계산기와 동일한 계산 엔진과 기존 2026년 요율을 그대로 적용했습니다.
+          연봉 2,400만 원부터 1억 2,000만 원까지 100만 원 단위로 월 실수령액과 월 공제 합계(4대보험+세금)를 한눈에 비교할 수 있는 참고표입니다. 인포킷 세전·세후 급여 계산기와 동일한 계산 엔진과 2027년 상반기 요율을 그대로 적용했습니다.
         </p>
 
         {/* 계산 조건 명시 */}
@@ -106,7 +106,7 @@ export function SalaryTablePage({onNavigate}: SalaryTablePageProps) {
                 <li>• 본인 1명 (부양가족 없음, 8~20세 자녀 0명)</li>
                 <li>• 월 비과세 식대 20만 원 포함</li>
                 <li>• 퇴직금 별도 (연봉 ÷ 12)</li>
-                <li>• 소득세 원천징수 100% (2026년 하반기 기준)</li>
+                <li>• 소득세 원천징수 100% (2027년 상반기 기준)</li>
               </ul>
               <p className="mt-3 border-t border-[#E2E8F0] pt-2.5 text-xs leading-relaxed text-[#475569] sm:text-sm">
                 실제 급여 조건이 다르다면{' '}

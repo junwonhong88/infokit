@@ -952,11 +952,11 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
       '@graph': [
         {
           '@type': 'WebPage',
-          name: '연봉별 월 실수령액 표 (2026년 기준)',
+          name: '연봉별 월 실수령액 표 (2027년 기준)',
           url: toCanonicalUrl('/salary-table'),
           inLanguage: 'ko',
           description:
-            '2026년 기준 연봉 2,400만 원부터 1억 2,000만 원까지 100만 원 단위 연봉 실수령액 표 (월 실수령액·월 공제 합계).',
+            '2027년 기준 연봉 2,400만 원부터 1억 2,000만 원까지 100만 원 단위 연봉 실수령액 표 (월 실수령액·월 공제 합계).',
         },
         {
           '@type': 'BreadcrumbList',
@@ -976,11 +976,11 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
       '@graph': [
         {
           '@type': 'WebPage',
-          name: '월급별 실수령액 표 (2026년 기준)',
+          name: '월급별 실수령액 표 (2027년 기준)',
           url: toCanonicalUrl('/monthly-salary-table'),
           inLanguage: 'ko',
           description:
-            '2026년 기준 세전 월급 200만 원부터 1,000만 원까지 10만 원 단위 월급별 실수령액 표 (월 실수령액·연간 실수령액).',
+            '2027년 기준 세전 월급 200만 원부터 1,000만 원까지 10만 원 단위 월급별 실수령액 표 (월 실수령액·연간 실수령액).',
         },
         {
           '@type': 'BreadcrumbList',
