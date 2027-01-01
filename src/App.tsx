@@ -58,6 +58,7 @@ import {GuidePage} from './components/GuidePage';
 import {HtmlSitemapPage} from './components/HtmlSitemapPage';
 import {InfoPolicyPage} from './components/InfoPolicyPage';
 import {NotFoundPage} from './components/NotFoundPage';
+import {SalaryTablePage} from './components/SalaryTablePage';
 import {PlatformCategoryPage} from './components/PlatformCategoryPage';
 import {ExcelSuitePage} from './components/excel/ExcelSuitePage';
 import {DocsSuitePage} from './components/docs/DocsSuitePage';
@@ -182,6 +183,7 @@ const HOME_POPULAR_CALCULATOR_GROUPS: Array<{
     dot: 'bg-[#2B63B8]',
     items: [
       {label: '세전·세후 급여 계산기', path: '/salary-after-tax/'},
+      {label: '연봉별 실수령액 표', path: '/salary-table/'},
       {label: '4대보험 계산기', path: '/social-insurance/'},
       {label: '종합소득세 예상 계산기', path: '/income-tax/'},
       {label: '부가가치세 계산기', path: '/vat-calculator/'},
@@ -899,6 +901,10 @@ export default function App({initialPath}: AppProps) {
             faqPath={currentRoute.faqPath}
             onNavigate={handleNavigate}
           />
+        )}
+
+        {currentRoute.type === 'salary-table' && (
+          <SalaryTablePage onNavigate={handleNavigate} />
         )}
 
         {currentRoute.type === 'sitemap' && (

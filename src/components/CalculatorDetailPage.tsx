@@ -1,4 +1,4 @@
-import {ExternalLink, Star} from 'lucide-react';
+import {ArrowRight, ExternalLink, Star} from 'lucide-react';
 import {
   CALCULATOR_DEFINITIONS,
   getCalculatorById,
@@ -248,6 +248,30 @@ export function CalculatorDetailPage({
         {calc.id === 'random-picker' && <RandomPickerTool />}
         {calc.id === 'unit-price-calculator' && <UnitPriceCalculator />}
       </section>
+
+      {calc.id === 'salary-after-tax' && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-5 py-4 shadow-[0_1px_3px_rgba(38,59,83,0.04)] sm:px-6 print:hidden">
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-[#1E334A]">
+              연봉별 월 실수령액을 표로 한눈에 보고 싶으신가요?
+            </p>
+            <p className="mt-0.5 text-xs text-[#64748B]">
+              2,400만 원~1억 2,000만 원 (100만 원 단위 · 본인 1명 · 비과세 식대 20만 원 · 퇴직금 별도)
+            </p>
+          </div>
+          <a
+            href="/salary-table/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/salary-table');
+            }}
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#2B63B8] transition-colors hover:border-[#3975C6] hover:bg-[#EEF4FC] sm:text-sm"
+          >
+            <span>연봉별 실수령액 표 보기</span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </a>
+        </div>
+      )}
 
       {/* 3. 사용 목적·상황 및 입력 항목 안내 */}
       <section

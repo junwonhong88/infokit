@@ -90,6 +90,7 @@ export type AppRoute =
   | {type: 'calculator'; path: string; calculatorId: CalculatorId}
   | {type: 'guide'; path: string; categoryId?: GuideCategoryId}
   | {type: 'faq'; path: string; categoryId?: GuideCategoryId; faqPath?: string}
+  | {type: 'salary-table'; path: '/salary-table'}
   | {type: 'sitemap'; path: '/sitemap'}
   | {type: 'info'; path: string; pageId: InfoPageId}
   | {type: 'not-found'; path: string};
@@ -447,6 +448,10 @@ export function resolveRoute(rawPathname: string): AppRoute {
       }
       return {type: 'not-found', path: pathname};
     }
+  }
+
+  if (pathname === '/salary-table') {
+    return {type: 'salary-table', path: '/salary-table'};
   }
 
   if (pathname === '/sitemap') {
@@ -895,6 +900,16 @@ export function getSeoForRoute(route: AppRoute): {
       title: FAQ_HUB_SEO.title,
       description: FAQ_HUB_SEO.description,
       canonicalUrl: toCanonicalUrl(FAQ_HUB_SEO.path),
+      robots: 'index, follow',
+    };
+  }
+
+  if (route.type === 'salary-table') {
+    return {
+      title: '연봉별 월 실수령액 표 (2026년 기준) | 인포킷',
+      description:
+        '2026년 기준 연봉 2,400만 원부터 1억 2,000만 원까지 100만 원 단위 연봉 실수령액 표입니다. 본인 1명, 비과세 식대 20만 원, 퇴직금 별도(÷12), 원천징수 100% 기준 월 실수령액과 월 공제 합계(4대보험+세금)를 확인하세요.',
+      canonicalUrl: toCanonicalUrl('/salary-table'),
       robots: 'index, follow',
     };
   }

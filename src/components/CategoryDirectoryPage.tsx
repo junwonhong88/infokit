@@ -411,6 +411,36 @@ export function CategoryDirectoryPage({
         </div>
       )}
 
+      {activeCategory === 'salary-labor' && (
+        <section
+          aria-labelledby="salary-labor-table-link-heading"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_4px_rgba(38,59,83,0.04)] sm:p-6"
+        >
+          <div className="min-w-0">
+            <h2
+              id="salary-labor-table-link-heading"
+              className="text-base font-bold text-[#1E334A] sm:text-lg"
+            >
+              연봉별 월 실수령액 표 (2026년 기준)
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#64748B] sm:text-sm">
+              연봉 2,400만 원~1억 2,000만 원까지 100만 원 단위 월 실수령액과 월 공제 합계를 표로 한눈에 비교할 수 있습니다.
+            </p>
+          </div>
+          <a
+            href="/salary-table/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/salary-table');
+            }}
+            className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl bg-[#263B53] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D2E42] sm:text-sm"
+          >
+            <span>연봉별 실수령액 표 보기</span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </a>
+        </section>
+      )}
+
       {activeCategory === 'life-calc' && (
         <section
           aria-labelledby="life-text-dev-heading"

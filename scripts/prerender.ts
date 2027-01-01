@@ -97,6 +97,7 @@ function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: strin
     '/faq',
     ...FAQ_CATEGORIES.map((c) => c.path),
     ...FAQ_ITEMS.map((item) => item.path),
+    '/salary-table',
     '/sitemap',
     ...INFO_PAGES.map((p) => p.path),
     '/404',
@@ -260,6 +261,7 @@ function buildSitemapFiles(): {
       route.type === 'photo-studio-hub' ||
       route.type === 'guide' ||
       route.type === 'faq' ||
+      route.type === 'salary-table' ||
       route.type === 'global-common-hub'
     ) {
       changefreq = 'weekly';

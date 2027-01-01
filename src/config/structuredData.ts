@@ -946,6 +946,30 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
     };
   }
 
+  if (route.type === 'salary-table') {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          name: '연봉별 월 실수령액 표 (2026년 기준)',
+          url: toCanonicalUrl('/salary-table'),
+          inLanguage: 'ko',
+          description:
+            '2026년 기준 연봉 2,400만 원부터 1억 2,000만 원까지 100만 원 단위 연봉 실수령액 표 (월 실수령액·월 공제 합계).',
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {'@type': 'ListItem', position: 1, name: '홈', item: `${SITE_ORIGIN}/`},
+            {'@type': 'ListItem', position: 2, name: '급여·노동', item: toCanonicalUrl('/category/salary-labor')},
+            {'@type': 'ListItem', position: 3, name: '연봉별 월 실수령액 표', item: toCanonicalUrl('/salary-table')},
+          ],
+        },
+      ],
+    };
+  }
+
   if (route.type === 'not-found') {
     return {
       '@context': 'https://schema.org',
