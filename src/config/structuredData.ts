@@ -994,6 +994,29 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
     };
   }
 
+  if (route.type === 'letter') {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          name: '인포킷 레터 — 2027년 제도·법령, 뭐가 바뀌나',
+          url: toCanonicalUrl('/letter'),
+          inLanguage: 'ko',
+          description:
+            '2027년 1월부터 바뀌는 4대보험료·최저임금·실업급여·고용보험 가입 기준, 연말정산 간소화 일정, 대중교통 소득공제 폐지까지 날짜순으로 정리한 인포킷 레터입니다.',
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {'@type': 'ListItem', position: 1, name: '홈', item: `${SITE_ORIGIN}/`},
+            {'@type': 'ListItem', position: 2, name: '인포킷 레터', item: toCanonicalUrl('/letter')},
+          ],
+        },
+      ],
+    };
+  }
+
   if (route.type === 'not-found') {
     return {
       '@context': 'https://schema.org',

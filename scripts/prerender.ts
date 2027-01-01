@@ -100,6 +100,7 @@ function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: strin
     ...FAQ_ITEMS.map((item) => item.path),
     '/salary-table',
     '/monthly-salary-table',
+    '/letter',
     '/sitemap',
     ...INFO_PAGES.map((p) => p.path),
     '/404',
@@ -264,6 +265,7 @@ function buildSitemapFiles(): {
       route.type === 'faq' ||
       route.type === 'salary-table' ||
       route.type === 'monthly-salary-table' ||
+      route.type === 'letter' ||
       route.type === 'global-common-hub'
     ) {
       changefreq = 'weekly';

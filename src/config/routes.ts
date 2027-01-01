@@ -93,6 +93,7 @@ export type AppRoute =
   | {type: 'faq'; path: string; categoryId?: GuideCategoryId; faqPath?: string}
   | {type: 'salary-table'; path: '/salary-table'}
   | {type: 'monthly-salary-table'; path: '/monthly-salary-table'}
+  | {type: 'letter'; path: '/letter'}
   | {type: 'sitemap'; path: '/sitemap'}
   | {type: 'info'; path: string; pageId: InfoPageId}
   | {type: 'not-found'; path: string};
@@ -458,6 +459,10 @@ export function resolveRoute(rawPathname: string): AppRoute {
 
   if (pathname === '/monthly-salary-table') {
     return {type: 'monthly-salary-table', path: '/monthly-salary-table'};
+  }
+
+  if (pathname === '/letter') {
+    return {type: 'letter', path: '/letter'};
   }
 
   if (pathname === '/sitemap') {
@@ -934,6 +939,16 @@ export function getSeoForRoute(route: AppRoute): {
       description:
         '2027년 기준 세전 월급 200만 원부터 1,000만 원까지 10만 원 단위 월급별 실수령액 표입니다. 본인 1명, 비과세 식대 20만 원, 퇴직금 별도, 원천징수 100% 기준 월 실수령액과 연간 실수령액을 한눈에 확인하세요.',
       canonicalUrl: toCanonicalUrl('/monthly-salary-table'),
+      robots: 'index, follow',
+    };
+  }
+
+  if (route.type === 'letter') {
+    return {
+      title: '인포킷 레터 — 2027년 제도·법령, 뭐가 바뀌나 | 인포킷',
+      description:
+        '2027년 1월부터 바뀌는 4대보험료·최저임금·실업급여·고용보험 가입 기준, 연말정산 간소화 일정, 대중교통 소득공제 폐지까지 날짜순으로 정리한 인포킷 레터입니다. 항목별 적용 시점과 공식 출처, 관련 계산기를 확인하세요.',
+      canonicalUrl: toCanonicalUrl('/letter'),
       robots: 'index, follow',
     };
   }

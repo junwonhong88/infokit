@@ -60,6 +60,7 @@ import {InfoPolicyPage} from './components/InfoPolicyPage';
 import {NotFoundPage} from './components/NotFoundPage';
 import {SalaryTablePage} from './components/SalaryTablePage';
 import {MonthlySalaryTablePage} from './components/MonthlySalaryTablePage';
+import {LetterPage} from './components/LetterPage';
 import {PlatformCategoryPage} from './components/PlatformCategoryPage';
 import {ExcelSuitePage} from './components/excel/ExcelSuitePage';
 import {DocsSuitePage} from './components/docs/DocsSuitePage';
@@ -911,6 +912,10 @@ export default function App({initialPath}: AppProps) {
 
         {currentRoute.type === 'monthly-salary-table' && (
           <MonthlySalaryTablePage onNavigate={handleNavigate} />
+        )}
+
+        {currentRoute.type === 'letter' && (
+          <LetterPage onNavigate={handleNavigate} />
         )}
 
         {currentRoute.type === 'sitemap' && (
@@ -1971,6 +1976,16 @@ export default function App({initialPath}: AppProps) {
                     className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
                   >
                     생활정보 가이드
+                  </a>
+                  <a
+                    href="/letter/"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate('/letter');
+                    }}
+                    className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
+                  >
+                    인포킷 레터
                   </a>
                   <a
                     href="/faq/"
