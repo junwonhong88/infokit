@@ -187,7 +187,6 @@ function resolveLastmodForRoute(route: AppRoute): string | null {
 
 const WORLD_PREFIXES = [
   '/global/',
-  '/platform/',
   ...REGIONAL_COUNTRY_ORDER.map((code) => `/${code}/`),
 ];
 
