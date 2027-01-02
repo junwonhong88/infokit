@@ -145,11 +145,11 @@ export function WeeklyAllowanceCalculator({
               markDirty();
             }}
             unit="원"
-            placeholder="예: 10,030"
+            placeholder="예: 10,700"
             error={errors.hourlyWage}
             helperText="계약된 시급(통상시급)을 입력하세요."
             presets={[
-              {label: '10,030원(최저)', value: '10,030'},
+              {label: '10,700원(최저)', value: '10,700'},
               {label: '12,000원', value: '12,000'},
               {label: '15,000원', value: '15,000'},
             ]}

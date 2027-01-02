@@ -1,3 +1,4 @@
+import {CALENDAR_SCHEDULES, type CalendarPageId} from '../components/CalendarPage';
 import {getCalculatorById} from './calculatorMeta';
 import {getCategoryById} from './catalog';
 import {
@@ -1014,6 +1015,89 @@ export function buildStructuredDataForRoute(route: AppRoute): Record<string, unk
           ],
         },
       ],
+    };
+  }
+
+  if (route.type === 'calendar') {
+    const calendarLdMap: Record<CalendarPageId, {name: string; description: string; breadcrumb?: string}> = {
+      hub: {
+        name: '2027년 제도 일정 캘린더 — 놓치면 손해 보는 마감일',
+        description:
+          '2027년 연말정산 간소화·국가장학금·부가세·자동차세 연납 등 놓치면 손해 보는 제도 마감일을 D-day로 정리했습니다. 다음 7일·30일 마감 일정과 월별 일정, 상시 신청 제도를 확인하세요.',
+      },
+      'year-2027': {
+        name: '2027년 제도 일정표 — 법정 세금·기관 공고 일정',
+        description:
+          '2027년 1~12월 부가세·종합소득세·재산세·자동차세·종합부동산세 등 법정 세금 일정과 연말정산·국가장학금·근로장려금·청년미래적금 기관 공고 일정을 한 표로 정리했습니다. 기한 이월과 미확정 일정을 표시했습니다.',
+        breadcrumb: '2027년 제도 일정표',
+      },
+      'year-end-tax': {
+        name: '2027년 연말정산 간소화·일괄제공 일정',
+        description:
+          '2027년 연말정산 간소화 서비스 1월 15일 개통(자료 46종, 국민성장펀드 추가), 회사 명단 등록 1월 14일, 의료비 신고센터 1월 15~17일, 일괄제공 동의 1월 19일, 지급명세서 3월 10일, 환급 법정 기한 4월 9일 일정을 정리했습니다.',
+        breadcrumb: '연말정산 간소화·일괄제공 일정',
+      },
+      'auto-tax-january': {
+        name: '2027년 자동차세 1월 연납 — 1월 16일~2월 1일, 약 4.6% 할인',
+        description:
+          '2027년 자동차세 1월 연납 기간은 1월 16일부터 2월 1일까지입니다(1월 31일 일요일 이월). 약 4.6%(공제율 5%) 할인과 3·6·9월 연납 할인 축소 안내, 자동차세 계산기 링크를 확인하세요.',
+        breadcrumb: '자동차세 1월 연납',
+      },
+      'vat-january': {
+        name: '2027년 1월 부가세 신고 — 2026년 2기 확정, 1월 1일~25일',
+        description:
+          '2026년 2기 확정 부가세 신고·납부 기간은 2027년 1월 1일부터 1월 25일까지입니다. 개인 일반과세자 대상과 부가세 계산기, 공식 신고 경로를 안내합니다.',
+        breadcrumb: '1월 부가세 신고',
+      },
+      'national-scholarship-2027-1': {
+        name: '2027년 1학기 국가장학금 1차 — 1월 7일 18시 신청 마감',
+        description:
+          '2027년 1학기 국가장학금 1차 신청은 2026년 11월 24일 09시부터 2027년 1월 7일 18시까지입니다. 서류·가구원 동의는 1월 14일 18시까지이며 2차 일정은 추후 공지입니다.',
+        breadcrumb: '국가장학금 1학기 1차',
+      },
+      'youth-future-savings-3': {
+        name: '청년미래적금 3차 모집 — 2027년 1분기 예정 (날짜 미공고)',
+        description:
+          '청년미래적금 3차 모집은 2027년 1분기 예정으로 정확한 날짜는 아직 공고되지 않았습니다. 직전 2차 모집(2026년 10월 7일~16일) 흐름과 확인 방법을 안내합니다.',
+        breadcrumb: '청년미래적금 3차 모집',
+      },
+    };
+    const info = calendarLdMap[route.page];
+    const breadcrumbItems = [
+      {'@type': 'ListItem', position: 1, name: '홈', item: `${SITE_ORIGIN}/`},
+      {'@type': 'ListItem', position: 2, name: '제도 일정 캘린더', item: toCanonicalUrl('/calendar')},
+      ...(info.breadcrumb
+        ? [{'@type': 'ListItem', position: 3, name: info.breadcrumb, item: toCanonicalUrl(route.path)}]
+        : []),
+    ];
+    const graph: Record<string, unknown>[] = [
+      {
+        '@type': 'WebPage',
+        name: info.name,
+        url: toCanonicalUrl(route.path),
+        inLanguage: 'ko',
+        description: info.description,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbItems,
+      },
+    ];
+    if (route.page === 'hub') {
+      graph.push({
+        '@type': 'ItemList',
+        name: '2027년 제도 일정 목록',
+        itemListElement: CALENDAR_SCHEDULES.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: item.title,
+          url: toCanonicalUrl(item.detailPath || '/calendar/2027'),
+        })),
+      });
+    }
+    return {
+      '@context': 'https://schema.org',
+      '@graph': graph,
     };
   }
 

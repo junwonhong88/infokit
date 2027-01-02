@@ -101,6 +101,13 @@ function buildPrerenderTargets(): Array<{routePath: string; outputRelPath: strin
     '/salary-table',
     '/monthly-salary-table',
     '/letter',
+    '/calendar',
+    '/calendar/2027',
+    '/calendar/year-end-tax',
+    '/calendar/auto-tax-january',
+    '/calendar/vat-january',
+    '/calendar/national-scholarship-2027-1',
+    '/calendar/youth-future-savings-3',
     '/sitemap',
     ...INFO_PAGES.map((p) => p.path),
     '/404',
@@ -266,6 +273,7 @@ function buildSitemapFiles(): {
       route.type === 'salary-table' ||
       route.type === 'monthly-salary-table' ||
       route.type === 'letter' ||
+      route.type === 'calendar' ||
       route.type === 'global-common-hub'
     ) {
       changefreq = 'weekly';

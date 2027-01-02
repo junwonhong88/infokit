@@ -61,6 +61,7 @@ import {NotFoundPage} from './components/NotFoundPage';
 import {SalaryTablePage} from './components/SalaryTablePage';
 import {MonthlySalaryTablePage} from './components/MonthlySalaryTablePage';
 import {LetterPage} from './components/LetterPage';
+import {CalendarPage} from './components/CalendarPage';
 import {PlatformCategoryPage} from './components/PlatformCategoryPage';
 import {ExcelSuitePage} from './components/excel/ExcelSuitePage';
 import {DocsSuitePage} from './components/docs/DocsSuitePage';
@@ -916,6 +917,10 @@ export default function App({initialPath}: AppProps) {
 
         {currentRoute.type === 'letter' && (
           <LetterPage onNavigate={handleNavigate} />
+        )}
+
+        {currentRoute.type === 'calendar' && (
+          <CalendarPage page={currentRoute.page} onNavigate={handleNavigate} />
         )}
 
         {currentRoute.type === 'sitemap' && (
@@ -1986,6 +1991,16 @@ export default function App({initialPath}: AppProps) {
                     className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
                   >
                     인포킷 레터
+                  </a>
+                  <a
+                    href="/calendar/"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate('/calendar');
+                    }}
+                    className="hover:text-[#1E334A] hover:underline whitespace-nowrap"
+                  >
+                    제도 일정 캘린더
                   </a>
                   <a
                     href="/faq/"

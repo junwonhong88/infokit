@@ -1,3 +1,4 @@
+import type {CalendarPageId} from '../components/CalendarPage';
 import type {CategoryId} from './catalog';
 import {ALL_CATEGORIES, getCategoryById, getToolsByCategory} from './catalog';
 import {CALCULATOR_DEFINITIONS, getCalculatorById} from './calculatorMeta';
@@ -94,6 +95,7 @@ export type AppRoute =
   | {type: 'salary-table'; path: '/salary-table'}
   | {type: 'monthly-salary-table'; path: '/monthly-salary-table'}
   | {type: 'letter'; path: '/letter'}
+  | {type: 'calendar'; path: string; page: CalendarPageId}
   | {type: 'sitemap'; path: '/sitemap'}
   | {type: 'info'; path: string; pageId: InfoPageId}
   | {type: 'not-found'; path: string};
@@ -463,6 +465,36 @@ export function resolveRoute(rawPathname: string): AppRoute {
 
   if (pathname === '/letter') {
     return {type: 'letter', path: '/letter'};
+  }
+
+  if (pathname === '/calendar') {
+    return {type: 'calendar', path: '/calendar', page: 'hub'};
+  }
+  if (pathname === '/calendar/2027') {
+    return {type: 'calendar', path: '/calendar/2027', page: 'year-2027'};
+  }
+  if (pathname === '/calendar/year-end-tax') {
+    return {type: 'calendar', path: '/calendar/year-end-tax', page: 'year-end-tax'};
+  }
+  if (pathname === '/calendar/auto-tax-january') {
+    return {type: 'calendar', path: '/calendar/auto-tax-january', page: 'auto-tax-january'};
+  }
+  if (pathname === '/calendar/vat-january') {
+    return {type: 'calendar', path: '/calendar/vat-january', page: 'vat-january'};
+  }
+  if (pathname === '/calendar/national-scholarship-2027-1') {
+    return {
+      type: 'calendar',
+      path: '/calendar/national-scholarship-2027-1',
+      page: 'national-scholarship-2027-1',
+    };
+  }
+  if (pathname === '/calendar/youth-future-savings-3') {
+    return {
+      type: 'calendar',
+      path: '/calendar/youth-future-savings-3',
+      page: 'youth-future-savings-3',
+    };
   }
 
   if (pathname === '/sitemap') {
@@ -949,6 +981,53 @@ export function getSeoForRoute(route: AppRoute): {
       description:
         '2027년 1월부터 바뀌는 4대보험료·최저임금·실업급여·고용보험 가입 기준, 연말정산 간소화 일정, 대중교통 소득공제 폐지까지 날짜순으로 정리한 인포킷 레터입니다. 항목별 적용 시점과 공식 출처, 관련 계산기를 확인하세요.',
       canonicalUrl: toCanonicalUrl('/letter'),
+      robots: 'index, follow',
+    };
+  }
+
+  if (route.type === 'calendar') {
+    const calendarSeoMap: Record<CalendarPageId, {title: string; description: string}> = {
+      hub: {
+        title: '2027년 제도 일정 캘린더 — 놓치면 손해 보는 마감일 | 인포킷',
+        description:
+          '2027년 연말정산 간소화·국가장학금·부가세·자동차세 연납 등 놓치면 손해 보는 제도 마감일을 D-day로 정리했습니다. 다음 7일·30일 마감 일정과 월별 일정, 상시 신청 제도를 확인하세요.',
+      },
+      'year-2027': {
+        title: '2027년 제도 일정표 — 법정 세금·기관 공고 일정 | 인포킷',
+        description:
+          '2027년 1~12월 부가세·종합소득세·재산세·자동차세·종합부동산세 등 법정 세금 일정과 연말정산·국가장학금·근로장려금·청년미래적금 기관 공고 일정을 한 표로 정리했습니다. 기한 이월과 미확정 일정을 표시했습니다.',
+      },
+      'year-end-tax': {
+        title: '2027년 연말정산 간소화 개통 1월 15일·일괄제공 동의 1월 19일 | 인포킷',
+        description:
+          '2027년 연말정산 간소화 서비스 1월 15일 개통(자료 46종, 국민성장펀드 추가), 회사 명단 등록 1월 14일, 의료비 신고센터 1월 15~17일, 일괄제공 동의 1월 19일, 지급명세서 3월 10일, 환급 법정 기한 4월 9일 일정을 정리했습니다.',
+      },
+      'auto-tax-january': {
+        title: '2027년 자동차세 1월 연납 — 1월 16일~2월 1일 약 4.6% 할인 | 인포킷',
+        description:
+          '2027년 자동차세 1월 연납 기간은 1월 16일부터 2월 1일까지입니다(1월 31일 일요일 이월). 약 4.6%(공제율 5%) 할인과 3·6·9월 연납 할인 축소 안내, 자동차세 계산기 링크를 확인하세요.',
+      },
+      'vat-january': {
+        title: '2027년 1월 부가세 신고 — 2026년 2기 확정 1월 1일~25일 | 인포킷',
+        description:
+          '2026년 2기 확정 부가세 신고·납부 기간은 2027년 1월 1일부터 1월 25일까지입니다. 개인 일반과세자 대상과 부가세 계산기, 공식 신고 경로를 안내합니다.',
+      },
+      'national-scholarship-2027-1': {
+        title: '2027년 1학기 국가장학금 1차 — 1월 7일 18시 신청 마감 | 인포킷',
+        description:
+          '2027년 1학기 국가장학금 1차 신청은 2026년 11월 24일 09시부터 2027년 1월 7일 18시까지입니다. 서류·가구원 동의는 1월 14일 18시까지이며 2차 일정은 추후 공지입니다.',
+      },
+      'youth-future-savings-3': {
+        title: '청년미래적금 3차 모집 — 2027년 1분기 예정 (날짜 미공고) | 인포킷',
+        description:
+          '청년미래적금 3차 모집은 2027년 1분기 예정으로 정확한 날짜는 아직 공고되지 않았습니다. 직전 2차 모집(2026년 10월 7일~16일) 흐름과 확인 방법을 안내합니다.',
+      },
+    };
+    const meta = calendarSeoMap[route.page];
+    return {
+      title: meta.title,
+      description: meta.description,
+      canonicalUrl: toCanonicalUrl(route.path),
       robots: 'index, follow',
     };
   }

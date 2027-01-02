@@ -841,6 +841,41 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://infokit.site/calendar/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infokit.site/calendar/2027/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infokit.site/calendar/year-end-tax/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infokit.site/calendar/auto-tax-january/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infokit.site/calendar/vat-january/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infokit.site/calendar/national-scholarship-2027-1/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://infokit.site/calendar/youth-future-savings-3/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://infokit.site/sitemap/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>

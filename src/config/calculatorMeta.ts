@@ -253,11 +253,11 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
       examples: [
         {
           title: '사례 1 · 주 40시간 근무 (주 5일, 하루 8시간)',
-          inputSummary: '시급 10,030원 / 주 40시간 / 주 5일 / 하루 8시간',
-          processSummary: '주 40시간 이상 → 주휴시간 8시간 × 10,030원',
-          expectedOutput: '주휴수당 80,240원 · 1주 총 예상 급여 481,440원',
+          inputSummary: '시급 10,700원 / 주 40시간 / 주 5일 / 하루 8시간',
+          processSummary: '주 40시간 이상 → 주휴시간 8시간 × 10,700원',
+          expectedOutput: '주휴수당 85,600원 · 1주 총 예상 급여 513,600원',
           interpretation:
-            '주 5일 하루 8시간씩 개근한 근로자는 기본 근로급여 401,200원 외에 유급 주휴수당 80,240원이 발생합니다.',
+            '주 5일 하루 8시간씩 개근한 근로자는 기본 근로급여 428,000원 외에 유급 주휴수당 85,600원이 발생합니다.',
         },
         {
           title: '사례 2 · 주 20시간 단시간 근무 (주 4일, 하루 5시간)',
