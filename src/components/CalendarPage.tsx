@@ -442,11 +442,11 @@ function parseIsoUtc(iso: string): number {
   return Date.UTC(y, m - 1, d);
 }
 
-function getDaysLeft(deadlineIso: string, todayIso: string): number {
+export function getDaysLeft(deadlineIso: string, todayIso: string): number {
   return Math.round((parseIsoUtc(deadlineIso) - parseIsoUtc(todayIso)) / 86_400_000);
 }
 
-function formatDDayLabel(daysLeft: number): string {
+export function formatDDayLabel(daysLeft: number): string {
   if (daysLeft > 0) return `D-${daysLeft}`;
   if (daysLeft === 0) return 'D-day';
   return '마감';
@@ -456,7 +456,7 @@ function toTrailingSlash(path: string): string {
   return path.endsWith('/') ? path : `${path}/`;
 }
 
-function useTodayKst(): string {
+export function useTodayKst(): string {
   const [today, setToday] = useState<string>(CALENDAR_BASE_DATE);
 
   useEffect(() => {

@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import {
   ArrowRight,
   Calculator,
+  Calendar,
   CheckSquare,
   Clock,
   FileSpreadsheet,
@@ -61,7 +62,13 @@ import {NotFoundPage} from './components/NotFoundPage';
 import {SalaryTablePage} from './components/SalaryTablePage';
 import {MonthlySalaryTablePage} from './components/MonthlySalaryTablePage';
 import {LetterPage} from './components/LetterPage';
-import {CalendarPage} from './components/CalendarPage';
+import {
+  CalendarPage,
+  CALENDAR_SCHEDULES,
+  formatDDayLabel,
+  getDaysLeft,
+  useTodayKst,
+} from './components/CalendarPage';
 import {PlatformCategoryPage} from './components/PlatformCategoryPage';
 import {ExcelSuitePage} from './components/excel/ExcelSuitePage';
 import {DocsSuitePage} from './components/docs/DocsSuitePage';
@@ -119,15 +126,6 @@ const MAIN_CATEGORY_ICONS: Partial<Record<PlatformIconKey, typeof Calculator>> =
   layers: Layers,
   'check-square': CheckSquare,
 };
-
-const HOME_QUICK_SHORTCUTS = [
-  {label: '세전·세후 급여 계산기', path: '/salary-after-tax'},
-  {label: '4대보험 계산기', path: '/social-insurance'},
-  {label: '견적서 생성기', path: '/platform/docs/quotation'},
-  {label: '엑셀 수식 생성기', path: '/platform/excel/formula-generator'},
-  {label: 'PDF 합치기', path: '/platform/file-studio/pdf-merge'},
-  {label: '사진 크기 조절', path: '/platform/photo-studio/resizer'},
-] as const;
 
 const HOME_RECOMMENDED_TOOLS = [
   {
@@ -388,6 +386,7 @@ export default function App({initialPath}: AppProps) {
     null
   );
   const [homeSearchQuery, setHomeSearchQuery] = useState<string>('');
+  const homeTodayKst = useTodayKst();
   const [searchFocused, setSearchFocused] = useState<boolean>(false);
   const [favoriteToolIds, setFavoriteToolIds] = useState<string[]>([]);
   const [recentEntries, setRecentEntries] = useState<RecentToolEntry[]>([]);
@@ -768,6 +767,13 @@ export default function App({initialPath}: AppProps) {
       ? getCommonToolBySlug(currentRoute.slug)
       : undefined;
 
+  const homeDeadlineCandidates = CALENDAR_SCHEDULES
+    .filter((item) => item.deadlineIso !== null)
+    .map((item) => ({item, daysLeft: getDaysLeft(item.deadlineIso as string, homeTodayKst)}))
+    .filter((entry) => entry.daysLeft >= 0)
+    .sort((a, b) => a.daysLeft - b.daysLeft);
+  const homeNextDeadline = homeDeadlineCandidates[0] ?? null;
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#1E293B] flex flex-col">
       <SiteHeader currentRoute={currentRoute} onNavigate={handleNavigate} />
@@ -943,109 +949,212 @@ export default function App({initialPath}: AppProps) {
 
         {currentRoute.type === 'home' && (
           <div className="space-y-12 sm:space-y-14">
-            {/* 검색 중심 히어로 */}
-            <section
-              aria-labelledby="main-page-heading"
-              className="mx-auto max-w-2xl pt-2 pb-1 text-center sm:pt-6"
-            >
+            {/* 홈 히어로: 가장 급한 마감 · 오늘의 숫자 · 세 길 · 검색 */}
+            <section aria-labelledby="main-page-heading" className="pt-2 pb-1 sm:pt-4">
+              <div className="max-w-3xl">
+                <p className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E4F7] bg-[#EEF4FC] px-3 py-1 text-xs font-semibold text-[#2B63B8]">
+                  {`${homeTodayKst.slice(0, 4)}년 ${Number(homeTodayKst.slice(5, 7))}월 기준 · 매일 아침 갱신`}
+                </p>
                 <h1
                   id="main-page-heading"
-                  className="text-3xl font-extrabold tracking-tight text-[#1E334A] [text-wrap:balance] sm:text-[40px] sm:leading-[1.22]"
+                  className="mt-3 text-3xl font-extrabold tracking-tight text-[#1E334A] [text-wrap:balance] sm:text-[40px] sm:leading-[1.22]"
                 >
-                  무엇을 도와드릴까요?
+                  놓치면 손해 보는 제도 일정과, 내 돈 계산을 한곳에
                 </h1>
                 <p className="mt-3 text-sm leading-relaxed text-[#64748B] sm:text-base">
-                  계산부터 문서 작성, 데이터 관리까지 필요한 도구를 찾아보세요.
+                  오늘 챙겨야 할 제도 마감과 생활 계산기를 한 화면에서 확인하세요.
                 </p>
+              </div>
 
-                {/* 중앙 통합 검색 입력창 + 실시간 자동완성 */}
-                <div ref={searchBoxRef} className="relative mt-7 text-left">
-                  <label htmlFor="infokit-global-search" className="sr-only">
-                    계산기, 문서, 엑셀, 유틸리티 도구 검색
-                  </label>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const topMatch = homeSearchResults[0];
-                      const topStudio = homeStudioSearchResults[0];
-                      const topWorkspace = homeWorkspaceSearchResults[0];
-                      const topShared = homeSharedSearchResults[0];
-                      if (topStudio) {
-                        setHomeSearchQuery('');
-                        setSearchFocused(false);
-                        handleNavigate(topStudio.path);
-                      } else if (topMatch?.path) {
-                        setHomeSearchQuery('');
-                        setSearchFocused(false);
-                        handleNavigate(topMatch.path);
-                      } else if (topWorkspace) {
-                        setHomeSearchQuery('');
-                        setSearchFocused(false);
-                        handleNavigate(topWorkspace.url);
-                      } else if (topShared) {
-                        setHomeSearchQuery('');
-                        setSearchFocused(false);
-                        saveCountryPreference('kr', 'ko-KR');
-                        handleNavigate(topShared.tool.path);
-                      }
-                    }}
-                  >
-                    <div className="relative">
-                      <Search
-                        className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#64748B]"
-                        aria-hidden="true"
-                      />
-                      <input
-                        id="infokit-global-search"
-                        type="search"
-                        maxLength={80}
-                        autoComplete="off"
-                        value={homeSearchQuery}
-                        onFocus={() => setSearchFocused(true)}
-                        onChange={(e) => {
-                          setHomeSearchQuery(e.target.value);
-                          setSearchFocused(true);
-                        }}
-                        placeholder="견적서, 4대보험, 엑셀 수식, PDF 병합, 월급 실수령액 검색"
-                        className="w-full rounded-xl border border-[#CBD5E1] bg-white py-3.5 pl-12 pr-11 text-base text-[#1E293B] shadow-[0_2px_10px_rgba(30,51,74,0.04)] transition-colors placeholder:text-[#94A3B8] focus:border-[#2B63B8] focus:outline-none focus:ring-4 focus:ring-[#2B63B8]/12"
-                      />
-                      {homeSearchQuery && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setHomeSearchQuery('');
-                            setSearchFocused(false);
-                          }}
-                          aria-label="검색어 지우기"
-                          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#1E293B]"
-                        >
-                          <X className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      )}
+              {/* 가장 급한 마감 카드 */}
+              {homeNextDeadline ? (
+                <div className="mt-6 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_4px_rgba(38,59,83,0.04)] sm:p-6">
+                  <div className="flex items-center gap-4 sm:gap-6">
+                    <div className="flex shrink-0 flex-col items-center justify-center rounded-xl bg-[#EEF4FC] px-4 py-3 text-[#2B63B8] sm:px-5 sm:py-4">
+                      <span className="text-3xl font-extrabold leading-none tabular-nums sm:text-4xl">
+                        {formatDDayLabel(homeNextDeadline.daysLeft)}
+                      </span>
+                      <span className="mt-1 text-[11px] font-semibold text-[#64748B]">가장 급한 마감</span>
                     </div>
-                  </form>
-
-                  {/* 자주 찾는 도구 바로가기 */}
-                  <div className="mt-4">
-                    <p className="mb-2 text-center text-xs font-semibold tracking-wide text-[#64748B]">
-                      자주 찾는 도구 바로가기
-                    </p>
-                    <div className="flex flex-wrap items-center justify-center gap-2">
-                      {HOME_QUICK_SHORTCUTS.map((item) => (
-                        <a
-                          key={item.path}
-                          href={toTrailingSlashPath(item.path)}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            handleNavigate(item.path);
-                          }}
-                          className="inline-flex min-h-[36px] items-center rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#334155] transition-colors hover:border-[#2B63B8] hover:bg-[#EEF4FC]/60 hover:text-[#2B63B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B63B8]/40"
-                        >
-                          {item.label}
-                        </a>
-                      ))}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-[#2B63B8]">
+                        {homeNextDeadline.item.category} · {homeNextDeadline.item.status}
+                      </p>
+                      <p className="mt-1 text-base font-extrabold text-[#1E334A] sm:text-lg">
+                        {homeNextDeadline.item.title}
+                      </p>
+                      <p className="mt-1 text-xs font-semibold text-[#475569] sm:text-sm">
+                        {homeNextDeadline.item.displayDate}
+                      </p>
                     </div>
                   </div>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#F1F5F9] pt-3.5">
+                    <a
+                      href={toTrailingSlashPath(homeNextDeadline.item.detailPath)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavigate(homeNextDeadline.item.detailPath);
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#2B63B8] hover:underline sm:text-sm"
+                    >
+                      <span>자세히 보기</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                    <a
+                      href="/calendar/"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavigate('/calendar');
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#1E334A] hover:text-[#2B63B8] hover:underline sm:text-sm"
+                    >
+                      <span>전체 일정 보기</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-6 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_4px_rgba(38,59,83,0.04)] sm:p-6">
+                  <p className="text-sm font-semibold text-[#1E334A]">지금은 예정된 마감이 없습니다.</p>
+                  <a
+                    href="/calendar/"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate('/calendar');
+                    }}
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#2B63B8] hover:underline sm:text-sm"
+                  >
+                    <span>전체 일정 보기</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+              )}
+
+              {/* 오늘의 숫자 칩 3개 */}
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <a href="/minimum-wage/" onClick={(e) => { e.preventDefault(); handleNavigate('/minimum-wage'); }} className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 transition-colors hover:border-[#3975C6] hover:bg-[#F8FAFC]">
+                  <span className="text-xs font-semibold text-[#64748B]">2027 최저임금 시급</span>
+                  <span className="text-sm font-extrabold tabular-nums text-[#1E334A]">10,700원</span>
+                </a>
+                <a href="/social-insurance/" onClick={(e) => { e.preventDefault(); handleNavigate('/social-insurance'); }} className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 transition-colors hover:border-[#3975C6] hover:bg-[#F8FAFC]">
+                  <span className="text-xs font-semibold text-[#64748B]">국민연금 근로자 · 4대보험 계산</span>
+                  <span className="text-sm font-extrabold tabular-nums text-[#1E334A]">5.0%</span>
+                </a>
+                <a href="/salary-after-tax/" onClick={(e) => { e.preventDefault(); handleNavigate('/salary-after-tax'); }} className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 transition-colors hover:border-[#3975C6] hover:bg-[#F8FAFC]">
+                  <span className="text-xs font-semibold text-[#64748B]">연봉 4,800만 원 월 실수령</span>
+                  <span className="text-sm font-extrabold tabular-nums text-[#1E334A]">3,433,370원</span>
+                </a>
+              </div>
+
+              {/* 세 길 카드 3개 */}
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <a href="/calendar/" onClick={(e) => { e.preventDefault(); handleNavigate('/calendar'); }} className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-4 transition-colors hover:border-[#3975C6] hover:bg-[#F8FAFC] sm:p-5">
+                  <div>
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D5E4F7] bg-[#EEF4FC] text-[#2B63B8]">
+                      <Calendar className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <p className="mt-3 text-sm font-extrabold text-[#1E334A] sm:text-base">오늘 마감 보기</p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#64748B]">다음 7일 안에 마감하는 제도 일정</p>
+                  </div>
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#2B63B8] group-hover:underline">
+                    <span>바로 가기</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </a>
+                <a href="/salary-after-tax/" onClick={(e) => { e.preventDefault(); handleNavigate('/salary-after-tax'); }} className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-4 transition-colors hover:border-[#3975C6] hover:bg-[#F8FAFC] sm:p-5">
+                  <div>
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D5E4F7] bg-[#EEF4FC] text-[#2B63B8]">
+                      <Calculator className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <p className="mt-3 text-sm font-extrabold text-[#1E334A] sm:text-base">내 월급·세금 계산</p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#64748B]">4대보험·소득세 반영 월 실수령액</p>
+                  </div>
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#2B63B8] group-hover:underline">
+                    <span>바로 가기</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </a>
+                <a href="/letter/" onClick={(e) => { e.preventDefault(); handleNavigate('/letter'); }} className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-4 transition-colors hover:border-[#3975C6] hover:bg-[#F8FAFC] sm:p-5">
+                  <div>
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D5E4F7] bg-[#EEF4FC] text-[#2B63B8]">
+                      <FileText className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <p className="mt-3 text-sm font-extrabold text-[#1E334A] sm:text-base">2027 제도 변경 읽기</p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#64748B]">최저임금·4대보험 요율·연말정산 정리</p>
+                  </div>
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#2B63B8] group-hover:underline">
+                    <span>바로 가기</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </a>
+              </div>
+
+              {/* 중앙 통합 검색 입력창 + 실시간 자동완성 */}
+              <div ref={searchBoxRef} className="relative mt-6 text-left">
+                <label htmlFor="infokit-global-search" className="sr-only">
+                  계산기, 문서, 엑셀, 유틸리티 도구 검색
+                </label>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const topMatch = homeSearchResults[0];
+                    const topStudio = homeStudioSearchResults[0];
+                    const topWorkspace = homeWorkspaceSearchResults[0];
+                    const topShared = homeSharedSearchResults[0];
+                    if (topStudio) {
+                      setHomeSearchQuery('');
+                      setSearchFocused(false);
+                      handleNavigate(topStudio.path);
+                    } else if (topMatch?.path) {
+                      setHomeSearchQuery('');
+                      setSearchFocused(false);
+                      handleNavigate(topMatch.path);
+                    } else if (topWorkspace) {
+                      setHomeSearchQuery('');
+                      setSearchFocused(false);
+                      handleNavigate(topWorkspace.url);
+                    } else if (topShared) {
+                      setHomeSearchQuery('');
+                      setSearchFocused(false);
+                      saveCountryPreference('kr', 'ko-KR');
+                      handleNavigate(topShared.tool.path);
+                    }
+                  }}
+                >
+                  <div className="relative">
+                    <Search
+                      className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#64748B]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="infokit-global-search"
+                      type="search"
+                      maxLength={80}
+                      autoComplete="off"
+                      value={homeSearchQuery}
+                      onFocus={() => setSearchFocused(true)}
+                      onChange={(e) => {
+                        setHomeSearchQuery(e.target.value);
+                        setSearchFocused(true);
+                      }}
+                      placeholder="견적서, 4대보험, 엑셀 수식, PDF 병합, 월급 실수령액 검색"
+                      className="w-full rounded-xl border border-[#CBD5E1] bg-white py-3.5 pl-12 pr-11 text-base text-[#1E293B] shadow-[0_2px_10px_rgba(30,51,74,0.04)] transition-colors placeholder:text-[#94A3B8] focus:border-[#2B63B8] focus:outline-none focus:ring-4 focus:ring-[#2B63B8]/12"
+                    />
+                    {homeSearchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setHomeSearchQuery('');
+                          setSearchFocused(false);
+                        }}
+                        aria-label="검색어 지우기"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#1E293B]"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                </form>
 
                   {/* 실시간 자동완성 드롭다운 */}
                   {normalizedHomeQuery && searchFocused && (
@@ -1315,9 +1424,9 @@ export default function App({initialPath}: AppProps) {
                 </div>
               </section>
 
-            {/* ① 카테고리별 대표 도구 (6개 · 데스크톱 2×3 / 모바일 1열) */}
+            {/* ① 카테고리별 대표 도구 */}
             <section id="home-categories" aria-labelledby="home-categories-heading" className="scroll-mt-24">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-[#E2E8F0] pb-3.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3.5">
                 <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                   <h2
                     id="home-categories-heading"
@@ -1342,7 +1451,7 @@ export default function App({initialPath}: AppProps) {
                 </a>
               </div>
 
-              <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {main6Categories.map((cat) => {
                   const Icon = MAIN_CATEGORY_ICONS[cat.icon] ?? Layers;
                   const accent = HOME_CATEGORY_ACCENTS[cat.id] ?? {
@@ -1439,51 +1548,11 @@ export default function App({initialPath}: AppProps) {
               </div>
             </section>
 
-            {/* ② 추천 도구 */}
-            <section aria-labelledby="home-recommended-heading" className="scroll-mt-24">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3.5">
-                <h2
-                  id="home-recommended-heading"
-                  className="text-lg font-bold text-[#1E334A] sm:text-xl"
-                >
-                  추천 도구
-                </h2>
-                <span className="text-xs text-[#64748B]">자주 찾는 실무·생활 핵심 도구</span>
-              </div>
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {HOME_RECOMMENDED_TOOLS.map((tool) => (
-                  <a
-                    key={tool.path}
-                    href={toTrailingSlashPath(tool.path)}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleNavigate(tool.path);
-                    }}
-                    className="group flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3.5 transition-colors hover:border-[#3975C6] hover:bg-[#F8FAFC]"
-                  >
-                    <div className="min-w-0">
-                      <p className={`text-xs font-semibold ${tool.accent}`}>
-                        {tool.categoryLabel}
-                      </p>
-                      <p className="mt-0.5 truncate text-sm font-bold text-[#1E334A] group-hover:text-[#2B63B8]">
-                        {tool.label}
-                      </p>
-                      <p className="mt-0.5 truncate text-xs text-[#64748B]">{tool.desc}</p>
-                    </div>
-                    <ArrowRight
-                      className="h-4 w-4 shrink-0 text-[#CBD5E1] transition-transform group-hover:translate-x-0.5 group-hover:text-[#3975C6]"
-                      aria-hidden="true"
-                    />
-                  </a>
-                ))}
-              </div>
-            </section>
-
-            {/* ②-1 인기 계산기 (핵심 계산기 직접 링크 36종) */}
+            {/* ② 인기 계산기 */}
             <section
               id="home-popular-calculators"
               aria-labelledby="home-popular-heading"
-              className="scroll-mt-24 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6"
+              className="scroll-mt-24"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3.5">
                 <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
@@ -1494,7 +1563,7 @@ export default function App({initialPath}: AppProps) {
                     인기 계산기
                   </h2>
                   <span className="text-xs text-[#64748B]">
-                    분야별 핵심 계산기 36종 바로가기
+                    {`분야별 핵심 계산기 ${HOME_POPULAR_CALCULATOR_GROUPS.reduce((total, group) => total + group.items.length, 0)}종 바로가기`}
                   </span>
                 </div>
                 <a
@@ -1554,15 +1623,13 @@ export default function App({initialPath}: AppProps) {
               className="scroll-mt-24"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3.5">
-                <div>
-                  <h2
-                    id="home-studios-heading"
-                    className="text-lg font-bold text-[#1E334A] sm:text-xl"
-                  >
-                    전문 작업실
-                  </h2>
-                </div>
-                <span className="text-xs font-medium text-[#065F46]">
+                <h2
+                  id="home-studios-heading"
+                  className="text-lg font-bold text-[#1E334A] sm:text-xl"
+                >
+                  전문 작업실
+                </h2>
+                <span className="text-xs text-[#64748B]">
                   서버 업로드 없음 · 브라우저 로컬 처리
                 </span>
               </div>
@@ -1641,6 +1708,46 @@ export default function App({initialPath}: AppProps) {
                     </a>
                   );
                 })}
+              </div>
+            </section>
+
+            {/* ④ 추천 도구 */}
+            <section aria-labelledby="home-recommended-heading" className="scroll-mt-24">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3.5">
+                <h2
+                  id="home-recommended-heading"
+                  className="text-lg font-bold text-[#1E334A] sm:text-xl"
+                >
+                  추천 도구
+                </h2>
+                <span className="text-xs text-[#64748B]">자주 찾는 실무·생활 핵심 도구</span>
+              </div>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {HOME_RECOMMENDED_TOOLS.map((tool) => (
+                  <a
+                    key={tool.path}
+                    href={toTrailingSlashPath(tool.path)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate(tool.path);
+                    }}
+                    className="group flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3.5 transition-colors hover:border-[#3975C6] hover:bg-[#F8FAFC]"
+                  >
+                    <div className="min-w-0">
+                      <p className={`text-xs font-semibold ${tool.accent}`}>
+                        {tool.categoryLabel}
+                      </p>
+                      <p className="mt-0.5 truncate text-sm font-bold text-[#1E334A] group-hover:text-[#2B63B8]">
+                        {tool.label}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-[#64748B]">{tool.desc}</p>
+                    </div>
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-[#CBD5E1] transition-transform group-hover:translate-x-0.5 group-hover:text-[#3975C6]"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ))}
               </div>
             </section>
 
@@ -2083,7 +2190,7 @@ export default function App({initialPath}: AppProps) {
                 <p>
                   본 계산 결과는 일반적인 법령 및 공시 기준을 바탕으로 산출한 참고용 예상치이며, 실제 계약·신고·심사 시에는 관계 기관 또는 전문가의 공식 안내를 함께 확인해 주세요.
                 </p>
-                <p className="mt-2 text-[#475569]">© 2026 infokit · 인포킷. All rights reserved.</p>
+                <p className="mt-2 text-[#475569]">© 2027 infokit · 인포킷. All rights reserved.</p>
               </div>
             </>
           )}

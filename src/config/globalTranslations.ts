@@ -247,7 +247,7 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
       description: '인포킷(infokit)은 브라우저 내에서 즉시 계산되는 무료 생활·업무 도구 플랫폼입니다.',
       linksAria: '푸터 안내 링크',
       disclaimer: '본 계산 결과는 참고용 예상치이며 실제 계약·신고 시 관계 기관 안내를 확인해 주세요.',
-      copyright: '© 2026 infokit · 인포킷. All rights reserved.',
+      copyright: '© 2027 infokit · 인포킷. All rights reserved.',
       links: {
         about: '소개',
         contact: '문의하기',
@@ -405,7 +405,7 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
       description: 'infokit provides free, browser-based calculators designed around local currencies, formats, and everyday financial formulas. Your entered figures stay on your device.',
       linksAria: 'Footer links',
       disclaimer: 'Results are estimates for reference only. Please verify final tax, loan, or legal figures with official agencies (IRS, state tax departments) or a licensed advisor.',
-      copyright: '© 2026 infokit. All rights reserved.',
+      copyright: '© 2027 infokit. All rights reserved.',
       links: {
         about: 'About',
         contact: 'Contact',
@@ -718,7 +718,7 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
       description: 'infokit UK delivers free, browser-based calculators formatted in GBP (£) and DD/MM/YYYY dates. Inputs stay locally on your device.',
       linksAria: 'Footer links',
       disclaimer: 'Figures are indicative estimates only. Confirm official tax, VAT, or mortgage obligations with HMRC, GOV.UK, or a regulated adviser.',
-      copyright: '© 2026 infokit. All rights reserved.',
+      copyright: '© 2027 infokit. All rights reserved.',
       links: {
         about: 'About',
         contact: 'Contact',
@@ -988,7 +988,7 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
       description: 'infokit Deutschland bietet kostenlose Rechner im Browser – formatiert in Euro (€) und TT.MM.JJJJ. Ihre Eingaben bleiben lokal auf Ihrem Gerät.',
       linksAria: 'Fußzeilen-Links',
       disclaimer: 'Unverbindliche Orientierungswerte. Bitte prüfen Sie verbindliche Steuer- und Abgabenbeträge beim Finanzamt oder über den offiziellen BMF-Rechner.',
-      copyright: '© 2026 infokit. Alle Rechte vorbehalten.',
+      copyright: '© 2027 infokit. Alle Rechte vorbehalten.',
       links: {
         about: 'Über uns',
         contact: 'Kontakt',
@@ -1248,7 +1248,7 @@ const CORE_COUNTRY_TRANSLATIONS: Record<
       description: 'infokit 日本版は、日本円（¥）・YYYY/MM/DD形式に対応した無料のブラウザ計算ツールです。入力内容はサーバーへ送信されません。',
       linksAria: 'フッターリンク',
       disclaimer: '計算結果は目安です。正式な税額・保険料・ローン条件は国税庁・日本年金機構・各金融機関の案内をご確認ください。',
-      copyright: '© 2026 infokit. All rights reserved.',
+      copyright: '© 2027 infokit. All rights reserved.',
       links: {
         about: 'サイトについて',
         contact: 'お問い合わせ',

@@ -116,7 +116,7 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
       description: 'infokit 中国版采用浏览器本地运行架构，支持简体中文、人民币（CNY）与 YYYY-MM-DD 日期格式，提供个税、增值税与房贷参考计算器。',
       linksAria: '页脚导航链接',
       disclaimer: '页面信息仅供参考，具体税务、社保及金融政策请以国家税务总局、人社部及各官方机构发布为准。',
-      copyright: '© 2026 infokit. All rights reserved.',
+      copyright: '© 2027 infokit. All rights reserved.',
       links: {
         about: '关于我们',
         contact: '联系我们',
@@ -386,7 +386,7 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
       description: 'infokit France propose des calculateurs exécutés localement dans votre navigateur en français (EUR €, JJ/MM/AAAA) : impôt sur le revenu, TVA et crédit immobilier.',
       linksAria: 'Liens du pied de page',
       disclaimer: 'Informations fournies à titre indicatif. Consultez impots.gouv.fr, Service-Public.fr ou l’URSSAF pour toute démarche officielle.',
-      copyright: '© 2026 infokit. Tous droits réservés.',
+      copyright: '© 2027 infokit. Tous droits réservés.',
       links: {
         about: 'À propos',
         contact: 'Contact',
@@ -647,7 +647,7 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
       description: 'infokit Canada offers bilingual English (en-CA) and French (fr-CA) tools with CAD ($) and YYYY-MM-DD formatting: federal tax, GST/HST, RRSP, and mortgage calculators.',
       linksAria: 'Footer links',
       disclaimer: 'For informational use only. Confirm official tax and benefit rules with the Canada Revenue Agency (CRA) or provincial agencies.',
-      copyright: '© 2026 infokit. All rights reserved.',
+      copyright: '© 2027 infokit. All rights reserved.',
       links: {
         about: 'About',
         contact: 'Contact',
@@ -898,7 +898,7 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
       description: 'infokit Canada (français) prend en charge la locale fr-CA, le dollar canadien (CAD) et le format AAAA-MM-JJ avec quatre calculateurs actifs.',
       linksAria: 'Liens du pied de page',
       disclaimer: 'À titre informatif seulement. Vérifiez les règles officielles auprès de l’Agence du revenu du Canada (ARC) ou de Revenu Québec.',
-      copyright: '© 2026 infokit. Tous droits réservés.',
+      copyright: '© 2027 infokit. Tous droits réservés.',
       links: {
         about: 'À propos',
         contact: 'Contact',
@@ -1149,7 +1149,7 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
       description: 'infokit Australia delivers browser-based reference calculators formatted in AUD ($) and DD/MM/YYYY dates: income tax, Medicare levy, super, GST, and home loans.',
       linksAria: 'Footer links',
       disclaimer: 'General information only. Always confirm tax and super details with the ATO or Moneysmart.',
-      copyright: '© 2026 infokit. All rights reserved.',
+      copyright: '© 2027 infokit. All rights reserved.',
       links: {
         about: 'About',
         contact: 'Contact',
@@ -1401,7 +1401,7 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
       description: 'infokit India delivers browser-local calculators with INR (₹), Indian numbering (en-IN), and DD-MM-YYYY date formatting: income tax, GST, EPF, and EMI.',
       linksAria: 'Footer links',
       disclaimer: 'For informational reference only. Confirm official tax and GST requirements with the Income Tax Department or GST Council.',
-      copyright: '© 2026 infokit. All rights reserved.',
+      copyright: '© 2027 infokit. All rights reserved.',
       links: {
         about: 'About',
         contact: 'Contact',
@@ -1652,7 +1652,7 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
       description: 'O infokit Brasil oferece calculadoras locais no navegador em português brasileiro (R$, DD/MM/AAAA): INSS, salário líquido, FGTS e financiamento.',
       linksAria: 'Links do rodapé',
       disclaimer: 'Informações apenas para referência. Confirme dados oficiais na Receita Federal e no Banco Central do Brasil.',
-      copyright: '© 2026 infokit. Todos os direitos reservados.',
+      copyright: '© 2027 infokit. Todos os direitos reservados.',
       links: {
         about: 'Sobre',
         contact: 'Contato',
@@ -1903,7 +1903,7 @@ export const EXTRA_TRANSLATIONS: Record<ExtraLocaleCode, GlobalUiDictionary> = {
       description: 'infokit España ofrece calculadoras locales en español (EUR €, DD/MM/AAAA): nómina neta, IVA e hipoteca.',
       linksAria: 'Enlaces del pie de página',
       disclaimer: 'Información orientativa. Consulta siempre la Agencia Tributaria o la Seguridad Social para trámites oficiales.',
-      copyright: '© 2026 infokit. Todos los derechos reservados.',
+      copyright: '© 2027 infokit. Todos los derechos reservados.',
       links: {
         about: 'Acerca de',
         contact: 'Contacto',
