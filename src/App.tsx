@@ -957,7 +957,7 @@ export default function App({initialPath}: AppProps) {
                 </p>
                 <h1
                   id="main-page-heading"
-                  className="mt-3 text-3xl font-extrabold tracking-tight text-[#1E334A] [text-wrap:balance] sm:text-[40px] sm:leading-[1.22]"
+                  className="mt-3 text-3xl font-extrabold tracking-tight text-[#1E334A] [text-wrap:balance] sm:text-[40px] sm:leading-[1.22] break-keep"
                 >
                   놓치면 손해 보는 제도 일정과, 내 돈 계산을 한곳에
                 </h1>
@@ -980,10 +980,10 @@ export default function App({initialPath}: AppProps) {
                       <p className="text-xs font-bold text-[#2B63B8]">
                         {homeNextDeadline.item.category} · {homeNextDeadline.item.status}
                       </p>
-                      <p className="mt-1 text-base font-extrabold text-[#1E334A] sm:text-lg">
+                      <p className="mt-1 text-base font-extrabold text-[#1E334A] sm:text-lg break-keep">
                         {homeNextDeadline.item.title}
                       </p>
-                      <p className="mt-1 text-xs font-semibold text-[#475569] sm:text-sm">
+                      <p className="mt-1 text-xs font-semibold text-[#475569] sm:text-sm break-keep">
                         {homeNextDeadline.item.displayDate}
                       </p>
                     </div>
